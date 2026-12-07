@@ -44,8 +44,10 @@ made (for example end-to-end tests for UI changes).
   the brief gives you a package id, follow it with your id.
 - If a check needs a service that is not running, say so; never skip a check silently.
 
-Do not commit, push, switch branches, or edit CLAUDE.md or the docs the orchestrator owns (decision
-records, build log). The orchestrator does those once every package is in.
+Do not push, switch branches, or edit CLAUDE.md or the docs the orchestrator owns (decision records,
+build log). **Commits:** in the main checkout, do not commit (the orchestrator does). In your own
+worktree, commit your finished work on the worktree's branch as one commit following CLAUDE.md
+**Conventions**, so the orchestrator can merge it, and give the branch name in your report.
 
 ## Your report (your final message)
 
