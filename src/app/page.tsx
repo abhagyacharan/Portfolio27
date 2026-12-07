@@ -6,10 +6,14 @@ import { HomeColumn } from '@/components/site/home/HomeColumn';
 import { RoomPreview } from '@/components/site/home/RoomPreview';
 import { roomPanels } from '@/room/panels/panels';
 import { terminalData } from '@/room/terminal/data';
+import { roomLive } from '@/server/room-live';
 import { getFeaturedProjects, getNow, getPages, getResumeHref, getSite } from '@/content';
 
+// Live data in the room and the column: rendered again at most once a minute (ADR 0013).
+export const revalidate = 60;
+
 /** Home (PRD §4.1): the text column beside the live room, on the dashed grid. */
-export default function Home() {
+export default async function Home() {
   const site = getSite();
   const pages = getPages();
   const resumeHref = getResumeHref();
@@ -44,6 +48,7 @@ export default function Home() {
           copy={pages.roomUi}
           panels={roomPanels()}
           terminal={terminalData()}
+          live={await roomLive()}
         />
       </Section>
       <SiteFooter

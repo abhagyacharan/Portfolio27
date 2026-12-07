@@ -8,6 +8,10 @@ import { LiveRoom } from '@/room/LiveRoom';
 import { FocusFromUrl } from '@/room/panels/FocusFromUrl';
 import { roomPanels } from '@/room/panels/panels';
 import { terminalData } from '@/room/terminal/data';
+import { roomLive } from '@/server/room-live';
+
+// Live data in the room: rendered again at most once a minute (ADR 0013).
+export const revalidate = 60;
 
 export function generateMetadata(): Metadata {
   const page = getPages().room;
@@ -18,7 +22,7 @@ export function generateMetadata(): Metadata {
  * The full room on the site chrome: the room fills the frame under the header (its own ink box),
  * then a paper row with the title and intro keeps it from touching the ink footer.
  */
-export default function RoomPage() {
+export default async function RoomPage() {
   const pages = getPages();
   const page = pages.room;
   return (
@@ -28,6 +32,7 @@ export default function RoomPage() {
           copy={pages.roomUi}
           panels={roomPanels()}
           terminal={terminalData()}
+          live={await roomLive()}
           className="absolute inset-0"
           still={
             <RoomStill alt={page.imageAlt} sizes="(min-width: 1360px) 1280px, 100vw" preload />

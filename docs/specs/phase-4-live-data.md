@@ -33,7 +33,8 @@ the owner adds secrets, and the site then shows its fallbacks.
 - During `next build`, sources return their fallbacks without touching the network or the database.
 - Pages showing live data render fresh enough without blocking: use Next 16's recommended approach
   (read `node_modules/next/dist/docs/` first: `revalidate`, `connection()`, or `use cache`), and keep
-  subpages fast (PRD §8).
+  subpages fast (PRD §8). Chosen: `export const revalidate = 60` on `/`, `/room`, `/moves` and
+  `/music` (ADR 0013).
 - Shared serialisable types in `src/lib/live/types.ts` (`Commit`, `MovesSummary`, `Activity`,
   `Track`, `RoomLive`) and pure helpers in `src/lib/live/` (time ago, distance and pace formatting,
   message trimming, polyline decode, route trimming, SVG projection) with tests.
@@ -60,7 +61,9 @@ the owner adds secrets, and the site then shows its fallbacks.
   and all time) are computed from those public activities, so private ones never count. The last 10
   public activities keep type, distance, moving time, date and the summary polyline, **trimmed ~500 m
   at both ends** before it is stored or sent anywhere. Raw polylines are never stored or sent to the
-  browser.
+  browser, and neither are coordinates: the server projects trimmed routes into SVG path data
+  (`Activity.path` in `ROUTE_BOX`, `RoomLive.mapPaths` in `WALL_MAP_BOX`, both in
+  `src/lib/live/types.ts`; ADR 0013).
 - `src/components/live/` pieces for `/moves` and the bike panel: totals cells, the latest activity
   ("5.2 km run · yesterday"), a small SVG route map (ADR 0007), the list of recent activities, and the
   "Powered by Strava" credit wherever the data appears. Without Strava: the current empty state.

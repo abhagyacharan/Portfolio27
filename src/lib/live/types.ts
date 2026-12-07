@@ -27,8 +27,11 @@ export type Activity = {
   movingS: number;
   /** ISO start time. */
   startDate: string;
-  /** Route already trimmed ~500 m at both ends (never the raw polyline). */
-  route?: LatLng[];
+  /**
+   * SVG path data for the route, trimmed ~500 m at both ends and then projected on the server into
+   * ROUTE_BOX (ADR 0013). Never coordinates: latitude and longitude stay on the server.
+   */
+  path?: string;
 };
 
 export type TypeTotals = { count: number; distanceM: number; movingS: number };
@@ -60,8 +63,14 @@ export type RoomLive = {
   commit?: Commit | null;
   /** The bike tag text, e.g. "312 km this year". */
   bikeTag?: string | null;
-  /** Trimmed routes for the wall map. */
-  routes?: LatLng[][] | null;
+  /** Trimmed routes for the wall map, projected together into WALL_MAP_BOX (never coordinates). */
+  mapPaths?: string[] | null;
   /** Current or last track for the record player. */
   track?: Track | null;
 };
+
+/** The box a single route is projected into (`/moves`, the bike panel): an SVG viewBox. */
+export const ROUTE_BOX = { width: 100, height: 100, padding: 8 } as const;
+
+/** The box the wall map's routes are projected into: the map canvas in MovesCorner, in px. */
+export const WALL_MAP_BOX = { width: 640, height: 394, padding: 48 } as const;
