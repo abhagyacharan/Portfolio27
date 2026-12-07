@@ -1,0 +1,166 @@
+# CLAUDE.md: Portfolio27
+
+The working agreement for this repo: what it is, where things are, how to build, and when to ask.
+Claude reads it at the start of every session. Keep it short. Details live in `docs/`, and this file
+points to them.
+
+## What this is
+
+The personal portfolio of Aela Bhagya Charan (full-stack developer, Hyderabad). There are two parts:
+
+- **The site**: fast, readable pages (home, projects, moves, music, now, about) with gradients and glass.
+- **The live room**: a small 3D room on the home page. Clicking an object opens a section, and the room
+  reflects real data (time in Hyderabad, latest GitHub commit, music, Strava runs and rides).
+
+The text is always enough on its own. The room is the extra.
+
+- Product (what and why): [docs/prd.md](docs/prd.md)
+- Architecture (how, and why the repo looks like this): [docs/architecture.md](docs/architecture.md)
+
+## Status
+
+- **Current phase:** 1, foundation (planning)
+- **Live at:** not deployed yet
+- **Last updated:** 2026-12-07
+
+## Phases
+
+Build history at a glance. Details, notes and lessons are in [docs/build-log.md](docs/build-log.md).
+"Time taken" is the active working time, roughly, not calendar time.
+
+| # | Phase | Goal | Status | Started | Finished | Time taken |
+|---|---|---|---|---|---|---|
+| 0 | Planning | Prototype, PRD, architecture, ADRs, agent setup | done | 2026-12-07 | 2026-12-07 | ~3 h |
+| 1 | Foundation | Next.js app, tokens, content files, all pages with real or placeholder content, Docker, staging deploy | in progress | 2026-12-07 | | |
+| 2 | The room | Prototype ported to React Three Fiber, new objects, panels, hotspots, fallbacks | not started | | | |
+| 3 | Live room | Time-of-day lighting, terminal | not started | | | |
+| 4 | Live data | GitHub, Strava, music | not started | | | |
+| 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | not started | | | |
+
+## Stack
+
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · React Three Fiber + drei · Zustand ·
+MDX + JSON content validated with Zod · SQLite (`node:sqlite`) for live-data cache · Vitest · Playwright ·
+pnpm · Docker on an Oracle Cloud ARM VM, served through a Cloudflare Tunnel. Each choice and why: [docs/adr/](docs/adr/).
+
+## Repo layout
+
+```
+content/      what the site says (edit these to change text, projects, music, now)
+src/app/      routes only, kept thin
+src/room/     everything 3D: scene, objects, lighting, panels, terminal
+src/components/ shared UI (site chrome, glass cards)
+src/content/  loads and validates content/ files
+src/server/   anything with secrets or network calls (live data, SQLite); server-only
+src/lib/      pure helpers with unit tests
+public/       images, résumé, room fallback image
+tests/e2e/    Playwright tests
+deploy/       compose file, tunnel config notes, deploy steps
+docs/         PRD, architecture, ADRs, specs, build log, ideas
+prototype/    the original one-file prototype; frozen reference, not shipped
+.claude/      agents, skills, preview config
+```
+
+The "why" for each folder is in [docs/architecture.md §3](docs/architecture.md#3-repo-layout-and-why).
+The app folders (`src/`, `content/`, …) are created in phase 1.
+
+## Commands
+
+Available from phase 1. Use pnpm.
+
+```
+pnpm dev              # local dev server
+pnpm build            # production build
+pnpm typecheck        # tsc --noEmit
+pnpm lint             # eslint
+pnpm format:check     # prettier --check (fix: pnpm exec prettier --write <files>)
+pnpm test             # vitest unit tests
+pnpm test:e2e         # playwright (desktop + phone)
+```
+
+**Checks** (every change must pass before it is called done): `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`.
+Run `pnpm test:e2e` too for anything that changes a page or the room.
+
+**Parallel agents:** there is no database in tests (SQLite tests use a temp file), so parallel
+worktrees need no isolation beyond their own folder.
+
+## Conventions
+
+- TypeScript strict; no `any` without a comment saying why.
+- **Routes are thin.** `src/app/**` composes components and loads data; logic lives elsewhere.
+- **Secrets stay on the server.** Anything reading `process.env` (except `NEXT_PUBLIC_*`) or calling an
+  outside API lives in `src/server/` and starts with `import 'server-only'`.
+- **Content is data.** Pages read content only through `src/content/` loaders, which validate with Zod.
+  Never hard-code site text in components when it belongs in `content/`.
+- **3D stays in `src/room/`**, loaded with `next/dynamic` (`ssr: false`) only on `/` and `/room`.
+  Room state shared between the canvas and the HTML overlay goes through the Zustand store in
+  `src/room/store.ts`.
+- **Every live-data source has a fallback** (static value or hidden section). The site never shows an
+  error because an outside API is down.
+- Pure logic (time of day, terminal parsing, route trimming, formatting) goes in `src/lib/` or next
+  to its feature as plain functions, with Vitest tests beside it (`*.test.ts`).
+- Styling: Tailwind utilities plus the CSS variables in `src/styles/globals.css`. No one-off hex
+  colours in components; add a token if one is missing.
+- Accessibility: every clickable 3D object has a real `<button>`; panels and the terminal work by
+  keyboard; motion respects `prefers-reduced-motion`.
+- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`), one logical
+  change each. Branches: `feat/<name>`, `fix/<name>`, `docs/<name>`.
+
+## Definition of done
+
+A change is done when:
+
+1. The checks pass (see Commands), and e2e passes if a page or the room changed.
+2. It works at phone width (375 px) and desktop, by keyboard, and with reduced motion.
+3. Room changes still work without WebGL (fallback image + labels) and keep the room at 60 fps on a
+   mid-range laptop (no new per-frame allocations, shadows only where they matter).
+4. Live-data changes have a working fallback and never expose a secret or private data (§ Security and privacy).
+5. Docs are updated per § Docs upkeep.
+
+## Security and privacy
+
+- Secrets only in `.env.local` (dev) and the server's env file (prod). Never committed, never logged,
+  never sent to the browser. `.env.example` lists every variable with a comment.
+- Strava: only activities visible to Everyone; route lines trimmed ~500 m at both ends; no live location.
+- GitHub: public activity only.
+- No tracking scripts or third-party cookies.
+
+## Rules that need the owner's OK
+
+Ask before you:
+
+- add a dependency that is not in the stack above, or add a new outside service or API;
+- change hosting, the deploy setup, or anything on the servers;
+- change the PRD's scope (add or drop a page, room object or live source);
+- show any personal data that is not already in the PRD;
+- push, open a PR, or merge.
+
+## Docs upkeep
+
+| When | Update |
+|---|---|
+| A phase starts or ends | The Phases table and Status above; the phase entry in `docs/build-log.md` (dates, time taken, what shipped, lessons) |
+| A real decision is made (stack, structure, service, trade-off) | A new ADR in `docs/adr/` (copy `0000-template.md`), and the Stack line above if it changed |
+| Scope changes | `docs/prd.md` |
+| An idea comes up that is not for now | `docs/ideas.md` (one line + why) |
+| The folder layout changes | Repo layout above and `docs/architecture.md` §3 |
+| A phase needs a detailed plan | `docs/specs/phase-<n>-<name>.md` (the build-feature workflow writes it) |
+
+## Docs map
+
+- PRD: `docs/prd.md`
+- Architecture: `docs/architecture.md`
+- Decisions (ADRs): `docs/adr/`
+- Phase specs and build plans: `docs/specs/`
+- Build log and lessons: `docs/build-log.md`
+- Parked ideas: `docs/ideas.md`
+- Reusable agent kit (for other projects): `docs/templates/claude-kit/`
+
+## How work gets done
+
+- **Big work** (a phase, or anything across several layers): the `/build-feature` skill. Opus plans
+  and reviews, Sonnet `implementer` agents build, an Opus `reviewer` checks. It stops twice for the
+  owner's OK: after the plan and before pushing.
+- **Small work** (a fix, a content change, a tweak): directly in one session, no agents.
+- **Preview:** `.claude/launch.json` has `prototype` (static prototype); the Next.js dev server is
+  added in phase 1.

@@ -1,0 +1,18 @@
+# Architecture decision records
+
+One short file per real decision: what we chose, what else we considered, and what it costs us.
+Write a new one (copy `0000-template.md`, next number) whenever a choice would be hard to reverse or
+would puzzle someone later. Never rewrite an old one; supersede it with a new one.
+
+| # | Decision | Status |
+|---|---|---|
+| 0001 | [Next.js app, not a static HTML file](0001-nextjs-not-static-html.md) | accepted |
+| 0002 | [Self-host with Docker on Oracle ARM; home server as staging](0002-self-host-docker-oracle.md) | accepted |
+| 0003 | [Content in MDX and JSON files, validated with Zod; no CMS](0003-content-in-files.md) | accepted |
+| 0004 | [SQLite for live-data cache and the Strava token; no Postgres or Redis](0004-sqlite-not-postgres-redis.md) | accepted |
+| 0005 | [Refresh live data on request (stale-while-revalidate); no cron](0005-refresh-on-request.md) | accepted |
+| 0006 | [React Three Fiber for the room; props from primitives first](0006-react-three-fiber.md) | accepted |
+| 0007 | [Route maps drawn as SVG; no map tiles](0007-svg-route-maps.md) | accepted |
+| 0008 | [Music: curated list first, Last.fm optional](0008-music-curated-then-lastfm.md) | accepted |
+| 0009 | [Keep the prototype as a frozen reference](0009-keep-prototype.md) | accepted |
+| 0010 | [Cloudflare Tunnel in front; no reverse proxy on the server](0010-cloudflare-tunnel.md) | accepted |
