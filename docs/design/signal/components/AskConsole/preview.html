@@ -1,0 +1,35 @@
+<!-- @dsCard group="Conversation" height=520 subtitle="Chat transcript, input, suggested prompts" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="sg" style="padding: 24px">
+<div class="sg-ask" data-theme="dark">
+<div class="sg-ask-chat">
+<div class="sg-ask-head sg-mono"><b><span class="sg-pulse" aria-hidden="true"></span>Portfolio assistant</b><span>4 messages</span></div>
+<div class="sg-log" role="log" aria-live="polite">
+<div class="sg-msg sg-msg--me">What do you build?</div>
+<div class="sg-msg sg-msg--ai">AI-first products, built end to end: React on the front, Python services behind it, and models doing the heavy lifting.</div>
+<div class="sg-msg sg-msg--me">Show me your best project</div>
+<div class="sg-msg sg-msg--ai">Start with Mockr, an AI mock-interview platform<span class="sg-caret" aria-hidden="true"></span></div>
+</div>
+<form class="sg-ask-form" onsubmit="return false">
+<label><span class="sg-sr">Ask a question</span><input type="text" placeholder="Ask about projects, stack, availability…"></label>
+<button type="submit" class="sg-send" aria-label="Send"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L12 4"></path><path d="M5.5 4H12v6.5"></path></svg></button>
+</form>
+</div>
+<div class="sg-ask-side">
+<span class="sg-mono sg-muted">Try one</span>
+<button type="button" class="sg-prompt">What do you build?<i>01</i></button>
+<button type="button" class="sg-prompt">Show me your best project<i>02</i></button>
+<button type="button" class="sg-prompt">Where have you worked?<i>03</i></button>
+<p class="sg-ask-note">Scripted from this page: no model call, no tracking.</p>
+</div>
+</div>
+</div>
+</body>
+</html>
