@@ -150,7 +150,17 @@
     "seeAll": "See all",
     "backlink": "In the room: {thing}",
     "close": "Close",
-    "fallbackNote": "Your browser can’t show the 3D room, so here is a still. The dots still open each section."
+    "fallbackNote": "Your browser can’t show the 3D room, so here is a still. The dots still open each section.",
+    "clock": "{time} in Hyderabad",
+    "light": {
+      "button": "Light: {look}",
+      "action": "{current}. Switch to {next}",
+      "auto": "Auto",
+      "morning": "Morning",
+      "day": "Day",
+      "evening": "Evening",
+      "night": "Night"
+    }
   },
   "ui": {
     "skipLink": "Skip to content",

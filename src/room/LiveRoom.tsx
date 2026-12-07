@@ -17,6 +17,7 @@ import type { RoomObjectId } from '@/lib/room/ids';
 import { Hint } from './Hint';
 import { Hotspots } from './Hotspots';
 import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
+import { RoomCorner } from './RoomCorner';
 import { RoomErrorBoundary } from './RoomErrorBoundary';
 import { roomRuntime } from './runtime';
 import { useRoomStore } from './store';
@@ -180,6 +181,9 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
         note={fallback ? copy.fallbackNote : undefined}
         visible={interactive}
       />
+
+      {/* The time in Hyderabad; the light toggle once the canvas is drawn (never in the fallback). */}
+      <RoomCorner clock={copy.clock} light={copy.light} relight={ready} />
 
       {active && object ? (
         <Panel
