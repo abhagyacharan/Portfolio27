@@ -14,6 +14,9 @@ services:
     env_file:
       - path: ../.env
         required: false
+    environment:
+      # The SQLite file (live-data cache, Strava token) lives on the volume below.
+      DATA_DIR: /app/data
     volumes:
       - portfolio-data:/app/data
     # The health check comes from the image (HEALTHCHECK in Dockerfile).
