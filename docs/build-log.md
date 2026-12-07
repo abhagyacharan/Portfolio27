@@ -137,3 +137,35 @@ How to fill it in:
     they are merged (`rd /s /q "\?\<path>"`, then `git worktree prune`).
   - A cold dev server can take more than 5 s to compile a page the first time; give e2e navigation
     checks a longer timeout instead of retrying.
+
+## Phase 3: Live room
+
+- Started: 2026-12-07
+- Finished: 2026-12-08
+- Time taken: ~3 h (wp1 and wp2 in parallel worktrees while the design refresh was built)
+- Shipped:
+  - wp1 time of day (Opus, worktree): four looks for the Hyderabad clock with 40-minute blends
+    (`src/lib/room/time-of-day.ts`), lights that ease to the look and stop once settled, a window sky
+    redrawn only when the look changes, the corner clock ("12:24 am in Hyderabad") and the light toggle
+    (auto → morning → day → evening → night)
+  - wp2 terminal (Opus, worktree): pure commands, completion, history and suggestions in
+    `src/lib/terminal/`; a Radix dialog with a polite log; `terminalData()` built on the server from
+    content
+  - wp3 wiring (orchestrator): the corner button, the `/` key and the desk's left monitor open the
+    terminal on `/` and `/room`; restyled to Signal ink (JetBrains Mono, orange prompt, caret and
+    focus border, radius-xl)
+  - Review fixes: monitor hover no longer lifts the desk, `/` with nothing focused returns focus to
+    the corner button, the terminal store resets when the page goes, the monitor click falls back to
+    Projects where there is no terminal
+  - Checks: 198 unit tests, 67 e2e (desktop + Pixel 7), typecheck, lint, format
+- Known gaps: glowing materials don't change with the look (parked); the four looks were viewed in
+  headless software GL, not on a real GPU.
+- Lessons:
+  - Building the next phase's packages on branches while the current phase is still in review saved
+    time, but the merge then pulls in whatever the base changed (here: the design refresh's tokens).
+    Grep the merged code for tokens that no longer exist (`text-danger`, `decoration-underline`):
+    Tailwind does not fail on unknown classes, so typecheck and lint stay green.
+  - A server-rendered button can be visible before React attaches its handler. In e2e, wait for
+    something that only renders after hydration (the clock) before clicking.
+  - Run the full e2e suite with `--workers=1` against the dev server: two workers plus software GL
+    make navigation checks time out.

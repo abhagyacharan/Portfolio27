@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useThree, type ThreeEvent } from '@react-three/fiber';
 import {
   AdditiveBlending,
   DoubleSide,
@@ -14,6 +14,8 @@ import { useAmbientFrame } from '../ambient';
 import { coneGeometry, planeGeometry, sharedGeometry, sphereGeometry } from '../geometries';
 import { COLORS, keepEmissive, mat } from '../materials';
 import { Box, Cylinder } from '../primitives';
+import { useRoomStore } from '../store';
+import { useTerminalStore } from '../terminal/store';
 import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../textures';
 
 /*
@@ -237,8 +239,52 @@ const floorGlowMaterial = lazy(
 const headbandGeometry = () =>
   sharedGeometry('torus:headband', () => new TorusGeometry(0.15, 0.025, 6, 18, Math.PI));
 
+/**
+ * A click on the left screen opens the terminal instead of the Projects panel (phase 3 spec
+ * §2.2). Focus goes back to the corner's terminal button when it closes; the desk's hotspot
+ * button still opens Projects, and the corner button keeps the terminal reachable by keyboard.
+ */
+function openTerminal(event: ThreeEvent<MouseEvent>) {
+  const launcher = document.querySelector<HTMLElement>('[data-terminal-launcher]');
+  // A room without a terminal: let the click reach the desk, which opens Projects.
+  if (!launcher) return;
+  event.stopPropagation();
+  // The dialog's overlay covers the canvas, so no pointerout would clear the hover.
+  useRoomStore.getState().hover(null);
+  useTerminalStore.getState().show(launcher);
+}
+
+/**
+ * Hovering the left screen is not hovering the desk: it would lift the desk and label it
+ * "Projects" while a click opens the terminal. Only when a terminal is on the page.
+ */
+function screenPointerOver(event: ThreeEvent<PointerEvent>) {
+  if (!document.querySelector('[data-terminal-launcher]')) return;
+  event.stopPropagation();
+  if (event.pointerType === 'touch') return;
+  useRoomStore.getState().hover(null);
+  // Pointer events land on the canvas (the room sets no other event source).
+  (event.nativeEvent.target as HTMLElement).style.cursor = 'pointer';
+}
+
+function screenPointerOut(event: ThreeEvent<PointerEvent>) {
+  if (!document.querySelector('[data-terminal-launcher]')) return;
+  event.stopPropagation();
+  (event.nativeEvent.target as HTMLElement).style.cursor = '';
+}
+
 /** One monitor on a stand; `screen` is the screen plane's material. */
-function Monitor({ x, rotationY, screen }: { x: number; rotationY: number; screen: Material }) {
+function Monitor({
+  x,
+  rotationY,
+  screen,
+  onScreenClick,
+}: {
+  x: number;
+  rotationY: number;
+  screen: Material;
+  onScreenClick?: (event: ThreeEvent<MouseEvent>) => void;
+}) {
   const black = mat(COLORS.black, { roughness: 0.5 });
   const metal = mat(COLORS.metal, { roughness: 0.45, metalness: 0.5 });
   return (
@@ -247,7 +293,14 @@ function Monitor({ x, rotationY, screen }: { x: number; rotationY: number; scree
       <Box size={[0.08, 0.42, 0.05]} at={[0, 0.02, -0.07]} material={metal} />
       <Box size={[1.1, 0.68, 0.05]} at={[0, 0.3, -0.02]} material={black} />
       <Box size={[0.6, 0.4, 0.06]} at={[0, 0.44, -0.07]} material={black} castShadow={false} />
-      <mesh geometry={planeGeometry(1.04, 0.62)} material={screen} position={[0, 0.64, 0.008]} />
+      <mesh
+        geometry={planeGeometry(1.04, 0.62)}
+        material={screen}
+        position={[0, 0.64, 0.008]}
+        onClick={onScreenClick}
+        onPointerOver={onScreenClick ? screenPointerOver : undefined}
+        onPointerOut={onScreenClick ? screenPointerOut : undefined}
+      />
     </group>
   );
 }
@@ -412,7 +465,7 @@ export function GamingDesk() {
       />
 
       {/* monitors, angled in a little */}
-      <Monitor x={0} rotationY={0.14} screen={commitMaterial()} />
+      <Monitor x={0} rotationY={0.14} screen={commitMaterial()} onScreenClick={openTerminal} />
       <Monitor x={1.1} rotationY={-0.14} screen={gameMaterial()} />
 
       {/* desk mat with a teal rim, keyboard, mouse */}

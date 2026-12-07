@@ -19,7 +19,7 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 3, live room (time of day, terminal); phase 2.5 (design refresh) done
+- **Current phase:** 4, live data (GitHub, Strava, music); phase 3 (live room) done
 - **Live at:** not deployed yet
 - **Last updated:** 2026-12-08
 
@@ -34,8 +34,8 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 1 | Foundation | Next.js app, tokens, content files, all pages with real or placeholder content, Docker, staging deploy | done (staging deploy pending) | 2026-12-07 | 2026-12-07 | ~5 h |
 | 2 | The room | Prototype ported to React Three Fiber, new objects, panels, hotspots, fallbacks | done | 2026-12-07 | 2026-12-07 | ~4 h |
 | 2.5 | Design refresh | Signal design system on a dashed box grid for the text site; room unchanged | done | 2026-12-07 | 2026-12-08 | ~5 h |
-| 3 | Live room | Time-of-day lighting, terminal | in progress | 2026-12-07 | | |
-| 4 | Live data | GitHub, Strava, music | not started | | | |
+| 3 | Live room | Time-of-day lighting, terminal | done | 2026-12-07 | 2026-12-08 | ~3 h |
+| 4 | Live data | GitHub, Strava, music | in progress | 2026-12-07 | | |
 | 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | not started | | | |
 
 ## Stack
@@ -75,7 +75,7 @@ pnpm typecheck        # tsc --noEmit
 pnpm lint             # eslint
 pnpm format:check     # prettier --check (fix: pnpm exec prettier --write <files>)
 pnpm test             # vitest unit tests
-pnpm test:e2e         # playwright (desktop + phone)
+pnpm test:e2e         # playwright (desktop + phone); add --workers=1 against the dev server
 ```
 
 **Checks** (every change must pass before it is called done): `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`.

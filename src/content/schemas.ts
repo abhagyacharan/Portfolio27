@@ -124,6 +124,72 @@ const roomUiSchema = z.object({
   close: text,
   /** Shown over the still when the browser can't run the 3D room. */
   fallbackNote: text,
+  /** The room's corner clock; `{time}` is the time in Hyderabad ("6:42 pm"). */
+  clock: text.regex(/\{time\}/, 'must contain {time}'),
+  /** The light toggle in the room's corner. */
+  light: z.object({
+    /** Visible label; `{look}` is the current look's name ("Light: Auto"). */
+    button: text.regex(/\{look\}/, 'must contain {look}'),
+    /** Accessible name: `{current}` is the visible label, `{next}` the look a click switches to. */
+    action: text
+      .regex(/\{current\}/, 'must contain {current}')
+      .regex(/\{next\}/, 'must contain {next}'),
+    /** Following the clock. */
+    auto: text,
+    morning: text,
+    day: text,
+    evening: text,
+    night: text,
+  }),
+});
+
+/** A content template that must contain each of `keys` as a `{key}` placeholder. */
+const template = (...keys: string[]) =>
+  keys.reduce(
+    (schema, key) => schema.regex(new RegExp(`\\{${key}\\}`), `must contain {${key}}`),
+    text,
+  );
+
+/** Copy for the room terminal (src/room/terminal): labels, help, messages, fallbacks. */
+const terminalSchema = z.object({
+  /** The launcher button's text and accessible name. */
+  button: text,
+  /** The dialog's accessible name. */
+  title: text,
+  /** The dialog's description for screen readers (how to use it). */
+  description: text,
+  /** Shown under the title: "try: ls · open projects · now · help". */
+  hint: text,
+  prompt: text,
+  /** Accessible name of the command input. */
+  inputLabel: text,
+  /** Accessible name of the close button. */
+  close: text,
+  /** What `ls` lists and `open` opens, in order. `name` is lower case, no slash. */
+  sections: z
+    .array(z.object({ name: text.regex(/^[a-z0-9-]+$/, 'lower case, no slash'), href: text }))
+    .min(1),
+  /** `whoami` lines; `{name}`, `{role}` and `{location}` come from content/site.json. */
+  whoami: z.array(text).min(1),
+  /** `help` output, one line per command. */
+  help: z.array(z.object({ usage: text, text })).min(1),
+  messages: z.object({
+    unknown: template('command'),
+    suggest: template('suggestion'),
+    notFound: template('name'),
+    openUsage: text,
+    catUsage: text,
+    opening: template('name'),
+    play: template('title', 'artist'),
+    noProjects: text,
+  }),
+  /** Printed while a source has no data (git log, stats: until phase 4). */
+  fallbacks: z.object({
+    gitLog: z.array(text).min(1),
+    stats: z.array(text).min(1),
+    play: z.array(text).min(1),
+    contact: z.array(text).min(1),
+  }),
 });
 
 export const pagesSchema = z.object({
@@ -161,6 +227,7 @@ export const pagesSchema = z.object({
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   room: pageHeaderSchema.extend({ imageAlt: text }),
   roomUi: roomUiSchema,
+  terminal: terminalSchema,
   /** Labels used across the site chrome and shared components. */
   ui: z.object({
     skipLink: text,
@@ -203,6 +270,7 @@ export const pagesSchema = z.object({
 export type Site = z.infer<typeof siteSchema>;
 export type Pages = z.infer<typeof pagesSchema>;
 export type RoomUi = z.infer<typeof roomUiSchema>;
+export type TerminalCopy = z.infer<typeof terminalSchema>;
 export type AccentTitle = z.infer<typeof accentTitleSchema>;
 export type MusicEntry = z.infer<typeof musicEntrySchema>;
 export type Music = z.infer<typeof musicSchema>;

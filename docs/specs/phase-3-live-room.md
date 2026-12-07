@@ -1,6 +1,6 @@
 # Phase 3: Live room (time of day and the terminal)
 
-Status: building (owner waived the stop points for the remaining phases, 2026-12-07)
+Status: done (2026-12-08; built without stop points, as the owner asked on 2026-12-07)
 Started: 2026-12-07
 PRD: [../prd.md](../prd.md) §5.2, §5.3, §8 · ADR: [0006](../adr/0006-react-three-fiber.md),
 [0011](../adr/0011-shadcn-ui-components.md), [0012](../adr/0012-signal-design-system.md)
@@ -102,6 +102,15 @@ their fallbacks now, from the same functions phase 4 will feed.
 - **D2** The terminal is modal (unlike panels): it takes the keyboard, so it traps focus.
 - **D3** `/` opens the terminal only on pages with the room (`/`, `/room`).
 - **D4** The look toggle is not saved between visits (no storage, no cookies).
+
+### As built (differences from §2)
+- The looks change the point lights (sun, window, front fill, desk lamp, monitor and neon glow) but
+  not the glowing materials themselves: screens, the neon sign, keycaps and the RGB strip glow the
+  same at noon and at night. It reads fine; an emissive factor per look is parked in `docs/ideas.md`.
+- On phones the terminal is at most 52% of the screen tall (70% on desktop), so the on-screen
+  keyboard does not cover the prompt.
+- Hovering the left monitor does not lift the desk or show its "Projects" label, since a click there
+  opens the terminal. The desk's hotspot button still opens Projects.
 
 ## 5. Done when
 - The room shows the right look for the current Hyderabad time, blends near boundaries, and the
