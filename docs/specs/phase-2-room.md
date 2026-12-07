@@ -1,6 +1,6 @@
 # Phase 2: The room
 
-Status: building (plan and defaults approved 2026-12-07)
+Status: done (2026-12-07)
 Started: 2026-12-07
 PRD: [../prd.md](../prd.md) §3, §4.2, §5.1, §8, §11 stage 2 · ADR: [0006](../adr/0006-react-three-fiber.md),
 [0011](../adr/0011-shadcn-ui-components.md) · Reference: `prototype/index.html` (frozen)

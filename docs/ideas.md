@@ -15,6 +15,8 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 ## Content
 - **Writing / notes** section once there are a few posts.
 - **Photo pages per trip** under Moves (ride + photos together).
+- **Polaroid wall** in the room for photos (PRD Q2): parked in phase 2 (spec D1) until there are
+  enough photos to fill it.
 
 ## Engineering
 - **Automatic deploys**: GitHub Actions builds the arm64 image, pushes to GHCR, and the server pulls it.
@@ -27,3 +29,8 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 - **Stricter content schemas**: `.strict()` frontmatter so typos fail, slug checks on file names.
 - **Playwright against the standalone server** (`node .next/standalone/server.js`) so e2e tests what
   ships, and no reuse of a running dev server.
+- **Shadow budget pass**: most room primitives cast shadows by default; on real hardware, check the
+  frame time and turn casting off for small parts. (From the phase 2 review.)
+- **Drop `@react-three/drei`** if nothing in phases 3–5 ends up using it (installed in phase 2, unused).
+- **Ask console / command palette** from the Signal design system, as a site-wide entry point.
+  (Parked in the design refresh, phase 2.5.)
