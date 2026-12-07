@@ -48,7 +48,11 @@ export const musicEntrySchema = z.object({
   title: z.string().min(1),
   artist: z.string().min(1),
   kind: z.enum(['album', 'playlist', 'track']),
-  cover: z.string().min(1).optional(),
+  // A file in public/ (next/image has no remote hosts configured).
+  cover: z
+    .string()
+    .regex(/^\/[^/]/, 'must be a path in public/ starting with "/"')
+    .optional(),
   link: z.string().min(1).optional(),
 });
 
@@ -122,6 +126,35 @@ export const pagesSchema = z.object({
   about: pageHeaderSchema.extend({ pathHeading: text, resumeLabel: text, emailLabel: text }),
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   room: pageHeaderSchema.extend({ imageAlt: text, homeLabel: text }),
+  /** Labels used across the site chrome and shared components. */
+  ui: z.object({
+    skipLink: text,
+    titleRole: text,
+    menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
+    links: z.object({
+      contact: text,
+      github: text,
+      linkedin: text,
+      x: text,
+      email: text,
+      resume: text,
+    }),
+    sections: z.object({
+      about: text,
+      work: text,
+      projects: text,
+      offTheClock: text,
+      education: text,
+      seeAll: text,
+    }),
+    project: z.object({
+      back: text,
+      live: text,
+      github: text,
+      screenshotSoon: text,
+      next: text,
+    }),
+  }),
 });
 
 export type Site = z.infer<typeof siteSchema>;

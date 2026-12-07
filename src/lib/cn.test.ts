@@ -11,4 +11,8 @@ describe('cn', () => {
   it('lets a later Tailwind class override an earlier one', () => {
     expect(cn('px-3 text-muted', 'px-5 text-ink')).toBe('px-5 text-ink');
   });
+  it('knows the custom radius and shadow tokens', () => {
+    expect(cn('rounded-md', 'rounded-pill')).toBe('rounded-pill');
+    expect(cn('shadow-lg', 'shadow-menu')).toBe('shadow-menu');
+  });
 });

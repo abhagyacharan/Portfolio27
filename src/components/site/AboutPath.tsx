@@ -23,12 +23,13 @@ function Row({ label, entries }: { label: string; entries: Entry[] }) {
 
 type AboutPathProps = {
   heading: string;
+  labels: { work: string; education: string };
   work: Site['work'];
   education: Site['education'];
 };
 
 /** Work and education rows on the About page, from site.json. */
-export function AboutPath({ heading, work, education }: AboutPathProps) {
+export function AboutPath({ heading, labels, work, education }: AboutPathProps) {
   return (
     <section aria-labelledby="path-heading" className="mt-16">
       <h2
@@ -39,7 +40,7 @@ export function AboutPath({ heading, work, education }: AboutPathProps) {
       </h2>
       <dl className="border-t border-line">
         <Row
-          label="Work"
+          label={labels.work}
           entries={work.map((job) => ({
             key: `${job.org}-${job.start}`,
             title: `${job.role} · ${job.org}`,
@@ -48,7 +49,7 @@ export function AboutPath({ heading, work, education }: AboutPathProps) {
           }))}
         />
         <Row
-          label="Education"
+          label={labels.education}
           entries={education.map((school) => ({
             key: `${school.school}-${school.start}`,
             title: school.degree,

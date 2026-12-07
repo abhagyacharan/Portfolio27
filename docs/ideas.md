@@ -20,3 +20,10 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 - **Automatic deploys**: GitHub Actions builds the arm64 image, pushes to GHCR, and the server pulls it.
 - **Uptime check** pinging `/api/health` from the home server.
 - **Privacy-friendly analytics** (self-hosted Umami or similar) if I ever want to know who visits.
+- **`noindex` on staging**: staging is public through the tunnel; block indexing unless `SITE_URL` is
+  the production host. (From the phase 1 review.)
+- **`SITE_URL` as a Docker build arg** before the OG image lands (phase 5): `metadataBase` is fixed
+  at build time, unlike the sitemap and robots, which read it at runtime.
+- **Stricter content schemas**: `.strict()` frontmatter so typos fail, slug checks on file names.
+- **Playwright against the standalone server** (`node .next/standalone/server.js`) so e2e tests what
+  ships, and no reuse of a running dev server.

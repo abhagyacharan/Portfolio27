@@ -1,8 +1,9 @@
 import 'server-only';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import type { ZodType } from 'zod';
+import { isLiveHref } from '@/lib/links';
 import {
   aboutFrontmatterSchema,
   musicSchema,
@@ -159,4 +160,12 @@ export function getFeaturedProjects(): Project[] {
 
 export function getProject(slug: string): Project | null {
   return getProjects().find((project) => project.slug === slug) ?? null;
+}
+
+/** The résumé link, or null while it is a placeholder or the file is not in public/ yet. */
+export function getResumeHref(): string | null {
+  const href = getSite().resume;
+  if (!isLiveHref(href)) return null;
+  if (href.startsWith('/') && !existsSync(path.join(process.cwd(), 'public', href))) return null;
+  return href;
 }

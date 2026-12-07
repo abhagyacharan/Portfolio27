@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Badge, GlassCard, PillLink } from '@/components/ui';
+import { isLiveHref } from '@/lib/links';
 import type { Pages } from '@/content';
 
 const ROUTE =
@@ -21,7 +22,7 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
           </Badge>
           <h2 className="text-3xl leading-[1.2] font-medium tracking-[-0.02em]">{copy.heading}</h2>
           <p className="max-w-[440px] text-muted">{copy.body}</p>
-          {copy.cta ? (
+          {copy.cta && isLiveHref(copy.cta.href) ? (
             <PillLink href={copy.cta.href} size="md" className="mt-2">
               {copy.cta.label}
               <ArrowUpRight aria-hidden="true" className="text-teal" />

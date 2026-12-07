@@ -114,3 +114,15 @@ describe('invalid content', () => {
     expect(() => loadNow(tmp)).toThrow(/now\.mdx.*updated/);
   });
 });
+
+describe('music cover', () => {
+  it('accepts a public/ path and rejects remote or relative ones', async () => {
+    const { musicEntrySchema } = await import('./schemas');
+    const entry = { title: 'A', artist: 'B', kind: 'album' as const };
+    expect(musicEntrySchema.safeParse({ ...entry, cover: '/covers/a.jpg' }).success).toBe(true);
+    expect(musicEntrySchema.safeParse({ ...entry, cover: 'https://x.test/a.jpg' }).success).toBe(
+      false,
+    );
+    expect(musicEntrySchema.safeParse({ ...entry, cover: 'covers/a.jpg' }).success).toBe(false);
+  });
+});

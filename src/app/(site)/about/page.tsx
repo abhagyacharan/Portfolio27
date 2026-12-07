@@ -4,7 +4,7 @@ import { AboutPath } from '@/components/site/AboutPath';
 import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
 import { PillLink } from '@/components/ui';
-import { getAbout, getPages, getSite } from '@/content';
+import { getAbout, getPages, getResumeHref, getSite } from '@/content';
 import { Mdx } from '@/content/Mdx';
 
 export function generateMetadata(): Metadata {
@@ -15,16 +15,25 @@ export function generateMetadata(): Metadata {
 export default function AboutPage() {
   const page = getPages().about;
   const site = getSite();
+  const ui = getPages().ui;
+  const resumeHref = getResumeHref();
   return (
     <PageContainer width="narrow">
       <PageHeader title={page.title} intro={page.intro} introStyle="lede" />
       <Mdx source={getAbout().source} className="mt-10" />
-      <AboutPath heading={page.pathHeading} work={site.work} education={site.education} />
+      <AboutPath
+        heading={page.pathHeading}
+        labels={{ work: ui.sections.work, education: ui.sections.education }}
+        work={site.work}
+        education={site.education}
+      />
       <div className="mt-10 flex flex-wrap gap-2.5">
-        <PillLink href={site.resume} variant="solid" size="md">
-          {page.resumeLabel}
-          <Download aria-hidden="true" />
-        </PillLink>
+        {resumeHref ? (
+          <PillLink href={resumeHref} variant="solid" size="md">
+            {page.resumeLabel}
+            <Download aria-hidden="true" />
+          </PillLink>
+        ) : null}
         {site.email ? (
           <PillLink href={`mailto:${site.email}`} size="md">
             {page.emailLabel}

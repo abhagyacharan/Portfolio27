@@ -1,6 +1,6 @@
 import { HomeColumn } from '@/components/site/home/HomeColumn';
 import { RoomPreview } from '@/components/site/home/RoomPreview';
-import { getFeaturedProjects, getNow, getPages, getSite } from '@/content';
+import { getFeaturedProjects, getNow, getPages, getResumeHref, getSite } from '@/content';
 
 export default function Home() {
   const pages = getPages();
@@ -9,6 +9,8 @@ export default function Home() {
       <HomeColumn
         site={getSite()}
         home={pages.home}
+        ui={pages.ui}
+        resumeHref={getResumeHref()}
         status={getNow().status}
         projects={getFeaturedProjects()}
       />

@@ -28,8 +28,13 @@ test.describe('home without JavaScript', () => {
       'href',
       '/projects/mockr',
     );
-    await expect(page.getByRole('link', { name: 'Get in touch' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  });
+
+  test('renders no placeholder links', async ({ page }) => {
+    for (const path of ['/', '/about', '/projects/mockr', '/moves']) {
+      await page.goto(path);
+      await expect(page.locator('a[href="#"]')).toHaveCount(0);
+    }
   });
 });
 

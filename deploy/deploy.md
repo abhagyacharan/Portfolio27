@@ -27,7 +27,8 @@ cp .env.example .env
 ```
 
 Edit `.env`. Set `SITE_URL` to the public address, for example `https://staging.example.com`.
-`.env` is never committed.
+`.env` is never committed. The sitemap and robots.txt read `SITE_URL` when the container runs, so
+changing it needs only a restart, not a rebuild.
 
 ## 4. Build and start
 

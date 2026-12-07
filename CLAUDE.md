@@ -19,7 +19,7 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 1, foundation (planning)
+- **Current phase:** 1, foundation: code done and reviewed; staging deploy by the owner next, then phase 2
 - **Live at:** not deployed yet
 - **Last updated:** 2026-12-07
 
@@ -31,7 +31,7 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | # | Phase | Goal | Status | Started | Finished | Time taken |
 |---|---|---|---|---|---|---|
 | 0 | Planning | Prototype, PRD, architecture, ADRs, agent setup | done | 2026-12-07 | 2026-12-07 | ~3 h |
-| 1 | Foundation | Next.js app, tokens, content files, all pages with real or placeholder content, Docker, staging deploy | in progress | 2026-12-07 | | |
+| 1 | Foundation | Next.js app, tokens, content files, all pages with real or placeholder content, Docker, staging deploy | done (staging deploy pending) | 2026-12-07 | 2026-12-07 | ~5 h |
 | 2 | The room | Prototype ported to React Three Fiber, new objects, panels, hotspots, fallbacks | not started | | | |
 | 3 | Live room | Time-of-day lighting, terminal | not started | | | |
 | 4 | Live data | GitHub, Strava, music | not started | | | |
@@ -62,7 +62,6 @@ prototype/    the original one-file prototype; frozen reference, not shipped
 ```
 
 The "why" for each folder is in [docs/architecture.md §3](docs/architecture.md#3-repo-layout-and-why).
-The app folders (`src/`, `content/`, …) are created in phase 1.
 
 ## Commands
 
@@ -101,7 +100,7 @@ worktrees need no isolation beyond their own folder.
   error because an outside API is down.
 - Pure logic (time of day, terminal parsing, route trimming, formatting) goes in `src/lib/` or next
   to its feature as plain functions, with Vitest tests beside it (`*.test.ts`).
-- Styling: Tailwind utilities plus the CSS variables in `src/styles/globals.css`. No one-off hex
+- Styling: Tailwind utilities plus the CSS variables in `src/styles/tokens.css` (exposed to Tailwind in `src/app/globals.css`). No one-off hex
   colours in components; add a token if one is missing.
 - Accessibility: every clickable 3D object has a real `<button>`; panels and the terminal work by
   keyboard; motion respects `prefers-reduced-motion`.
@@ -151,6 +150,7 @@ Ask before you:
 ## Docs map
 
 - PRD: `docs/prd.md`
+- Design brief (product truth for design tools): `PRODUCT.md`
 - Architecture: `docs/architecture.md`
 - Decisions (ADRs): `docs/adr/`
 - Phase specs and build plans: `docs/specs/`
@@ -164,5 +164,7 @@ Ask before you:
   and reviews, Sonnet `implementer` agents build, an Opus `reviewer` checks. It stops twice for the
   owner's OK: after the plan and before pushing.
 - **Small work** (a fix, a content change, a tweak): directly in one session, no agents.
+- **UI and visual design:** the global `designer` skill (frontend-design + impeccable). It reads
+  `PRODUCT.md`; glass only for overlays, no eyebrow labels, shadcn/ui restyled to the tokens.
 - **Preview:** `.claude/launch.json` has `prototype` (static prototype); the Next.js dev server is
   added in phase 1.

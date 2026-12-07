@@ -8,6 +8,7 @@ export {
   getPages,
   getProject,
   getProjects,
+  getResumeHref,
   getSite,
 } from './loaders';
 export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Site } from './loaders';

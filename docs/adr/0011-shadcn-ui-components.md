@@ -31,5 +31,9 @@ buttons, ink-on-dark solid, teal tags). `cn()` is now `clsx` + `tailwind-merge`.
   `tw-animate-css`. Unicode arrows were replaced with lucide icons.
 - `components.json` sets `utils` to `@/lib/cn`. The shadcn CLI reads that alias as a package name
   and once installed an unrelated `cn` package: check `package.json` after every `shadcn add`.
+- `muted` is the site's muted *text* colour, not shadcn's muted surface: a component that uses
+  `bg-muted` (Skeleton, Tabs, …) must be changed to `bg-surface-2` when it is added.
+- `cn()` extends tailwind-merge with the custom `pill` radius and `card|panel|menu|dot` shadows; add
+  any new custom radius or shadow token there too.
 - Components added with the CLI arrive in shadcn's default style; restyle them to the tokens before
   use, and run Prettier (they use double quotes).

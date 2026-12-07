@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -22,8 +22,8 @@ type SiteHeaderProps = {
   name: { accent: string; rest: string };
   links: NavLink[];
   room: NavLink;
-  /** Labels for the phone menu button. */
-  menuLabels?: { open: string; close: string };
+  /** Labels for the phone menu, from pages.json. */
+  menuLabels: { open: string; close: string; description: string; homeSuffix: string };
   /** Turn off the active link (the 404 page). */
   showActive?: boolean;
 };
@@ -32,11 +32,19 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Wordmark({ name, onClick }: { name: SiteHeaderProps['name']; onClick?: () => void }) {
+function Wordmark({
+  name,
+  homeSuffix,
+  onClick,
+}: {
+  name: SiteHeaderProps['name'];
+  homeSuffix: string;
+  onClick?: () => void;
+}) {
   return (
     <Link
       href="/"
-      aria-label={`${name.accent} ${name.rest}, home`}
+      aria-label={`${name.accent} ${name.rest}, ${homeSuffix}`}
       className="inline-flex min-h-11 items-center gap-[7px] text-ink no-underline"
       onClick={onClick}
     >
@@ -46,22 +54,27 @@ function Wordmark({ name, onClick }: { name: SiteHeaderProps['name']; onClick?: 
   );
 }
 
-export function SiteHeader({
-  name,
-  links,
-  room,
-  menuLabels = { open: 'Menu', close: 'Close' },
-  showActive = true,
-}: SiteHeaderProps) {
+export function SiteHeader({ name, links, room, menuLabels, showActive = true }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const current = (href: string) => showActive && isActive(pathname, href);
   const close = () => setOpen(false);
 
+  // The sheet is phone-only: close it if the window widens past the breakpoint while it is open,
+  // so the overlay, scroll lock and focus trap don't outlive the hidden menu.
+  useEffect(() => {
+    if (!open) return;
+    const desk = window.matchMedia('(min-width: 56.25rem)');
+    const onChange = () => desk.matches && setOpen(false);
+    onChange();
+    desk.addEventListener('change', onChange);
+    return () => desk.removeEventListener('change', onChange);
+  }, [open]);
+
   return (
     <header className="sticky top-0 z-20 w-full border-b border-line bg-bar backdrop-blur-[20px]">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 py-2.5 pr-4 pl-5 desk:px-8 desk:py-3">
-        <Wordmark name={name} />
+        <Wordmark name={name} homeSuffix={menuLabels.homeSuffix} />
 
         <nav aria-label="Main" className="hidden items-center gap-0.5 desk:flex">
           {links.map((link) => {
@@ -99,12 +112,12 @@ export function SiteHeader({
           <SheetContent
             side="top"
             showCloseButton={false}
-            className="inset-x-3 top-3 gap-0 rounded-lg glass p-2 shadow-menu desk:hidden"
+            className="inset-x-3 top-3 gap-0 rounded-lg bg-transparent glass p-2 shadow-menu desk:hidden"
           >
             <SheetTitle className="sr-only">{menuLabels.open}</SheetTitle>
-            <SheetDescription className="sr-only">Site pages</SheetDescription>
+            <SheetDescription className="sr-only">{menuLabels.description}</SheetDescription>
             <div className="flex items-center justify-between py-0.5 pr-0 pl-3">
-              <Wordmark name={name} onClick={close} />
+              <Wordmark name={name} homeSuffix={menuLabels.homeSuffix} onClick={close} />
               <SheetClose asChild>
                 <Button variant="ghost" size="lg" className="px-4">
                   <X aria-hidden="true" />
