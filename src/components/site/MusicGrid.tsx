@@ -28,7 +28,7 @@ export function MusicGrid({ heading, entries }: { heading: string; entries: Musi
           <li key={`${entry.title}-${index}`} className="flex flex-col gap-2.5">
             <div
               className={cn(
-                'relative aspect-square overflow-hidden rounded-md border border-glass-line shadow-card',
+                'relative aspect-square overflow-hidden rounded-md border border-line',
                 !entry.cover && TILES[index % TILES.length],
               )}
             >
@@ -47,7 +47,7 @@ export function MusicGrid({ heading, entries }: { heading: string; entries: Musi
                 {entry.link ? (
                   <a
                     href={entry.link}
-                    className="text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-teal"
+                    className="text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-muted"
                   >
                     {entry.title}
                   </a>

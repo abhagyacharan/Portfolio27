@@ -11,6 +11,7 @@ type SectionHeadingProps = {
   className?: string;
 };
 
+/** A small section name in the mono label style, with an optional link on the right. */
 export function SectionHeading({
   children,
   aside,
@@ -20,10 +21,10 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className={cn('mb-3.5 flex items-baseline justify-between gap-4', className)}>
-      <Tag id={id} className="label-mono font-medium">
+      <Tag id={id} className="label">
         {children}
       </Tag>
-      {aside ? <div className="text-[11px] tracking-[0.06em] text-teal">{aside}</div> : null}
+      {aside ? <div className="text-sm text-ink">{aside}</div> : null}
     </div>
   );
 }

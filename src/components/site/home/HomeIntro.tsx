@@ -23,8 +23,8 @@ export function HomeIntro({ site, statusPrefix, status }: HomeIntroProps) {
         <MapPin aria-hidden="true" className="size-3" />
         {site.location}
       </p>
-      <p className="mt-[22px] flex w-fit items-center gap-2.5 rounded-pill border border-line bg-surface-1 py-1.5 pr-3 pl-2.5 text-[13px] text-muted">
-        <span aria-hidden="true" className="size-[7px] shrink-0 rounded-pill bg-teal shadow-dot" />
+      <p className="mt-[22px] flex w-fit items-center gap-2.5 rounded-pill border border-line py-1.5 pr-3 pl-2.5 text-[13px] text-muted">
+        <span aria-hidden="true" className="status-pulse" />
         <span>
           {statusPrefix} {status}
         </span>

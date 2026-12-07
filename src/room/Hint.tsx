@@ -22,7 +22,7 @@ export function Hint({ hint, note, visible }: HintProps) {
       )}
     >
       {note ? (
-        <p className="max-w-[46ch] rounded-md glass px-3.5 py-2 text-xs text-muted">{note}</p>
+        <p className="max-w-[46ch] rounded-[12px] glass px-3.5 py-2 text-xs text-muted">{note}</p>
       ) : null}
       <p
         aria-hidden={touched}

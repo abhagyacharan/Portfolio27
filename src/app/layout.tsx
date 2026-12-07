@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
+import { Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
 import { getPages, getSite } from '@/content';
 import { siteUrl } from '@/server/site-url';
 import './globals.css';
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-const instrumentSerif = Instrument_Serif({
-  variable: '--font-instrument-serif',
+// Self-hosted at build time by next/font (no request to Google at runtime). Bricolage is the
+// variable font with its optical-size and width axes (weights 200-800); globals.css sets the axes.
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-bricolage',
   subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
+  axes: ['opsz', 'wdth'],
+});
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
 });
 
 // Name, role and location come from content/site.json. metadataBase is read at build time;
@@ -26,16 +30,13 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#06080c',
+  colorScheme: 'light',
+  themeColor: '#fbfbf9',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
-    >
+    <html lang="en" className={`${bricolage.variable} ${jetbrainsMono.variable}`}>
       <body>
         <a
           href="#main"

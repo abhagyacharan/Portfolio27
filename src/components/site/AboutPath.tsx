@@ -7,7 +7,7 @@ function Row({ label, entries }: { label: string; entries: Entry[] }) {
   if (entries.length === 0) return null;
   return (
     <div className="grid gap-x-8 gap-y-1.5 border-b border-line py-6 desk:grid-cols-[140px_1fr]">
-      <dt className="pt-1 label-mono">{label}</dt>
+      <dt className="pt-1 label">{label}</dt>
       {entries.map((entry) => (
         <dd key={entry.key} className="flex flex-col gap-1 desk:col-start-2">
           <span className="flex flex-wrap justify-between gap-x-4 gap-y-1">

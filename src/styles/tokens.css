@@ -1,105 +1,125 @@
+/* Signal design tokens (docs/design/signal/tokens.json, ADR 0012), exposed to Tailwind in
+   src/app/globals.css. Two themes share the same names: `:root` is paper (the site) and
+   `[data-theme='dark']` is ink (the room's box, the footer). Inversion is a theme, not a colour:
+   never hand-pick a dark grey for one block, put data-theme="dark" on it instead. */
+
 :root {
-  --bg: #06080c;
-  --ink: #e9eef3;
-  --ink-soft: #c3ccd6;
-  --muted: #93a0b0;
-  --dim: #5d6878;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --line-dashed: rgba(255, 255, 255, 0.14);
-  --teal: #2ee6c5;
-  --blue: #3b82ff;
-  --danger: #ff6b6b;
+  /* Colour: paper. */
+  --bg: #fbfbf9;
+  --surface-alt: #f1f1ee;
+  --surface-sunk: #e6e6e1;
+  --ink: #0f0f0e;
+  --ink-soft: #2e2e2b;
+  --muted: #5e5e5a;
+  --line: rgba(15, 15, 14, 0.14);
+  --line-strong: rgba(15, 15, 14, 0.28);
+  --signal: #ff4a1c;
+  --on-signal: #0f0f0e;
+  /* The blue background block (one per page) and its soft radial highlight. */
+  --field: #0b63ce;
+  --field-hi: #3f8ef0;
+  --on-field: #fbfbf9;
+  --selection: rgba(255, 74, 28, 0.22);
+  /* Shadow of floating panels (phone menu, sheets). Ink overrides it below. */
+  --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);
+  /* Previews and floating things over ink. */
+  --elev-float: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+
+  /* Stand-in album covers on /music until the music page moves to Signal art fills (wp3). */
+  --tile-1: linear-gradient(135deg, var(--ink) 0%, var(--muted) 100%);
+  --tile-2: radial-gradient(circle at 30% 30%, var(--signal), var(--surface-alt) 70%);
+  --tile-3: linear-gradient(200deg, var(--surface-sunk) 20%, var(--ink) 120%);
+  --tile-4: radial-gradient(circle at 70% 80%, var(--field-hi), var(--surface-alt) 60%);
+  --tile-5: linear-gradient(45deg, var(--surface-alt) 15%, var(--muted) 120%);
+  --tile-6: conic-gradient(from 210deg, var(--signal), var(--surface-alt), var(--signal));
+  --tile-7: linear-gradient(180deg, var(--ink) 0%, var(--muted) 140%);
+  --tile-8: radial-gradient(circle at 50% 115%, var(--signal), var(--ink) 62%);
+
+  /* Spacing (Signal space-1..10). Tailwind's 4px scale covers them: 1, 2, 3, 4, 6, 8, 10, 14,
+     20, 32. These are for CSS that can't use the scale (the frame). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 56px;
+  --space-9: 80px;
+  --space-10: 128px;
+
+  /* The dashed frame: centred, at most 1280px wide, 20px from the edges on phones and 40px on
+     desktop (see the `frame` utility). */
+  --frame-max: 1280px;
+  --frame-margin: 20px;
+
+  /* Radius: 14 menu items, 20 art tiles, 28 bento tiles and menus, 32 sheets, pill controls. */
+  --r-sm: 14px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Motion. */
+  --dur-fast: 200ms;
+  --dur-base: 350ms;
+  --dur-slow: 600ms;
+  --easing-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --easing-swap: cubic-bezier(0.75, 0, 0.25, 1);
+
+  /* Variable-font axes, composed by globals.css: body text at opsz 14, display type at 96. */
+  --opsz: 14;
+  --wdth: 100;
+}
+
+@media (min-width: 56.25rem) {
+  :root {
+    --frame-margin: 40px;
+  }
+}
+
+/* Inside the blue field the text tokens turn to the on-field colour, so the same components work
+   on it (a solid button becomes a light pill with blue text). Orange never sits on the field:
+   `signal` (focus ring, dots) becomes the on-field colour too. */
+[data-field] {
+  --bg: var(--field);
+  --surface-alt: rgba(251, 251, 249, 0.12);
+  --surface-sunk: rgba(251, 251, 249, 0.2);
+  --ink: var(--on-field);
+  --ink-soft: var(--on-field);
+  /* 4.7:1 on the flat field colour. */
+  --muted: rgba(251, 251, 249, 0.9);
+  --line: rgba(251, 251, 249, 0.3);
+  --line-strong: rgba(251, 251, 249, 0.55);
+  --signal: var(--on-field);
+  --on-signal: var(--field);
+  --selection: rgba(251, 251, 249, 0.3);
+}
+
+[data-theme='dark'] {
+  /* Colour: ink. */
+  --bg: #0f0f0e;
+  --surface-alt: #1d1d1b;
+  --surface-sunk: #262624;
+  --ink: #f1f1ee;
+  --ink-soft: #d6d6d0;
+  --muted: #a3a39c;
+  --line: rgba(241, 241, 238, 0.16);
+  --line-strong: rgba(241, 241, 238, 0.3);
   --selection: rgba(46, 230, 197, 0.28);
+  /* Shadows on ink need to be darker to read; this one keeps the room panel as it was. */
+  --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
 
-  /* Faint white fills for buttons, pills and the active nav link. */
+  /* The room overlay's own look (phase 2), unchanged: teal hotspots, glass labels and panel,
+     the faint glows behind the canvas. Only used inside the room's ink box. */
+  --teal: #2ee6c5;
   --surface-1: rgba(255, 255, 255, 0.02);
-  --surface-2: rgba(255, 255, 255, 0.06);
-  /* Top bar background (sits over the page gradient). */
-  --bar-bg: rgba(6, 8, 12, 0.55);
-  /* Link underlines in prose. */
-  --underline: rgba(255, 255, 255, 0.24);
-  --underline-teal: rgba(46, 230, 197, 0.5);
-
   --glass-from: rgba(16, 22, 32, 0.78);
   --glass-to: rgba(10, 14, 20, 0.82);
   --glass-fill: linear-gradient(180deg, var(--glass-from), var(--glass-to));
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-blur: blur(20px) saturate(140%);
-  --glass-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
-
-  /* Shadows from the design: cards, large panels, the phone menu. */
-  --elev-card: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
-  --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
-  --elev-menu: 0 40px 80px -24px rgba(0, 0, 0, 0.8);
   --elev-dot: 0 0 12px rgba(46, 230, 197, 0.8);
-
-  --teal-tint: rgba(46, 230, 197, 0.08);
-  --teal-soft: #9fe9d9;
-  --teal-route: rgba(46, 230, 197, 0.45);
   --glow-teal: rgba(46, 230, 197, 0.14);
   --glow-blue: rgba(59, 130, 255, 0.12);
-  --dashed: #2a323e;
-
-  /* Placeholder screenshot frames (project hero and inline figures). */
-  --frame-hero:
-    radial-gradient(600px 400px at 75% 20%, rgba(46, 230, 197, 0.16), transparent 70%),
-    radial-gradient(600px 400px at 15% 90%, rgba(59, 130, 255, 0.14), transparent 70%),
-    var(--glass-fill);
-
-  /* 404 door illustration. */
-  --door-fill: rgba(46, 230, 197, 0.07);
-  --door-frame: rgba(255, 255, 255, 0.18);
-
-  /* Gradient tiles that stand in for album covers. */
-  --tile-1: linear-gradient(
-    135deg,
-    rgba(46, 230, 197, 0.85) 0%,
-    rgba(46, 230, 197, 0.12) 45%,
-    #06080c 100%
-  );
-  --tile-2: radial-gradient(
-    circle at 30% 30%,
-    rgba(59, 130, 255, 0.9),
-    rgba(59, 130, 255, 0.08) 62%,
-    #06080c 100%
-  );
-  --tile-3: linear-gradient(
-    200deg,
-    #06080c 20%,
-    rgba(59, 130, 255, 0.55) 70%,
-    rgba(46, 230, 197, 0.7) 110%
-  );
-  --tile-4: radial-gradient(
-    circle at 70% 80%,
-    rgba(46, 230, 197, 0.75),
-    rgba(46, 230, 197, 0.06) 55%,
-    #06080c 90%
-  );
-  --tile-5: linear-gradient(
-    45deg,
-    #06080c 15%,
-    rgba(59, 130, 255, 0.45) 65%,
-    rgba(159, 233, 217, 0.55) 120%
-  );
-  --tile-6: conic-gradient(
-    from 210deg at 50% 50%,
-    rgba(46, 230, 197, 0.6),
-    rgba(59, 130, 255, 0.6),
-    #06080c,
-    rgba(46, 230, 197, 0.6)
-  );
-  --tile-7: linear-gradient(180deg, rgba(16, 22, 32, 1) 0%, rgba(46, 230, 197, 0.55) 140%);
-  --tile-8: radial-gradient(circle at 50% 115%, rgba(59, 130, 255, 0.85), rgba(16, 22, 32, 1) 62%);
-
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-pill: 999px;
-
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Exponential ease-out for the page-title entrance. */
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 200ms;
-  --dur-panel: 480ms;
 }

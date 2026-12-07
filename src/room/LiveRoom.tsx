@@ -126,6 +126,8 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
       ref={root}
       role="group"
       aria-label={copy.label}
+      // The room keeps its dark look on the paper site: its box is Signal's ink theme.
+      data-theme="dark"
       className={cn('relative overflow-clip bg-bg', className)}
       style={{ backgroundImage: ROOM_BACKGROUND }}
     >

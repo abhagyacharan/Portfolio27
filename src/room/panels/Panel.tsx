@@ -73,7 +73,7 @@ export function Panel({ id, title, where, closeLabel, onClose, children }: Panel
       aria-labelledby={titleId}
       tabIndex={-1}
       data-room-panel={id}
-      className="absolute inset-x-3 bottom-3 flex max-h-[64%] flex-col rounded-lg glass shadow-panel outline-none focus-visible:outline-none desk:inset-x-auto desk:top-5 desk:right-5 desk:bottom-5 desk:max-h-none desk:w-[min(420px,calc(100%-40px))]"
+      className="absolute inset-x-3 bottom-3 flex max-h-[64%] flex-col rounded-[18px] glass shadow-panel outline-none focus-visible:outline-none desk:inset-x-auto desk:top-5 desk:right-5 desk:bottom-5 desk:max-h-none desk:w-[min(420px,calc(100%-40px))]"
     >
       <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
         <h2
@@ -82,7 +82,7 @@ export function Panel({ id, title, where, closeLabel, onClose, children }: Panel
         >
           {title}
           {where ? (
-            <span className="mt-1.5 block font-serif text-lg leading-snug font-normal tracking-normal text-muted italic">
+            <span className="mt-1.5 block text-lg leading-snug light-word tracking-normal text-muted">
               {where}
             </span>
           ) : null}

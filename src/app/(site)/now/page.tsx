@@ -33,7 +33,7 @@ export default function NowPage() {
           {footnote.before}
           <a
             href={footnote.href}
-            className="text-ink underline decoration-underline underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink"
+            className="text-ink underline decoration-line-strong underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink"
           >
             {footnote.link}
           </a>

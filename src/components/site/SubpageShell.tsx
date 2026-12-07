@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Frame } from '@/components/ui';
 import type { Pages, Site } from '@/content';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader, type NavLink } from './SiteHeader';
@@ -24,21 +25,30 @@ type SubpageShellProps = {
   children: ReactNode;
 };
 
-/** Top bar, main landmark and footer shared by every subpage. */
+/**
+ * The dashed frame with the top bar, the main landmark and the footer, shared by every subpage.
+ * `main` is a column of the frame: put Sections (or a PageContainer) straight inside it.
+ */
 export function SubpageShell({ site, pages, resumeHref, showActive, children }: SubpageShellProps) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <Frame>
       <SiteHeader
         name={site.name}
         links={navLinks(pages)}
         room={{ href: '/room', label: pages.home.roomLink }}
         menuLabels={pages.ui.menu}
+        navLabel={pages.ui.nav.main}
         showActive={showActive}
       />
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
-      <SiteFooter site={site} labels={pages.ui.links} resumeHref={resumeHref} />
-    </div>
+      <SiteFooter
+        site={site}
+        labels={pages.ui.links}
+        navLabel={pages.ui.nav.elsewhere}
+        resumeHref={resumeHref}
+      />
+    </Frame>
   );
 }

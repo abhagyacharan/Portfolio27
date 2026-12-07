@@ -4,12 +4,12 @@ import { extendTailwindMerge } from 'tailwind-merge';
 export type { ClassValue };
 
 // Teach tailwind-merge the custom radius and shadow tokens from globals.css, so `rounded-pill`
-// replaces `rounded-md` and `shadow-menu` replaces `shadow-lg` instead of both being kept.
+// replaces `rounded-md` and `shadow-panel` replaces `shadow-lg` instead of both being kept.
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       radius: ['pill'],
-      shadow: ['card', 'panel', 'menu', 'dot'],
+      shadow: ['panel', 'float', 'dot'],
     },
   },
 });
