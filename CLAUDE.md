@@ -87,6 +87,8 @@ worktrees need no isolation beyond their own folder.
 ## Conventions
 
 - TypeScript strict; no `any` without a comment saying why.
+- **Next.js 16 differs from older versions.** Before using a Next API you are not sure of, read the
+  guide in `node_modules/next/dist/docs/`. TypeScript is pinned to 6.x until typescript-eslint supports 7.
 - **Routes are thin.** `src/app/**` composes components and loads data; logic lives elsewhere.
 - **Secrets stay on the server.** Anything reading `process.env` (except `NEXT_PUBLIC_*`) or calling an
   outside API lives in `src/server/` and starts with `import 'server-only'`.

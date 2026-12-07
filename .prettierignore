@@ -1,0 +1,12 @@
+prototype/
+docs/
+.claude/
+pnpm-lock.yaml
+.next/
+public/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+CLAUDE.md
