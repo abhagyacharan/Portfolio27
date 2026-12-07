@@ -120,6 +120,7 @@ describe('terminalData', () => {
     expect(withLive.stats).toEqual([
       'run  15.2 km this year · 52.0 km all time',
       'ride  0.0 km this year · 61.0 km all time',
+      'Powered by Strava',
     ]);
     expect(JSON.parse(JSON.stringify(withLive))).toEqual(withLive);
   });

@@ -60,19 +60,19 @@ function fit(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): str
 
 const drawTrack =
   (track: Track | null, family: string) => (x: CanvasRenderingContext2D, w: number, h: number) => {
-    x.fillStyle = '#10151c';
+    x.fillStyle = COLORS.speaker;
     x.fillRect(0, 0, w, h);
     if (!track) return;
-    x.fillStyle = track.nowPlaying ? COLORS.lampGlow : '#8a95a3';
+    x.fillStyle = track.nowPlaying ? COLORS.lampGlow : COLORS.shade;
     x.beginPath();
     x.arc(34, 40, 9, 0, Math.PI * 2);
     x.fill();
     x.textBaseline = 'middle';
     x.textAlign = 'left';
-    x.fillStyle = '#e9eef3';
+    x.fillStyle = COLORS.paper;
     x.font = `600 44px ${family}`;
     x.fillText(fit(x, track.title, w - 80), 34, 100);
-    x.fillStyle = '#9aa6b5';
+    x.fillStyle = COLORS.shade;
     x.font = `30px ${family}`;
     x.fillText(fit(x, track.artist, w - 80), 34, 156);
   };

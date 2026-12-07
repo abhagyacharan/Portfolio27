@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Track } from '@/lib/live';
 import type { MusicEntry } from '@/content';
 import { lastfmConfig } from './env';
-import { cached, HttpStatusError } from './swr';
+import { cached, HttpStatusError, FETCH_TIMEOUT_MS } from './swr';
 
 /**
  * The record player's track from Last.fm (spec phase 4 §2.1). The API key is part of the request
@@ -70,7 +70,7 @@ async function fetchRecent(apiKey: string, user: string): Promise<Track | null> 
     limit: '1',
   }).toString();
   const response = await fetch(url, {
-    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     headers: { 'User-Agent': 'portfolio27' },
   });
   if (!response.ok) throw new HttpStatusError(response.status);

@@ -230,7 +230,7 @@ export const pagesSchema = z.object({
   terminal: terminalSchema,
   /** Words around live data (phase 4). `{…}` are filled in by the components. */
   live: z.object({
-    github: z.object({ heading: text, view: text, log: text }),
+    github: z.object({ heading: text, view: text }),
     strava: z.object({
       thisYear: text,
       allTime: text,

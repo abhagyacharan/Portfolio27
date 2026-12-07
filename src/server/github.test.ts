@@ -108,7 +108,9 @@ describe('latestCommits', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe('https://api.github.com/users/me/events/public?per_page=100');
-    expect(init.cache).toBe('no-store');
+    // No `cache: 'no-store'` (it breaks page regeneration, ADR 0013); a time limit instead.
+    expect(init.cache).toBeUndefined();
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(init.headers).toMatchObject({
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',

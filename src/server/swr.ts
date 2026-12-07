@@ -42,6 +42,19 @@ const TIMED_OUT = Symbol('timed out');
 type Outcome<T> = T | typeof FAILED;
 
 const inflight = new Map<string, Promise<Outcome<unknown>>>();
+/** When each key's last refresh failed: no new attempt until the backoff has passed. */
+const failedAt = new Map<string, number>();
+
+/** Longest wait after a failure before trying a source again (rate limits, outages). */
+export const FAILURE_BACKOFF_MS = 5 * 60_000;
+
+/**
+ * Per-request time limit for fetchers: pass `signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)`.
+ * Do not pass `cache: 'no-store'`: during a page's 60 s regeneration Next treats it as a reason
+ * to make the page dynamic, throws before the request and logs the URL (ADR 0013). The default
+ * leaves the request uncached without that.
+ */
+export const FETCH_TIMEOUT_MS = 8000;
 
 /** A short, secret-free description: the HTTP status if there is one, else the error's name. */
 export function describeError(error: unknown): string {
@@ -71,19 +84,29 @@ function safeRead<T>(key: string): CacheEntry<T> | null {
   }
 }
 
-/** Runs the fetcher once per key at a time and stores the result. Never rejects. */
-function refresh<T>(key: string, fetcher: () => Promise<T>): Promise<Outcome<T>> {
+/**
+ * Runs the fetcher once per key at a time and stores the result. Never rejects. After a failure
+ * the key rests for `min(maxAgeMs, FAILURE_BACKOFF_MS)`, so a failing source is not called on
+ * every render (Strava allows 100 requests per 15 minutes).
+ */
+function refresh<T>(key: string, fetcher: () => Promise<T>, maxAgeMs: number): Promise<Outcome<T>> {
   const running = inflight.get(key);
   if (running) return running as Promise<Outcome<T>>;
+  const failed = failedAt.get(key);
+  if (failed !== undefined && Date.now() - failed < Math.min(maxAgeMs, FAILURE_BACKOFF_MS)) {
+    return Promise.resolve(FAILED);
+  }
 
   const run = (async (): Promise<Outcome<T>> => {
     let value: T;
     try {
       value = await fetcher();
     } catch (error) {
+      failedAt.set(key, Date.now());
       logFailure(key, 'refresh failed', error);
       return FAILED;
     }
+    failedAt.delete(key);
     try {
       writeCache(key, value);
     } catch (error) {
@@ -117,11 +140,11 @@ export async function cached<T>({
 
   const entry = safeRead<T>(key);
   if (entry) {
-    if (Date.now() - entry.fetchedAt >= maxAgeMs) void refresh(key, fetcher);
+    if (Date.now() - entry.fetchedAt >= maxAgeMs) void refresh(key, fetcher, maxAgeMs);
     return entry.value;
   }
 
-  const outcome = await withTimeout(refresh(key, fetcher), timeoutMs);
+  const outcome = await withTimeout(refresh(key, fetcher, maxAgeMs), timeoutMs);
   if (outcome === TIMED_OUT) {
     console.warn(`[live] ${key}: first fetch took over ${timeoutMs} ms; using the fallback`);
     return fallback;
@@ -132,4 +155,5 @@ export async function cached<T>({
 /** Forget in-flight refreshes (tests only). */
 export function resetSwrForTests(): void {
   inflight.clear();
+  failedAt.clear();
 }

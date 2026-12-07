@@ -151,6 +151,26 @@ describe('cached', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('rests a failing source before trying it again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const fetcher = vi.fn(async () => {
+        throw new HttpStatusError(429);
+      });
+      const options = { key: 'test:backoff', maxAgeMs: 60 * 60_000, fetcher, fallback: 'fb' };
+      expect(await cached(options)).toBe('fb');
+      expect(await cached(options)).toBe('fb');
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      // Five minutes later (less than maxAge) it tries again.
+      vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+      fetcher.mockResolvedValueOnce('fresh' as never);
+      expect(await cached(options)).toBe('fresh');
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('returns the fallback during next build without fetching or touching the database', async () => {
     vi.stubEnv('NEXT_PHASE', 'phase-production-build');
     writeCache('k', 'cached', Date.now());

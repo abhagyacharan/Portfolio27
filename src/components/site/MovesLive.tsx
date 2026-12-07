@@ -44,8 +44,11 @@ export function MovesLive({ summary, copy, strava }: MovesLiveProps) {
         </Section>
       ) : null}
 
-      <Section className="reveal">
+      <Section aria-labelledby="moves-totals-heading" className="reveal">
         <Field pad="none">
+          <h2 id="moves-totals-heading" className="sr-only">
+            {strava.thisYear}
+          </h2>
           <MovesTotals summary={summary} labels={strava} unit={copy.unit} period={copy.period} />
         </Field>
       </Section>

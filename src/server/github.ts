@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Commit } from '@/lib/live/types';
 import { firstLine } from '@/lib/live/format';
 import { githubConfig, type GithubConfig } from './env';
-import { cached, HttpStatusError } from './swr';
+import { cached, HttpStatusError, FETCH_TIMEOUT_MS } from './swr';
 
 /**
  * The latest public commits (spec phase 4 §2.1): GitHub's public events for the configured user,
@@ -43,7 +43,10 @@ function headers(config: GithubConfig): HeadersInit {
 }
 
 async function getJson(url: string, config: GithubConfig): Promise<unknown> {
-  const response = await fetch(url, { cache: 'no-store', headers: headers(config) });
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: headers(config),
+  });
   if (!response.ok) throw new HttpStatusError(response.status);
   return response.json();
 }

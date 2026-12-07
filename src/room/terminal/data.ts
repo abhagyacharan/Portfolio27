@@ -92,6 +92,8 @@ export function terminalData(live: LiveData | null = null): TerminalData {
               all: formatKm(moves.allTime[type].distanceM),
             }),
           )
+          // The credit goes wherever Strava data appears (spec §2.3).
+          .concat(strava.credit)
       : [],
   };
 }

@@ -386,7 +386,8 @@ describe('tokens', () => {
       refresh_token: 'seed-refresh',
     });
     expect(activityAuth).toEqual(['Bearer acc-1']);
-    expect(fetchMock.mock.calls[0]![1]).toMatchObject({ method: 'POST', cache: 'no-store' });
+    expect(fetchMock.mock.calls[0]![1]).toMatchObject({ method: 'POST' });
+    expect(fetchMock.mock.calls[0]![1]?.cache).toBeUndefined();
     expect(readStravaToken()).toEqual({
       refreshToken: 'ref-rotated-1',
       accessToken: 'acc-1',
@@ -417,7 +418,10 @@ describe('tokens', () => {
     expect(tokenCalls).toHaveLength(0);
     expect(activityAuth).toEqual(['Bearer acc-stored']);
     // The SQLite cache is the only cache layer (ADR 0013).
-    for (const [, init] of fetchMock.mock.calls) expect(init?.cache).toBe('no-store');
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init?.cache).toBeUndefined();
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+    }
   });
 
   it('refreshes a token that expires within 5 minutes', async () => {

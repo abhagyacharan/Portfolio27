@@ -22,7 +22,7 @@ import {
 } from '@/lib/live/strava';
 import { readStravaToken, writeStravaToken } from './db';
 import { stravaConfig, type StravaConfig } from './env';
-import { cached, HttpStatusError } from './swr';
+import { cached, describeError, FETCH_TIMEOUT_MS, HttpStatusError } from './swr';
 
 /**
  * Strava (PRD §6.3, spec phase 4 §2.3): totals, the latest activities and their route shapes.
@@ -42,9 +42,9 @@ import { cached, HttpStatusError } from './swr';
 const TOKEN_URL = 'https://www.strava.com/oauth/token';
 const ACTIVITIES_URL = 'https://www.strava.com/api/v3/athlete/activities';
 
-/** Activities per page (Strava's maximum is 200; 100 keeps responses small). */
-export const PAGE_SIZE = 100;
-/** Hard cap on pages per refresh: 1 000 activities, 11 requests an hour at most. */
+/** Activities per page: Strava's maximum, so the all-time totals need the fewest requests. */
+export const PAGE_SIZE = 200;
+/** Hard cap on pages per refresh: 2 000 activities (all time for a personal account), 11 requests an hour at most. */
 export const MAX_PAGES = 10;
 /** Refresh the access token when it has less than this left. */
 const EXPIRY_MARGIN_S = 5 * 60;
@@ -90,7 +90,7 @@ async function requestToken(config: StravaConfig, refreshToken: string) {
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
     }),
-    cache: 'no-store',
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!response.ok) throw new HttpStatusError(response.status);
   const parsed = tokenSchema.safeParse(await response.json());
@@ -100,7 +100,15 @@ async function requestToken(config: StravaConfig, refreshToken: string) {
     accessToken: parsed.data.access_token,
     expiresAt: parsed.data.expires_at,
   };
-  writeStravaToken(token);
+  try {
+    writeStravaToken(token);
+  } catch (error) {
+    // Strava has already retired the old refresh token: without the new one saved, the next
+    // refresh fails until the owner authorises the app again. Say so on its own line.
+    console.error(
+      `[live] strava: could not save the new refresh token (${describeError(error)}); check that DATA_DIR is writable`,
+    );
+  }
   return token.accessToken;
 }
 
@@ -132,7 +140,7 @@ async function fetchActivities(token: string): Promise<StravaActivity[]> {
     const url = `${ACTIVITIES_URL}?per_page=${PAGE_SIZE}&page=${page}`;
     const response = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!response.ok) throw new HttpStatusError(response.status);
     const body: unknown = await response.json();

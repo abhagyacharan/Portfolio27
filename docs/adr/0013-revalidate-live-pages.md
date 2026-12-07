@@ -14,8 +14,9 @@ location data: even trimmed, raw latitude and longitude say more than a drawing 
   static and fast; at most once a minute a request triggers a background render, which reads the
   SQLite cache through `cached()` (fresh, stale-and-refreshing, or the fallback). During
   `next build` every source returns its fallback, so the build never touches the network.
-- Route lines are trimmed ~500 m at both ends and then projected on the server into a 0–1 box.
-  Only those projected points reach HTML or client props; latitude and longitude never leave the
+- Route lines are trimmed ~500 m at both ends and then projected on the server into a fixed box
+  (`ROUTE_BOX`, 100×100, for one route; `WALL_MAP_BOX`, 640×394 px, for the wall map) as SVG path
+  data. Only those paths reach HTML or client props; latitude and longitude never leave the
   server.
 
 ## Alternatives considered
@@ -31,4 +32,8 @@ location data: even trimmed, raw latitude and longitude say more than a drawing 
   source (GitHub 10 min, music 1 min, Strava 1 h).
 - Dev always renders on demand, so `pnpm dev` shows changes at once; check regeneration with
   `pnpm build && pnpm start`.
-- Fetchers use `cache: 'no-store'`: the SQLite cache is the only cache layer for outside APIs.
+- Fetchers must not pass `cache: 'no-store'`: during a regeneration Next treats it as a reason to
+  make the page dynamic, throws before the request, discards the render and logs the URL (which
+  would include the Last.fm key). The default leaves the request uncached anyway, so the SQLite
+  cache stays the only cache layer for outside APIs. Each request gets an 8 s time limit
+  (`FETCH_TIMEOUT_MS`), and a failing source rests up to 5 minutes before it is tried again.

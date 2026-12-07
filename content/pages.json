@@ -212,8 +212,7 @@
   "live": {
     "github": {
       "heading": "Latest commit",
-      "view": "See this commit on GitHub",
-      "log": "Recent commits"
+      "view": "See this commit on GitHub"
     },
     "strava": {
       "thisYear": "This year",

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import {
-  activityLine,
+  activityLineParts,
   activityRouteLabel,
   activityStats,
   type StravaLabels,
@@ -34,6 +34,7 @@ export function LatestActivity({
 }: LatestActivityProps) {
   if (!activity) return fallback;
   const stats = activityStats(activity);
+  const line = activityLineParts(activity, labels, now);
   return (
     <div className={cn('flex items-center gap-6', className)}>
       <RouteMap
@@ -42,7 +43,11 @@ export function LatestActivity({
         className="size-24 text-ink desk:size-32"
       />
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="type-title text-ink">{activityLine(activity, labels, now)}</p>
+        <p className="type-title text-ink">
+          {line.before}
+          <time dateTime={activity.startDate}>{line.time}</time>
+          {line.after}
+        </p>
         {stats.length > 0 ? <p className="type-data text-muted">{stats.join(' · ')}</p> : null}
       </div>
     </div>

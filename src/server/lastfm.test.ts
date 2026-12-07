@@ -100,7 +100,9 @@ describe('recentTrack', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(String(url)).toContain('method=user.getrecenttracks');
     expect(String(url)).toContain('limit=1');
-    expect(init).toMatchObject({ cache: 'no-store', headers: { 'User-Agent': 'portfolio27' } });
+    expect(init).toMatchObject({ headers: { 'User-Agent': 'portfolio27' } });
+    expect(init?.cache).toBeUndefined();
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it('reads a last played track with an ISO playedAt and drops non-https urls', async () => {
