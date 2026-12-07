@@ -22,18 +22,20 @@ export function NowPlaying({
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <p className="flex items-center gap-2 label">
-        {track.nowPlaying ? (
-          <>
-            <span aria-hidden="true" className="status-pulse motion-reduce:animate-none" />
-            {labels.nowPlaying}
-          </>
-        ) : playedAt ? (
-          <time dateTime={playedAt}>
-            {fillTemplate(labels.lastPlayed, { time: timeAgo(playedAt) })}
-          </time>
-        ) : null}
-      </p>
+      {track.nowPlaying || playedAt ? (
+        <p className="flex items-center gap-2 label">
+          {track.nowPlaying ? (
+            <>
+              <span aria-hidden="true" className="status-pulse motion-reduce:animate-none" />
+              {labels.nowPlaying}
+            </>
+          ) : playedAt ? (
+            <time dateTime={playedAt}>
+              {fillTemplate(labels.lastPlayed, { time: timeAgo(playedAt) })}
+            </time>
+          ) : null}
+        </p>
+      ) : null}
       <p className="type-title text-balance">{track.title}</p>
       <p className="type-body-s text-muted">{track.artist}</p>
       {track.url ? (

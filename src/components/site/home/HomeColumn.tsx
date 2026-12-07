@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { LatestCommit } from '@/components/live/LatestCommit';
 import { Cell, Field, SectionHeading } from '@/components/ui';
 import type { Pages, Project, Site } from '@/content';
 import { formatRange } from '@/lib/dates';
 import { isLiveHref } from '@/lib/links';
+import type { Commit } from '@/lib/live/types';
 import { HomeIntro } from './HomeIntro';
 import { HomeRow } from './HomeRow';
 import { HomeProjects } from './HomeProjects';
@@ -19,6 +21,10 @@ type HomeColumnProps = {
   projects: Project[];
   /** Room object pages, so the off-the-clock tiles can open the matching panel. */
   roomObjects: Pages['roomUi']['objects'];
+  /** The latest public commit (GitHub), shown under the projects; null hides it. */
+  commit?: Commit | null;
+  /** Words around live data (`live` in content/pages.json). */
+  liveCopy: Pages['live'];
 };
 
 const heading = 'mb-5';
@@ -35,6 +41,8 @@ export function HomeColumn({
   status,
   projects,
   roomObjects,
+  commit = null,
+  liveCopy,
 }: HomeColumnProps) {
   const { sections, links } = ui;
   const profiles = [
@@ -96,6 +104,11 @@ export function HomeColumn({
           {sections.projects}
         </SectionHeading>
         <HomeProjects projects={projects} />
+        <LatestCommit
+          commit={commit}
+          labels={liveCopy.github}
+          className="mt-6 border-t border-dashed border-line pt-6"
+        />
       </Cell>
 
       <Cell as="section" aria-labelledby="home-clock" className="reveal">

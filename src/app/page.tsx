@@ -6,6 +6,7 @@ import { HomeColumn } from '@/components/site/home/HomeColumn';
 import { RoomPreview } from '@/components/site/home/RoomPreview';
 import { roomPanels } from '@/room/panels/panels';
 import { terminalData } from '@/room/terminal/data';
+import { liveData } from '@/server/live';
 import { roomLive } from '@/server/room-live';
 import { getFeaturedProjects, getNow, getPages, getResumeHref, getSite } from '@/content';
 
@@ -17,6 +18,7 @@ export default async function Home() {
   const site = getSite();
   const pages = getPages();
   const resumeHref = getResumeHref();
+  const live = await liveData();
   return (
     <Frame>
       <SiteHeader
@@ -39,6 +41,8 @@ export default async function Home() {
           status={getNow().status}
           projects={getFeaturedProjects()}
           roomObjects={pages.roomUi.objects}
+          commit={live.commits[0] ?? null}
+          liveCopy={pages.live}
         />
         <RoomPreview
           label={pages.room.name}
@@ -46,8 +50,8 @@ export default async function Home() {
           alt={pages.room.imageAlt}
           linkLabel={pages.home.roomLink}
           copy={pages.roomUi}
-          panels={roomPanels()}
-          terminal={terminalData()}
+          panels={roomPanels(live)}
+          terminal={terminalData(live)}
           live={await roomLive()}
         />
       </Section>
