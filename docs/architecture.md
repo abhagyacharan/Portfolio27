@@ -78,7 +78,7 @@ visits, nothing needs refreshing. It means one fewer moving part to run and moni
 | State | **Zustand** | Room state shared by canvas and HTML: focused object, panel, terminal, time-of-day override | Tiny, works inside and outside the R3F tree |
 | Content | **MDX** (`next-mdx-remote`), JSON, **gray-matter**, **Zod** | Project write-ups, about, now; structured lists; validation at build | Content stays in files; a typo fails the build instead of the page (ADR 0003) |
 | Live data | `fetch` + **SQLite** via Node's built-in `node:sqlite` | Calls GitHub, Strava, Last.fm; caches results and stores the Strava token | One file, no extra server, no native build on ARM (ADR 0004) |
-| Routes | **@mapbox/polyline** | Decodes Strava route lines for the SVG map | Small, standard format decoder (ADR 0007) |
+| Routes | Hand-written polyline decoder (`src/lib/live/route.ts`) | Decodes Strava route lines for the SVG map | A few lines; no dependency needed (ADR 0007) |
 | Tests | **Vitest**, **Playwright** | Unit tests for pure logic; end-to-end tests on desktop and phone | Fast; Playwright covers the room's click flow and mobile layout |
 | Quality | **ESLint**, **Prettier** | Lint and format | Standard |
 | Packages | **pnpm** | Install and scripts | Fast, strict; matches the agent workflow |
@@ -128,8 +128,8 @@ Portfolio27/
 │  │  ├─ terminal/           Terminal.tsx, commands.ts (+ tests)
 │  │  └─ fallback/           no-WebGL image with labels
 │  ├─ content/               LOADERS: read content/, validate with Zod, return typed data
-│  ├─ server/                SERVER-ONLY: github.ts, strava.ts, music.ts, store.ts (SQLite), swr.ts
-│  ├─ lib/                   PURE HELPERS: time.ts, polyline.ts, format.ts (+ tests)
+│  ├─ server/                SERVER-ONLY: env.ts, db.ts (SQLite), swr.ts, github.ts, strava.ts, lastfm.ts
+│  ├─ lib/                   PURE HELPERS: room/, live/ (format, route, totals), terminal/ (+ tests)
 │  └─ styles/                tokens.css (colours, glass, motion)
 │
 ├─ tests/e2e/                Playwright: home text, room click flow, terminal, subpages, phone

@@ -8,7 +8,7 @@ Moves shows routes from Strava. A real map (Mapbox, Google, OSM tiles) needs key
 heavy, and it would reveal exactly where I run.
 
 ## Decision
-Decode Strava's summary polylines (`@mapbox/polyline`), trim ~500 m from both ends, and draw them as
+Decode Strava's summary polylines (a small decoder in `src/lib/live/route.ts`; no package), trim ~500 m from both ends, and draw them as
 SVG lines on the dark background: shape only, no streets. The same lines become the pins on the room's
 wall map.
 

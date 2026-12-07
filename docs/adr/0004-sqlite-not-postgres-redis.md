@@ -11,7 +11,7 @@ disk. Self-hosting (ADR 0002) gives us a disk.
 
 ## Decision
 One SQLite file (`data/portfolio.db`, in a Docker volume), used through Node's built-in `node:sqlite`
-module behind a tiny key-value wrapper in `src/server/store.ts`.
+module behind a tiny key-value wrapper in `src/server/db.ts`.
 
 ## Alternatives considered
 - **Redis** (an in-memory key-value store, very fast, normally run as its own server): another
