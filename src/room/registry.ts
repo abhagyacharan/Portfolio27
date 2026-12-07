@@ -70,7 +70,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [-4.5, 4.95, 2.7],
     focus: [-4.55, 2.2, 2.7],
     focusZoom: ZOOM,
-    still: { x: 24.7, y: 27.1 },
+    still: { x: 24.6, y: 40.0 },
   },
   // Left wall, under the window: record cabinet, turntable and two speakers.
   records: {
@@ -82,7 +82,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [-4.35, 1.85, -1.5],
     focus: [-4.4, 0.7, -1],
     focusZoom: ZOOM,
-    still: { x: 40.0, y: 36.5 },
+    still: { x: 39.7, y: 41.0 },
   },
   // Back wall, left: bike leaning on the wall, shoes on the floor, route map above
   // (the prototype's polaroid spot). The origin is on the wall surface, z grows into the room.
@@ -95,7 +95,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [-2.6, 4.3, -4.8],
     focus: [-2.6, 2.2, -4.6],
     focusZoom: ZOOM,
-    still: { x: 57.7, y: 15.4 },
+    still: { x: 56.3, y: 37.0 },
   },
   // Back wall, middle: the gaming desk with its chair in front.
   desk: {
@@ -107,7 +107,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [1.2, 3.4, -4.35],
     focus: [1, 1.6, -3.6],
     focusZoom: ZOOM,
-    still: { x: 69.5, y: 33.8 },
+    still: { x: 69.0, y: 41.0 },
   },
   // Back wall, right: corkboard with sticky notes. The origin is on the wall surface.
   corkboard: {
@@ -119,7 +119,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [3.6, 4.3, -4.8],
     focus: [3.6, 3.2, -4.9],
     focusZoom: ZOOM,
-    still: { x: 79.5, y: 33.3 },
+    still: { x: 79.9, y: 40.0 },
   },
 };
 
