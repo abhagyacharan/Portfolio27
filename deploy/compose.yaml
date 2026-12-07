@@ -1,0 +1,22 @@
+# Run from the repo root: docker compose -f deploy/compose.yaml up -d --build
+name: portfolio27
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: portfolio27:latest
+    restart: unless-stopped
+    # Only the local cloudflared reaches the app; it is not exposed to the network.
+    ports:
+      - '127.0.0.1:3000:3000'
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - portfolio-data:/app/data
+    # The health check comes from the image (HEALTHCHECK in Dockerfile).
+
+volumes:
+  portfolio-data:
