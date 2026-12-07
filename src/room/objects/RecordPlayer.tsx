@@ -1,11 +1,15 @@
 'use client';
 
-import { useRef } from 'react';
-import type { Group } from 'three';
+import { useThree } from '@react-three/fiber';
+import { useEffect, useRef } from 'react';
+import { MeshBasicMaterial, type Group } from 'three';
+import type { Track } from '@/lib/live/types';
 import { useAmbientFrame } from '../ambient';
-import { cylinderGeometry } from '../geometries';
+import { cylinderGeometry, planeGeometry } from '../geometries';
+import { useRoomLive } from '../live';
 import { COLORS, mat } from '../materials';
 import { Box, Cylinder } from '../primitives';
+import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../textures';
 
 /**
  * The record player: cabinet full of records, turntable with a spinning vinyl, a sleeve leaning
@@ -42,7 +46,76 @@ const CONES = [
 ] as const;
 const HALF_PI = Math.PI / 2;
 
+/* --- the "now playing" card: title and artist on a canvas, redrawn only when the track changes --- */
+
+const monoFamily = () => fontFamilyFromVar('--font-jetbrains-mono', 'ui-monospace, monospace');
+
+/** Cuts text with an ellipsis until it fits `maxWidth` at the context's current font. */
+function fit(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let end = text.length;
+  while (end > 1 && ctx.measureText(`${text.slice(0, end)}…`).width > maxWidth) end -= 1;
+  return `${text.slice(0, end).trimEnd()}…`;
+}
+
+const drawTrack =
+  (track: Track | null, family: string) => (x: CanvasRenderingContext2D, w: number, h: number) => {
+    x.fillStyle = '#10151c';
+    x.fillRect(0, 0, w, h);
+    if (!track) return;
+    x.fillStyle = track.nowPlaying ? COLORS.lampGlow : '#8a95a3';
+    x.beginPath();
+    x.arc(34, 40, 9, 0, Math.PI * 2);
+    x.fill();
+    x.textBaseline = 'middle';
+    x.textAlign = 'left';
+    x.fillStyle = '#e9eef3';
+    x.font = `600 44px ${family}`;
+    x.fillText(fit(x, track.title, w - 80), 34, 100);
+    x.fillStyle = '#9aa6b5';
+    x.font = `30px ${family}`;
+    x.fillText(fit(x, track.artist, w - 80), 34, 156);
+  };
+
+const trackTexture = lazy(() => canvasTexture(512, 192, drawTrack(null, monoFamily())));
+const trackMaterial = lazy(() => new MeshBasicMaterial({ map: trackTexture(), toneMapped: false }));
+
+function TrackCard({ track }: { track: Track }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const { title, artist, nowPlaying } = track;
+
+  // Redraw when the track changes, and once more when the web font has loaded.
+  useEffect(() => {
+    let cancelled = false;
+    const family = monoFamily();
+    const draw = () => {
+      redrawCanvasTexture(trackTexture(), drawTrack({ title, artist, nowPlaying }, family));
+      invalidate();
+    };
+    draw();
+    document.fonts
+      .load(`600 44px ${family}`)
+      .catch(() => [])
+      .then(() => {
+        if (!cancelled) draw();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [title, artist, nowPlaying, invalidate]);
+
+  return (
+    <mesh
+      geometry={planeGeometry(0.66, 0.25)}
+      material={trackMaterial()}
+      position={[0.18, 1.19, 0.6]}
+      rotation={[0, HALF_PI, 0]}
+    />
+  );
+}
+
 export function RecordPlayer() {
+  const track = useRoomLive((s) => s.live.track) ?? null;
   const vinylRef = useRef<Group>(null);
   useAmbientFrame((_state, delta) => {
     if (vinylRef.current) vinylRef.current.rotation.y -= delta * 3.5;
@@ -114,6 +187,7 @@ export function RecordPlayer() {
         material={mat(COLORS.teal)}
         rotation={[0, 0, -0.12]}
       />
+      {track ? <TrackCard track={track} /> : null}
       {/* speakers */}
       {SPEAKER_Z.map((sz) => (
         <group key={sz}>
