@@ -14,6 +14,9 @@ import { useAmbientFrame } from '../ambient';
 import { coneGeometry, planeGeometry, sharedGeometry, sphereGeometry } from '../geometries';
 import { COLORS, keepEmissive, mat } from '../materials';
 import { Box, Cylinder } from '../primitives';
+import { timeAgo, truncate } from '@/lib/live/format';
+import type { Commit } from '@/lib/live/types';
+import { useRoomLive } from '../live';
 import { useRoomStore } from '../store';
 import { useTerminalStore } from '../terminal/store';
 import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../textures';
@@ -26,7 +29,7 @@ import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../
  * front of the monitors.
  */
 
-/** Placeholder for the "latest commit" screen; phase 4 draws the real one. */
+/** The "latest commit" screen when there is no live commit (no GitHub, or it is down). */
 const COMMIT = {
   repo: 'portfolio27',
   when: 'soon',
@@ -42,45 +45,85 @@ const monoFamily = () => fontFamilyFromVar('--font-jetbrains-mono', 'ui-monospac
 
 /* --- screen textures, drawn once in the browser --- */
 
-const drawCommit = (family: string) => (x: CanvasRenderingContext2D, w: number, h: number) => {
-  x.fillStyle = COLORS.base;
-  x.fillRect(0, 0, w, h);
-  // title bar
-  x.fillStyle = COLORS.trim;
-  x.fillRect(0, 0, w, 34);
-  [COLORS.red, COLORS.yellow, COLORS.teal].forEach((c, i) => {
-    x.fillStyle = c;
-    x.beginPath();
-    x.arc(22 + i * 22, 17, 6.5, 0, 7);
-    x.fill();
-  });
-  x.textBaseline = 'alphabetic';
-  x.font = `20px ${family}`;
-  x.fillStyle = 'rgba(232,225,214,.45)';
-  x.fillText(`~/${COMMIT.repo} — git log -1`, 96, 24);
-  // body: big type so it reads at room scale
-  x.font = `24px ${family}`;
-  x.fillStyle = COLORS.tealSoft;
-  x.fillText('latest commit', 28, 84);
-  x.font = `600 66px ${family}`;
-  x.fillStyle = COLORS.teal;
-  x.fillText(COMMIT.repo, 26, 152);
-  x.font = `500 40px ${family}`;
-  x.fillStyle = COLORS.yellow;
-  x.fillText(COMMIT.when, 28, 210);
-  const whenWidth = x.measureText(COMMIT.when).width;
-  x.fillStyle = 'rgba(232,225,214,.5)';
-  x.fillText(` · ${COMMIT.branch}`, 28 + whenWidth, 210);
-  x.font = `36px ${family}`;
-  x.fillStyle = COLORS.cream;
-  x.fillText(COMMIT.message, 28, 262);
-  x.font = `22px ${family}`;
-  x.fillStyle = 'rgba(232,225,214,.4)';
-  x.fillText(`commit ${COMMIT.hash}`, 28, 300);
-  x.fillStyle = COLORS.teal;
-  x.fillText('$', 28, 338);
-  x.fillRect(50, 320, 13, 22);
-};
+/** Sets `font` (weight + family) at the largest size up to `max` px that fits `width`. */
+function fitText(
+  x: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  max: number,
+  family: string,
+  width: number,
+) {
+  let size = max;
+  x.font = `${weight} ${size}px ${family}`;
+  const measured = x.measureText(text).width;
+  if (measured > width) {
+    size = Math.max(14, Math.floor((max * width) / measured));
+    x.font = `${weight} ${size}px ${family}`;
+  }
+}
+
+const drawCommit =
+  (family: string, commit: Commit | null) =>
+  (x: CanvasRenderingContext2D, w: number, h: number) => {
+    const repo = commit ? (commit.repo.split('/').pop() ?? commit.repo) : COMMIT.repo;
+    x.fillStyle = COLORS.base;
+    x.fillRect(0, 0, w, h);
+    // title bar
+    x.fillStyle = COLORS.trim;
+    x.fillRect(0, 0, w, 34);
+    [COLORS.red, COLORS.yellow, COLORS.teal].forEach((c, i) => {
+      x.fillStyle = c;
+      x.beginPath();
+      x.arc(22 + i * 22, 17, 6.5, 0, 7);
+      x.fill();
+    });
+    x.textBaseline = 'alphabetic';
+    x.font = `20px ${family}`;
+    x.fillStyle = 'rgba(232,225,214,.45)';
+    x.fillText(`~/${repo} — git log -1`, 96, 24);
+    // body: big type so it reads at room scale
+    x.font = `24px ${family}`;
+    x.fillStyle = COLORS.tealSoft;
+    x.fillText('latest commit', 28, 84);
+    const room = w - 56;
+    if (commit) {
+      const ago = timeAgo(commit.at);
+      const head = ago ? `${repo} · ${ago}` : repo;
+      fitText(x, head, 600, 54, family, room);
+      x.fillStyle = COLORS.teal;
+      x.fillText(repo, 28, 160);
+      const repoWidth = x.measureText(repo).width;
+      if (ago) {
+        x.fillStyle = COLORS.yellow;
+        x.fillText(` · ${ago}`, 28 + repoWidth, 160);
+      }
+      const message = truncate(commit.message, 28);
+      fitText(x, message, 400, 36, family, room);
+      x.fillStyle = COLORS.cream;
+      x.fillText(message, 28, 230);
+    } else {
+      x.font = `600 66px ${family}`;
+      x.fillStyle = COLORS.teal;
+      x.fillText(COMMIT.repo, 26, 152);
+      x.font = `500 40px ${family}`;
+      x.fillStyle = COLORS.yellow;
+      x.fillText(COMMIT.when, 28, 210);
+      const whenWidth = x.measureText(COMMIT.when).width;
+      x.fillStyle = 'rgba(232,225,214,.5)';
+      x.fillText(` · ${COMMIT.branch}`, 28 + whenWidth, 210);
+      x.font = `36px ${family}`;
+      x.fillStyle = COLORS.cream;
+      x.fillText(COMMIT.message, 28, 262);
+      x.font = `22px ${family}`;
+      x.fillStyle = 'rgba(232,225,214,.4)';
+      x.fillText(`commit ${COMMIT.hash}`, 28, 300);
+    }
+    x.font = `22px ${family}`;
+    x.fillStyle = COLORS.teal;
+    x.fillText('$', 28, 338);
+    x.fillRect(50, 320, 13, 22);
+  };
 
 const drawGame = (family: string) => (x: CanvasRenderingContext2D, w: number, h: number) => {
   const horizon = h * 0.56;
@@ -172,7 +215,7 @@ const drawGame = (family: string) => (x: CanvasRenderingContext2D, w: number, h:
   x.textAlign = 'left';
 };
 
-const commitTexture = lazy(() => canvasTexture(512, 360, drawCommit(monoFamily())));
+const commitTexture = lazy(() => canvasTexture(512, 360, drawCommit(monoFamily(), null)));
 const gameTexture = lazy(() => canvasTexture(512, 360, drawGame(monoFamily())));
 
 /** RGB keycaps: a rainbow backlight showing between dark caps. */
@@ -407,6 +450,9 @@ export function GamingDesk() {
     mat(COLORS.shade, { emissive: COLORS.lampGlow, emissiveIntensity: 0.5, side: DoubleSide }),
   );
 
+  const commit = useRoomLive((state) => state.live.commit ?? null);
+  const commitRef = useRef<Commit | null>(commit);
+
   // Redraw the screens once JetBrains Mono has loaded (next/font loads it with the page).
   useEffect(() => {
     let cancelled = false;
@@ -416,7 +462,7 @@ export function GamingDesk() {
       .catch(() => [])
       .then(() => {
         if (cancelled) return;
-        redrawCanvasTexture(commitTexture(), drawCommit(family));
+        redrawCanvasTexture(commitTexture(), drawCommit(family, commitRef.current));
         redrawCanvasTexture(gameTexture(), drawGame(family));
         invalidate();
       });
@@ -424,6 +470,13 @@ export function GamingDesk() {
       cancelled = true;
     };
   }, [invalidate]);
+
+  // Redraw the commit screen only when the live commit changes (never per frame).
+  useEffect(() => {
+    commitRef.current = commit;
+    redrawCanvasTexture(commitTexture(), drawCommit(monoFamily(), commit));
+    invalidate();
+  }, [commit, invalidate]);
 
   // RGB strip: one slow trip around the colour wheel every 30 s. No allocations.
   useAmbientFrame(({ clock }) => {
