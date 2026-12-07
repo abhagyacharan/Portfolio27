@@ -13,10 +13,12 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { RoomUi } from '@/content/schemas';
 import { cn } from '@/lib/cn';
+import type { RoomLive } from '@/lib/live/types';
 import type { RoomObjectId } from '@/lib/room/ids';
 import type { TerminalData } from '@/lib/terminal/types';
 import { Hint } from './Hint';
 import { Hotspots } from './Hotspots';
+import { resetRoomLive, useRoomLive } from './live';
 import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
 import { RoomCorner } from './RoomCorner';
 import { RoomErrorBoundary } from './RoomErrorBoundary';
@@ -53,6 +55,8 @@ export type LiveRoomProps = {
   panels?: Partial<Record<RoomObjectId, ReactNode>>;
   /** What the terminal prints (`terminalData()`, built on the server). Without it, no terminal. */
   terminal?: TerminalData;
+  /** Live data for the room's objects (`roomLive()`, built on the server). Absent: fallbacks. */
+  live?: RoomLive;
   /** Extra overlay content above the room (page links, the /room heading). */
   children?: ReactNode;
   className?: string;
@@ -66,7 +70,15 @@ const ROOM_BACKGROUND =
  * over it. Without WebGL the still stays, with the same hotspot buttons over it. Rendering
  * pauses while the room is off screen or the tab is hidden.
  */
-export function LiveRoom({ copy, still, panels, terminal, children, className }: LiveRoomProps) {
+export function LiveRoom({
+  copy,
+  still,
+  panels,
+  terminal,
+  live,
+  children,
+  className,
+}: LiveRoomProps) {
   const root = useRef<HTMLDivElement>(null);
   const webgl = useSyncExternalStore(noSubscribe, getSupport, getServerSupport);
   const pageVisible = useSyncExternalStore(
@@ -80,6 +92,12 @@ export function LiveRoom({ copy, still, panels, terminal, children, className }:
   const [broken, setBroken] = useState(false);
   const active = useRoomStore((state) => state.active);
   const close = useRoomStore((state) => state.close);
+  // Hand the live data to the objects inside the canvas; fallbacks again once the room goes.
+  useEffect(() => {
+    useRoomLive.getState().setLive(live ?? {});
+  }, [live]);
+  useEffect(() => resetRoomLive, []);
+
   // `/` opens the terminal anywhere on the page (not only inside the room box).
   useTerminalHotkey(terminal !== undefined);
 

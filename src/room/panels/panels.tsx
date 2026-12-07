@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { ActivityList } from '@/components/live/ActivityList';
+import { LatestActivity } from '@/components/live/LatestActivity';
+import { LatestCommit } from '@/components/live/LatestCommit';
+import { StravaCredit } from '@/components/live/StravaCredit';
+import { NowPlaying } from '@/components/live/NowPlaying';
 import { StackTags } from '@/components/site/ProjectGrid';
 import { Badge } from '@/components/ui';
 import { getFeaturedProjects, getMusic, getNow, getPages, getSite } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear, formatRange } from '@/lib/dates';
 import type { RoomObjectId } from '@/lib/room/ids';
+import type { LiveData } from '@/server/live';
 import { SeeAll } from './SeeAll';
 
 const MUSIC_COUNT = 4;
@@ -22,10 +28,18 @@ function Entry({ title, meta, children }: { title: string; meta?: string; childr
   );
 }
 
-function DeskPanel() {
+function DeskPanel({ live }: { live: LiveData | null }) {
   const job = getSite().work[0];
+  const commit = live?.commits[0] ?? null;
   return (
     <>
+      {commit ? (
+        <LatestCommit
+          commit={commit}
+          labels={getPages().live.github}
+          className="mb-4 border-b border-line pb-4"
+        />
+      ) : null}
       <ul className="flex flex-col">
         {getFeaturedProjects().map((project) => (
           <li
@@ -54,8 +68,20 @@ function DeskPanel() {
   );
 }
 
-function BikePanel() {
-  const copy = getPages().moves.empty;
+function BikePanel({ live }: { live: LiveData | null }) {
+  const pages = getPages();
+  const copy = pages.moves.empty;
+  const moves = live?.moves;
+  if (moves && moves.recent.length > 0) {
+    const strava = pages.live.strava;
+    return (
+      <div className="flex flex-col gap-4">
+        <LatestActivity activity={moves.recent[0] ?? null} labels={strava} />
+        <ActivityList activities={moves.recent.slice(1, 4)} labels={strava} />
+        <StravaCredit label={strava.credit} className="text-muted" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col items-start gap-3">
       <Badge variant="status">
@@ -68,31 +94,41 @@ function BikePanel() {
   );
 }
 
-function RecordsPanel() {
+function RecordsPanel({ live }: { live: LiveData | null }) {
   const entries = getMusic().slice(0, MUSIC_COUNT);
+  const track = live?.liveTrack ?? null;
   return (
-    <ul className="flex flex-col">
-      {entries.map((entry, index) => (
-        <li
-          key={`${entry.title}-${index}`}
-          className="flex flex-col border-t border-line py-3 first:border-t-0 first:pt-0"
-        >
-          <span className="text-[15px] font-medium">
-            {entry.link ? (
-              <a
-                href={entry.link}
-                className="text-ink no-underline transition-colors duration-200 hover:text-teal"
-              >
-                {entry.title}
-              </a>
-            ) : (
-              entry.title
-            )}
-          </span>
-          <span className="text-sm text-muted">{entry.artist}</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      {track ? (
+        <NowPlaying
+          track={track}
+          labels={getPages().live.music}
+          className="mb-4 border-b border-line pb-4"
+        />
+      ) : null}
+      <ul className="flex flex-col">
+        {entries.map((entry, index) => (
+          <li
+            key={`${entry.title}-${index}`}
+            className="flex flex-col border-t border-line py-3 first:border-t-0 first:pt-0"
+          >
+            <span className="text-[15px] font-medium">
+              {entry.link ? (
+                <a
+                  href={entry.link}
+                  className="text-ink no-underline transition-colors duration-200 hover:text-teal"
+                >
+                  {entry.title}
+                </a>
+              ) : (
+                entry.title
+              )}
+            </span>
+            <span className="text-sm text-muted">{entry.artist}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -131,7 +167,7 @@ function ShelfPanel() {
   );
 }
 
-const BODIES: Record<RoomObjectId, () => ReactNode> = {
+const BODIES: Record<RoomObjectId, (props: { live: LiveData | null }) => ReactNode> = {
   desk: DeskPanel,
   bike: BikePanel,
   records: RecordsPanel,
@@ -139,14 +175,17 @@ const BODIES: Record<RoomObjectId, () => ReactNode> = {
   shelf: ShelfPanel,
 };
 
-/** Panel content for every room object, rendered on the server and passed to the client room. */
-export function roomPanels(): Record<RoomObjectId, ReactNode> {
+/**
+ * Panel content for every room object, rendered on the server and passed to the client room.
+ * `live` adds the latest commit (desk), the track (records) and moves (bike) when they exist.
+ */
+export function roomPanels(live: LiveData | null = null): Record<RoomObjectId, ReactNode> {
   const { roomUi } = getPages();
   const build = (id: RoomObjectId): ReactNode => {
     const Body = BODIES[id];
     return (
       <>
-        <Body />
+        <Body live={live} />
         <SeeAll href={roomUi.objects[id].href} label={roomUi.seeAll} />
       </>
     );

@@ -1,6 +1,6 @@
 # Phase 4: Live data (GitHub, Strava, music)
 
-Status: building (owner waived the stop points for the remaining phases, 2026-12-07)
+Status: done (2026-12-08; built without stop points, as the owner asked on 2026-12-07)
 Started: 2026-12-07
 PRD: [../prd.md](../prd.md) §6, §8 · ADR: [0004](../adr/0004-sqlite-not-postgres-redis.md),
 [0005](../adr/0005-refresh-on-request.md), [0007](../adr/0007-svg-route-maps.md),
@@ -33,7 +33,8 @@ the owner adds secrets, and the site then shows its fallbacks.
 - During `next build`, sources return their fallbacks without touching the network or the database.
 - Pages showing live data render fresh enough without blocking: use Next 16's recommended approach
   (read `node_modules/next/dist/docs/` first: `revalidate`, `connection()`, or `use cache`), and keep
-  subpages fast (PRD §8).
+  subpages fast (PRD §8). Chosen: `export const revalidate = 60` on `/`, `/room`, `/moves` and
+  `/music` (ADR 0013).
 - Shared serialisable types in `src/lib/live/types.ts` (`Commit`, `MovesSummary`, `Activity`,
   `Track`, `RoomLive`) and pure helpers in `src/lib/live/` (time ago, distance and pace formatting,
   message trimming, polyline decode, route trimming, SVG projection) with tests.
@@ -60,7 +61,9 @@ the owner adds secrets, and the site then shows its fallbacks.
   and all time) are computed from those public activities, so private ones never count. The last 10
   public activities keep type, distance, moving time, date and the summary polyline, **trimmed ~500 m
   at both ends** before it is stored or sent anywhere. Raw polylines are never stored or sent to the
-  browser.
+  browser, and neither are coordinates: the server projects trimmed routes into SVG path data
+  (`Activity.path` in `ROUTE_BOX`, `RoomLive.mapPaths` in `WALL_MAP_BOX`, both in
+  `src/lib/live/types.ts`; ADR 0013).
 - `src/components/live/` pieces for `/moves` and the bike panel: totals cells, the latest activity
   ("5.2 km run · yesterday"), a small SVG route map (ADR 0007), the list of recent activities, and the
   "Powered by Strava" credit wherever the data appears. Without Strava: the current empty state.
@@ -90,6 +93,22 @@ the owner adds secrets, and the site then shows its fallbacks.
 - **D2** "Powered by Strava" as text in the credit line; the owner checks Strava's current brand
   guidelines and API agreement before launch (phase 5 checklist).
 - **D3** The first fetch with an empty cache waits at most 3 s, then the fallback shows.
+
+### As built (differences and additions)
+- Rendering: `revalidate = 60` on `/`, `/room`, `/moves`, `/music` (ADR 0013). Fetchers must not use
+  `cache: 'no-store'` (it breaks regeneration); each request has an 8 s limit and a failing source
+  rests up to 5 minutes before the next attempt.
+- Routes reach the browser only as projected SVG paths (`Activity.path`, `RoomLive.mapPaths`).
+- Strava: scope `activity:read` (not `read_all`), pages of 200, at most 10 pages (2 000 activities).
+  Virtual and trainer activities count in the totals but have no route. The wall map keeps routes
+  within 30 km of the newest one. If the stored refresh token is refused and the env token differs,
+  it retries once with the env token (re-authorising without wiping the database).
+- The record player shows a small track card beside the turntable: the Last.fm track, else the first
+  curated entry. `/music` and the records panel show "Now playing / Last played" only for a live
+  track.
+- The home page shows the latest commit under the projects. The Strava credit is on `/moves`, in the
+  bike panel and at the end of `stats`; not on the bike tag or wall map (room decoration).
+- Not done: "this year" totals roll over only when Strava data is refetched after New Year (parked).
 
 ## 5. Done when
 - With no env vars, every page, panel and command shows its fallback, and nothing errors.

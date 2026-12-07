@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui';
 import type { RoomUi } from '@/content/schemas';
 import type { RoomObjectId } from '@/lib/room/ids';
+import type { RoomLive } from '@/lib/live/types';
 import type { TerminalData } from '@/lib/terminal/types';
 import { ROOM_ELEMENT_ID } from '@/lib/room/links';
 import { LiveRoom } from '@/room/LiveRoom';
@@ -19,6 +20,7 @@ type RoomPreviewProps = {
   copy: RoomUi;
   panels?: Partial<Record<RoomObjectId, ReactNode>>;
   terminal?: TerminalData;
+  live?: RoomLive;
 };
 
 /**
@@ -34,6 +36,7 @@ export function RoomPreview({
   copy,
   panels,
   terminal,
+  live,
 }: RoomPreviewProps) {
   return (
     <aside aria-label={label} className="flex min-w-0 flex-col rule-t desk:border-t-0 desk:rule-l">
@@ -47,6 +50,7 @@ export function RoomPreview({
             copy={copy}
             panels={panels}
             terminal={terminal}
+            live={live}
             className="absolute inset-0"
             still={
               <RoomStill

@@ -1,19 +1,23 @@
 import 'server-only';
 import { getMusic, getNow, getPages, getProjects, getSite } from '@/content';
 import { isLiveHref } from '@/lib/links';
+import { timeAgo } from '@/lib/live/format';
+import { formatKm } from '@/lib/live/strava';
+import type { ActivityType } from '@/lib/live/types';
 import { roomIdForHref } from '@/lib/room/links';
 import { fillTemplate } from '@/lib/room/template';
 import { displayHref, markdownLines } from '@/lib/terminal/lines';
-import type { TerminalData, TerminalLink } from '@/lib/terminal/types';
+import type { TerminalData, TerminalLink, TerminalTrack } from '@/lib/terminal/types';
+import type { LiveData } from '@/server/live';
 
 const PROFILES = ['github', 'linkedin', 'x'] as const;
 
 /**
- * Everything the room terminal prints, built from content/ on the server and passed to the client
- * as a plain prop (like roomPanels()). `gitLog` and `stats` stay empty until phase 4 fills them
- * from GitHub and Strava; the commands print their fallback lines until then.
+ * Everything the room terminal prints, built from content/ and live data on the server and passed
+ * to the client as a plain prop (like roomPanels()). Without live data, `git log` and `stats`
+ * print their fallback lines and `play` the first curated entry.
  */
-export function terminalData(): TerminalData {
+export function terminalData(live: LiveData | null = null): TerminalData {
   const pages = getPages();
   const site = getSite();
   const copy = pages.terminal;
@@ -29,6 +33,17 @@ export function terminalData(): TerminalData {
   }
 
   const first = getMusic()[0];
+  const curated: TerminalTrack | null = first
+    ? {
+        title: first.title,
+        artist: first.artist,
+        ...(isLiveHref(first.link) ? { href: first.link } : {}),
+      }
+    : null;
+  const track = live?.track;
+  const moves = live?.moves;
+  const strava = pages.live.strava;
+  const types: ActivityType[] = ['run', 'ride', 'walk'];
   const name = `${site.name.accent} ${site.name.rest}`;
 
   return {
@@ -58,14 +73,27 @@ export function terminalData(): TerminalData {
       fillTemplate(line, { name, role: site.role, location: site.location }),
     ),
     contact,
-    play: first
-      ? {
-          title: first.title,
-          artist: first.artist,
-          ...(isLiveHref(first.link) ? { href: first.link } : {}),
-        }
-      : null,
-    gitLog: [],
-    stats: [],
+    play: track
+      ? { title: track.title, artist: track.artist, ...(track.url ? { href: track.url } : {}) }
+      : curated,
+    gitLog: (live?.commits ?? []).map((commit) => ({
+      repo: commit.repo,
+      message: commit.message,
+      timeAgo: timeAgo(commit.at),
+      url: commit.url,
+    })),
+    stats: moves
+      ? types
+          .filter((type) => moves.allTime[type].count > 0)
+          .map((type) =>
+            fillTemplate(strava.stats, {
+              type: strava.types[type],
+              year: formatKm(moves.thisYear[type].distanceM),
+              all: formatKm(moves.allTime[type].distanceM),
+            }),
+          )
+          // The credit goes wherever Strava data appears (spec §2.3).
+          .concat(strava.credit)
+      : [],
   };
 }
