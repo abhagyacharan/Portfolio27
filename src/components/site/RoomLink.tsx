@@ -12,7 +12,7 @@ export function RoomLink({ id, className }: { id: RoomObjectId; className?: stri
     <p className={className}>
       <Link
         href={roomFocusHref(id)}
-        className="inline-flex items-center gap-1.5 text-sm text-muted no-underline transition-colors duration-200 hover:text-teal"
+        className="inline-flex items-center gap-1.5 text-sm text-muted no-underline transition-colors duration-200 hover:text-ink"
       >
         {fillTemplate(roomUi.backlink, { thing: roomUi.objects[id].thing })}
         <ArrowUpRight aria-hidden="true" className="size-3.5" />

@@ -46,7 +46,7 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
             {github ? (
               <PillLink href={github} size="md">
                 {labels.github}
-                <ArrowUpRight aria-hidden="true" className="text-teal" />
+                <ArrowUpRight aria-hidden="true" />
               </PillLink>
             ) : null}
           </div>
@@ -57,9 +57,9 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
         <div
           role="img"
           aria-label={`${project.title}: ${labels.screenshotSoon}`}
-          className="relative aspect-[16/10] overflow-hidden rounded-lg border border-glass-line bg-[image:var(--frame-hero)] shadow-panel"
+          className="relative aspect-[16/10] overflow-hidden rounded-lg border border-line bg-surface-alt"
         >
-          <span className="absolute bottom-4 left-5 label-mono">{labels.screenshotSoon}</span>
+          <span className="absolute bottom-4 left-5 label">{labels.screenshotSoon}</span>
         </div>
       </figure>
 
@@ -78,13 +78,13 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
           >
             <span className="text-2xl leading-[1.2] font-medium tracking-[-0.02em]">
               <span className="text-muted">{labels.next} </span>
-              <span className="transition-colors duration-200 ease-out-soft group-hover:text-teal">
+              <span className="transition-colors duration-200 ease-out-soft group-hover:text-ink">
                 {next.title}
               </span>
             </span>
             <span
               aria-hidden="true"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill border border-glass-line text-teal transition-colors duration-200 ease-out-soft group-hover:border-line-strong"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill border border-line text-ink transition-colors duration-200 ease-out-soft group-hover:border-ink"
             >
               <ArrowRight className="size-4" />
             </span>

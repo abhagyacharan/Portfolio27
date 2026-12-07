@@ -4,8 +4,9 @@ import { Button } from './button';
 
 type PillLinkProps = Omit<ComponentProps<'a'>, 'href'> & {
   href: string;
-  variant?: 'solid' | 'outline';
-  /** `sm`: the home page's small pills. `md`: the subpages' 44px buttons. */
+  /** Button variant: `solid` (the main action), `ghost` (secondary), `signal` (inside ink). */
+  variant?: 'solid' | 'ghost' | 'signal';
+  /** `sm`: 40px (44px on touch), for compact rows. `md`: the 48px button. */
   size?: 'sm' | 'md';
 };
 
@@ -14,11 +15,10 @@ function isPagePath(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//') && !/\.[a-z0-9]+$/i.test(href);
 }
 
-/** A link styled as a Button: solid (primary) or outline, small or medium. */
-export function PillLink({ href, variant = 'outline', size = 'sm', ...props }: PillLinkProps) {
-  const buttonVariant = variant === 'solid' ? 'default' : size === 'sm' ? 'quiet' : 'outline';
+/** A link styled as a Signal pill Button. */
+export function PillLink({ href, variant = 'ghost', size = 'sm', ...props }: PillLinkProps) {
   return (
-    <Button asChild variant={buttonVariant} size={size === 'sm' ? 'sm' : 'lg'}>
+    <Button asChild variant={variant} size={size === 'sm' ? 'sm' : 'default'}>
       {isPagePath(href) ? <Link href={href} {...props} /> : <a href={href} {...props} />}
     </Button>
   );

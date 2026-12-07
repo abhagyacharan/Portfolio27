@@ -3,9 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import {
   Sheet,
   SheetClose,
@@ -24,6 +23,8 @@ type SiteHeaderProps = {
   room: NavLink;
   /** Labels for the phone menu, from pages.json. */
   menuLabels: { open: string; close: string; description: string; homeSuffix: string };
+  /** Accessible name of the page nav, from pages.json. */
+  navLabel: string;
   /** Turn off the active link (the 404 page). */
   showActive?: boolean;
 };
@@ -32,7 +33,8 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Wordmark({
+/** The brand: the typeset first name with a signal full stop, `Aela.`, linking home. */
+function Brand({
   name,
   homeSuffix,
   onClick,
@@ -45,16 +47,27 @@ function Wordmark({
     <Link
       href="/"
       aria-label={`${name.accent} ${name.rest}, ${homeSuffix}`}
-      className="inline-flex min-h-11 items-center gap-[7px] text-ink no-underline"
+      className="inline-flex min-h-11 items-center text-[19px] font-extrabold tracking-[-0.03em] text-ink no-underline"
       onClick={onClick}
     >
-      <span className="font-serif text-[23px] leading-none italic">{name.accent}</span>
-      <span className="text-[15px] font-medium tracking-[-0.01em]">{name.rest}</span>
+      {name.accent}
+      <span className="text-signal">.</span>
     </Link>
   );
 }
 
-export function SiteHeader({ name, links, room, menuLabels, showActive = true }: SiteHeaderProps) {
+/**
+ * The top bar on the frame's top row: brand, page links and the room link, with a dashed rule
+ * under it and a 2px signal line that fills as the page scrolls. Phones get a Sheet menu.
+ */
+export function SiteHeader({
+  name,
+  links,
+  room,
+  menuLabels,
+  navLabel,
+  showActive = true,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const current = (href: string) => showActive && isActive(pathname, href);
@@ -72,11 +85,12 @@ export function SiteHeader({ name, links, room, menuLabels, showActive = true }:
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-20 w-full border-b border-line bg-bar backdrop-blur-[20px]">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 py-2.5 pr-4 pl-5 desk:px-8 desk:py-3">
-        <Wordmark name={name} homeSuffix={menuLabels.homeSuffix} />
+    <header className="rule-bleed-b sticky top-0 z-20 bleed">
+      {/* The header covers the frame's fixed side rules, so its row draws them again. */}
+      <div className="flex h-15 items-center justify-between gap-6 px-6 rule-x desk:h-16 desk:px-10">
+        <Brand name={name} homeSuffix={menuLabels.homeSuffix} />
 
-        <nav aria-label="Main" className="hidden items-center gap-0.5 desk:flex">
+        <nav aria-label={navLabel} className="hidden items-center gap-0.5 desk:flex">
           {links.map((link) => {
             const on = current(link.href);
             return (
@@ -85,8 +99,8 @@ export function SiteHeader({ name, links, room, menuLabels, showActive = true }:
                 href={link.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-9 items-center rounded-pill px-3.5 text-sm no-underline transition-colors duration-200 ease-out-soft',
-                  on ? 'bg-surface-2 text-ink' : 'text-muted hover:text-ink',
+                  'inline-flex h-[38px] items-center rounded-pill px-[13px] text-[15px] no-underline transition-colors duration-200 ease-out-soft',
+                  on ? 'bg-ink text-bg' : 'text-ink hover:bg-ink hover:text-bg',
                 )}
               >
                 {link.label}
@@ -95,16 +109,16 @@ export function SiteHeader({ name, links, room, menuLabels, showActive = true }:
           })}
         </nav>
 
-        <Button asChild variant="outline" className="hidden desk:inline-flex">
+        <Button asChild variant="ghost" size="sm" className="hidden desk:inline-flex">
           <Link href={room.href}>
             {room.label}
-            <ArrowUpRight aria-hidden="true" className="text-teal" />
+            <ArrowRight aria-hidden="true" data-arrow="" />
           </Link>
         </Button>
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="lg" className="px-4 desk:hidden">
+            <Button variant="ghost" size="sm" className="desk:hidden">
               <Menu aria-hidden="true" />
               {menuLabels.open}
             </Button>
@@ -112,21 +126,20 @@ export function SiteHeader({ name, links, room, menuLabels, showActive = true }:
           <SheetContent
             side="top"
             showCloseButton={false}
-            className="inset-x-3 top-3 gap-0 rounded-lg bg-transparent glass p-2 shadow-menu desk:hidden"
+            className="inset-x-3 top-3 gap-0 rounded-lg border p-2 desk:hidden"
           >
             <SheetTitle className="sr-only">{menuLabels.open}</SheetTitle>
             <SheetDescription className="sr-only">{menuLabels.description}</SheetDescription>
             <div className="flex items-center justify-between py-0.5 pr-0 pl-3">
-              <Wordmark name={name} homeSuffix={menuLabels.homeSuffix} onClick={close} />
+              <Brand name={name} homeSuffix={menuLabels.homeSuffix} onClick={close} />
               <SheetClose asChild>
-                <Button variant="ghost" size="lg" className="px-4">
+                <Button variant="ghost" size="sm">
                   <X aria-hidden="true" />
                   {menuLabels.close}
                 </Button>
               </SheetClose>
             </div>
-            <Separator className="mx-2 my-2 w-auto" />
-            <nav aria-label="Main" className="flex flex-col">
+            <nav aria-label={navLabel} className="mt-2 flex flex-col">
               {links.map((link) => {
                 const on = current(link.href);
                 return (
@@ -136,29 +149,32 @@ export function SiteHeader({ name, links, room, menuLabels, showActive = true }:
                     aria-current={on ? 'page' : undefined}
                     onClick={close}
                     className={cn(
-                      'flex min-h-13 items-center justify-between rounded-md px-4 text-lg tracking-[-0.01em] no-underline transition-colors duration-200 ease-out-soft',
-                      on ? 'bg-surface-2 text-ink' : 'text-muted hover:text-ink',
+                      'flex min-h-14 items-center justify-between rounded-sm px-4 text-xl font-medium tracking-[-0.02em] no-underline transition-colors duration-200 ease-out-soft',
+                      on ? 'bg-ink text-bg' : 'text-ink hover:bg-ink hover:text-bg',
                     )}
                   >
                     <span>{link.label}</span>
                     <span
                       aria-hidden="true"
-                      className={cn('size-1.5 rounded-pill', on ? 'bg-teal' : 'bg-transparent')}
+                      className={cn('size-2 rounded-pill', on ? 'bg-signal' : 'bg-transparent')}
                     />
                   </Link>
                 );
               })}
             </nav>
-            <Separator className="mx-2 my-2 w-auto" />
-            <Button asChild size="lg" className="m-1 h-12 text-[15px]">
+            <Button asChild className="m-1 mt-3">
               <Link href={room.href} onClick={close}>
                 {room.label}
-                <ArrowUpRight aria-hidden="true" />
+                <ArrowRight aria-hidden="true" data-arrow="" />
               </Link>
             </Button>
           </SheetContent>
         </Sheet>
       </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-[calc(50%-50vw)] h-0.5 w-screen progress-line bg-signal"
+      />
     </header>
   );
 }

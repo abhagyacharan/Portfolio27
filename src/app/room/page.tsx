@@ -30,7 +30,7 @@ export default function RoomPage() {
         <FocusFromUrl />
         <PillLink
           href="/"
-          variant="outline"
+          variant="ghost"
           size="sm"
           className="absolute top-[22px] left-[22px] glass"
         >

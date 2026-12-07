@@ -10,7 +10,7 @@ const prose = {
   h2: ({ className, ...props }: Tag<'h2'>) => (
     <h2
       className={cn(
-        'mt-14 mb-3 text-2xl leading-[1.3] font-medium tracking-[-0.02em] text-ink [&_em]:font-serif [&_em]:text-[1.12em] [&_em]:font-normal [&_em]:tracking-normal',
+        'mt-14 mb-3 text-2xl leading-[1.3] font-medium tracking-[-0.02em] text-ink [&_em]:light-word',
         className,
       )}
       {...props}
@@ -38,7 +38,7 @@ const prose = {
   a: ({ className, ...props }: Tag<'a'>) => (
     <a
       className={cn(
-        'text-ink underline decoration-underline-teal underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-teal',
+        'text-ink underline decoration-line-strong underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink',
         className,
       )}
       {...props}
@@ -47,7 +47,7 @@ const prose = {
   code: ({ className, ...props }: Tag<'code'>) => (
     <code
       className={cn(
-        'rounded-[6px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.82em] text-ink',
+        'rounded-[6px] bg-surface-sunk px-1.5 py-0.5 font-mono text-[0.82em] text-ink',
         className,
       )}
       {...props}
@@ -56,7 +56,7 @@ const prose = {
   pre: ({ className, ...props }: Tag<'pre'>) => (
     <pre
       className={cn(
-        'my-6 overflow-x-auto rounded-md border border-line bg-surface-2 p-4 font-mono text-sm leading-relaxed text-ink [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]',
+        'my-6 overflow-x-auto rounded-md bg-surface-alt p-4 font-mono text-sm leading-relaxed text-ink [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]',
         className,
       )}
       {...props}
@@ -64,14 +64,14 @@ const prose = {
   ),
   blockquote: ({ className, ...props }: Tag<'blockquote'>) => (
     <blockquote
-      className={cn('my-6 border-l-2 border-teal pl-4 text-muted italic', className)}
+      className={cn('my-6 border-l-4 border-signal pl-4 text-ink', className)}
       {...props}
     />
   ),
   img: ({ className, alt = '', ...props }: Tag<'img'>) => (
     // eslint-disable-next-line @next/next/no-img-element -- MDX images have unknown dimensions
     <img
-      className={cn('my-9 h-auto max-w-full rounded-md border border-glass-line', className)}
+      className={cn('my-9 h-auto max-w-full rounded-md border border-line', className)}
       alt={alt}
       {...props}
     />
@@ -107,7 +107,7 @@ const nowList = {
         {...props}
       >
         {hasLabel ? (
-          <span className="shrink-0 grow-0 basis-[140px] pt-1 label-mono">
+          <span className="shrink-0 grow-0 basis-[140px] pt-1 label">
             {Children.map(first.props.children, labelText)}
           </span>
         ) : null}

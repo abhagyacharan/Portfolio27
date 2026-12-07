@@ -8,7 +8,7 @@ import { planeGeometry } from './geometries';
 import { COLORS, mat } from './materials';
 import { Box } from './primitives';
 import { DECOR } from './registry';
-import { canvasTexture, fontFamilyFromVar, lazy, rand, redrawCanvasTexture } from './textures';
+import { canvasTexture, lazy, rand, redrawCanvasTexture } from './textures';
 
 /* Textures, drawn once in the browser (as in the prototype). */
 
@@ -65,7 +65,8 @@ const drawNeon = (family: string) => (x: CanvasRenderingContext2D, w: number, h:
   x.shadowBlur = 8;
   x.fillText(NEON_TEXT, w / 2, h / 2);
 };
-const serifFamily = () => fontFamilyFromVar('--font-instrument-serif', 'serif');
+// The site no longer loads a serif web font (Signal, ADR 0012); the neon uses the system serif.
+const serifFamily = () => 'Georgia, "Times New Roman", serif';
 const neonTexture = lazy(() => canvasTexture(640, 160, drawNeon(serifFamily())));
 
 const skyMaterial = lazy(() => new MeshBasicMaterial({ map: skyTexture(), toneMapped: false }));
@@ -90,7 +91,7 @@ function Neon() {
 
   useEffect(() => () => material.dispose(), [material]);
 
-  // Redraw once Instrument Serif has loaded (next/font loads it with the page).
+  // Redraw once the serif is ready (a no-op for system fonts, kept in case a web font returns).
   useEffect(() => {
     let cancelled = false;
     const family = serifFamily();

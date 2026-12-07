@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Cell, Cells, Section } from '@/components/ui';
 import type { AccentTitle as AccentTitleValue } from '@/content';
 import { cn } from '@/lib/cn';
 import { AccentTitle } from './AccentTitle';
@@ -6,35 +7,50 @@ import { AccentTitle } from './AccentTitle';
 type PageHeaderProps = {
   title: AccentTitleValue;
   intro: string;
-  /** Facts about the page (an updated date), shown small under the intro. */
+  /** Facts about the page (an updated date), shown as a mono label under the intro. */
   meta?: ReactNode;
-  /** `muted`: 17px muted intro (list pages). `lede`: larger ink intro (About). */
+  /** A section number with a count, in its own column, only where it carries data:
+   *  `(02) Projects · 3`. */
+  number?: string;
+  /** `muted`: muted intro (list pages). `lede`: larger ink intro (About). */
   introStyle?: 'muted' | 'lede';
   className?: string;
 };
 
+/**
+ * A page's opening row on the grid (Signal's SectionHeader): the title in the wide cell, the
+ * intro in the aside cell, a full-bleed dashed rule under it. The title's words rise in once.
+ */
 export function PageHeader({
   title,
   intro,
   meta,
+  number,
   introStyle = 'muted',
   className,
 }: PageHeaderProps) {
   return (
-    <header className={cn('flex max-w-[720px] flex-col gap-5', className)}>
-      <h1 className="rise text-[44px] leading-[1.02] font-medium tracking-[-0.035em] desk:text-[72px]">
-        <AccentTitle title={title} />
-      </h1>
-      <p
-        className={
-          introStyle === 'muted'
-            ? 'max-w-[560px] text-[17px] text-muted desk:text-lg'
-            : 'text-lg leading-normal tracking-[-0.01em] desk:text-[21px]'
-        }
-      >
-        {intro}
-      </p>
-      {meta ? <p className="font-mono text-xs tracking-[0.04em] text-muted">{meta}</p> : null}
-    </header>
+    <Section as="header" marks data-page-header="" className={className}>
+      <Cells cols={number ? 'index' : 'wide'}>
+        {number ? (
+          <Cell pad="lg" className="pb-0 desk:pt-28 desk:pb-12">
+            <p className="label">{number}</p>
+          </Cell>
+        ) : null}
+        <Cell pad="none" className="px-6 pt-14 pb-10 desk:px-10 desk:pt-28 desk:pb-12">
+          <h1 className="type-display-xl">
+            <AccentTitle title={title} rise />
+          </h1>
+        </Cell>
+        <Cell pad="lg" className="flex flex-col justify-end gap-4 desk:pb-12">
+          <p
+            className={cn(introStyle === 'muted' ? 'text-[17px] text-muted' : 'type-lede text-ink')}
+          >
+            {intro}
+          </p>
+          {meta ? <p className="label">{meta}</p> : null}
+        </Cell>
+      </Cells>
+    </Section>
   );
 }

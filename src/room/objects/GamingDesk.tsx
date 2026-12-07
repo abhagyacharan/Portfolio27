@@ -36,7 +36,7 @@ const COMMIT = {
 /** Raycast that never hits (decoration inside a clickable group). */
 const noRaycast = () => {};
 
-const monoFamily = () => fontFamilyFromVar('--font-geist-mono', 'ui-monospace, monospace');
+const monoFamily = () => fontFamilyFromVar('--font-jetbrains-mono', 'ui-monospace, monospace');
 
 /* --- screen textures, drawn once in the browser --- */
 
@@ -354,7 +354,7 @@ export function GamingDesk() {
     mat(COLORS.shade, { emissive: COLORS.lampGlow, emissiveIntensity: 0.5, side: DoubleSide }),
   );
 
-  // Redraw the screens once Geist Mono has loaded (next/font loads it with the page).
+  // Redraw the screens once JetBrains Mono has loaded (next/font loads it with the page).
   useEffect(() => {
     let cancelled = false;
     const family = monoFamily();

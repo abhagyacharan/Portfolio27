@@ -65,7 +65,7 @@ export function HomeColumn({
             aside={
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1 text-teal no-underline underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-1 text-ink no-underline underline-offset-4 hover:underline"
               >
                 {sections.seeAll}
                 <ArrowRight aria-hidden="true" className="size-3" />

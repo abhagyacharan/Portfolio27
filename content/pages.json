@@ -162,6 +162,10 @@
       "description": "Site pages",
       "homeSuffix": "home"
     },
+    "nav": {
+      "main": "Main",
+      "elsewhere": "Elsewhere"
+    },
     "links": {
       "contact": "Get in touch",
       "github": "GitHub",

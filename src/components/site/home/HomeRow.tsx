@@ -21,9 +21,9 @@ export function HomeRow({ title, meta, sub, href, placeholder = false }: HomeRow
       <b
         className={cn(
           'font-medium transition-colors duration-200 ease-out-soft',
-          href && 'group-hover:text-teal',
+          href && 'group-hover:text-muted',
           placeholder &&
-            'text-muted underline decoration-dash decoration-dashed decoration-1 underline-offset-4',
+            'text-muted underline decoration-line-strong decoration-dashed decoration-1 underline-offset-4',
         )}
       >
         {title}

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Badge, GlassCard, PillLink } from '@/components/ui';
+import { Badge, Card, PillLink } from '@/components/ui';
 import { isLiveHref } from '@/lib/links';
 import type { Pages } from '@/content';
 
@@ -10,14 +10,13 @@ const ROUTE =
 export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
   return (
     <section aria-label={copy.heading} className="mt-9 flex flex-col gap-5 desk:mt-14">
-      <GlassCard
+      <Card
         variant="solid"
-        elevation="panel"
         className="flex flex-wrap items-center gap-8 rounded-lg p-6 desk:px-12 desk:py-10"
       >
         <div className="flex shrink grow basis-[320px] flex-col items-start gap-3.5">
           <Badge variant="status">
-            <span aria-hidden="true" className="size-1.5 rounded-pill bg-teal shadow-dot" />
+            <span aria-hidden="true" className="status-pulse" />
             {copy.status}
           </Badge>
           <h2 className="text-3xl leading-[1.2] font-medium tracking-[-0.02em]">{copy.heading}</h2>
@@ -25,7 +24,7 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
           {copy.cta && isLiveHref(copy.cta.href) ? (
             <PillLink href={copy.cta.href} size="md" className="mt-2">
               {copy.cta.label}
-              <ArrowUpRight aria-hidden="true" className="text-teal" />
+              <ArrowUpRight aria-hidden="true" />
             </PillLink>
           ) : null}
         </div>
@@ -36,23 +35,23 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
           <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none">
             <path
               d={ROUTE}
-              className="stroke-teal-route"
+              className="stroke-muted"
               strokeWidth={1.5}
               strokeDasharray="2 4"
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
-            <circle cx="18" cy="78" r="2" className="fill-teal" />
+            <circle cx="18" cy="78" r="2" className="fill-signal" />
           </svg>
         </div>
-      </GlassCard>
+      </Card>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-4">
         {copy.totals.map((type) => (
           <li
             key={type}
-            className="flex flex-col gap-1.5 rounded-md border border-dashed border-line-dashed px-[22px] py-5"
+            className="flex flex-col gap-1.5 rounded-md border border-dashed border-line-strong px-[22px] py-5"
           >
-            <span className="label-mono">{type}</span>
+            <span className="label">{type}</span>
             <span className="tabular text-[32px] leading-[1.2] font-medium tracking-[-0.02em] text-muted">
               <span aria-hidden="true">—</span>
               <span className="sr-only">{copy.noData}</span>{' '}

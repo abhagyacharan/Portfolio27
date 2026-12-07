@@ -74,7 +74,7 @@ export const projectFrontmatterSchema = z.object({
   placeholder: z.boolean().default(false),
 });
 
-/** A heading where one word renders in the serif italic: before + <em>accent</em> + after. */
+/** A heading where one word renders as the light word: before + <em>accent</em> + after. */
 const accentTitleSchema = z.object({
   before: z.string().default(''),
   accent: z.string().min(1),
@@ -167,6 +167,8 @@ export const pagesSchema = z.object({
     skipLink: text,
     titleRole: text,
     menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
+    /** Accessible names of the header's page nav and the footer's links. */
+    nav: z.object({ main: text, elsewhere: text }),
     links: z.object({
       contact: text,
       github: text,

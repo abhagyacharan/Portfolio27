@@ -8,7 +8,7 @@ type TagProps = {
   children: ReactNode;
 };
 
-/** A stack tag (the Badge `tag` style), as a span or a list item. */
+/** A stack tag (the Badge `tag` style, Signal's mono chip), as a span or a list item. */
 export function Tag({ as: Component = 'span', className, children }: TagProps) {
   return (
     <Component className={cn(badgeVariants({ variant: 'tag' }), className)}>{children}</Component>

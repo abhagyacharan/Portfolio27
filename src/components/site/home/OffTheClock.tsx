@@ -32,7 +32,7 @@ export function OffTheClock({ items, objects }: { items: Item[]; objects: RoomUi
           <Link
             href={item.href}
             onClick={(event) => onClick(event, item.href)}
-            className="w-full card-hover rounded-md border border-line bg-surface-1 px-3.5 pt-3.5 pb-3 text-ink no-underline"
+            className="w-full card-hover rounded-md border border-line px-3.5 pt-3.5 pb-3 text-ink no-underline"
           >
             <b className="block text-sm font-medium">{item.label}</b>
             <span className="mt-0.5 block text-xs text-muted">{item.hint}</span>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { Badge, GlassCard, Tag } from '@/components/ui';
+import { Badge, Card, Tag } from '@/components/ui';
 import type { Project } from '@/content';
 import { cn } from '@/lib/cn';
 
@@ -20,11 +20,10 @@ export function StackTags({ stack, className }: { stack: string[]; className?: s
 function ProjectCard({ project }: { project: Project }) {
   return (
     <li className="flex">
-      <GlassCard
+      <Card
         as={Link}
         href={`/projects/${project.slug}`}
         variant="solid"
-        elevation="none"
         interactive
         className="group flex min-h-[230px] w-full flex-col gap-4 p-6 text-ink no-underline"
       >
@@ -34,7 +33,7 @@ function ProjectCard({ project }: { project: Project }) {
           </time>
           <span
             aria-hidden="true"
-            className="inline-flex size-8 items-center justify-center rounded-pill border border-line text-muted transition-colors duration-200 ease-out-soft group-hover:border-line-strong group-hover:text-teal"
+            className="inline-flex size-8 items-center justify-center rounded-pill border border-line text-muted transition-colors duration-200 ease-out-soft group-hover:border-ink group-hover:text-ink"
           >
             <ArrowUpRight className="size-4" />
           </span>
@@ -46,7 +45,7 @@ function ProjectCard({ project }: { project: Project }) {
           <p className="text-muted">{project.oneLiner}</p>
         </div>
         <StackTags stack={project.stack} />
-      </GlassCard>
+      </Card>
     </li>
   );
 }
@@ -54,16 +53,13 @@ function ProjectCard({ project }: { project: Project }) {
 function PlaceholderCard({ project, label }: { project: Project; label: string }) {
   return (
     <li className="flex">
-      <GlassCard
-        variant="dashed"
-        className="flex min-h-[230px] w-full flex-col gap-4 p-6 text-muted"
-      >
+      <Card variant="dashed" className="flex min-h-[230px] w-full flex-col gap-4 p-6 text-muted">
         <Badge variant="outline">{label}</Badge>
         <div className="flex flex-1 flex-col justify-end gap-1.5">
           <h2 className="text-xl leading-[1.3] font-medium tracking-[-0.01em]">{project.title}</h2>
           <p>{project.oneLiner}</p>
         </div>
-      </GlassCard>
+      </Card>
     </li>
   );
 }

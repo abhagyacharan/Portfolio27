@@ -13,10 +13,10 @@ function Door() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M62 30 L90 20 L90 130 L62 124 Z" className="fill-door-fill" stroke="none" />
-      <path d="M30 130 V20 H90 V130" className="stroke-door-frame" strokeWidth={1.25} />
-      <path d="M30 20 L62 30 L62 124 L30 130 Z" className="stroke-teal" strokeWidth={1.25} />
-      <circle cx="56" cy="78" r="1.75" className="fill-teal" />
+      <path d="M62 30 L90 20 L90 130 L62 124 Z" className="fill-surface-alt" stroke="none" />
+      <path d="M30 130 V20 H90 V130" className="stroke-line-strong" strokeWidth={1.25} />
+      <path d="M30 20 L62 30 L62 124 L30 130 Z" className="stroke-ink" strokeWidth={1.25} />
+      <circle cx="56" cy="78" r="1.75" className="fill-signal" />
       <path d="M8 130 H112" className="stroke-line" strokeWidth={1} />
     </svg>
   );
