@@ -363,21 +363,6 @@
   animation: status-pulse 2s infinite;
 }
 
-/* Card hover: border darkens and the card lifts 2px. No lift with reduced motion. */
-@utility card-hover {
-  transition-property: border-color, transform, background-color;
-  transition-duration: var(--dur-fast);
-  transition-timing-function: var(--easing-out);
-  &:hover {
-    border-color: var(--line-strong);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    &:hover {
-      transform: translateY(-2px);
-    }
-  }
-}
-
 /* Blurred dark glass. Only inside the room's ink box (its tokens live in the ink theme); never
    on paper. */
 @utility glass {
@@ -432,9 +417,12 @@ time,
 }
 
 /* Focus ring: 2px signal, 3px offset, always visible (on the field it is the on-field colour). */
-:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 3px;
+/* In the base layer so outline utilities on a component (outline-none, outline-offset-*) win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

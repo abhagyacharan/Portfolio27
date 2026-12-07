@@ -38,7 +38,7 @@ export function Frame({ className, children }: Base) {
     // overflow-x: clip keeps the full-bleed fills and rules from widening the page (it does not
     // create a scroll container, so the sticky header still sticks).
     <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0">
+      <div aria-hidden="true" data-frame-rules className="pointer-events-none fixed inset-0">
         <div className="frame h-full rule-x" />
       </div>
       <div className={cn('frame flex flex-1 flex-col', className)}>{children}</div>
