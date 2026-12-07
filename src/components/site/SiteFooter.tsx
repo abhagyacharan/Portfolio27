@@ -65,7 +65,7 @@ export function SiteFooter({ site, labels, navLabel, resumeHref }: SiteFooterPro
           {Array.from(site.name.accent).map((letter, index) => (
             <span key={index}>{letter}</span>
           ))}
-          <span className="font-extrabold text-signal">.</span>
+          <span className="text-signal">.</span>
         </p>
       </div>
     </footer>
