@@ -13,7 +13,7 @@ export default function MusicPage() {
   const page = getPages().music;
   return (
     <PageContainer>
-      <PageHeader kicker={page.kicker} title={page.title} intro={page.intro} />
+      <PageHeader title={page.title} intro={page.intro} />
       <MusicGrid heading={page.gridHeading} entries={getMusic()} />
     </PageContainer>
   );

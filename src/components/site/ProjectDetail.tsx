@@ -1,8 +1,8 @@
 import Link from 'next/link';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PillLink } from '@/components/ui';
 import type { Project } from '@/content';
 import { Mdx } from '@/content/Mdx';
-import { ArrowLeftIcon, ArrowRightIcon } from './icons';
 import { StackTags } from './ProjectGrid';
 
 type ProjectDetailProps = { project: Project; next: Project | null };
@@ -16,28 +16,31 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
           href="/projects"
           className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted no-underline transition-colors duration-200 ease-out-soft hover:text-ink"
         >
-          <ArrowLeftIcon />
+          <ArrowLeft aria-hidden="true" className="size-3.5" />
           All projects
         </Link>
-        <p className="label-mono">Project · {project.year}</p>
-        <h1 className="text-5xl leading-[1.04] font-medium tracking-[-0.035em] desk:text-[72px]">
+        <h1 className="rise text-5xl leading-[1.04] font-medium tracking-[-0.035em] desk:text-[72px]">
           {project.title}
         </h1>
         <p className="text-lg leading-normal tracking-[-0.01em] desk:text-xl">{project.oneLiner}</p>
-        <StackTags stack={project.stack} className="mt-1" />
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <time dateTime={String(project.year)} className="font-mono text-xs text-muted">
+            {project.year}
+          </time>
+          <StackTags stack={project.stack} />
+        </div>
         {links.live || links.github ? (
           <div className="mt-2 flex flex-wrap gap-2.5">
             {links.live ? (
               <PillLink href={links.live} variant="solid" size="md">
-                Live site <span aria-hidden="true">↗</span>
+                Live site
+                <ArrowUpRight aria-hidden="true" />
               </PillLink>
             ) : null}
             {links.github ? (
               <PillLink href={links.github} size="md">
-                GitHub{' '}
-                <span aria-hidden="true" className="text-teal">
-                  ↗
-                </span>
+                GitHub
+                <ArrowUpRight aria-hidden="true" className="text-teal" />
               </PillLink>
             ) : null}
           </div>
@@ -67,9 +70,9 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
             href={`/projects/${next.slug}`}
             className="group flex items-center justify-between gap-4 py-7 text-ink no-underline"
           >
-            <span className="flex flex-col gap-1.5">
-              <span className="label-mono">Next project</span>
-              <span className="text-2xl leading-[1.2] font-medium tracking-[-0.02em] transition-colors duration-200 ease-out-soft group-hover:text-teal">
+            <span className="text-2xl leading-[1.2] font-medium tracking-[-0.02em]">
+              <span className="text-muted">Next: </span>
+              <span className="transition-colors duration-200 ease-out-soft group-hover:text-teal">
                 {next.title}
               </span>
             </span>
@@ -77,7 +80,7 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
               aria-hidden="true"
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill border border-glass-line text-teal transition-colors duration-200 ease-out-soft group-hover:border-line-strong"
             >
-              <ArrowRightIcon size={16} />
+              <ArrowRight className="size-4" />
             </span>
           </Link>
         </nav>

@@ -17,17 +17,13 @@ export default function NowPage() {
   return (
     <PageContainer width="narrow">
       <PageHeader
-        kicker={
-          <span className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>{page.kicker}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={now.updated} className="text-teal-soft">
-              {page.updatedLabel} {formatMonthYear(now.updated)}
-            </time>
-          </span>
-        }
         title={page.title}
         intro={page.intro}
+        meta={
+          <time dateTime={now.updated}>
+            {page.updatedLabel} {formatMonthYear(now.updated)}
+          </time>
+        }
       />
       <Mdx source={now.source} variant="now" className="mt-9 desk:mt-14" />
       {footnote ? (

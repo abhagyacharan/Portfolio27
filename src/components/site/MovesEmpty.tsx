@@ -1,4 +1,5 @@
-import { GlassCard, PillLink } from '@/components/ui';
+import { ArrowUpRight } from 'lucide-react';
+import { Badge, GlassCard, PillLink } from '@/components/ui';
 import type { Pages } from '@/content';
 
 const ROUTE =
@@ -9,22 +10,21 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
   return (
     <section aria-label={copy.heading} className="mt-9 flex flex-col gap-5 desk:mt-14">
       <GlassCard
+        variant="solid"
         elevation="panel"
         className="flex flex-wrap items-center gap-8 rounded-lg p-6 desk:px-12 desk:py-10"
       >
         <div className="flex shrink grow basis-[320px] flex-col items-start gap-3.5">
-          <p className="inline-flex items-center gap-2 label-mono">
+          <Badge variant="status">
             <span aria-hidden="true" className="size-1.5 rounded-pill bg-teal shadow-dot" />
             {copy.status}
-          </p>
+          </Badge>
           <h2 className="text-3xl leading-[1.2] font-medium tracking-[-0.02em]">{copy.heading}</h2>
           <p className="max-w-[440px] text-muted">{copy.body}</p>
           {copy.cta ? (
             <PillLink href={copy.cta.href} size="md" className="mt-2">
-              {copy.cta.label}{' '}
-              <span aria-hidden="true" className="text-teal">
-                ↗
-              </span>
+              {copy.cta.label}
+              <ArrowUpRight aria-hidden="true" className="text-teal" />
             </PillLink>
           ) : null}
         </div>
@@ -52,7 +52,7 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
             className="flex flex-col gap-1.5 rounded-md border border-dashed border-line-dashed px-[22px] py-5"
           >
             <span className="label-mono">{type}</span>
-            <span className="text-[32px] leading-[1.2] font-medium tracking-[-0.02em] text-muted">
+            <span className="tabular text-[32px] leading-[1.2] font-medium tracking-[-0.02em] text-muted">
               <span aria-hidden="true">—</span>
               <span className="sr-only">{copy.noData}</span>{' '}
               <span className="text-[15px]">{copy.unit}</span>

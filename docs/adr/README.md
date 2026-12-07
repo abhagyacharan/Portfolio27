@@ -16,3 +16,4 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0008 | [Music: curated list first, Last.fm optional](0008-music-curated-then-lastfm.md) | accepted |
 | 0009 | [Keep the prototype as a frozen reference](0009-keep-prototype.md) | accepted |
 | 0010 | [Cloudflare Tunnel in front; no reverse proxy on the server](0010-cloudflare-tunnel.md) | accepted |
+| 0011 | [shadcn/ui for interactive primitives, restyled to the site tokens](0011-shadcn-ui-components.md) | accepted |

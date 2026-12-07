@@ -39,7 +39,7 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 
 ## Stack
 
-Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · React Three Fiber + drei · Zustand ·
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · shadcn/ui (Radix) + lucide icons · React Three Fiber + drei · Zustand ·
 MDX + JSON content validated with Zod · SQLite (`node:sqlite`) for live-data cache · Vitest · Playwright ·
 pnpm · Docker on an Oracle Cloud ARM VM, served through a Cloudflare Tunnel. Each choice and why: [docs/adr/](docs/adr/).
 

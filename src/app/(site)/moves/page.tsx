@@ -13,7 +13,7 @@ export default function MovesPage() {
   const page = getPages().moves;
   return (
     <PageContainer>
-      <PageHeader kicker={page.kicker} title={page.title} intro={page.intro} />
+      <PageHeader title={page.title} intro={page.intro} />
       <MovesEmpty copy={page.empty} />
     </PageContainer>
   );

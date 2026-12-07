@@ -9,6 +9,8 @@
   --line-dashed: rgba(255, 255, 255, 0.14);
   --teal: #2ee6c5;
   --blue: #3b82ff;
+  --danger: #ff6b6b;
+  --selection: rgba(46, 230, 197, 0.28);
 
   /* Faint white fills for buttons, pills and the active nav link. */
   --surface-1: rgba(255, 255, 255, 0.02);
@@ -96,6 +98,8 @@
   --r-pill: 999px;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Exponential ease-out for the page-title entrance. */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 200ms;
   --dur-panel: 480ms;
 }

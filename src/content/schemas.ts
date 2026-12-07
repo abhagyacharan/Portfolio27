@@ -83,14 +83,12 @@ const link = z.object({ label: text, href: text });
 /** Shared fields for a page header: `name` is the metadata title, `intro` doubles as description. */
 const pageHeaderSchema = z.object({
   name: text,
-  kicker: text,
   title: accentTitleSchema,
   intro: text,
 });
 
 export const pagesSchema = z.object({
   home: z.object({
-    kicker: text,
     statusPrefix: text,
     roomTag: text,
     roomLink: text,

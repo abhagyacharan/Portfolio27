@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 @import '../styles/tokens.css';
 
 @theme inline {
@@ -24,6 +25,23 @@
   --color-door-fill: var(--door-fill);
   --color-door-frame: var(--door-frame);
   --color-dash: var(--dashed);
+  --color-danger: var(--danger);
+
+  /* Names the shadcn/ui components use, mapped onto the site tokens. (`muted` stays the site's
+     muted text colour; shadcn's muted text is `muted-foreground`.) */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--teal);
 
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -40,6 +58,7 @@
   --shadow-dot: var(--elev-dot);
 
   --ease-out-soft: var(--ease);
+  --ease-out-expo: var(--ease-expo);
 }
 
 @theme {
@@ -55,7 +74,7 @@
   backdrop-filter: var(--glass-blur);
 }
 
-/* Small uppercase mono label (kickers, dt, captions). Muted, not dim, for contrast. */
+/* Small uppercase mono label for data and section names (dt, dates, stack). Muted, not dim. */
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -80,9 +99,58 @@
   }
 }
 
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+}
+
+/* The page title's entrance: the one authored moment per page. Starts visible (no flash of
+   nothing if the animation never runs) and settles from a slight blur. */
+@keyframes rise {
+  from {
+    opacity: 0.35;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+
+@utility rise {
+  animation: rise 900ms var(--ease-expo) both;
+}
+
 html {
   color-scheme: dark;
   background: var(--bg);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+input,
+textarea {
+  caret-color: var(--teal);
+}
+
+time,
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 body {

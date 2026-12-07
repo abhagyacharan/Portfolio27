@@ -13,7 +13,7 @@ export default function ProjectsPage() {
   const page = getPages().projects;
   return (
     <PageContainer>
-      <PageHeader kicker={page.kicker} title={page.title} intro={page.intro} />
+      <PageHeader title={page.title} intro={page.intro} />
       <ProjectGrid projects={getProjects()} placeholderLabel={page.placeholderLabel} />
     </PageContainer>
   );

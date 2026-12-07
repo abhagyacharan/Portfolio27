@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { RoomStill } from '../RoomStill';
 
 type RoomPreviewProps = { label: string; alt: string; tag: string; linkLabel: string };
@@ -19,10 +20,8 @@ export function RoomPreview({ label, alt, tag, linkLabel }: RoomPreviewProps) {
         href="/room"
         className="absolute bottom-[22px] left-1/2 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-pill glass px-[18px] text-sm font-medium whitespace-nowrap text-ink no-underline transition-colors duration-200 ease-out-soft hover:border-line-strong"
       >
-        {linkLabel}{' '}
-        <span aria-hidden="true" className="text-teal">
-          ↗
-        </span>
+        {linkLabel}
+        <ArrowUpRight aria-hidden="true" className="size-4 text-teal" />
       </Link>
     </aside>
   );

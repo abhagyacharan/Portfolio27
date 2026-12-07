@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { badgeVariants } from './badge';
 
 type TagProps = {
   as?: 'span' | 'li';
@@ -7,15 +8,9 @@ type TagProps = {
   children: ReactNode;
 };
 
+/** A stack tag (the Badge `tag` style), as a span or a list item. */
 export function Tag({ as: Component = 'span', className, children }: TagProps) {
   return (
-    <Component
-      className={cn(
-        'rounded-[6px] bg-teal-tint px-2 py-[3px] text-xs leading-normal text-teal-soft',
-        className,
-      )}
-    >
-      {children}
-    </Component>
+    <Component className={cn(badgeVariants({ variant: 'tag' }), className)}>{children}</Component>
   );
 }

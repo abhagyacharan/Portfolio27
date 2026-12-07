@@ -8,4 +8,7 @@ describe('cn', () => {
   it('skips falsy values', () => {
     expect(cn('a', false, null, undefined, '', 'b')).toBe('a b');
   });
+  it('lets a later Tailwind class override an earlier one', () => {
+    expect(cn('px-3 text-muted', 'px-5 text-ink')).toBe('px-5 text-ink');
+  });
 });

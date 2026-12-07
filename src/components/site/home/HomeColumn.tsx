@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRight, Download } from 'lucide-react';
 import { PillLink, SectionHeading } from '@/components/ui';
 import type { Pages, Project, Site } from '@/content';
 import { formatRange } from '@/lib/dates';
@@ -18,12 +19,7 @@ export function HomeColumn({ site, home, status, projects }: HomeColumnProps) {
   const contact = site.email ? `mailto:${site.email}` : '/about';
   return (
     <div className="px-[22px] pt-11 pb-9 desk:overflow-y-auto desk:border-r desk:border-line desk:px-[52px] desk:pt-16 desk:pb-12">
-      <HomeIntro
-        site={site}
-        kicker={home.kicker}
-        statusPrefix={home.statusPrefix}
-        status={status}
-      />
+      <HomeIntro site={site} statusPrefix={home.statusPrefix} status={status} />
 
       <main id="main">
         <section aria-labelledby="home-about" className="mt-11">
@@ -47,8 +43,12 @@ export function HomeColumn({ site, home, status, projects }: HomeColumnProps) {
           <SectionHeading
             id="home-projects"
             aside={
-              <Link href="/projects" className="text-teal no-underline hover:underline">
-                see all →
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-1 text-teal no-underline underline-offset-4 hover:underline"
+              >
+                See all
+                <ArrowRight aria-hidden="true" className="size-3" />
               </Link>
             }
           >
@@ -93,7 +93,8 @@ export function HomeColumn({ site, home, status, projects }: HomeColumnProps) {
           Get in touch
         </PillLink>
         <PillLink href={site.resume}>
-          Résumé <span aria-hidden="true">↓</span>
+          Résumé
+          <Download aria-hidden="true" />
         </PillLink>
         <PillLink href={site.links.github}>GitHub</PillLink>
         <PillLink href={site.links.linkedin}>LinkedIn</PillLink>
