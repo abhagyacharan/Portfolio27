@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { PillLink } from '@/components/ui';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { Cell, Cells, Field, PillLink, Section } from '@/components/ui';
 import type { Pages, Project } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { isLiveHref } from '@/lib/links';
-import { StackTags } from './ProjectGrid';
+import { risingWords } from './AccentTitle';
+import { ArrowDisc, StackTags } from './ProjectGrid';
 
 type ProjectDetailProps = {
   project: Project;
@@ -12,84 +13,121 @@ type ProjectDetailProps = {
   labels: Pages['ui']['project'];
 };
 
+/** The title's words, rising in one after another on load. */
+function RisingTitle({ text }: { text: string }) {
+  return risingWords(text).nodes;
+}
+
+/**
+ * A project page on the grid: title and one-liner beside the meta cell (the page's blue field),
+ * a screenshot slot, the write-up in Signal's Prose, and a row linking to the next project.
+ */
 export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
   const live = isLiveHref(project.links.live) ? project.links.live : null;
   const github = isLiveHref(project.links.github) ? project.links.github : null;
   return (
     <>
-      <header className="mx-auto flex max-w-[680px] flex-col gap-[18px]">
-        <Link
-          href="/projects"
-          className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted no-underline transition-colors duration-200 ease-out-soft hover:text-ink"
-        >
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          {labels.back}
-        </Link>
-        <h1 className="rise text-5xl leading-[1.04] font-medium tracking-[-0.035em] desk:text-[72px]">
-          {project.title}
-        </h1>
-        <p className="text-lg leading-normal tracking-[-0.01em] desk:text-xl">{project.oneLiner}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2.5">
-          <time dateTime={String(project.year)} className="font-mono text-xs text-muted">
-            {project.year}
-          </time>
-          <StackTags stack={project.stack} />
-        </div>
-        {live || github ? (
-          <div className="mt-2 flex flex-wrap gap-2.5">
-            {live ? (
-              <PillLink href={live} variant="solid" size="md">
-                {labels.live}
-                <ArrowUpRight aria-hidden="true" />
-              </PillLink>
-            ) : null}
-            {github ? (
-              <PillLink href={github} size="md">
-                {labels.github}
-                <ArrowUpRight aria-hidden="true" className="text-teal" />
-              </PillLink>
-            ) : null}
+      <Section as="header" marks>
+        <Cells cols="wide">
+          <Cell
+            pad="none"
+            className="flex flex-col px-6 pt-6 pb-10 desk:px-10 desk:pt-8 desk:pb-12"
+          >
+            <Link
+              href="/projects"
+              className="group inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted no-underline transition-colors duration-200 ease-out-soft hover:text-ink"
+            >
+              <ArrowLeft
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className="size-3.5 transition-transform duration-[350ms] ease-out-soft motion-safe:group-hover:-translate-x-0.5"
+              />
+              {labels.back}
+            </Link>
+            <h1 className="mt-10 type-display-xl desk:mt-16">
+              <RisingTitle text={project.title} />
+            </h1>
+            <p className="mt-6 max-w-[34ch] type-lede text-ink desk:mt-8">{project.oneLiner}</p>
+          </Cell>
+          <Field pad="lg" className="flex flex-col justify-end">
+            <dl className="flex flex-col gap-6">
+              <div className="flex flex-col gap-2">
+                <dt className="label">{labels.year}</dt>
+                <dd className="type-title">
+                  <time dateTime={String(project.year)}>{project.year}</time>
+                </dd>
+              </div>
+              {project.stack.length > 0 ? (
+                <div className="flex flex-col gap-2.5">
+                  <dt className="label">{labels.stack}</dt>
+                  <dd>
+                    <StackTags stack={project.stack} />
+                  </dd>
+                </div>
+              ) : null}
+              {live || github ? (
+                <div className="flex flex-col gap-2.5">
+                  <dt className="label">{labels.links}</dt>
+                  <dd className="flex flex-wrap gap-2.5">
+                    {live ? (
+                      <PillLink href={live} variant="solid" size="md">
+                        {labels.live}
+                        <ArrowUpRight aria-hidden="true" strokeWidth={1.75} />
+                      </PillLink>
+                    ) : null}
+                    {github ? (
+                      <PillLink href={github} size="md">
+                        {labels.github}
+                        <ArrowUpRight aria-hidden="true" strokeWidth={1.75} />
+                      </PillLink>
+                    ) : null}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </Field>
+        </Cells>
+      </Section>
+
+      <Section className="reveal">
+        <Cell pad="lg">
+          <div
+            role="img"
+            aria-label={`${project.title}: ${labels.screenshotSoon}`}
+            className="relative isolate flex aspect-[4/3] items-end overflow-hidden rounded-lg bg-surface-alt p-5 desk:aspect-[21/9]"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-[radial-gradient(circle,var(--line)_1.5px,transparent_1.6px)] bg-size-[24px_24px]"
+            />
+            <span className="label">{labels.screenshotSoon}</span>
           </div>
-        ) : null}
-      </header>
+        </Cell>
+      </Section>
 
-      <figure className="mx-auto mt-9 mb-8 max-w-[1040px] desk:mt-14 desk:mb-12">
-        <div
-          role="img"
-          aria-label={`${project.title}: ${labels.screenshotSoon}`}
-          className="relative aspect-[16/10] overflow-hidden rounded-lg border border-glass-line bg-[image:var(--frame-hero)] shadow-panel"
-        >
-          <span className="absolute bottom-4 left-5 label-mono">{labels.screenshotSoon}</span>
-        </div>
-      </figure>
-
-      <article className="mx-auto max-w-[680px]">
-        <Mdx source={project.source} />
-      </article>
+      <Section className="reveal">
+        <Cell pad="lg" className="desk:py-16">
+          <article>
+            <Mdx source={project.source} />
+          </article>
+        </Cell>
+      </Section>
 
       {next ? (
-        <nav
-          aria-label="More projects"
-          className="mx-auto mt-16 max-w-[680px] border-t border-line"
-        >
+        <Section as="nav" aria-label={labels.more}>
           <Link
             href={`/projects/${next.slug}`}
-            className="group flex items-center justify-between gap-4 py-7 text-ink no-underline"
+            className="group flex items-center justify-between gap-6 px-6 py-8 text-ink no-underline desk:px-10 desk:py-12"
           >
-            <span className="text-2xl leading-[1.2] font-medium tracking-[-0.02em]">
-              <span className="text-muted">{labels.next} </span>
-              <span className="transition-colors duration-200 ease-out-soft group-hover:text-teal">
+            <span className="flex min-w-0 flex-col gap-3">
+              <span className="text-[15px] text-muted">{labels.next}</span>
+              <span className="type-display-l transition-[color,transform] duration-500 ease-out-soft desk:group-hover:text-signal desk:group-focus-visible:text-signal motion-safe:desk:group-hover:translate-x-5 motion-safe:desk:group-focus-visible:translate-x-5">
                 {next.title}
               </span>
             </span>
-            <span
-              aria-hidden="true"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill border border-glass-line text-teal transition-colors duration-200 ease-out-soft group-hover:border-line-strong"
-            >
-              <ArrowRight className="size-4" />
-            </span>
+            <ArrowDisc />
           </Link>
-        </nav>
+        </Section>
       ) : null}
     </>
   );

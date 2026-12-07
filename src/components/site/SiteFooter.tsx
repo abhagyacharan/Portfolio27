@@ -20,30 +20,53 @@ export function elsewhereLinks(
   return links.filter((link): link is FooterLink => isLiveHref(link.href));
 }
 
-type SiteFooterProps = { site: Site; labels: LinkLabels; resumeHref: string | null };
+type SiteFooterProps = {
+  site: Site;
+  labels: LinkLabels;
+  /** Accessible name of the links nav. */
+  navLabel: string;
+  resumeHref: string | null;
+};
 
-export function SiteFooter({ site, labels, resumeHref }: SiteFooterProps) {
+/**
+ * The ink footer at the end of every subpage: one row of links and the year, then the giant
+ * decorative `Aela.` (aria-hidden; the real name is in the page's h1 and the brand link).
+ */
+export function SiteFooter({ site, labels, navLabel, resumeHref }: SiteFooterProps) {
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
   return (
-    <footer className="w-full border-t border-line text-sm text-muted">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 pt-7 pb-9">
-        {links.length > 0 ? (
-          <nav aria-label="Elsewhere" className="flex flex-wrap gap-x-6">
-            {links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="inline-flex min-h-11 items-center text-muted no-underline transition-colors duration-200 ease-out-soft hover:text-ink"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        ) : (
-          <span />
-        )}
-        <p className="label-mono">© {year}</p>
+    <footer data-theme="dark" className="relative bleed">
+      <div className="rule-x">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-4 rule-b desk:px-10">
+          {links.length > 0 ? (
+            <nav aria-label={navLabel} className="flex flex-wrap gap-x-6">
+              {links.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="inline-flex min-h-11 items-center text-[15px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          ) : (
+            <span />
+          )}
+          <p className="label">
+            © {year} {site.name.accent} {site.name.rest}
+          </p>
+        </div>
+        <p
+          aria-hidden="true"
+          className="wordmark overflow-hidden px-3 pt-8 pb-3 type-wordmark desk:px-5 desk:pt-12"
+        >
+          {Array.from(site.name.accent).map((letter, index) => (
+            <span key={index}>{letter}</span>
+          ))}
+          <span className="text-signal">.</span>
+        </p>
       </div>
     </footer>
   );

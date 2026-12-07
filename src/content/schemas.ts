@@ -74,7 +74,7 @@ export const projectFrontmatterSchema = z.object({
   placeholder: z.boolean().default(false),
 });
 
-/** A heading where one word renders in the serif italic: before + <em>accent</em> + after. */
+/** A heading where one word renders as the light word: before + <em>accent</em> + after. */
 const accentTitleSchema = z.object({
   before: z.string().default(''),
   accent: z.string().min(1),
@@ -121,7 +121,6 @@ const roomUiSchema = z.object({
   seeAll: text,
   /** Subpage link back to the room; `{thing}` is the object's physical name. */
   backlink: text.regex(/\{thing\}/, 'must contain {thing}'),
-  backToSite: text,
   close: text,
   /** Shown over the still when the browser can't run the 3D room. */
   fallbackNote: text,
@@ -167,6 +166,8 @@ export const pagesSchema = z.object({
     skipLink: text,
     titleRole: text,
     menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
+    /** Accessible names of the header's page nav and the footer's links. */
+    nav: z.object({ main: text, elsewhere: text }),
     links: z.object({
       contact: text,
       github: text,
@@ -189,6 +190,12 @@ export const pagesSchema = z.object({
       github: text,
       screenshotSoon: text,
       next: text,
+      /** Names of the facts in the project's meta cell. */
+      year: text,
+      stack: text,
+      links: text,
+      /** Accessible name of the "next project" row's nav. */
+      more: text,
     }),
   }),
 });

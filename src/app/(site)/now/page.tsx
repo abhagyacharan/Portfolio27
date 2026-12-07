@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
 import { RoomLink } from '@/components/site/RoomLink';
+import { Section } from '@/components/ui';
 import { getNow, getPages } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear } from '@/lib/dates';
@@ -16,7 +16,7 @@ export default function NowPage() {
   const now = getNow();
   const { footnote } = page;
   return (
-    <PageContainer width="narrow">
+    <>
       <PageHeader
         title={page.title}
         intro={page.intro}
@@ -26,20 +26,24 @@ export default function NowPage() {
           </time>
         }
       />
-      <RoomLink id="corkboard" className="mt-6" />
-      <Mdx source={now.source} variant="now" className="mt-9 desk:mt-14" />
+      <RoomLink id="corkboard" />
+      <Section>
+        <Mdx source={now.source} variant="rows" />
+      </Section>
       {footnote ? (
-        <p className="mt-7 text-sm text-muted">
-          {footnote.before}
-          <a
-            href={footnote.href}
-            className="text-ink underline decoration-underline underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink"
-          >
-            {footnote.link}
-          </a>
-          {footnote.after}
-        </p>
+        <Section>
+          <p className="px-6 py-5 type-body-s text-muted desk:px-10">
+            {footnote.before}
+            <a
+              href={footnote.href}
+              className="text-ink underline decoration-line-strong underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink"
+            >
+              {footnote.link}
+            </a>
+            {footnote.after}
+          </p>
+        </Section>
       ) : null}
-    </PageContainer>
+    </>
   );
 }

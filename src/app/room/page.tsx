@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
-import { RoomStill } from '@/components/site/RoomStill';
 import { AccentTitle } from '@/components/site/AccentTitle';
-import { PillLink } from '@/components/ui';
-import { getPages } from '@/content';
+import { RoomStill } from '@/components/site/RoomStill';
+import { SubpageShell } from '@/components/site/SubpageShell';
+import { Cell, Cells, Section } from '@/components/ui';
+import { getPages, getResumeHref, getSite } from '@/content';
 import { LiveRoom } from '@/room/LiveRoom';
 import { FocusFromUrl } from '@/room/panels/FocusFromUrl';
 import { roomPanels } from '@/room/panels/panels';
@@ -13,31 +13,39 @@ export function generateMetadata(): Metadata {
   return { title: page.name, description: page.intro };
 }
 
+/**
+ * The full room on the site chrome: the room fills the frame under the header (its own ink box),
+ * then a paper row with the title and intro keeps it from touching the ink footer.
+ */
 export default function RoomPage() {
   const pages = getPages();
   const page = pages.room;
   return (
-    <main id="main" className="relative h-dvh min-h-[520px] overflow-hidden bg-bg">
-      <h1 className="sr-only">
-        <AccentTitle title={page.title} />
-      </h1>
-      <LiveRoom
-        copy={pages.roomUi}
-        panels={roomPanels()}
-        className="absolute inset-0"
-        still={<RoomStill alt={page.imageAlt} sizes="100vw" preload />}
-      >
-        <FocusFromUrl />
-        <PillLink
-          href="/"
-          variant="outline"
-          size="sm"
-          className="absolute top-[22px] left-[22px] glass"
+    <SubpageShell site={getSite()} pages={pages} resumeHref={getResumeHref()}>
+      <Section className="h-[calc(100dvh-3.75rem)] min-h-[520px] desk:h-[calc(100dvh-4rem)]">
+        <LiveRoom
+          copy={pages.roomUi}
+          panels={roomPanels()}
+          className="absolute inset-0"
+          still={
+            <RoomStill alt={page.imageAlt} sizes="(min-width: 1360px) 1280px, 100vw" preload />
+          }
         >
-          <ArrowLeft aria-hidden="true" />
-          {pages.roomUi.backToSite}
-        </PillLink>
-      </LiveRoom>
-    </main>
+          <FocusFromUrl />
+        </LiveRoom>
+      </Section>
+      <Section>
+        <Cells cols="wide">
+          <Cell pad="lg">
+            <h1 className="type-headline">
+              <AccentTitle title={page.title} />
+            </h1>
+          </Cell>
+          <Cell pad="lg" className="flex items-end">
+            <p className="type-body text-muted">{page.intro}</p>
+          </Cell>
+        </Cells>
+      </Section>
+    </SubpageShell>
   );
 }

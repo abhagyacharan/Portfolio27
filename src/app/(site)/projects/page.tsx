@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
-import { RoomLink } from '@/components/site/RoomLink';
 import { ProjectGrid } from '@/components/site/ProjectGrid';
+import { RoomLink } from '@/components/site/RoomLink';
 import { getPages, getProjects } from '@/content';
 
 export function generateMetadata(): Metadata {
@@ -12,11 +11,13 @@ export function generateMetadata(): Metadata {
 
 export default function ProjectsPage() {
   const page = getPages().projects;
+  const projects = getProjects();
+  const shipped = projects.filter((project) => !project.placeholder).length;
   return (
-    <PageContainer>
-      <PageHeader title={page.title} intro={page.intro} />
-      <RoomLink id="desk" className="mt-6" />
-      <ProjectGrid projects={getProjects()} placeholderLabel={page.placeholderLabel} />
-    </PageContainer>
+    <>
+      <PageHeader title={page.title} intro={page.intro} number={`(01) ${page.name} · ${shipped}`} />
+      <RoomLink id="desk" />
+      <ProjectGrid projects={projects} placeholderLabel={page.placeholderLabel} label={page.name} />
+    </>
   );
 }

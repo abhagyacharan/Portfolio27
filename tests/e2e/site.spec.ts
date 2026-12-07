@@ -50,7 +50,8 @@ test('each nav link reaches its page', async ({ page }) => {
         .getByRole('link', { name: label, exact: true })
         .click();
     }
-    await expect(page).toHaveURL(path);
+    // A page the dev server has not compiled yet can take longer than the default 5 s.
+    await expect(page).toHaveURL(path, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
 });
@@ -87,6 +88,8 @@ test('/api/health returns ok', async ({ request }) => {
 });
 
 test('no console errors on any page', async ({ page }) => {
+  // Eight pages, two with the room, often compiled on demand by the dev server: allow time.
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`${page.url()}: ${message.text()}`);
@@ -97,4 +100,15 @@ test('no console errors on any page', async ({ page }) => {
     await page.waitForLoadState('networkidle');
   }
   expect(errors).toEqual([]);
+});
+
+test('every page sits in the dashed frame with at most one blue field', async ({ page }) => {
+  for (const path of [...PAGES, '/does-not-exist']) {
+    await page.goto(path);
+    const rules = page.locator('[data-frame-rules] > div');
+    await expect(rules, path).toHaveCount(1);
+    const style = await rules.evaluate((element) => getComputedStyle(element).borderLeftStyle);
+    expect(style, path).toBe('dashed');
+    expect(await page.locator('[data-field]').count(), path).toBeLessThanOrEqual(1);
+  }
 });

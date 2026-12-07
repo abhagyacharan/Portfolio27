@@ -2,63 +2,57 @@
 @import 'tw-animate-css';
 @import '../styles/tokens.css';
 
+/* `inline` so every utility reads the token where it is used: the same class follows the paper
+   or ink theme (data-theme="dark") and the field (data-field) it sits in. */
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-sunk: var(--surface-sunk);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
-  --color-dim: var(--dim);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-line-dashed: var(--line-dashed);
-  --color-glass-line: var(--glass-border);
-  --color-surface-1: var(--surface-1);
-  --color-surface-2: var(--surface-2);
-  --color-bar: var(--bar-bg);
-  --color-underline: var(--underline);
-  --color-underline-teal: var(--underline-teal);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-field: var(--field);
+  --color-field-hi: var(--field-hi);
+  --color-on-field: var(--on-field);
+  /* The room overlay only (defined inside the ink theme, see tokens.css). */
   --color-teal: var(--teal);
-  --color-blue: var(--blue);
-  --color-teal-tint: var(--teal-tint);
-  --color-teal-soft: var(--teal-soft);
-  --color-teal-route: var(--teal-route);
-  --color-door-fill: var(--door-fill);
-  --color-door-frame: var(--door-frame);
-  --color-dash: var(--dashed);
-  --color-danger: var(--danger);
+  --color-surface-1: var(--surface-1);
 
-  /* Names the shadcn/ui components use, mapped onto the site tokens. (`muted` stays the site's
-     muted text colour; shadcn's muted text is `muted-foreground`.) */
+  /* Names the shadcn/ui components use, mapped onto the site tokens (ADR 0011). (`muted` stays
+     the site's muted text colour; shadcn's muted text is `muted-foreground`.) */
   --color-background: var(--bg);
   --color-foreground: var(--ink);
   --color-primary: var(--ink);
   --color-primary-foreground: var(--bg);
-  --color-secondary: var(--surface-2);
+  --color-secondary: var(--surface-alt);
   --color-secondary-foreground: var(--ink);
-  --color-accent: var(--surface-2);
+  --color-accent: var(--surface-alt);
   --color-accent-foreground: var(--ink);
   --color-muted-foreground: var(--muted);
-  --color-destructive: var(--danger);
   --color-border: var(--line);
   --color-input: var(--line-strong);
-  --color-ring: var(--teal);
+  --color-ring: var(--signal);
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument-serif), serif;
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
+  /* Register any new radius or shadow name in src/lib/cn.ts too. */
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
   --radius-pill: var(--r-pill);
 
-  --shadow-card: var(--elev-card);
   --shadow-panel: var(--elev-panel);
-  --shadow-menu: var(--elev-menu);
+  --shadow-float: var(--elev-float);
   --shadow-dot: var(--elev-dot);
 
-  --ease-out-soft: var(--ease);
-  --ease-out-expo: var(--ease-expo);
+  --ease-out-soft: var(--easing-out);
+  --ease-swap: var(--easing-swap);
 }
 
 @theme {
@@ -66,7 +60,312 @@
   --breakpoint-desk: 56.25rem;
 }
 
-/* Blurred, semi-transparent dark fill with a light hairline border. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+    /* Bricolage's optical size and width axes, set through --opsz and --wdth so the display
+       and light-word utilities can change one without losing the other. */
+    font-variation-settings:
+      'opsz' var(--opsz),
+      'wdth' var(--wdth);
+  }
+
+  /* An ink block: same components, inverted tokens. */
+  [data-theme='dark'] {
+    color-scheme: dark;
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  /* Inside the blue field `--ink` is the on-field colour (tokens.css). */
+  [data-field] {
+    color: var(--ink);
+  }
+}
+
+/* ---------------------------------------------------------------- the dashed grid */
+
+/* The frame's width: centred, at most --frame-max, --frame-margin from each viewport edge. */
+@utility frame {
+  width: min(var(--frame-max), calc(100% - 2 * var(--frame-margin)));
+  margin-inline: auto;
+}
+
+/* Dashed hairlines of the grid (1px, line colour). */
+@utility rule-t {
+  border-top: 1px dashed var(--line);
+}
+@utility rule-b {
+  border-bottom: 1px dashed var(--line);
+}
+@utility rule-l {
+  border-left: 1px dashed var(--line);
+}
+@utility rule-r {
+  border-right: 1px dashed var(--line);
+}
+@utility rule-x {
+  border-inline: 1px dashed var(--line);
+}
+@utility rule-y {
+  border-block: 1px dashed var(--line);
+}
+
+/* Full-bleed versions for things inside the frame column: a fill that runs to both viewport
+   edges (border-image paints outside the box without affecting layout, so the element's own
+   borders don't render; draw them on a child) and dashed rules drawn by a pseudo-element (the
+   element must be positioned: relative, sticky). Both reach past the viewport, so use them inside
+   Frame, which clips the overflow. `bleed` fills with the theme ground. */
+@utility bleed {
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vmax;
+}
+@utility band {
+  border-image: conic-gradient(var(--surface-alt) 0 0) fill 0 / 0 / 0 100vmax;
+}
+@utility rule-bleed-t {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100vmax;
+    right: -100vmax;
+    border-top: 1px dashed var(--line);
+    pointer-events: none;
+  }
+}
+@utility rule-bleed-b {
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -100vmax;
+    right: -100vmax;
+    border-bottom: 1px dashed var(--line);
+    pointer-events: none;
+  }
+}
+
+/* The blue field: flat colour with a soft lighter glow in the top-right corner. On-field text
+   reads 5.4:1 on the flat colour and stays above 4.5:1 even at the glow's brightest point (the
+   glow is capped at 30% of field-hi for that reason; don't raise it). */
+@utility field-glow {
+  background-color: var(--field);
+  background-image: radial-gradient(
+    70% 90% at 100% 0%,
+    color-mix(in srgb, var(--field-hi) 30%, transparent),
+    transparent 70%
+  );
+  color: var(--on-field);
+}
+
+/* ---------------------------------------------------------------- type */
+
+/* Mono label for data: dates, stack, counts, section numbers in their own column. Never a kicker
+   above a heading. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Signal's light word: one word of a display heading in weight 200, width 75. */
+@utility light-word {
+  font-style: normal;
+  font-weight: 200;
+  --opsz: 96;
+  --wdth: 75;
+}
+
+/* The type scale (docs/design/signal/tokens.json), display sizes clamped for the site. */
+@utility type-wordmark {
+  font-size: clamp(112px, 30vw, 420px);
+  font-weight: 300;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  --opsz: 96;
+}
+@utility type-display-xl {
+  font-size: clamp(48px, 7vw, 104px);
+  font-weight: 560;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  --opsz: 96;
+}
+@utility type-display-l {
+  font-size: clamp(40px, 5.6vw, 88px);
+  font-weight: 560;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  --opsz: 96;
+}
+@utility type-headline {
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  --opsz: 96;
+}
+@utility type-title {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+@utility type-lede {
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+@utility type-prose {
+  font-size: 18px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  @media (min-width: 56.25rem) {
+    font-size: 20px;
+  }
+}
+@utility type-body {
+  font-size: 17px;
+  line-height: 1.55;
+}
+@utility type-body-s {
+  font-size: 15px;
+  line-height: 1.45;
+}
+@utility type-data {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The giant decorative name (footer). One span per letter: a letter swells to 800 and turns
+   signal under the cursor, its neighbours to 560. Always aria-hidden. */
+@utility wordmark {
+  display: flex;
+  user-select: none;
+  & > span {
+    display: inline-block;
+    transition:
+      font-weight 450ms var(--easing-out),
+      color 300ms,
+      transform 450ms var(--easing-out);
+  }
+  & > span:hover {
+    font-weight: 800;
+    color: var(--signal);
+    transform: translateY(-3%);
+  }
+  & > span:hover + span,
+  & > span:has(+ span:hover) {
+    font-weight: 560;
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+
+/* Page titles: put `rise` on each word (an inline-block span) with style={{ '--i': n }}; words
+   rise in 70ms apart, once. Visible when animations don't run. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+@utility rise {
+  animation: rise 900ms var(--easing-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Sections fade up as they scroll into view. CSS only; fully visible where the browser has no
+   scroll-driven animations. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+/* A Timeline rail that draws itself along its length as it scrolls into view: downwards on phones
+   (vertical rail), left to right on desktop. Drawn in full where the browser has no scroll-driven
+   animations, and with reduced motion. */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@utility draw-rail {
+  transform-origin: 50% 0;
+  @supports (animation-timeline: view()) {
+    animation: draw-y linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  @media (min-width: 56.25rem) {
+    transform-origin: 0 50%;
+    animation-name: draw-x;
+  }
+}
+
+/* The header's progress line: scales from 0 to the full width as the page scrolls. Stays hidden
+   where scroll timelines aren't supported. */
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+@utility progress-line {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  @supports (animation-timeline: scroll()) {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* The live status dot: an 8px signal dot with a ring that pulses outwards. */
+@keyframes status-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--signal) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 0%, transparent);
+  }
+}
+@utility status-pulse {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background-color: var(--signal);
+  animation: status-pulse 2s infinite;
+}
+
+/* Blurred dark glass. Only inside the room's ink box (its tokens live in the ink theme); never
+   on paper. */
 @utility glass {
   border: 1px solid var(--glass-border);
   background-image: var(--glass-fill);
@@ -74,58 +373,23 @@
   backdrop-filter: var(--glass-blur);
 }
 
-/* Small uppercase mono label for data and section names (dt, dates, stack). Muted, not dim. */
-@utility label-mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* Card hover: border brightens and the card lifts 2px. No lift with reduced motion. */
-@utility card-hover {
-  transition-property: border-color, transform, background-color;
-  transition-duration: var(--dur-fast);
-  transition-timing-function: var(--ease);
-  &:hover {
-    border-color: var(--line-strong);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    &:hover {
-      transform: translateY(-2px);
-    }
-  }
-}
-
-@layer base {
-  *,
-  ::before,
-  ::after {
-    border-color: var(--line);
-  }
-}
-
-/* The page title's entrance: the one authored moment per page. Starts visible (no flash of
-   nothing if the animation never runs) and settles from a slight blur. */
-@keyframes rise {
-  from {
-    opacity: 0.35;
-    filter: blur(6px);
-    transform: translateY(8px);
-  }
-}
-
-@utility rise {
-  animation: rise 900ms var(--ease-expo) both;
-}
+/* ---------------------------------------------------------------- page */
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   background: var(--bg);
   scrollbar-color: var(--line-strong) transparent;
   scrollbar-width: thin;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
@@ -145,7 +409,7 @@ p {
 
 input,
 textarea {
-  caret-color: var(--teal);
+  caret-color: var(--signal);
 }
 
 time,
@@ -153,24 +417,13 @@ time,
   font-variant-numeric: tabular-nums;
 }
 
-body {
-  min-height: 100vh;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(90% 60% at 100% 0%, var(--glow-teal), transparent 60%),
-    radial-gradient(80% 60% at 0% 100%, var(--glow-blue), transparent 60%);
-  background-attachment: fixed;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 3px;
+/* Focus ring: 2px signal, 3px offset, always visible (on the field it is the on-field colour). */
+/* In the base layer so outline utilities on a component (outline-none, outline-offset-*) win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,6 +13,11 @@ describe('cn', () => {
   });
   it('knows the custom radius and shadow tokens', () => {
     expect(cn('rounded-md', 'rounded-pill')).toBe('rounded-pill');
-    expect(cn('shadow-lg', 'shadow-menu')).toBe('shadow-menu');
+    expect(cn('shadow-lg', 'shadow-panel')).toBe('shadow-panel');
+    expect(cn('shadow-panel', 'shadow-float')).toBe('shadow-float');
+  });
+  it('keeps the Signal colour tokens apart from sizes', () => {
+    expect(cn('text-sm text-ink', 'text-signal')).toBe('text-sm text-signal');
+    expect(cn('bg-bg', 'bg-field')).toBe('bg-field');
   });
 });

@@ -103,3 +103,37 @@ How to fill it in:
   - Writing the next phases' specs while agents build the current one kept the orchestrator busy and
     made later briefs quicker.
 
+
+## Phase 2.5: Design refresh
+
+- Started: 2026-12-07
+- Finished: 2026-12-08
+- Time taken: ~5 h (agents in worktrees; one pause for the 5-hour usage limit)
+- Why: the owner asked for the dashed-box layout they liked on a reference site, built with the
+  Signal design system they made in Claude Design (ADR 0012). The 3D room did not change.
+- Shipped:
+  - wp1 foundation (Opus, main checkout): Signal tokens (paper, ink, blue field, orange signal),
+    Bricolage Grotesque + JetBrains Mono through `next/font`, type scale and motion utilities, the
+    dashed grid primitives (`Frame`, `Section`, `Cells`, `Cell`, `Field`), restyled Button, Badge and
+    Sheet, the ink footer with the decorative wordmark
+  - wp2 home (Sonnet, worktree): header across the top, the text column as dashed cells, About as
+    the blue field, the sticky room box with a caption, off-the-clock tiles
+  - wp3 subpages (Sonnet, worktree): page headers on the index grid, WorkList, Prose, Rows,
+    Timeline, ArtTiles, Moves stat cells, a blue field on project, Moves, About and 404
+  - wp4 cleanup (orchestrator): Card removed, focus ring in the base layer, an e2e test for the frame
+    and "at most one field"
+  - Review fixes (orchestrator): AA text on the field (full on-field colour, softer glow), no
+    section number on phone headers, punctuation kept with the risen word for screen readers,
+    labelled nav and stack tags, placeholder rows with no link, unused components removed
+  - Docs: `DESIGN.md`, `PRODUCT.md` brand commitments, PRD §7, the Signal reference copy in
+    `docs/design/signal/`
+  - Checks: 80 unit tests, 50 e2e (desktop + Pixel 7), typecheck, lint, format
+- Known gaps: placeholder content (links, email, résumé) leaves the footer link row empty; the ink
+  theme's greys are warm while the room's glass is cool, which reads fine but was not tuned.
+- Lessons:
+  - Contrast on a gradient has to be checked at the brightest point of the gradient, not on the flat
+    colour: the reviewer caught secondary text that passed on `--field` and failed over the glow.
+  - Low disk space (under 1 GB) stops worktrees and `next build`. Remove merged worktrees as soon as
+    they are merged (`rd /s /q "\?\<path>"`, then `git worktree prune`).
+  - A cold dev server can take more than 5 s to compile a page the first time; give e2e navigation
+    checks a longer timeout instead of retrying.
