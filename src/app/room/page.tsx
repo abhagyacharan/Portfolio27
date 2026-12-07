@@ -7,6 +7,7 @@ import { getPages, getResumeHref, getSite } from '@/content';
 import { LiveRoom } from '@/room/LiveRoom';
 import { FocusFromUrl } from '@/room/panels/FocusFromUrl';
 import { roomPanels } from '@/room/panels/panels';
+import { terminalData } from '@/room/terminal/data';
 
 export function generateMetadata(): Metadata {
   const page = getPages().room;
@@ -26,6 +27,7 @@ export default function RoomPage() {
         <LiveRoom
           copy={pages.roomUi}
           panels={roomPanels()}
+          terminal={terminalData()}
           className="absolute inset-0"
           still={
             <RoomStill alt={page.imageAlt} sizes="(min-width: 1360px) 1280px, 100vw" preload />

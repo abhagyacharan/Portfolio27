@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui';
 import type { RoomUi } from '@/content/schemas';
 import type { RoomObjectId } from '@/lib/room/ids';
+import type { TerminalData } from '@/lib/terminal/types';
 import { ROOM_ELEMENT_ID } from '@/lib/room/links';
 import { LiveRoom } from '@/room/LiveRoom';
 import { FocusFromUrl } from '@/room/panels/FocusFromUrl';
@@ -17,6 +18,7 @@ type RoomPreviewProps = {
   linkLabel: string;
   copy: RoomUi;
   panels?: Partial<Record<RoomObjectId, ReactNode>>;
+  terminal?: TerminalData;
 };
 
 /**
@@ -24,7 +26,15 @@ type RoomPreviewProps = {
  * in view while the column scrolls on desktop, and a paper caption under it (which also keeps the
  * room from touching the ink footer).
  */
-export function RoomPreview({ label, intro, alt, linkLabel, copy, panels }: RoomPreviewProps) {
+export function RoomPreview({
+  label,
+  intro,
+  alt,
+  linkLabel,
+  copy,
+  panels,
+  terminal,
+}: RoomPreviewProps) {
   return (
     <aside aria-label={label} className="flex min-w-0 flex-col rule-t desk:border-t-0 desk:rule-l">
       {/* The sticky room's containing block: it stops before the caption. */}
@@ -36,6 +46,7 @@ export function RoomPreview({ label, intro, alt, linkLabel, copy, panels }: Room
           <LiveRoom
             copy={copy}
             panels={panels}
+            terminal={terminal}
             className="absolute inset-0"
             still={
               <RoomStill

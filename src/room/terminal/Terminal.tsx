@@ -49,7 +49,7 @@ function isExternal(href: string): boolean {
 }
 
 function Line({ line }: { line: TerminalLine }) {
-  const tone = line.tone === 'error' ? 'text-danger' : line.tone === 'muted' ? 'text-muted' : '';
+  const tone = line.tone === 'error' ? 'text-signal' : line.tone === 'muted' ? 'text-muted' : '';
   // min-h-lh: an empty line still takes a line's height.
   return (
     <p className={cn('min-h-lh break-words whitespace-pre-wrap', tone)}>
@@ -57,7 +57,7 @@ function Line({ line }: { line: TerminalLine }) {
         <a
           href={line.href}
           {...(isExternal(line.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
-          className="text-ink underline decoration-underline underline-offset-4 transition-colors duration-200 hover:text-teal hover:decoration-underline-teal"
+          className="text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-200 ease-out-soft hover:text-signal hover:decoration-signal"
         >
           {line.text}
         </a>
@@ -70,7 +70,7 @@ function Line({ line }: { line: TerminalLine }) {
 
 /**
  * The room terminal: a modal console (Radix Dialog: focus trap, Esc, focus back to the opener)
- * styled as the ask console in the ink theme. Open and close it through useTerminalStore. Tab
+ * styled as Signal's ask console on an ink slab. Open and close it through useTerminalStore. Tab
  * completes, up and down walk history, output goes to a polite live region. Commands are pure
  * (src/lib/terminal/run.ts); this component prints their lines and runs their effects. The log
  * stays between openings on the same page.
@@ -222,16 +222,16 @@ export function Terminal({ data, inRoom }: TerminalProps) {
           }}
           // Esc closes only the terminal, not a room panel open behind it.
           onEscapeKeyDown={(event) => event.stopPropagation()}
-          className="fixed top-3 left-1/2 z-50 flex max-h-[52dvh] w-[min(720px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-lg glass font-mono text-ink shadow-panel outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 desk:top-[14vh] desk:max-h-[70vh]"
+          className="fixed top-3 left-1/2 z-50 flex max-h-[52dvh] w-[min(720px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-line bg-bg font-mono text-ink shadow-panel outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 desk:top-[14vh] desk:max-h-[70vh] desk:rounded-xl"
         >
           <header className="flex items-center justify-between gap-4 px-5 pt-4 pb-1 desk:px-7 desk:pt-6">
             <Dialog.Title className="flex items-center gap-2 text-[13px] font-medium tracking-normal text-ink">
-              <span aria-hidden="true" className="size-1.5 rounded-pill bg-teal shadow-dot" />
+              <span aria-hidden="true" className="size-1.5 rounded-pill bg-signal" />
               {ui.title}
             </Dialog.Title>
             <Dialog.Close
               aria-label={ui.close}
-              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill border border-line bg-surface-1 text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink"
+              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill border border-line text-muted transition-colors duration-200 ease-out-soft hover:border-line-strong hover:text-ink"
             >
               <X aria-hidden="true" className="size-3.5" />
             </Dialog.Close>
@@ -254,7 +254,7 @@ export function Terminal({ data, inRoom }: TerminalProps) {
                   key={entry.id}
                   className="mt-2.5 break-words whitespace-pre-wrap text-ink first:mt-0"
                 >
-                  <span aria-hidden="true" className="text-teal">
+                  <span aria-hidden="true" className="text-signal">
                     {ui.prompt}{' '}
                   </span>
                   {entry.text}
@@ -267,9 +267,9 @@ export function Terminal({ data, inRoom }: TerminalProps) {
 
           <form
             onSubmit={onSubmit}
-            className="mx-3 mb-3 flex items-center gap-2.5 rounded-pill border border-line bg-surface-1 py-2.5 pr-4 pl-4 transition-colors duration-200 focus-within:border-teal desk:mx-5 desk:mb-5 desk:pl-5"
+            className="mx-3 mb-3 flex items-center gap-2.5 rounded-pill border border-line py-2.5 pr-4 pl-4 transition-colors duration-200 ease-out-soft focus-within:border-signal desk:mx-5 desk:mb-5 desk:pl-5"
           >
-            <span aria-hidden="true" className="shrink-0 text-[16px] text-teal desk:text-[15px]">
+            <span aria-hidden="true" className="shrink-0 text-[16px] text-signal desk:text-[15px]">
               {ui.prompt}
             </span>
             <div className="relative min-w-0 flex-1">
@@ -292,12 +292,10 @@ export function Terminal({ data, inRoom }: TerminalProps) {
                 onSelect={syncCaret}
                 onFocus={syncCaret}
                 onBlur={() => setBlockCaret(false)}
-                // The pill's teal border shows focus. The global :focus-visible outline is
-                // unlayered, so it beats utilities; only an inline style turns it off.
-                style={{ outline: 'none' }}
+                // The pill's orange border shows focus instead of the ring.
                 // 16px on phones so iOS does not zoom in on focus.
                 className={cn(
-                  'block h-7 w-full bg-transparent p-0 font-mono text-[16px] text-ink desk:text-[15px]',
+                  'block h-7 w-full bg-transparent p-0 font-mono text-[16px] text-ink outline-none focus-visible:outline-none desk:text-[15px]',
                   blockCaret && 'caret-transparent',
                 )}
               />
@@ -307,7 +305,7 @@ export function Terminal({ data, inRoom }: TerminalProps) {
                   className="pointer-events-none absolute inset-y-0 left-0 flex items-center font-mono text-[16px] whitespace-pre desk:text-[15px]"
                 >
                   <span className="invisible">{value}</span>
-                  <span ref={caret} className="inline-block h-[1.15em] w-[0.55em] bg-teal" />
+                  <span ref={caret} className="inline-block h-[1.15em] w-[0.55em] bg-signal" />
                 </span>
               ) : null}
             </div>

@@ -5,6 +5,7 @@ import { navLinks } from '@/components/site/SubpageShell';
 import { HomeColumn } from '@/components/site/home/HomeColumn';
 import { RoomPreview } from '@/components/site/home/RoomPreview';
 import { roomPanels } from '@/room/panels/panels';
+import { terminalData } from '@/room/terminal/data';
 import { getFeaturedProjects, getNow, getPages, getResumeHref, getSite } from '@/content';
 
 /** Home (PRD §4.1): the text column beside the live room, on the dashed grid. */
@@ -42,6 +43,7 @@ export default function Home() {
           linkLabel={pages.home.roomLink}
           copy={pages.roomUi}
           panels={roomPanels()}
+          terminal={terminalData()}
         />
       </Section>
       <SiteFooter

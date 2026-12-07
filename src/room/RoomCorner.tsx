@@ -98,7 +98,7 @@ export function RoomCorner({ clock, light, relight, children }: RoomCornerProps)
                 {current}
               </button>
             ) : null}
-            {/* The terminal launcher (phase 3 wp3) is passed in here as children. */}
+            {/* The terminal launcher, passed in by LiveRoom. */}
             {children}
           </div>
         ) : null}

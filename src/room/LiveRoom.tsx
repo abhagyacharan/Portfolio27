@@ -14,6 +14,7 @@ import { ArrowRight } from 'lucide-react';
 import type { RoomUi } from '@/content/schemas';
 import { cn } from '@/lib/cn';
 import type { RoomObjectId } from '@/lib/room/ids';
+import type { TerminalData } from '@/lib/terminal/types';
 import { Hint } from './Hint';
 import { Hotspots } from './Hotspots';
 import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
@@ -21,6 +22,9 @@ import { RoomCorner } from './RoomCorner';
 import { RoomErrorBoundary } from './RoomErrorBoundary';
 import { roomRuntime } from './runtime';
 import { useRoomStore } from './store';
+import { Terminal } from './terminal/Terminal';
+import { TerminalLauncher } from './terminal/TerminalLauncher';
+import { useTerminalHotkey } from './terminal/useTerminalHotkey';
 import { hasWebGL } from './webgl';
 
 // The only place the 3D code is imported: a separate chunk, fetched only when WebGL works.
@@ -47,6 +51,8 @@ export type LiveRoomProps = {
   still: ReactNode;
   /** Panel content per object, rendered on the server and passed in (wp4 fills these). */
   panels?: Partial<Record<RoomObjectId, ReactNode>>;
+  /** What the terminal prints (`terminalData()`, built on the server). Without it, no terminal. */
+  terminal?: TerminalData;
   /** Extra overlay content above the room (page links, the /room heading). */
   children?: ReactNode;
   className?: string;
@@ -60,7 +66,7 @@ const ROOM_BACKGROUND =
  * over it. Without WebGL the still stays, with the same hotspot buttons over it. Rendering
  * pauses while the room is off screen or the tab is hidden.
  */
-export function LiveRoom({ copy, still, panels, children, className }: LiveRoomProps) {
+export function LiveRoom({ copy, still, panels, terminal, children, className }: LiveRoomProps) {
   const root = useRef<HTMLDivElement>(null);
   const webgl = useSyncExternalStore(noSubscribe, getSupport, getServerSupport);
   const pageVisible = useSyncExternalStore(
@@ -74,6 +80,8 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
   const [broken, setBroken] = useState(false);
   const active = useRoomStore((state) => state.active);
   const close = useRoomStore((state) => state.close);
+  // `/` opens the terminal anywhere on the page (not only inside the room box).
+  useTerminalHotkey(terminal !== undefined);
 
   useEffect(() => {
     const element = root.current;
@@ -183,7 +191,12 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
       />
 
       {/* The time in Hyderabad; the light toggle once the canvas is drawn (never in the fallback). */}
-      <RoomCorner clock={copy.clock} light={copy.light} relight={ready} />
+      <RoomCorner clock={copy.clock} light={copy.light} relight={ready}>
+        {terminal ? <TerminalLauncher label={terminal.ui.button} /> : null}
+      </RoomCorner>
+
+      {/* A modal in a portal: where it sits in the tree does not matter. */}
+      {terminal ? <Terminal data={terminal} inRoom /> : null}
 
       {active && object ? (
         <Panel
