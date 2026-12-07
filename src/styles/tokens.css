@@ -25,16 +25,6 @@
   /* Previews and floating things over ink. */
   --elev-float: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
 
-  /* Stand-in album covers on /music until the music page moves to Signal art fills (wp3). */
-  --tile-1: linear-gradient(135deg, var(--ink) 0%, var(--muted) 100%);
-  --tile-2: radial-gradient(circle at 30% 30%, var(--signal), var(--surface-alt) 70%);
-  --tile-3: linear-gradient(200deg, var(--surface-sunk) 20%, var(--ink) 120%);
-  --tile-4: radial-gradient(circle at 70% 80%, var(--field-hi), var(--surface-alt) 60%);
-  --tile-5: linear-gradient(45deg, var(--surface-alt) 15%, var(--muted) 120%);
-  --tile-6: conic-gradient(from 210deg, var(--signal), var(--surface-alt), var(--signal));
-  --tile-7: linear-gradient(180deg, var(--ink) 0%, var(--muted) 140%);
-  --tile-8: radial-gradient(circle at 50% 115%, var(--signal), var(--ink) 62%);
-
   /* Spacing (Signal space-1..10). Tailwind's 4px scale covers them: 1, 2, 3, 4, 6, 8, 10, 14,
      20, 32. These are for CSS that can't use the scale (the frame). */
   --space-1: 4px;

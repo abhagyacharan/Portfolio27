@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { Badge, Card, Tag } from '@/components/ui';
+import { ArrowRight } from 'lucide-react';
+import { Badge, Section, Tag } from '@/components/ui';
 import type { Project } from '@/content';
 import { cn } from '@/lib/cn';
 
+// Used by the project detail page and the room's desk panel.
 export function StackTags({ stack, className }: { stack: string[]; className?: string }) {
   if (stack.length === 0) return null;
   return (
@@ -17,69 +18,125 @@ export function StackTags({ stack, className }: { stack: string[]; className?: s
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+/**
+ * The round arrow at the end of a work row. In a `group` link it fills with signal and turns -45°
+ * to point out on hover and keyboard focus (desktop; no turn with reduced motion). `quiet`: the
+ * dashed, still version for placeholder rows.
+ */
+export function ArrowDisc({ quiet = false, className }: { quiet?: boolean; className?: string }) {
   return (
-    <li className="flex">
-      <Card
-        as={Link}
+    <span
+      aria-hidden="true"
+      className={cn(
+        'grid size-12 shrink-0 place-items-center rounded-pill border desk:size-14',
+        quiet
+          ? 'border-dashed border-line-strong text-muted'
+          : 'border-line text-ink transition-[background-color,border-color,color,transform] duration-[350ms] ease-out-soft group-hover:border-signal group-hover:bg-signal group-hover:text-on-signal group-focus-visible:border-signal group-focus-visible:bg-signal group-focus-visible:text-on-signal motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45',
+        className,
+      )}
+    >
+      <ArrowRight strokeWidth={1.75} className="size-5" />
+    </span>
+  );
+}
+
+/** Row columns: number, title + line, year + stack + arrow (2 + 7 + 3 of 12, like the page
+ *  header's index layout, so the dashed column rules run straight down from it). Phones keep the
+ *  title, line and arrow. */
+const ROW =
+  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 desk:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_minmax(0,3fr)] desk:gap-0';
+const NUM = 'hidden self-stretch pt-[42px] label desk:block desk:px-10 desk:rule-r';
+const MAIN = 'flex flex-col gap-3 py-7 pl-6 desk:self-stretch desk:px-10 desk:py-10 desk:rule-r';
+const META = 'flex items-center justify-between gap-4 py-7 pr-6 desk:self-stretch desk:px-10';
+
+function number(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}
+
+function WorkRow({ project, index }: { project: Project; index: number }) {
+  return (
+    <li className="transition-opacity duration-[350ms] ease-out-soft">
+      <Link
         href={`/projects/${project.slug}`}
-        variant="solid"
-        interactive
-        className="group flex min-h-[230px] w-full flex-col gap-4 p-6 text-ink no-underline"
+        className={cn(ROW, 'group reveal text-ink no-underline')}
       >
-        <div className="flex items-center justify-between">
-          <time dateTime={String(project.year)} className="font-mono text-xs text-muted">
-            {project.year}
-          </time>
-          <span
-            aria-hidden="true"
-            className="inline-flex size-8 items-center justify-center rounded-pill border border-line text-muted transition-colors duration-200 ease-out-soft group-hover:border-ink group-hover:text-ink"
-          >
-            <ArrowUpRight className="size-4" />
-          </span>
-        </div>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <h2 className="text-[22px] leading-[1.25] font-medium tracking-[-0.015em]">
+        <span aria-hidden="true" className={NUM}>
+          {number(index)}
+        </span>
+        <span className={MAIN}>
+          <h2 className="type-display-l transition-[color,transform] duration-500 ease-out-soft desk:group-hover:text-signal desk:group-focus-visible:text-signal motion-safe:desk:group-hover:translate-x-7 motion-safe:desk:group-focus-visible:translate-x-7">
             {project.title}
           </h2>
-          <p className="text-muted">{project.oneLiner}</p>
-        </div>
-        <StackTags stack={project.stack} />
-      </Card>
+          <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">
+            {project.oneLiner}
+          </span>
+        </span>
+        <span className={META}>
+          <span className="hidden flex-col gap-1 desk:flex">
+            <time dateTime={String(project.year)} className="label">
+              {project.year}
+            </time>
+            <span className="label">{project.stack.join(' · ')}</span>
+          </span>
+          <ArrowDisc />
+        </span>
+      </Link>
     </li>
   );
 }
 
-function PlaceholderCard({ project, label }: { project: Project; label: string }) {
+/** Signal's `--next` row: an outlined title for work that isn't out yet. Not a link. */
+function NextRow({ project, index, label }: { project: Project; index: number; label: string }) {
   return (
-    <li className="flex">
-      <Card variant="dashed" className="flex min-h-[230px] w-full flex-col gap-4 p-6 text-muted">
-        <Badge variant="outline">{label}</Badge>
-        <div className="flex flex-1 flex-col justify-end gap-1.5">
-          <h2 className="text-xl leading-[1.3] font-medium tracking-[-0.01em]">{project.title}</h2>
-          <p>{project.oneLiner}</p>
-        </div>
-      </Card>
+    <li className="transition-opacity duration-[350ms] ease-out-soft">
+      <div className={cn(ROW, 'reveal')}>
+        <span aria-hidden="true" className={NUM}>
+          {number(index)}
+        </span>
+        <span className={MAIN}>
+          <h2 className="type-display-l text-transparent [-webkit-text-stroke:1px_var(--muted)]">
+            {project.title}
+          </h2>
+          <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">
+            {project.oneLiner}
+          </span>
+        </span>
+        <span className={META}>
+          <Badge variant="outline" className="hidden desk:inline-flex">
+            {label}
+          </Badge>
+          <ArrowDisc quiet />
+        </span>
+      </div>
     </li>
   );
 }
 
+/**
+ * Projects as Signal's WorkList: large rows divided by dashed rules. Hovering a row slides its
+ * title and turns it signal, turns its arrow, and dims the other rows to 32%.
+ */
 export function ProjectGrid({
   projects,
   placeholderLabel,
+  label,
 }: {
   projects: Project[];
   placeholderLabel: string;
+  /** Accessible name of the list's section. */
+  label: string;
 }) {
   return (
-    <ul className="mt-9 grid grid-cols-[repeat(auto-fill,minmax(min(440px,100%),1fr))] gap-5 desk:mt-14">
-      {projects.map((project) =>
-        project.placeholder ? (
-          <PlaceholderCard key={project.slug} project={project} label={placeholderLabel} />
-        ) : (
-          <ProjectCard key={project.slug} project={project} />
-        ),
-      )}
-    </ul>
+    <Section aria-label={label}>
+      <ul className="divide-y divide-dashed divide-line [@media(hover:hover)]:[&:hover>li:not(:hover)]:opacity-32">
+        {projects.map((project, index) =>
+          project.placeholder ? (
+            <NextRow key={project.slug} project={project} index={index} label={placeholderLabel} />
+          ) : (
+            <WorkRow key={project.slug} project={project} index={index} />
+          ),
+        )}
+      </ul>
+    </Section>
   );
 }

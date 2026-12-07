@@ -187,7 +187,10 @@
       "live": "Live site",
       "github": "GitHub",
       "screenshotSoon": "Screenshot · coming soon",
-      "next": "Next:"
+      "next": "Next:",
+      "year": "Year",
+      "stack": "Stack",
+      "links": "Links"
     }
   }
 }

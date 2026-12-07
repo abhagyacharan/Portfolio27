@@ -300,6 +300,32 @@
   }
 }
 
+/* A Timeline rail that draws itself along its length as it scrolls into view: downwards on phones
+   (vertical rail), left to right on desktop. Drawn in full where the browser has no scroll-driven
+   animations, and with reduced motion. */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@utility draw-rail {
+  transform-origin: 50% 0;
+  @supports (animation-timeline: view()) {
+    animation: draw-y linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  @media (min-width: 56.25rem) {
+    transform-origin: 0 50%;
+    animation-name: draw-x;
+  }
+}
+
 /* The header's progress line: scales from 0 to the full width as the page scrolls. Stays hidden
    where scroll timelines aren't supported. */
 @keyframes grow-x {

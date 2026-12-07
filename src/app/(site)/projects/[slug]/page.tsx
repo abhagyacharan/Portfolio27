@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PageContainer } from '@/components/site/PageContainer';
 import { ProjectDetail } from '@/components/site/ProjectDetail';
 import { getPages, getProject, getProjects } from '@/content';
 import { nextProject } from '@/lib/projects';
@@ -25,12 +24,10 @@ export default async function ProjectPage({ params }: Props) {
   const project = getProject(slug);
   if (!project) notFound();
   return (
-    <PageContainer spacing="detail">
-      <ProjectDetail
-        project={project}
-        next={nextProject(getProjects(), slug)}
-        labels={getPages().ui.project}
-      />
-    </PageContainer>
+    <ProjectDetail
+      project={project}
+      next={nextProject(getProjects(), slug)}
+      labels={getPages().ui.project}
+    />
   );
 }

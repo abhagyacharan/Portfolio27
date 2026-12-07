@@ -191,6 +191,10 @@ export const pagesSchema = z.object({
       github: text,
       screenshotSoon: text,
       next: text,
+      /** Names of the facts in the project's meta cell. */
+      year: text,
+      stack: text,
+      links: text,
     }),
   }),
 });
