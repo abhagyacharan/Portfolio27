@@ -91,10 +91,45 @@ const pageHeaderSchema = z.object({
   intro: text,
 });
 
+/** Copy for one clickable object in the room. */
+const roomObjectCopySchema = z.object({
+  /** The section it opens ("Projects"); hotspot label and panel heading. */
+  label: text,
+  /** The physical thing, lower case ("the desk"); used in backlinks and hints. */
+  thing: text,
+  /** Small line above the panel heading ("The desk"). */
+  where: text,
+  /** The page the panel's "See all" link goes to. */
+  href: text,
+});
+
+/** Copy for the live room's overlay: hotspots, hint, panels, fallback. */
+const roomUiSchema = z.object({
+  /** Accessible name of the room region. */
+  label: text,
+  /** Keys are the object ids in src/lib/room/ids.ts. */
+  objects: z.object({
+    shelf: roomObjectCopySchema,
+    records: roomObjectCopySchema,
+    bike: roomObjectCopySchema,
+    desk: roomObjectCopySchema,
+    corkboard: roomObjectCopySchema,
+  }),
+  /** Accessible name of a hotspot button; `{label}` is the object's label. */
+  hotspotLabel: text.regex(/\{label\}/, 'must contain {label}'),
+  hint: text,
+  seeAll: text,
+  /** Subpage link back to the room; `{thing}` is the object's physical name. */
+  backlink: text.regex(/\{thing\}/, 'must contain {thing}'),
+  backToSite: text,
+  close: text,
+  /** Shown over the still when the browser can't run the 3D room. */
+  fallbackNote: text,
+});
+
 export const pagesSchema = z.object({
   home: z.object({
     statusPrefix: text,
-    roomTag: text,
     roomLink: text,
     offTheClock: z.array(z.object({ label: text, hint: text, href: text })).length(4),
   }),
@@ -125,7 +160,8 @@ export const pagesSchema = z.object({
   }),
   about: pageHeaderSchema.extend({ pathHeading: text, resumeLabel: text, emailLabel: text }),
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
-  room: pageHeaderSchema.extend({ imageAlt: text, homeLabel: text }),
+  room: pageHeaderSchema.extend({ imageAlt: text }),
+  roomUi: roomUiSchema,
   /** Labels used across the site chrome and shared components. */
   ui: z.object({
     skipLink: text,
@@ -159,6 +195,7 @@ export const pagesSchema = z.object({
 
 export type Site = z.infer<typeof siteSchema>;
 export type Pages = z.infer<typeof pagesSchema>;
+export type RoomUi = z.infer<typeof roomUiSchema>;
 export type AccentTitle = z.infer<typeof accentTitleSchema>;
 export type MusicEntry = z.infer<typeof musicEntrySchema>;
 export type Music = z.infer<typeof musicSchema>;

@@ -17,8 +17,8 @@ export default function Home() {
       <RoomPreview
         label={pages.room.name}
         alt={pages.room.imageAlt}
-        tag={pages.home.roomTag}
         linkLabel={pages.home.roomLink}
+        copy={pages.roomUi}
       />
     </div>
   );
