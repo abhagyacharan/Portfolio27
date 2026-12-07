@@ -4,13 +4,25 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-dashed: var(--line-dashed);
+  --color-glass-line: var(--glass-border);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-bar: var(--bar-bg);
+  --color-underline: var(--underline);
+  --color-underline-teal: var(--underline-teal);
   --color-teal: var(--teal);
   --color-blue: var(--blue);
   --color-teal-tint: var(--teal-tint);
   --color-teal-soft: var(--teal-soft);
+  --color-teal-route: var(--teal-route);
+  --color-door-fill: var(--door-fill);
+  --color-door-frame: var(--door-frame);
   --color-dash: var(--dashed);
 
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
@@ -22,7 +34,50 @@
   --radius-lg: var(--r-lg);
   --radius-pill: var(--r-pill);
 
+  --shadow-card: var(--elev-card);
+  --shadow-panel: var(--elev-panel);
+  --shadow-menu: var(--elev-menu);
+  --shadow-dot: var(--elev-dot);
+
   --ease-out-soft: var(--ease);
+}
+
+@theme {
+  /* Phone layout below this width, desktop layout from it (matches the prototype's 900px). */
+  --breakpoint-desk: 56.25rem;
+}
+
+/* Blurred, semi-transparent dark fill with a light hairline border. */
+@utility glass {
+  border: 1px solid var(--glass-border);
+  background-image: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Small uppercase mono label (kickers, dt, captions). Muted, not dim, for contrast. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Card hover: border brightens and the card lifts 2px. No lift with reduced motion. */
+@utility card-hover {
+  transition-property: border-color, transform, background-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease);
+  &:hover {
+    border-color: var(--line-strong);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
 }
 
 html {

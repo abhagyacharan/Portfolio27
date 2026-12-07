@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export function Tag({ className, children }: { className?: string; children: ReactNode }) {
+type TagProps = {
+  as?: 'span' | 'li';
+  className?: string;
+  children: ReactNode;
+};
+
+export function Tag({ as: Component = 'span', className, children }: TagProps) {
   return (
-    <span
+    <Component
       className={cn(
-        'rounded-[6px] bg-teal-tint px-2 py-0.5 text-[11.5px] text-teal-soft',
+        'rounded-[6px] bg-teal-tint px-2 py-[3px] text-xs leading-normal text-teal-soft',
         className,
       )}
     >
       {children}
-    </span>
+    </Component>
   );
 }

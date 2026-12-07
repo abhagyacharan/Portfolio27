@@ -1,11 +1,23 @@
 :root {
   --bg: #06080c;
   --ink: #e9eef3;
+  --ink-soft: #c3ccd6;
   --muted: #93a0b0;
   --dim: #5d6878;
   --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-dashed: rgba(255, 255, 255, 0.14);
   --teal: #2ee6c5;
   --blue: #3b82ff;
+
+  /* Faint white fills for buttons, pills and the active nav link. */
+  --surface-1: rgba(255, 255, 255, 0.02);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  /* Top bar background (sits over the page gradient). */
+  --bar-bg: rgba(6, 8, 12, 0.55);
+  /* Link underlines in prose. */
+  --underline: rgba(255, 255, 255, 0.24);
+  --underline-teal: rgba(46, 230, 197, 0.5);
 
   --glass-from: rgba(16, 22, 32, 0.78);
   --glass-to: rgba(10, 14, 20, 0.82);
@@ -14,11 +26,69 @@
   --glass-blur: blur(20px) saturate(140%);
   --glass-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
 
+  /* Shadows from the design: cards, large panels, the phone menu. */
+  --elev-card: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
+  --elev-menu: 0 40px 80px -24px rgba(0, 0, 0, 0.8);
+  --elev-dot: 0 0 12px rgba(46, 230, 197, 0.8);
+
   --teal-tint: rgba(46, 230, 197, 0.08);
   --teal-soft: #9fe9d9;
+  --teal-route: rgba(46, 230, 197, 0.45);
   --glow-teal: rgba(46, 230, 197, 0.14);
   --glow-blue: rgba(59, 130, 255, 0.12);
   --dashed: #2a323e;
+
+  /* Placeholder screenshot frames (project hero and inline figures). */
+  --frame-hero:
+    radial-gradient(600px 400px at 75% 20%, rgba(46, 230, 197, 0.16), transparent 70%),
+    radial-gradient(600px 400px at 15% 90%, rgba(59, 130, 255, 0.14), transparent 70%),
+    var(--glass-fill);
+
+  /* 404 door illustration. */
+  --door-fill: rgba(46, 230, 197, 0.07);
+  --door-frame: rgba(255, 255, 255, 0.18);
+
+  /* Gradient tiles that stand in for album covers. */
+  --tile-1: linear-gradient(
+    135deg,
+    rgba(46, 230, 197, 0.85) 0%,
+    rgba(46, 230, 197, 0.12) 45%,
+    #06080c 100%
+  );
+  --tile-2: radial-gradient(
+    circle at 30% 30%,
+    rgba(59, 130, 255, 0.9),
+    rgba(59, 130, 255, 0.08) 62%,
+    #06080c 100%
+  );
+  --tile-3: linear-gradient(
+    200deg,
+    #06080c 20%,
+    rgba(59, 130, 255, 0.55) 70%,
+    rgba(46, 230, 197, 0.7) 110%
+  );
+  --tile-4: radial-gradient(
+    circle at 70% 80%,
+    rgba(46, 230, 197, 0.75),
+    rgba(46, 230, 197, 0.06) 55%,
+    #06080c 90%
+  );
+  --tile-5: linear-gradient(
+    45deg,
+    #06080c 15%,
+    rgba(59, 130, 255, 0.45) 65%,
+    rgba(159, 233, 217, 0.55) 120%
+  );
+  --tile-6: conic-gradient(
+    from 210deg at 50% 50%,
+    rgba(46, 230, 197, 0.6),
+    rgba(59, 130, 255, 0.6),
+    #06080c,
+    rgba(46, 230, 197, 0.6)
+  );
+  --tile-7: linear-gradient(180deg, rgba(16, 22, 32, 1) 0%, rgba(46, 230, 197, 0.55) 140%);
+  --tile-8: radial-gradient(circle at 50% 115%, rgba(59, 130, 255, 0.85), rgba(16, 22, 32, 1) 62%);
 
   --r-sm: 8px;
   --r-md: 12px;

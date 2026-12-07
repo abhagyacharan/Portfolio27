@@ -14,6 +14,7 @@ import {
   loadAbout,
   loadMusic,
   loadNow,
+  loadPages,
   loadProjects,
   loadSite,
 } from './loaders';
@@ -49,14 +50,34 @@ describe('real content', () => {
 
   it('sorts projects by order and derives slugs from file names', () => {
     const projects = loadProjects(root);
-    expect(projects.map((p) => p.slug)).toEqual(['mockr', 'calorease', 'next-project']);
-    expect(projects.map((p) => p.order)).toEqual([1, 2, 3]);
-    expect(projects[2]?.placeholder).toBe(true);
+    expect(projects.map((p) => p.slug)).toEqual([
+      'mockr',
+      'calorease',
+      'this-portfolio',
+      'next-project',
+    ]);
+    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4]);
+    expect(projects[3]?.placeholder).toBe(true);
     expect(projects[0]?.placeholder).toBe(false);
+    expect(projects[2]?.featured).toBe(false);
+  });
+
+  it('loads pages.json with accent titles and defaults', () => {
+    const pages = loadPages(root);
+    expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
+    expect(pages.about.title.after).toBe('.');
+    expect(pages.home.offTheClock.map((item) => item.href)).toEqual([
+      '/moves',
+      '/music',
+      '/now',
+      '/about',
+    ]);
+    expect(pages.moves.empty.heading).toBe('Live from Strava soon');
+    expect(pages.room.imageAlt.length).toBeGreaterThan(0);
   });
 
   it('exported loaders read the default root', () => {
-    expect(getProjects()).toHaveLength(3);
+    expect(getProjects()).toHaveLength(4);
     expect(getFeaturedProjects()).toHaveLength(3);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
@@ -79,6 +100,13 @@ describe('invalid content', () => {
   it('names the file and nested field for json', () => {
     writeFileSync(path.join(tmp, 'site.json'), JSON.stringify({ name: { accent: 'A' } }));
     expect(() => loadSite(tmp)).toThrow(/site\.json.*name\.rest/);
+  });
+
+  it('names the page and field when pages.json is incomplete', () => {
+    const valid = loadPages(root);
+    const broken = { ...valid, music: { ...valid.music, title: { before: 'On ' } } };
+    writeFileSync(path.join(tmp, 'pages.json'), JSON.stringify(broken));
+    expect(() => loadPages(tmp)).toThrow(/pages\.json.*music\.title\.accent/);
   });
 
   it('rejects a malformed date', () => {

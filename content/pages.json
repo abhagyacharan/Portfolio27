@@ -1,0 +1,82 @@
+{
+  "home": {
+    "kicker": "Portfolio · 2026",
+    "statusPrefix": "Currently:",
+    "roomTag": "The live room is being built",
+    "roomLink": "Step into the room",
+    "offTheClock": [
+      { "label": "Moves", "hint": "the bike", "href": "/moves" },
+      { "label": "Music", "hint": "the record player", "href": "/music" },
+      { "label": "Now", "hint": "the corkboard", "href": "/now" },
+      { "label": "About", "hint": "the shelf", "href": "/about" }
+    ]
+  },
+  "projects": {
+    "name": "Projects",
+    "kicker": "Projects · Selected work",
+    "title": { "before": "Things I've ", "accent": "built" },
+    "intro": "AI-first products, from the first prompt to the deployed app.",
+    "placeholderLabel": "Next"
+  },
+  "moves": {
+    "name": "Moves",
+    "kicker": "Moves · Runs, walks & rides",
+    "title": { "before": "Out and ", "accent": "about" },
+    "intro": "Time away from the keyboard, synced from Strava.",
+    "empty": {
+      "status": "Syncing soon",
+      "heading": "Live from Strava soon",
+      "body": "Once the sync is on, every run, walk and ride lands here by itself: totals for the year, the latest outing and the shape of each route.",
+      "cta": { "label": "Follow on Strava", "href": "#" },
+      "totals": ["Run", "Walk", "Ride"],
+      "unit": "km",
+      "noData": "No data yet",
+      "period": "this year"
+    }
+  },
+  "music": {
+    "name": "Music",
+    "kicker": "Music",
+    "title": { "before": "On ", "accent": "repeat" },
+    "intro": "What's been playing while I build.",
+    "gridHeading": "Albums I keep coming back to"
+  },
+  "now": {
+    "name": "Now",
+    "kicker": "Now",
+    "title": { "before": "What I'm doing ", "accent": "now" },
+    "intro": "A snapshot of what has my attention this month. If it looks stale, nudge me.",
+    "updatedLabel": "Updated",
+    "footnote": {
+      "before": "This is a ",
+      "link": "now page",
+      "href": "https://nownownow.com/about",
+      "after": "."
+    }
+  },
+  "about": {
+    "name": "About",
+    "kicker": "About · Hyderabad, India",
+    "title": { "before": "Hi, I'm ", "accent": "Aela", "after": "." },
+    "intro": "I'm a full-stack developer in Hyderabad. I build AI-first products: apps where the model does the heavy lifting and the interface stays calm.",
+    "pathHeading": "The path so far",
+    "resumeLabel": "Download résumé",
+    "emailLabel": "Email me"
+  },
+  "notFound": {
+    "name": "Page not found",
+    "kicker": "Error 404",
+    "title": { "before": "This door doesn't ", "accent": "open", "after": "." },
+    "intro": "Nothing lives at this address. The room is right where you left it, though.",
+    "homeLabel": "Back to the room",
+    "projectsLabel": "See projects"
+  },
+  "room": {
+    "name": "The room",
+    "kicker": "The room",
+    "title": { "before": "The room is being ", "accent": "built" },
+    "intro": "Soon every object in it opens a page: the desk, the bike, the record player, the corkboard. For now, here is a still.",
+    "imageAlt": "A still of the 3D room: a dark room with a desk and monitor, a record player, a shelf and a corkboard, lit in teal and blue.",
+    "homeLabel": "Back to the site"
+  }
+}

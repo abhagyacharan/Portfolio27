@@ -70,7 +70,65 @@ export const projectFrontmatterSchema = z.object({
   placeholder: z.boolean().default(false),
 });
 
+/** A heading where one word renders in the serif italic: before + <em>accent</em> + after. */
+const accentTitleSchema = z.object({
+  before: z.string().default(''),
+  accent: z.string().min(1),
+  after: z.string().default(''),
+});
+
+const text = z.string().min(1);
+const link = z.object({ label: text, href: text });
+
+/** Shared fields for a page header: `name` is the metadata title, `intro` doubles as description. */
+const pageHeaderSchema = z.object({
+  name: text,
+  kicker: text,
+  title: accentTitleSchema,
+  intro: text,
+});
+
+export const pagesSchema = z.object({
+  home: z.object({
+    kicker: text,
+    statusPrefix: text,
+    roomTag: text,
+    roomLink: text,
+    offTheClock: z.array(z.object({ label: text, hint: text, href: text })).length(4),
+  }),
+  projects: pageHeaderSchema.extend({ placeholderLabel: text }),
+  moves: pageHeaderSchema.extend({
+    empty: z.object({
+      status: text,
+      heading: text,
+      body: text,
+      cta: link.optional(),
+      totals: z.array(text),
+      unit: text,
+      noData: text,
+      period: text,
+    }),
+  }),
+  music: pageHeaderSchema.extend({ gridHeading: text }),
+  now: pageHeaderSchema.extend({
+    updatedLabel: text,
+    footnote: z
+      .object({
+        before: z.string().default(''),
+        link: text,
+        href: text,
+        after: z.string().default(''),
+      })
+      .optional(),
+  }),
+  about: pageHeaderSchema.extend({ pathHeading: text, resumeLabel: text, emailLabel: text }),
+  notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
+  room: pageHeaderSchema.extend({ imageAlt: text, homeLabel: text }),
+});
+
 export type Site = z.infer<typeof siteSchema>;
+export type Pages = z.infer<typeof pagesSchema>;
+export type AccentTitle = z.infer<typeof accentTitleSchema>;
 export type MusicEntry = z.infer<typeof musicEntrySchema>;
 export type Music = z.infer<typeof musicSchema>;
 export type Now = z.infer<typeof nowFrontmatterSchema> & { source: string };

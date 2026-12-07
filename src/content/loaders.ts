@@ -7,16 +7,19 @@ import {
   aboutFrontmatterSchema,
   musicSchema,
   nowFrontmatterSchema,
+  pagesSchema,
   projectFrontmatterSchema,
   siteSchema,
   type About,
+  type AccentTitle,
   type MusicEntry,
   type Now,
+  type Pages,
   type Project,
   type Site,
 } from './schemas';
 
-export type { About, MusicEntry, Now, Project, Site };
+export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Site };
 
 export function defaultRoot(): string {
   return path.join(process.cwd(), 'content');
@@ -78,6 +81,11 @@ export function loadSite(root: string): Site {
   return validate(siteSchema, readJson(file), file);
 }
 
+export function loadPages(root: string): Pages {
+  const file = path.join(root, 'pages.json');
+  return validate(pagesSchema, readJson(file), file);
+}
+
 export function loadNow(root: string): Now {
   const file = path.join(root, 'now.mdx');
   const { data, source } = readMdx(file);
@@ -123,6 +131,10 @@ function cached<T>(key: string, load: (root: string) => T): T {
 
 export function getSite(): Site {
   return cached('site', loadSite);
+}
+
+export function getPages(): Pages {
+  return cached('pages', loadPages);
 }
 
 export function getNow(): Now {

@@ -5,8 +5,9 @@ export {
   getFeaturedProjects,
   getMusic,
   getNow,
+  getPages,
   getProject,
   getProjects,
   getSite,
 } from './loaders';
-export type { About, MusicEntry, Now, Project, Site } from './loaders';
+export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Site } from './loaders';
