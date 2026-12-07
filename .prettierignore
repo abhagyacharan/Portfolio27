@@ -10,3 +10,6 @@ playwright-report/
 test-results/
 next-env.d.ts
 CLAUDE.md
+PRODUCT.md
+DESIGN.md
+.impeccable/
