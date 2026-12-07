@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight, Download } from 'lucide-react';
-import { PillLink, SectionHeading } from '@/components/ui';
+import { ArrowRight } from 'lucide-react';
+import { Cell, Field, SectionHeading } from '@/components/ui';
 import type { Pages, Project, Site } from '@/content';
 import { formatRange } from '@/lib/dates';
 import { isLiveHref } from '@/lib/links';
 import { HomeIntro } from './HomeIntro';
 import { HomeRow } from './HomeRow';
+import { HomeProjects } from './HomeProjects';
 import { OffTheClock } from './OffTheClock';
 
 type HomeColumnProps = {
@@ -20,7 +21,12 @@ type HomeColumnProps = {
   roomObjects: Pages['roomUi']['objects'];
 };
 
-/** The home text column (PRD §4.1): everything a visitor needs, in plain HTML. */
+const heading = 'mb-5';
+
+/**
+ * The home text column (PRD §4.1): everything a visitor needs, in plain HTML, as a stack of
+ * dashed cells. The about cell is the page's one blue field.
+ */
 export function HomeColumn({
   site,
   home,
@@ -31,24 +37,34 @@ export function HomeColumn({
   roomObjects,
 }: HomeColumnProps) {
   const { sections, links } = ui;
-  const contact = site.email ? `mailto:${site.email}` : null;
   const profiles = [
     { label: links.github, href: site.links.github },
     { label: links.linkedin, href: site.links.linkedin },
     { label: links.x, href: site.links.x },
   ].filter((link) => isLiveHref(link.href));
   return (
-    <div className="px-[22px] pt-11 pb-9 desk:overflow-y-auto desk:border-r desk:border-line desk:px-[52px] desk:pt-16 desk:pb-12">
-      <main id="main">
-        <HomeIntro site={site} statusPrefix={home.statusPrefix} status={status} />
+    <main id="main" className="flex min-w-0 flex-col divide-y divide-dashed divide-line">
+      <HomeIntro
+        site={site}
+        statusPrefix={home.statusPrefix}
+        status={status}
+        contact={site.email ? { label: links.contact, href: `mailto:${site.email}` } : null}
+        resume={resumeHref ? { label: links.resume, href: resumeHref } : null}
+        profiles={profiles}
+      />
 
-        <section aria-labelledby="home-about" className="mt-11">
-          <SectionHeading id="home-about">{sections.about}</SectionHeading>
-          <p className="text-ink-soft">{site.about}</p>
-        </section>
+      <Field as="section" aria-labelledby="home-about">
+        <SectionHeading id="home-about" className={heading}>
+          {sections.about}
+        </SectionHeading>
+        <p className="type-lede">{site.about}</p>
+      </Field>
 
-        <section aria-labelledby="home-work" className="mt-11">
-          <SectionHeading id="home-work">{sections.work}</SectionHeading>
+      <Cell as="section" aria-labelledby="home-work" className="reveal">
+        <SectionHeading id="home-work" className={heading}>
+          {sections.work}
+        </SectionHeading>
+        <ul>
           {site.work.map((job) => (
             <HomeRow
               key={`${job.org}-${job.start}`}
@@ -57,46 +73,43 @@ export function HomeColumn({
               sub={job.summary}
             />
           ))}
-        </section>
+        </ul>
+      </Cell>
 
-        <section aria-labelledby="home-projects" className="mt-11">
-          <SectionHeading
-            id="home-projects"
-            aside={
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-1 text-ink no-underline underline-offset-4 hover:underline"
-              >
-                {sections.seeAll}
-                <ArrowRight aria-hidden="true" className="size-3" />
-              </Link>
-            }
-          >
-            {sections.projects}
-          </SectionHeading>
-          {projects.map((project) => (
-            <HomeRow
-              key={project.slug}
-              href={`/projects/${project.slug}`}
-              title={project.title}
-              meta={
-                project.stack.length > 0
-                  ? project.stack.slice(0, 3).join(' · ')
-                  : String(project.year)
-              }
-              sub={project.oneLiner}
-              placeholder={project.placeholder}
-            />
-          ))}
-        </section>
+      <Cell as="section" aria-labelledby="home-projects" className="reveal">
+        <SectionHeading
+          id="home-projects"
+          className={heading}
+          aside={
+            <Link
+              href="/projects"
+              className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] text-ink no-underline underline-offset-4 hover:underline"
+            >
+              {sections.seeAll}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 transition-transform duration-[350ms] ease-out-soft group-hover:translate-x-[3px]"
+              />
+            </Link>
+          }
+        >
+          {sections.projects}
+        </SectionHeading>
+        <HomeProjects projects={projects} />
+      </Cell>
 
-        <section aria-labelledby="home-clock" className="mt-11">
-          <SectionHeading id="home-clock">{sections.offTheClock}</SectionHeading>
-          <OffTheClock items={home.offTheClock} objects={roomObjects} />
-        </section>
+      <Cell as="section" aria-labelledby="home-clock" className="reveal">
+        <SectionHeading id="home-clock" className={heading}>
+          {sections.offTheClock}
+        </SectionHeading>
+        <OffTheClock items={home.offTheClock} objects={roomObjects} />
+      </Cell>
 
-        <section aria-labelledby="home-education" className="mt-11">
-          <SectionHeading id="home-education">{sections.education}</SectionHeading>
+      <Cell as="section" aria-labelledby="home-education" className="reveal">
+        <SectionHeading id="home-education" className={heading}>
+          {sections.education}
+        </SectionHeading>
+        <ul>
           {site.education.map((school) => (
             <HomeRow
               key={`${school.school}-${school.start}`}
@@ -105,27 +118,8 @@ export function HomeColumn({
               sub={`${school.school}, ${school.place}`}
             />
           ))}
-        </section>
-      </main>
-
-      <footer className="mt-11 flex flex-wrap gap-2">
-        {contact ? (
-          <PillLink href={contact} variant="solid">
-            {links.contact}
-          </PillLink>
-        ) : null}
-        {resumeHref ? (
-          <PillLink href={resumeHref}>
-            {links.resume}
-            <Download aria-hidden="true" />
-          </PillLink>
-        ) : null}
-        {profiles.map((link) => (
-          <PillLink key={link.label} href={link.href}>
-            {link.label}
-          </PillLink>
-        ))}
-      </footer>
-    </div>
+        </ul>
+      </Cell>
+    </main>
   );
 }

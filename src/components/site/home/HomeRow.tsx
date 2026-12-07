@@ -1,47 +1,16 @@
-import Link from 'next/link';
-import { cn } from '@/lib/cn';
-
 type HomeRowProps = {
   title: string;
   meta: string;
   sub: string;
-  /** Makes the row a link (projects). */
-  href?: string;
-  /** Placeholder rows are muted with a dashed underline. */
-  placeholder?: boolean;
 };
 
-const rowClasses =
-  'grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 border-t border-line py-3 last:border-b';
-
-/** One row in the home column (work, projects, education), as in the prototype. */
-export function HomeRow({ title, meta, sub, href, placeholder = false }: HomeRowProps) {
-  const content = (
-    <>
-      <b
-        className={cn(
-          'font-medium transition-colors duration-200 ease-out-soft',
-          href && 'group-hover:text-muted',
-          placeholder &&
-            'text-muted underline decoration-line-strong decoration-dashed decoration-1 underline-offset-4',
-        )}
-      >
-        {title}
-      </b>
-      <span className="text-[13px] whitespace-nowrap text-muted">{meta}</span>
-      <span className="col-span-full text-[13.5px] text-muted">{sub}</span>
-    </>
-  );
-  if (!href) return <div className={rowClasses}>{content}</div>;
+/** One fact in a home cell (a job, a school): title and dates on one line, a line under them. */
+export function HomeRow({ title, meta, sub }: HomeRowProps) {
   return (
-    <Link
-      href={href}
-      className={cn(
-        rowClasses,
-        'group text-ink no-underline transition-[padding] duration-200 ease-out-soft motion-safe:hover:pl-1.5',
-      )}
-    >
-      {content}
-    </Link>
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0">
+      <b className="text-lg leading-snug font-semibold tracking-[-0.02em]">{title}</b>
+      <span className="label whitespace-nowrap">{meta}</span>
+      <span className="col-span-full type-body-s text-muted">{sub}</span>
+    </li>
   );
 }
