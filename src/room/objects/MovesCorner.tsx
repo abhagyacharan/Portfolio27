@@ -1,10 +1,15 @@
 'use client';
 
+import { useLayoutEffect, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
 import { TorusGeometry, type Material } from 'three';
+import { pathStart } from '@/lib/live/strava';
+import { WALL_MAP_BOX } from '@/lib/live/types';
 import { cylinderGeometry, planeGeometry, sharedGeometry, sphereGeometry } from '../geometries';
+import { useRoomLive } from '../live';
 import { COLORS, mat } from '../materials';
 import { Box, Cylinder } from '../primitives';
-import { canvasTexture, lazy } from '../textures';
+import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../textures';
 
 /*
  * The Moves corner (opens Moves): a bike leaning on the back wall, running shoes on the floor and
@@ -21,7 +26,7 @@ const MAP_Y = 3.22; // centre of the map plane
 
 type Pt = readonly [number, number];
 
-/** Routes in map coordinates (0..1, origin top left). Decorative until phase 4. */
+/** Routes in map coordinates (0..1, origin top left): the fallback without live Strava routes. */
 const ROUTES: readonly (readonly Pt[])[] = [
   [
     [0.12, 0.78],
@@ -50,7 +55,7 @@ const ROUTES: readonly (readonly Pt[])[] = [
   ],
 ];
 
-/** Pins at route starts and ends: [x, y, colour]. */
+/** Pins at the decorative routes' starts and ends: [x, y, colour]. */
 const PINS: readonly (readonly [number, number, string])[] = [
   [0.12, 0.78, COLORS.red],
   [0.72, 0.24, COLORS.yellow],
@@ -58,79 +63,98 @@ const PINS: readonly (readonly [number, number, string])[] = [
   [0.2, 0.3, COLORS.yellow],
 ];
 
-const mapTexture = lazy(() =>
-  canvasTexture(640, 394, (x, w, h) => {
-    // land
-    x.fillStyle = COLORS.wallCap;
-    x.fillRect(0, 0, w, h);
-    // parks
-    x.fillStyle = COLORS.leafDark;
-    x.globalAlpha = 0.45;
-    for (const [px, py, pw, ph] of [
-      [0.04, 0.08, 0.1, 0.14],
-      [0.62, 0.78, 0.16, 0.12],
-      [0.84, 0.14, 0.1, 0.18],
-      [0.3, 0.68, 0.08, 0.1],
-    ])
-      x.fillRect(px * w, py * h, pw * w, ph * h);
-    x.globalAlpha = 1;
-    // a lake and a river
-    x.fillStyle = COLORS.blue;
-    x.globalAlpha = 0.35;
+/** Land, parks, water and streets: the same under decorative and live routes. */
+function drawMapBase(x: CanvasRenderingContext2D, w: number, h: number) {
+  // land
+  x.fillStyle = COLORS.wallCap;
+  x.fillRect(0, 0, w, h);
+  // parks
+  x.fillStyle = COLORS.leafDark;
+  x.globalAlpha = 0.45;
+  for (const [px, py, pw, ph] of [
+    [0.04, 0.08, 0.1, 0.14],
+    [0.62, 0.78, 0.16, 0.12],
+    [0.84, 0.14, 0.1, 0.18],
+    [0.3, 0.68, 0.08, 0.1],
+  ])
+    x.fillRect(px * w, py * h, pw * w, ph * h);
+  x.globalAlpha = 1;
+  // a lake and a river
+  x.fillStyle = COLORS.blue;
+  x.globalAlpha = 0.35;
+  x.beginPath();
+  x.ellipse(0.5 * w, 0.55 * h, 0.07 * w, 0.09 * h, 0.4, 0, 7);
+  x.fill();
+  x.strokeStyle = COLORS.blue;
+  x.lineWidth = 12;
+  x.beginPath();
+  x.moveTo(0, 0.92 * h);
+  x.bezierCurveTo(0.3 * w, 0.82 * h, 0.55 * w, 1.02 * h, w, 0.86 * h);
+  x.stroke();
+  x.globalAlpha = 1;
+  // streets: a loose grid, then a few main roads
+  x.strokeStyle = 'rgba(232,225,214,.13)';
+  x.lineWidth = 2;
+  for (let i = 1; i < 16; i++) {
     x.beginPath();
-    x.ellipse(0.5 * w, 0.55 * h, 0.07 * w, 0.09 * h, 0.4, 0, 7);
-    x.fill();
-    x.strokeStyle = COLORS.blue;
-    x.lineWidth = 12;
-    x.beginPath();
-    x.moveTo(0, 0.92 * h);
-    x.bezierCurveTo(0.3 * w, 0.82 * h, 0.55 * w, 1.02 * h, w, 0.86 * h);
+    x.moveTo((i / 16) * w + Math.sin(i) * 8, 0);
+    x.lineTo((i / 16) * w - Math.cos(i) * 10, h);
     x.stroke();
-    x.globalAlpha = 1;
-    // streets: a loose grid, then a few main roads
-    x.strokeStyle = 'rgba(232,225,214,.13)';
-    x.lineWidth = 2;
-    for (let i = 1; i < 16; i++) {
-      x.beginPath();
-      x.moveTo((i / 16) * w + Math.sin(i) * 8, 0);
-      x.lineTo((i / 16) * w - Math.cos(i) * 10, h);
-      x.stroke();
-    }
-    for (let i = 1; i < 10; i++) {
-      x.beginPath();
-      x.moveTo(0, (i / 10) * h + Math.cos(i) * 6);
-      x.lineTo(w, (i / 10) * h - Math.sin(i * 2) * 8);
-      x.stroke();
-    }
-    x.strokeStyle = 'rgba(232,225,214,.3)';
-    x.lineWidth = 5;
+  }
+  for (let i = 1; i < 10; i++) {
     x.beginPath();
-    x.moveTo(0, 0.4 * h);
-    x.quadraticCurveTo(0.5 * w, 0.32 * h, w, 0.62 * h);
-    x.moveTo(0.36 * w, 0);
-    x.quadraticCurveTo(0.42 * w, 0.5 * h, 0.3 * w, h);
-    x.moveTo(0.66 * w, 0);
-    x.lineTo(0.78 * w, h);
+    x.moveTo(0, (i / 10) * h + Math.cos(i) * 6);
+    x.lineTo(w, (i / 10) * h - Math.sin(i * 2) * 8);
     x.stroke();
-    // routes: dashed teal with a soft glow
+  }
+  x.strokeStyle = 'rgba(232,225,214,.3)';
+  x.lineWidth = 5;
+  x.beginPath();
+  x.moveTo(0, 0.4 * h);
+  x.quadraticCurveTo(0.5 * w, 0.32 * h, w, 0.62 * h);
+  x.moveTo(0.36 * w, 0);
+  x.quadraticCurveTo(0.42 * w, 0.5 * h, 0.3 * w, h);
+  x.moveTo(0.66 * w, 0);
+  x.lineTo(0.78 * w, h);
+  x.stroke();
+}
+
+/** Strokes the current path as a route: a soft glow under a dashed teal line. */
+function strokeRoute(x: CanvasRenderingContext2D, path?: Path2D) {
+  x.setLineDash([]);
+  x.strokeStyle = 'rgba(46,230,197,.22)';
+  x.lineWidth = 14;
+  if (path) x.stroke(path);
+  else x.stroke();
+  x.setLineDash([16, 10]);
+  x.strokeStyle = COLORS.teal;
+  x.lineWidth = 6;
+  if (path) x.stroke(path);
+  else x.stroke();
+}
+
+/**
+ * The whole map. `paths` are live routes from Strava, already trimmed and projected on the server
+ * into WALL_MAP_BOX, which is this canvas's size; null draws the decorative routes.
+ */
+const drawMap =
+  (paths: readonly string[] | null) => (x: CanvasRenderingContext2D, w: number, h: number) => {
+    drawMapBase(x, w, h);
     x.lineCap = 'round';
     x.lineJoin = 'round';
-    for (const route of ROUTES) {
-      x.beginPath();
-      route.forEach(([rx, ry], i) =>
-        i === 0 ? x.moveTo(rx * w, ry * h) : x.lineTo(rx * w, ry * h),
-      );
-      x.setLineDash([]);
-      x.strokeStyle = 'rgba(46,230,197,.22)';
-      x.lineWidth = 14;
-      x.stroke();
-      x.setLineDash([16, 10]);
-      x.strokeStyle = COLORS.teal;
-      x.lineWidth = 6;
-      x.stroke();
+    if (paths) {
+      for (const d of paths) strokeRoute(x, new Path2D(d));
+    } else {
+      for (const route of ROUTES) {
+        x.beginPath();
+        route.forEach(([rx, ry], i) =>
+          i === 0 ? x.moveTo(rx * w, ry * h) : x.lineTo(rx * w, ry * h),
+        );
+        strokeRoute(x);
+      }
     }
     x.setLineDash([]);
-    // north arrow and scale bar
+    // north arrow and scale bar (the "5 km" only belongs to the decorative routes)
     x.fillStyle = 'rgba(232,225,214,.7)';
     x.beginPath();
     x.moveTo(w - 34, 22);
@@ -138,10 +162,125 @@ const mapTexture = lazy(() =>
     x.lineTo(w - 24, 50);
     x.fill();
     x.fillRect(24, h - 30, 90, 5);
-    x.font = '600 18px ui-monospace, monospace';
-    x.fillText('5 km', 24, h - 38);
-  }),
+    if (!paths) {
+      x.font = '600 18px ui-monospace, monospace';
+      x.fillText('5 km', 24, h - 38);
+    }
+  };
+
+const mapTexture = lazy(() =>
+  canvasTexture(WALL_MAP_BOX.width, WALL_MAP_BOX.height, drawMap(null)),
 );
+
+/** The map texture is shared, so remember what it shows and redraw only when that changes. */
+let mapDrawnFor = '';
+
+/** Pins on the live routes: at the (trimmed) start of the newest few, as map fractions. */
+function livePins(paths: readonly string[]): (readonly [number, number, string])[] {
+  const pins: (readonly [number, number, string])[] = [];
+  for (const d of paths) {
+    if (pins.length === PINS.length) break;
+    const start = pathStart(d);
+    if (!start) continue;
+    const colour = pins.length % 2 === 0 ? COLORS.red : COLORS.yellow;
+    pins.push([start[0] / WALL_MAP_BOX.width, start[1] / WALL_MAP_BOX.height, colour]);
+  }
+  return pins;
+}
+
+/** Keeps the map texture in step with the live routes (or the decoration without them). */
+function useMapTexture(paths: readonly string[] | null) {
+  const invalidate = useThree((state) => state.invalidate);
+  useLayoutEffect(() => {
+    const key = paths ? paths.join('|') : '';
+    if (key === mapDrawnFor) return;
+    mapDrawnFor = key;
+    redrawCanvasTexture(mapTexture(), drawMap(paths));
+    invalidate();
+  }, [paths, invalidate]);
+}
+
+/* --- the bike tag --- */
+
+const TAG_W = 0.46;
+const TAG_H = 0.18;
+const TAG_PX = 384;
+const TAG_PY = Math.round((TAG_PX * TAG_H) / TAG_W);
+
+const monoFamily = () => fontFamilyFromVar('--font-jetbrains-mono', 'ui-monospace, monospace');
+
+/** A paper race number: thin border, the text as large as fits. */
+const drawTag =
+  (text: string, family: string) => (x: CanvasRenderingContext2D, w: number, h: number) => {
+    x.fillStyle = COLORS.paper;
+    x.fillRect(0, 0, w, h);
+    x.strokeStyle = COLORS.black;
+    x.lineWidth = 4;
+    x.strokeRect(8, 8, w - 16, h - 16);
+    // zip-tie holes in the top corners
+    x.fillStyle = COLORS.black;
+    for (const hx of [22, w - 22]) {
+      x.beginPath();
+      x.arc(hx, 22, 4, 0, Math.PI * 2);
+      x.fill();
+    }
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    let size = 48;
+    x.font = `700 ${size}px ${family}`;
+    while (size > 16 && x.measureText(text).width > w - 48) {
+      size -= 2;
+      x.font = `700 ${size}px ${family}`;
+    }
+    x.fillText(text, w / 2, h / 2 + 4);
+  };
+
+const tagTexture = lazy(() => canvasTexture(TAG_PX, TAG_PY, drawTag('', monoFamily())));
+
+/**
+ * The tag zip-tied under the top tube, showing e.g. "312 km this year". Drawn when the text
+ * changes (and once more when the mono font has loaded), never per frame; absent without data.
+ */
+function BikeTag({ text }: { text: string }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const paper = mat('#ffffff', { map: tagTexture(), roughness: 0.85 });
+  const tie = mat(COLORS.black, { roughness: 0.6 });
+
+  useLayoutEffect(() => {
+    let cancelled = false;
+    const family = monoFamily();
+    redrawCanvasTexture(tagTexture(), drawTag(text, family));
+    invalidate();
+    document.fonts
+      .load(`700 48px ${family}`)
+      .catch(() => [])
+      .then(() => {
+        if (cancelled) return;
+        redrawCanvasTexture(tagTexture(), drawTag(text, family));
+        invalidate();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [text, invalidate]);
+
+  const x = 0.08;
+  const top = 1.3;
+  return (
+    <group position={[x, top - TAG_H / 2, 0.05]} rotation={[0, 0, -0.04]}>
+      <mesh geometry={planeGeometry(TAG_W, TAG_H)} material={paper} />
+      {[-TAG_W / 2 + 0.03, TAG_W / 2 - 0.03].map((tx) => (
+        <Box
+          key={tx}
+          size={[0.012, 0.07, 0.012]}
+          at={[tx, TAG_H / 2 - 0.03, -0.01]}
+          material={tie}
+          castShadow={false}
+        />
+      ))}
+    </group>
+  );
+}
 
 /* --- the bike --- */
 
@@ -237,7 +376,7 @@ function Wheel({ at }: { at: Pt }) {
   );
 }
 
-function Bike() {
+function Bike({ tag }: { tag: string | null }) {
   const paint = mat(COLORS.red, { roughness: 0.4 });
   const dark = mat(COLORS.black, { roughness: 0.6 });
   const steel = mat(COLORS.cream, { roughness: 0.35, metalness: 0.6 });
@@ -291,6 +430,7 @@ function Bike() {
         material={dark}
         castShadow={false}
       />
+      {tag ? <BikeTag text={tag} /> : null}
     </group>
   );
 }
@@ -338,11 +478,21 @@ function Shoe({ position, rotationY }: { position: [number, number, number]; rot
   );
 }
 
-/** Bike leaning on the wall, running shoes on the floor, framed route map with pins above. */
+/**
+ * Bike leaning on the wall, running shoes on the floor, framed route map with pins above. With
+ * live Strava data (useRoomLive) the map shows the trimmed recent routes and the bike carries a
+ * tag with this year's ride distance; without it, the decorative routes and no tag.
+ */
 export function MovesCorner() {
   const frame = mat(COLORS.woodDark, { roughness: 0.7 });
   const map = mat('#ffffff', { map: mapTexture(), roughness: 0.9 });
   const needle = mat(COLORS.cream, { roughness: 0.4, metalness: 0.5 });
+
+  const mapPaths = useRoomLive((state) => state.live.mapPaths);
+  const tag = useRoomLive((state) => state.live.bikeTag) || null;
+  const paths = mapPaths && mapPaths.length > 0 ? mapPaths : null;
+  useMapTexture(paths);
+  const pins = useMemo(() => (paths ? livePins(paths) : PINS), [paths]);
 
   return (
     <group>
@@ -354,7 +504,7 @@ export function MovesCorner() {
         castShadow={false}
       />
       <mesh geometry={planeGeometry(MAP_W, MAP_H)} material={map} position={[0, MAP_Y, 0.052]} />
-      {PINS.map(([px, py, colour]) => {
+      {pins.map(([px, py, colour]) => {
         const at: [number, number, number] = [
           (px - 0.5) * MAP_W,
           MAP_Y + (0.5 - py) * MAP_H,
@@ -377,7 +527,7 @@ export function MovesCorner() {
         );
       })}
 
-      <Bike />
+      <Bike tag={tag} />
 
       <Shoe position={[-1.22, 0, 0.64]} rotationY={-0.15} />
       <Shoe position={[-1.12, 0, 0.82]} rotationY={0.05} />
