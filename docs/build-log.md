@@ -35,5 +35,17 @@ How to fill it in:
 - Started: 2026-12-07
 - Finished:
 - Time taken:
-- Shipped:
+- Shipped (so far):
+  - wp1 scaffold and design foundation (Sonnet): Next.js 16, Tailwind 4 tokens, fonts, shared UI
+  - wp2 content layer (Sonnet, worktree): content files, Zod loaders, `<Mdx>` renderer, 11 tests
+  - wp4 Docker and deploy docs (Sonnet, worktree): multi-stage `node:26-slim` image, compose file,
+    staging guide, README
+  - wp3 pages and wp5 e2e: waiting for the Claude Design pass on the subpages
 - Lessons:
+  - Windows + worktrees: set `core.longpaths true`, and remove worktree folders with
+    `rd /s /q "\?\<path>"`; pnpm's `node_modules` paths are too long for normal deletes.
+  - Force LF in `.gitattributes`, or worktrees check files out as CRLF and Prettier fails there.
+  - Node 25+ doesn't bundle corepack: install pnpm in the Dockerfile with `npm i -g pnpm@<version>`.
+  - TypeScript 7 breaks typescript-eslint (used by eslint-config-next): stay on 6.x for now.
+  - Next 16 writes an `AGENTS.md` on every dev/build run: gitignored, its rule copied into CLAUDE.md.
+  - ESLint must ignore `.claude/**`, or a lint run in the main checkout walks into agent worktrees.
