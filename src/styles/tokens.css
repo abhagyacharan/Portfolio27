@@ -25,8 +25,8 @@
   /* Previews and floating things over ink. */
   --elev-float: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
 
-  /* Spacing (Signal space-1..10). Tailwind's 4px scale covers them: 1, 2, 3, 4, 6, 8, 10, 14,
-     20, 32. These are for CSS that can't use the scale (the frame). */
+  /* Spacing (Signal space-1..10), kept so values can be checked against the design system.
+     Components use Tailwind's 4px scale, which covers them: 1, 2, 3, 4, 6, 8, 10, 14, 20, 32. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -77,8 +77,9 @@
   --surface-sunk: rgba(251, 251, 249, 0.2);
   --ink: var(--on-field);
   --ink-soft: var(--on-field);
-  /* 4.7:1 on the flat field colour. */
-  --muted: rgba(251, 251, 249, 0.9);
+  /* Full on-field colour: secondary text on the field is small, and must pass AA over the glow
+     too (5.4:1 on the flat colour, 4.6:1 at the glow's brightest corner). */
+  --muted: var(--on-field);
   --line: rgba(251, 251, 249, 0.3);
   --line-strong: rgba(251, 251, 249, 0.55);
   --signal: var(--on-field);

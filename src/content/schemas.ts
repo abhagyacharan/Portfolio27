@@ -121,7 +121,6 @@ const roomUiSchema = z.object({
   seeAll: text,
   /** Subpage link back to the room; `{thing}` is the object's physical name. */
   backlink: text.regex(/\{thing\}/, 'must contain {thing}'),
-  backToSite: text,
   close: text,
   /** Shown over the still when the browser can't run the 3D room. */
   fallbackNote: text,
@@ -195,6 +194,8 @@ export const pagesSchema = z.object({
       year: text,
       stack: text,
       links: text,
+      /** Accessible name of the "next project" row's nav. */
+      more: text,
     }),
   }),
 });

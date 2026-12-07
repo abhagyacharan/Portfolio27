@@ -22,6 +22,7 @@ export function RoomLink({ id, aside }: RoomLinkProps) {
   return (
     <Section
       as="div"
+      band
       className="flex flex-wrap items-center justify-between gap-x-6 px-6 desk:px-10"
     >
       <Link

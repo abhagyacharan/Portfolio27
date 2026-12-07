@@ -50,7 +50,8 @@ test('each nav link reaches its page', async ({ page }) => {
         .getByRole('link', { name: label, exact: true })
         .click();
     }
-    await expect(page).toHaveURL(path);
+    // A page the dev server has not compiled yet can take longer than the default 5 s.
+    await expect(page).toHaveURL(path, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
 });

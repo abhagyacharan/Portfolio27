@@ -147,13 +147,14 @@
   }
 }
 
-/* The blue field: flat colour with a soft lighter glow in the top-right corner. Body text reads
-   at 5.4:1 on the flat colour; keep small text out of the glow's corner. */
+/* The blue field: flat colour with a soft lighter glow in the top-right corner. On-field text
+   reads 5.4:1 on the flat colour and stays above 4.5:1 even at the glow's brightest point (the
+   glow is capped at 30% of field-hi for that reason; don't raise it). */
 @utility field-glow {
   background-color: var(--field);
   background-image: radial-gradient(
     70% 90% at 100% 0%,
-    color-mix(in srgb, var(--field-hi) 75%, transparent),
+    color-mix(in srgb, var(--field-hi) 30%, transparent),
     transparent 70%
   );
   color: var(--on-field);

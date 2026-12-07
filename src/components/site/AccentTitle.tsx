@@ -10,15 +10,29 @@ type AccentTitleProps = {
   rise?: boolean;
 };
 
-/** Splits text into rising word spans, numbering them from `start` for the stagger. */
-function risingWords(text: string, start: number): { nodes: ReactNode[]; next: number } {
+/**
+ * Splits text into rising word spans (inline-block, so they can move), numbering them from `start`
+ * for the stagger. `tail` is glued onto the last word: punctuation that follows without a space
+ * must share its span, or screen readers read a gap before it ("Aela ." instead of "Aela.").
+ */
+export function risingWords(
+  text: string,
+  start = 0,
+  tail = '',
+): { nodes: ReactNode[]; next: number } {
   let index = start;
-  const nodes = text.split(/(\s+)/).map((part, key) => {
+  const parts = text.split(/(\s+)/);
+  let last = -1;
+  parts.forEach((part, key) => {
+    if (part !== '' && !/^\s+$/.test(part)) last = key;
+  });
+  const nodes = parts.map((part, key) => {
     if (part === '' || /^\s+$/.test(part)) return part;
     const style = { '--i': index++ } as CSSProperties;
     return (
       <span key={key} className="inline-block rise" style={style}>
         {part}
+        {key === last ? tail : null}
       </span>
     );
   });
@@ -39,9 +53,11 @@ export function AccentTitle({ title, accentClassName, rise = false }: AccentTitl
       </>
     );
   }
+  // Punctuation right after the accent ("Aela.") joins the accent's last word.
+  const glued = /^[^\s]+/.exec(title.after)?.[0] ?? '';
   const before = risingWords(title.before, 0);
-  const accent = risingWords(title.accent, before.next);
-  const after = risingWords(title.after, accent.next);
+  const accent = risingWords(title.accent, before.next, glued);
+  const after = risingWords(title.after.slice(glued.length), accent.next);
   return (
     <>
       {before.nodes}

@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Badge, Section, Tag } from '@/components/ui';
-import type { Project } from '@/content';
+import { getPages, type Project } from '@/content';
 import { cn } from '@/lib/cn';
 
 // Used by the project detail page and the room's desk panel.
 export function StackTags({ stack, className }: { stack: string[]; className?: string }) {
   if (stack.length === 0) return null;
   return (
-    <ul aria-label="Stack" className={cn('flex flex-wrap gap-1.5', className)}>
+    <ul
+      aria-label={getPages().ui.project.stack}
+      className={cn('flex flex-wrap gap-1.5', className)}
+    >
       {stack.map((item) => (
         <Tag as="li" key={item}>
           {item}

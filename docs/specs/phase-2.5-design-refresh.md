@@ -64,7 +64,8 @@ Two themes on the same token names, per Signal's rule "inversion is a theme, not
 ### 2.3 Colour rules
 - Paper and ink do almost all the work. Orange `signal` is small and meaningful: the scroll progress
   line, the status dot pulse, the focus ring, the brand full stop, the hovered work-row title (display
-  size, ≥ 48px), the live dot of a widget. Never body-size text on paper (3:1).
+  size, ≥ 48px), the live dot of a widget, hover fills of solid buttons and arrow discs, a route's
+  start dot, and text or letters on ink (the footer). Never body-size text on paper (3:1).
 - The blue `field` is the one big colour moment per page: a box of the grid filled with the field
   (flat colour plus a soft `field-hi` radial highlight, like the blue tile on runeicons), carrying
   `on-field` text. At most one per page. Orange never sits on the field.
@@ -84,7 +85,8 @@ Two themes on the same token names, per Signal's rule "inversion is a theme, not
 - Build it as small reusable pieces in `src/components/ui/` (for example `Frame`, `Section`, `Cells` /
   `Cell`, `Band`, `Field`) so pages compose boxes rather than repeating border classes.
 - Phones (375px): the frame edges sit at the 20px page margin; cells stack into one column, each still
-  separated by a dashed rule.
+  separated by a dashed rule. Exceptions: small tiles stay in a grid (music covers in two columns,
+  the three Moves totals in a row).
 
 ### 2.5 Motion (Signal motion section)
 - Page title: letters or words rise in, staggered (~70ms), once, on load (replaces `rise`).

@@ -33,7 +33,8 @@ export function PageHeader({
     <Section as="header" marks data-page-header="" className={className}>
       <Cells cols={number ? 'index' : 'wide'}>
         {number ? (
-          <Cell pad="lg" className="pb-0 desk:pt-28 desk:pb-12">
+          // Phones: hidden, so the number never becomes a kicker stacked above the heading.
+          <Cell pad="lg" className="hidden desk:block desk:pt-28 desk:pb-12">
             <p className="label">{number}</p>
           </Cell>
         ) : null}

@@ -1,10 +1,10 @@
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Cell, Cells, Field, PillLink, Section } from '@/components/ui';
 import type { Pages, Project } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { isLiveHref } from '@/lib/links';
+import { risingWords } from './AccentTitle';
 import { ArrowDisc, StackTags } from './ProjectGrid';
 
 type ProjectDetailProps = {
@@ -15,19 +15,7 @@ type ProjectDetailProps = {
 
 /** The title's words, rising in one after another on load. */
 function RisingTitle({ text }: { text: string }) {
-  return text.split(/(\s+)/).map((part, index) =>
-    /^\s*$/.test(part) ? (
-      part
-    ) : (
-      <span
-        key={index}
-        className="inline-block rise"
-        style={{ '--i': Math.floor(index / 2) } as CSSProperties}
-      >
-        {part}
-      </span>
-    ),
-  );
+  return risingWords(text).nodes;
 }
 
 /**
@@ -126,7 +114,7 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
       </Section>
 
       {next ? (
-        <Section as="nav" aria-label="More projects">
+        <Section as="nav" aria-label={labels.more}>
           <Link
             href={`/projects/${next.slug}`}
             className="group flex items-center justify-between gap-6 px-6 py-8 text-ink no-underline desk:px-10 desk:py-12"

@@ -27,7 +27,7 @@ type SubpageShellProps = {
 
 /**
  * The dashed frame with the top bar, the main landmark and the footer, shared by every subpage.
- * `main` is a column of the frame: put Sections (or a PageContainer) straight inside it.
+ * `main` is a column of the frame: put Sections straight inside it.
  */
 export function SubpageShell({ site, pages, resumeHref, showActive, children }: SubpageShellProps) {
   return (

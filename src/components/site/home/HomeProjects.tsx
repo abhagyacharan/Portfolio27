@@ -1,7 +1,26 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Project } from '@/content';
 import { cn } from '@/lib/cn';
+
+/** A link when there is a page to go to, otherwise a plain block with the same layout. */
+function RowLink({
+  href,
+  className,
+  children,
+}: {
+  href: string | null;
+  className: string;
+  children: ReactNode;
+}) {
+  if (!href) return <div className={className}>{children}</div>;
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 /**
  * The featured projects as a small Signal work list: hovering a row slides its title and turns
@@ -16,8 +35,9 @@ export function HomeProjects({ projects }: { projects: Project[] }) {
           key={project.slug}
           className="border-t border-line transition-opacity duration-[350ms] ease-out-soft group-hover/list:opacity-32 first:border-t-0 hover:opacity-100 has-[:focus-visible]:opacity-100"
         >
-          <Link
-            href={`/projects/${project.slug}`}
+          {/* A placeholder has no page yet: a plain row, as on /projects. */}
+          <RowLink
+            href={project.placeholder ? null : `/projects/${project.slug}`}
             className="group/row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-4 text-ink no-underline"
           >
             <span className="min-w-0">
@@ -45,7 +65,7 @@ export function HomeProjects({ projects }: { projects: Project[] }) {
             >
               <ArrowRight strokeWidth={1.75} className="size-4" />
             </span>
-          </Link>
+          </RowLink>
         </li>
       ))}
     </ul>

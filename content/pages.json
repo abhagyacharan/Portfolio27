@@ -149,7 +149,6 @@
     "hint": "Click anything with a glowing dot",
     "seeAll": "See all",
     "backlink": "In the room: {thing}",
-    "backToSite": "Back to the site",
     "close": "Close",
     "fallbackNote": "Your browser can’t show the 3D room, so here is a still. The dots still open each section."
   },
@@ -190,7 +189,8 @@
       "next": "Next:",
       "year": "Year",
       "stack": "Stack",
-      "links": "Links"
+      "links": "Links",
+      "more": "More projects"
     }
   }
 }

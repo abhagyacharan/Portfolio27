@@ -83,11 +83,7 @@ export function Panel({ id, title, where, closeLabel, onClose, children }: Panel
           >
             {title}
           </h2>
-          {where ? (
-            <p className="mt-1.5 text-lg leading-snug light-word tracking-normal text-muted">
-              {where}
-            </p>
-          ) : null}
+          {where ? <p className="mt-1.5 text-[15px] leading-snug text-muted">{where}</p> : null}
         </div>
         <button
           type="button"
