@@ -37,3 +37,6 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 - **Glowing materials per look**: dim the screens, neon and RGB strip a little by day (an emissive
   factor in the look presets). Phase 3 changes only the lights, so glows read the same at noon and
   at night.
+- **Respect `Retry-After` / `x-ratelimit-reset`** in the live-data backoff instead of a flat 5 minutes,
+  and roll the "this year" totals over at New Year without waiting for a Strava refetch (phase 4
+  review).

@@ -19,7 +19,7 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 4, live data (GitHub, Strava, music); phase 3 (live room) done
+- **Current phase:** 5, launch preparation; phase 4 (live data) done
 - **Live at:** not deployed yet
 - **Last updated:** 2026-12-08
 
@@ -35,8 +35,8 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 2 | The room | Prototype ported to React Three Fiber, new objects, panels, hotspots, fallbacks | done | 2026-12-07 | 2026-12-07 | ~4 h |
 | 2.5 | Design refresh | Signal design system on a dashed box grid for the text site; room unchanged | done | 2026-12-07 | 2026-12-08 | ~5 h |
 | 3 | Live room | Time-of-day lighting, terminal | done | 2026-12-07 | 2026-12-08 | ~3 h |
-| 4 | Live data | GitHub, Strava, music | in progress | 2026-12-07 | | |
-| 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | not started | | | |
+| 4 | Live data | GitHub, Strava, music | done | 2026-12-07 | 2026-12-08 | ~4 h |
+| 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | in progress | 2026-12-08 | | |
 
 ## Stack
 

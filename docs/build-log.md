@@ -169,3 +169,37 @@ How to fill it in:
     something that only renders after hydration (the clock) before clicking.
   - Run the full e2e suite with `--workers=1` against the dev server: two workers plus software GL
     make navigation checks time out.
+
+## Phase 4: Live data
+
+- Started: 2026-12-07
+- Finished: 2026-12-08
+- Time taken: ~4 h (wp1 server work during phase 3; wp2–wp4 in three parallel worktrees)
+- Shipped:
+  - wp1 foundation (Opus, worktree + orchestrator): optional env with Zod, SQLite (`node:sqlite`)
+    cache and Strava token, `cached()` stale-while-revalidate with single-flight, failure backoff and
+    build-time fallbacks, pure helpers (polyline decode, 500 m trim, projection, totals, formatting),
+    `liveData()` / `roomLive()` and a room store for canvas objects, `revalidate = 60` (ADR 0013)
+  - wp2 GitHub (Sonnet, worktree): public push events, commit lookups when the payload has none, the
+    desk's left monitor, `LatestCommit`
+  - wp3 Strava (Opus, worktree): token rotation, Everyone-only activities, totals, trimmed and
+    projected routes, `/moves` components, the wall map and bike tag
+  - wp4 music (Sonnet, worktree): Last.fm recent track, `NowPlaying`, the record player card
+  - wp5 wiring (orchestrator): home, `/room`, `/moves`, `/music`, panels and the terminal (`git log`,
+    `stats`, `play`); fallback e2e; component tests with fixture data
+  - Review fixes: `cache: 'no-store'` removed (it made Next abandon regeneration and log the URL, with
+    the Last.fm key), 8 s request limit, 5-minute rest after failures, Strava scope `activity:read`,
+    pages of 200, token-save failure logged, credit at the end of `stats`
+  - Checks: 333 unit tests, 71 e2e (desktop + Pixel 7), typecheck, lint, format, production build
+- Verified with a seeded local cache and fake credentials: `/moves`, the panels and all four room
+  objects render live data; in a production build a stale page regenerates (`STALE` then `HIT`) with
+  no static-to-dynamic error and no secret in the logs. Real API responses are untested until the
+  owner adds credentials.
+- Lessons:
+  - Test the production path the way it will run: my first regeneration check used a fresh cache, so
+    no fetch ran and the `no-store` bug stayed hidden. The reviewer found it by reading Next's source;
+    a stale-cache run confirmed it.
+  - Worktree agents can start from an old commit. All three noticed and fast-forwarded onto the
+    feature branch; say in the brief which commit the work must sit on.
+  - Put shared copy (content JSON, schema) in before parallel packages start, so no two packages
+    edit the same file.
