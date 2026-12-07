@@ -209,6 +209,29 @@
       "contact": ["Links are on their way. Until then: open about"]
     }
   },
+  "live": {
+    "github": {
+      "heading": "Latest commit",
+      "view": "See this commit on GitHub",
+      "log": "Recent commits"
+    },
+    "strava": {
+      "thisYear": "This year",
+      "allTime": "All time",
+      "latest": "Latest outing",
+      "recent": "Recent outings",
+      "credit": "Powered by Strava",
+      "types": { "run": "run", "ride": "ride", "walk": "walk" },
+      "activity": "{distance} {type} · {time}",
+      "routeLabel": "Route of a {distance} {type}",
+      "bikeTag": "{distance} this year"
+    },
+    "music": {
+      "nowPlaying": "Now playing",
+      "lastPlayed": "Last played · {time}",
+      "listen": "Listen"
+    }
+  },
   "ui": {
     "skipLink": "Skip to content",
     "titleRole": "Full-stack developer",

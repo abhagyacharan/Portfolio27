@@ -228,6 +228,25 @@ export const pagesSchema = z.object({
   room: pageHeaderSchema.extend({ imageAlt: text }),
   roomUi: roomUiSchema,
   terminal: terminalSchema,
+  /** Words around live data (phase 4). `{…}` are filled in by the components. */
+  live: z.object({
+    github: z.object({ heading: text, view: text, log: text }),
+    strava: z.object({
+      thisYear: text,
+      allTime: text,
+      latest: text,
+      recent: text,
+      credit: text,
+      types: z.object({ run: text, ride: text, walk: text }),
+      /** "{distance} {type} · {time}", e.g. "5.2 km run · yesterday". */
+      activity: text,
+      /** Accessible name of a route drawing: "{distance} {type}". */
+      routeLabel: text,
+      /** The tag on the bike in the room: "{distance} this year". */
+      bikeTag: text,
+    }),
+    music: z.object({ nowPlaying: text, lastPlayed: text, listen: text }),
+  }),
   /** Labels used across the site chrome and shared components. */
   ui: z.object({
     skipLink: text,
