@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { MusicGrid } from '@/components/site/MusicGrid';
 import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
+import { RoomLink } from '@/components/site/RoomLink';
 import { getMusic, getPages } from '@/content';
 
 export function generateMetadata(): Metadata {
@@ -14,6 +15,7 @@ export default function MusicPage() {
   return (
     <PageContainer>
       <PageHeader title={page.title} intro={page.intro} />
+      <RoomLink id="records" className="mt-6" />
       <MusicGrid heading={page.gridHeading} entries={getMusic()} />
     </PageContainer>
   );

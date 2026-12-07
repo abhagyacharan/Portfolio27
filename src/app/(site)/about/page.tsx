@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import { AboutPath } from '@/components/site/AboutPath';
 import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
+import { RoomLink } from '@/components/site/RoomLink';
 import { PillLink } from '@/components/ui';
 import { getAbout, getPages, getResumeHref, getSite } from '@/content';
 import { Mdx } from '@/content/Mdx';
@@ -20,6 +21,7 @@ export default function AboutPage() {
   return (
     <PageContainer width="narrow">
       <PageHeader title={page.title} intro={page.intro} introStyle="lede" />
+      <RoomLink id="shelf" className="mt-6" />
       <Mdx source={getAbout().source} className="mt-10" />
       <AboutPath
         heading={page.pathHeading}
