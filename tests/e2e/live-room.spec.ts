@@ -66,7 +66,9 @@ test.describe('room corner', () => {
 });
 
 test.describe('terminal', () => {
-  test('/ opens it; help, ls, an unknown command and exit work', async ({ page }) => {
+  test('/ opens it; help, ls, an unknown command and exit work; focus lands on the button', async ({
+    page,
+  }) => {
     await roomReady(page);
     await page.locator('body').click({ position: { x: 5, y: 5 } });
     await page.keyboard.press('/');
@@ -84,6 +86,8 @@ test.describe('terminal', () => {
 
     await run(page, 'exit');
     await expect(terminal(page)).toHaveCount(0);
+    // Nothing had focus when `/` was pressed: focus lands on the corner's terminal button.
+    await expect(launcher(page)).toBeFocused();
   });
 
   test('the corner button opens it; Esc closes it and focus returns', async ({ page }) => {

@@ -14,6 +14,7 @@ import { useAmbientFrame } from '../ambient';
 import { coneGeometry, planeGeometry, sharedGeometry, sphereGeometry } from '../geometries';
 import { COLORS, keepEmissive, mat } from '../materials';
 import { Box, Cylinder } from '../primitives';
+import { useRoomStore } from '../store';
 import { useTerminalStore } from '../terminal/store';
 import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../textures';
 
@@ -244,9 +245,32 @@ const headbandGeometry = () =>
  * button still opens Projects, and the corner button keeps the terminal reachable by keyboard.
  */
 function openTerminal(event: ThreeEvent<MouseEvent>) {
-  event.stopPropagation();
   const launcher = document.querySelector<HTMLElement>('[data-terminal-launcher]');
+  // A room without a terminal: let the click reach the desk, which opens Projects.
+  if (!launcher) return;
+  event.stopPropagation();
+  // The dialog's overlay covers the canvas, so no pointerout would clear the hover.
+  useRoomStore.getState().hover(null);
   useTerminalStore.getState().show(launcher);
+}
+
+/**
+ * Hovering the left screen is not hovering the desk: it would lift the desk and label it
+ * "Projects" while a click opens the terminal. Only when a terminal is on the page.
+ */
+function screenPointerOver(event: ThreeEvent<PointerEvent>) {
+  if (!document.querySelector('[data-terminal-launcher]')) return;
+  event.stopPropagation();
+  if (event.pointerType === 'touch') return;
+  useRoomStore.getState().hover(null);
+  // Pointer events land on the canvas (the room sets no other event source).
+  (event.nativeEvent.target as HTMLElement).style.cursor = 'pointer';
+}
+
+function screenPointerOut(event: ThreeEvent<PointerEvent>) {
+  if (!document.querySelector('[data-terminal-launcher]')) return;
+  event.stopPropagation();
+  (event.nativeEvent.target as HTMLElement).style.cursor = '';
 }
 
 /** One monitor on a stand; `screen` is the screen plane's material. */
@@ -274,6 +298,8 @@ function Monitor({
         material={screen}
         position={[0, 0.64, 0.008]}
         onClick={onScreenClick}
+        onPointerOver={onScreenClick ? screenPointerOver : undefined}
+        onPointerOut={onScreenClick ? screenPointerOut : undefined}
       />
     </group>
   );

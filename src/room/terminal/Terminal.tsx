@@ -114,6 +114,10 @@ export function Terminal({ data, inRoom }: TerminalProps) {
     });
   };
 
+  // The store outlives the page: leaving it with the terminal open (back button, a link) must
+  // not open it on the next page with the room.
+  useEffect(() => () => useTerminalStore.getState().hide(), []);
+
   // Newest output in view.
   useEffect(() => {
     const element = log.current;
@@ -222,7 +226,7 @@ export function Terminal({ data, inRoom }: TerminalProps) {
           }}
           // Esc closes only the terminal, not a room panel open behind it.
           onEscapeKeyDown={(event) => event.stopPropagation()}
-          className="fixed top-3 left-1/2 z-50 flex max-h-[52dvh] w-[min(720px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-line bg-bg font-mono text-ink shadow-panel outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 desk:top-[14vh] desk:max-h-[70vh] desk:rounded-xl"
+          className="fixed top-3 left-1/2 z-50 flex max-h-[52dvh] w-[min(720px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-bg font-mono text-ink shadow-panel outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 desk:top-[14vh] desk:max-h-[70vh]"
         >
           <header className="flex items-center justify-between gap-4 px-5 pt-4 pb-1 desk:px-7 desk:pt-6">
             <Dialog.Title className="flex items-center gap-2 text-[13px] font-medium tracking-normal text-ink">

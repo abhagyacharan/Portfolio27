@@ -37,10 +37,13 @@ export function useTerminalHotkey(enabled = true): void {
         isTextField(document.activeElement);
       if (!opensTerminal(event, { typing, dialogOpen: modalOpen() })) return;
       event.preventDefault();
+      // With nothing focused, focus goes back to the corner's terminal button on close.
       const active = document.activeElement;
-      useTerminalStore
-        .getState()
-        .show(active instanceof HTMLElement && active !== document.body ? active : null);
+      const opener =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : document.querySelector<HTMLElement>('[data-terminal-launcher]');
+      useTerminalStore.getState().show(opener);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
