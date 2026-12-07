@@ -224,7 +224,8 @@
       "types": { "run": "run", "ride": "ride", "walk": "walk" },
       "activity": "{distance} {type} · {time}",
       "routeLabel": "Route of a {distance} {type}",
-      "bikeTag": "{distance} this year"
+      "bikeTag": "{distance} this year",
+      "stats": "{type}  {year} km this year · {all} km all time"
     },
     "music": {
       "nowPlaying": "Now playing",

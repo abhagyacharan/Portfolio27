@@ -87,6 +87,20 @@ describe('terminalData', () => {
       ],
       liveTrack: null,
       track: { title: 'Song', artist: 'Band', url: 'https://example.com/song', nowPlaying: true },
+      moves: {
+        thisYear: {
+          run: { count: 3, distanceM: 15_200, movingS: 5400 },
+          ride: { count: 0, distanceM: 0, movingS: 0 },
+          walk: { count: 0, distanceM: 0, movingS: 0 },
+        },
+        allTime: {
+          run: { count: 9, distanceM: 52_000, movingS: 18_000 },
+          ride: { count: 2, distanceM: 61_000, movingS: 9000 },
+          walk: { count: 0, distanceM: 0, movingS: 0 },
+        },
+        recent: [],
+      },
+      mapPaths: null,
     };
     const withLive = terminalData(live);
     expect(withLive.gitLog).toEqual([
@@ -102,6 +116,11 @@ describe('terminalData', () => {
       artist: 'Band',
       href: 'https://example.com/song',
     });
+    // One line per type with any activity; walks never happened, so no walk line.
+    expect(withLive.stats).toEqual([
+      'run  15.2 km this year · 52.0 km all time',
+      'ride  0.0 km this year · 61.0 km all time',
+    ]);
     expect(JSON.parse(JSON.stringify(withLive))).toEqual(withLive);
   });
 });

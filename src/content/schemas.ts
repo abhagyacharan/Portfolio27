@@ -244,6 +244,8 @@ export const pagesSchema = z.object({
       routeLabel: text,
       /** The tag on the bike in the room: "{distance} this year". */
       bikeTag: text,
+      /** One `stats` line in the terminal per type: "{type}  {year} km this year · {all} km all time". */
+      stats: text,
     }),
     music: z.object({ nowPlaying: text, lastPlayed: text, listen: text }),
   }),

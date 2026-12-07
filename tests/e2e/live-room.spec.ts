@@ -151,3 +151,26 @@ test.describe('without WebGL', () => {
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Music' })).toBeVisible();
   });
 });
+
+// Phase 4: with no credentials (as in CI and this checkout), every live source shows its fallback.
+test.describe('live data fallbacks', () => {
+  test('the terminal prints the fallback lines for git log, stats and play', async ({ page }) => {
+    await roomReady(page);
+    await launcher(page).click();
+    const log = terminal(page).getByRole('log');
+    await run(page, 'git log');
+    await expect(log).toContainText('Live commits from GitHub show up here soon.');
+    await run(page, 'stats');
+    await expect(log).toContainText('Runs and rides sync from Strava soon.');
+    await run(page, 'play');
+    await expect(log).not.toContainText('Nothing on the turntable yet');
+  });
+
+  test('/moves shows the syncing-soon state and /music no now-playing line', async ({ page }) => {
+    await page.goto('/moves');
+    await expect(page.getByRole('heading', { name: 'Live from Strava soon' })).toBeVisible();
+    await expect(page.getByText('Powered by Strava')).toHaveCount(0);
+    await page.goto('/music');
+    await expect(page.getByText('Now playing')).toHaveCount(0);
+  });
+});

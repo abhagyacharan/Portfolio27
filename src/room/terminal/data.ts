@@ -2,6 +2,8 @@ import 'server-only';
 import { getMusic, getNow, getPages, getProjects, getSite } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { timeAgo } from '@/lib/live/format';
+import { formatKm } from '@/lib/live/strava';
+import type { ActivityType } from '@/lib/live/types';
 import { roomIdForHref } from '@/lib/room/links';
 import { fillTemplate } from '@/lib/room/template';
 import { displayHref, markdownLines } from '@/lib/terminal/lines';
@@ -39,6 +41,9 @@ export function terminalData(live: LiveData | null = null): TerminalData {
       }
     : null;
   const track = live?.track;
+  const moves = live?.moves;
+  const strava = pages.live.strava;
+  const types: ActivityType[] = ['run', 'ride', 'walk'];
   const name = `${site.name.accent} ${site.name.rest}`;
 
   return {
@@ -77,6 +82,16 @@ export function terminalData(live: LiveData | null = null): TerminalData {
       timeAgo: timeAgo(commit.at),
       url: commit.url,
     })),
-    stats: [],
+    stats: moves
+      ? types
+          .filter((type) => moves.allTime[type].count > 0)
+          .map((type) =>
+            fillTemplate(strava.stats, {
+              type: strava.types[type],
+              year: formatKm(moves.thisYear[type].distanceM),
+              all: formatKm(moves.allTime[type].distanceM),
+            }),
+          )
+      : [],
   };
 }

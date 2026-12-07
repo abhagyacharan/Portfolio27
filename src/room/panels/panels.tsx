@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { ActivityList } from '@/components/live/ActivityList';
+import { LatestActivity } from '@/components/live/LatestActivity';
 import { LatestCommit } from '@/components/live/LatestCommit';
+import { StravaCredit } from '@/components/live/StravaCredit';
 import { NowPlaying } from '@/components/live/NowPlaying';
 import { StackTags } from '@/components/site/ProjectGrid';
 import { Badge } from '@/components/ui';
@@ -65,8 +68,20 @@ function DeskPanel({ live }: { live: LiveData | null }) {
   );
 }
 
-function BikePanel() {
-  const copy = getPages().moves.empty;
+function BikePanel({ live }: { live: LiveData | null }) {
+  const pages = getPages();
+  const copy = pages.moves.empty;
+  const moves = live?.moves;
+  if (moves && moves.recent.length > 0) {
+    const strava = pages.live.strava;
+    return (
+      <div className="flex flex-col gap-4">
+        <LatestActivity activity={moves.recent[0] ?? null} labels={strava} />
+        <ActivityList activities={moves.recent.slice(1, 4)} labels={strava} />
+        <StravaCredit label={strava.credit} className="text-muted" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col items-start gap-3">
       <Badge variant="status">
