@@ -1,0 +1,101 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/TopBar.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:32.901Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/ProjectDetail.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.076Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/Now.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.221Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/NotFound.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.362Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/Music.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.535Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/Moves.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.691Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/Main.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.830Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/Footer.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:33.995Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/claude-design/About.dc.html"
+        ],
+        "createdAt": "2026-12-07T11:36:34.184Z",
+        "reason": "Claude: archived Claude Design export kept as reference in docs/; not shipped code"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-07T11:36:34.445Z",
+        "reason": "Claude: Geist is a brand commitment in PRODUCT.md, carried from the owner's prototype"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-07T11:36:34.676Z",
+        "reason": "Claude: Instrument Serif is a brand commitment in PRODUCT.md, carried from the owner's prototype"
+      }
+    ]
+  }
+}
