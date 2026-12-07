@@ -1,6 +1,6 @@
 # Phase 1: Foundation
 
-Status: plan waiting for the owner's OK (stop point 1)
+Status: building (plan approved 2026-12-07; design received)
 Started: 2026-12-07
 PRD: [../prd.md](../prd.md) §3, §4.1, §7, §8, §10, §11 stage 1 · Architecture: [../architecture.md](../architecture.md)
 
@@ -88,6 +88,20 @@ Also: per-page `metadata` (title template `"%s · Aela Bhagya Charan"`, descript
   home shows the name, role, work, projects and links without JavaScript-dependent steps; each nav
   link reaches its page; a project page renders its write-up; an unknown project slug shows the 404;
   `/api/health` returns ok; no console errors on any page.
+
+### 2.7 Design (added 2026-12-07)
+The subpages follow the owner's Claude Design canvas, saved in
+[`docs/design/claude-design/`](../design/claude-design/README.md) (read its README first). Rules for
+turning it into code:
+- Values map onto tokens in `src/styles/tokens.css`; a design value with no token gets a new token
+  (for example `--line-strong: rgba(255,255,255,.16)` for hover borders), never a hex in a component.
+- Mono labels use `--muted`, not `--dim` (accessibility; the shared `SectionHeading` changes too).
+- Prose (MDX write-ups, About) is 17px / 1.7 in a 680px column; UI text 15px / 1.6.
+- Words come from `content/`, not from the design: the design's copy is a suggestion. Page headings,
+  kickers and intros live in a new `content/pages.json`. The design's "This portfolio" project card
+  becomes a new `content/projects/this-portfolio.mdx`; `[Bracketed]` facts stay as placeholders.
+- The home page is not in the canvas: it follows the prototype's text column, using the same chrome
+  pieces where they fit (footer links, pills, tags).
 
 ## 3. Out of scope (later phases)
 The 3D room and anything live (phase 2–4), the terminal, time-of-day lighting, SQLite code, Strava /

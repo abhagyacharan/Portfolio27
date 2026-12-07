@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moves</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(1100px 800px at 88% -8%, rgba(46,230,197,.14), transparent 62%), radial-gradient(1000px 900px at -6% 102%, rgba(59,130,255,.12), transparent 62%), #06080c; color: #e9eef3; font-family: 'Geist', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<dc-import name="TopBar" active="moves" compact="{{ compact }}" hint-size="100%,72px"></dc-import>
+<main style="flex: 1; width: 100%; max-width: 1104px; margin: 0 auto; padding: {{ mainPad }}; box-sizing: border-box">
+
+<header style="max-width: 680px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Moves · Runs, walks &amp; rides</p>
+<h1 style="margin: 0; font-size: {{ h1Size }}; line-height: 1.08; font-weight: 500; letter-spacing: -0.03em">Out and <em style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 1.08em">about</em></h1>
+<p style="margin: 0; color: #93a0b0; font-size: 17px">Time away from the keyboard, synced from Strava.</p>
+</header>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Strava feed" style="margin-top: {{ blockTop }}; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: {{ panelPad }}; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(16,22,32,.78), rgba(10,14,20,.82)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 50px 100px -40px rgba(0,0,0,.8)">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+<p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: #2ee6c5; box-shadow: 0 0 12px rgba(46,230,197,.8)"></span>Syncing soon</p>
+<h2 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em">Live from Strava soon</h2>
+<p style="margin: 0; color: #93a0b0; max-width: 440px">Once the sync is on, every run, walk and ride lands here by itself: totals for the year, the latest outing and the shape of each route.</p>
+<a href="#strava" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); color: #e9eef3; font-size: 14px; font-weight: 500; text-decoration: none">Follow on Strava <span aria-hidden="true" style="color: #2ee6c5">↗</span></a>
+</div>
+<div aria-hidden="true" style="flex: 0 1 260px; min-width: 200px; aspect-ratio: 1 / 1; margin: 0 auto">
+<svg width="100%" height="100%" viewBox="0 0 100 100" fill="none">
+<path d="M18 78 C 22 60, 14 48, 26 38 S 48 20, 60 24 S 82 30, 80 46 S 66 62, 70 74 S 52 90, 38 84 S 20 90, 18 78 Z" stroke="rgba(46,230,197,.45)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+<circle cx="18" cy="78" r="2" fill="#2ee6c5"></circle>
+</svg>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{ ghostTotals }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.14)">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">{{ g.type }}</span>
+<span style="font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; color: #93a0b0">— <span style="font-size: 15px">km</span></span>
+<span style="font-size: 14px; color: #93a0b0">this year</span>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Totals" style="margin-top: {{ blockTop }}; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{ totals }}" as="t" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 22px 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(16,22,32,.78), rgba(10,14,20,.82)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7)">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">{{ t.type }}</span>
+<span style="font-size: 40px; line-height: 1.15; font-weight: 500; letter-spacing: -0.03em">{{ t.year }} <span style="font-size: 16px; color: #93a0b0; letter-spacing: 0">km</span></span>
+<span style="font-size: 14px; color: #93a0b0">this year</span>
+<span style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; color: #93a0b0">{{ t.all }} km all time</span>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="Latest activity" style="margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: {{ panelPad }}; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(16,22,32,.78), rgba(10,14,20,.82)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 50px 100px -40px rgba(0,0,0,.8)">
+<div style="flex: 1 1 300px; height: 280px">
+<svg role="img" aria-label="Route of the latest run, a loop" width="100%" height="100%" viewBox="0 0 100 100" fill="none" preserveAspectRatio="xMidYMid meet">
+<path d="M18 78 C 22 60, 14 48, 26 38 S 48 20, 60 24 S 82 30, 80 46 S 66 62, 70 74 S 52 90, 38 84 S 20 90, 18 78 Z" stroke="#2ee6c5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<circle cx="18" cy="78" r="2" fill="#2ee6c5"></circle>
+</svg>
+</div>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Latest</span>
+<p style="margin: 0; font-size: {{ latestSize }}; line-height: 1.15; font-weight: 500; letter-spacing: -0.025em">5.2 km run <span style="color: #93a0b0">· yesterday</span></p>
+<p style="margin: 0; color: #93a0b0">Sunday, 6:40 am · Hyderabad</p>
+<dl style="margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 16px 36px">
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Time</dt><dd style="margin: 0; font-size: 20px; font-weight: 500">28:41</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Pace</dt><dd style="margin: 0; font-size: 20px; font-weight: 500">5:31 <span style="font-size: 14px; color: #93a0b0">/km</span></dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Elevation</dt><dd style="margin: 0; font-size: 20px; font-weight: 500">38 <span style="font-size: 14px; color: #93a0b0">m</span></dd></div>
+</dl>
+<a href="#strava" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); color: #e9eef3; font-size: 14px; font-weight: 500; text-decoration: none">View on Strava <span aria-hidden="true" style="color: #2ee6c5">↗</span></a>
+</div>
+</section>
+
+<section aria-labelledby="recent-h" style="margin-top: 64px">
+<h2 id="recent-h" style="margin: 0 0 8px; font-size: 22px; line-height: 1.3; font-weight: 500; letter-spacing: -0.015em">Recent</h2>
+<ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255,255,255,.08)">
+<sc-for list="{{ recent }}" as="a" hint-placeholder-count="6">
+<li style="display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.08)">
+<span aria-hidden="true" style="flex: 0 0 auto; width: 48px; height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center">
+<svg width="36" height="36" viewBox="0 0 100 100" fill="none"><path d="{{ a.d }}" stroke="#2ee6c5" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">{{ a.type }}</span>
+<span style="font-size: 17px; font-weight: 500; letter-spacing: -0.01em">{{ a.km }}</span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; text-align: right">
+<span style="font-size: 14px; color: #93a0b0">{{ a.when }}</span>
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: #e9eef3">{{ a.time }}</span>
+</span>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section aria-labelledby="routes-h" style="margin-top: 64px">
+<h2 id="routes-h" style="margin: 0 0 20px; font-size: 22px; line-height: 1.3; font-weight: 500; letter-spacing: -0.015em">Routes this year</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax({{ routeMin }}, 1fr)); gap: 16px">
+<sc-for list="{{ routes }}" as="r" hint-placeholder-count="8">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(16,22,32,.78), rgba(10,14,20,.82))">
+<svg role="img" aria-label="{{ r.label }} route" width="100%" viewBox="0 0 100 100" fill="none" style="aspect-ratio: 1 / 1"><path d="{{ r.d }}" stroke="#2ee6c5" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+<figcaption style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">{{ r.label }}</figcaption>
+</figure>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+</main>
+<dc-import name="Footer" hint-size="100%,108px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["empty","full"],"default":"empty"},"compact":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const compact = this.props.compact ?? false;
+    const view = this.props.view ?? 'empty';
+    const R = {
+      loop: 'M18 78 C 22 60, 14 48, 26 38 S 48 20, 60 24 S 82 30, 80 46 S 66 62, 70 74 S 52 90, 38 84 S 20 90, 18 78 Z',
+      city: 'M12 50 L 24 46 L 30 32 L 44 30 L 52 18 L 66 22 L 72 36 L 86 40 L 84 56 L 70 62 L 66 78 L 50 82 L 40 70 L 26 72 Z',
+      river: 'M10 82 C 24 76, 30 66, 40 62 S 58 52, 62 40 S 74 22, 90 16',
+      spiral: 'M50 88 C 30 86, 16 70, 18 52 C 20 34, 34 18, 52 16 C 70 14, 84 28, 84 46 C 84 60, 74 66, 64 62 C 54 58, 56 46, 48 44',
+      climb: 'M8 70 L 20 64 L 28 66 L 38 54 L 46 56 L 58 40 L 70 42 L 78 28 L 92 24',
+      park: 'M30 20 L 70 20 C 80 20, 84 28, 84 36 L 84 64 C 84 74, 76 80, 66 80 L 34 80 C 24 80, 16 72, 16 62 L 16 34 C 16 26, 22 20, 30 20 Z',
+      eight: 'M20 30 C 34 22, 46 34, 52 46 S 70 70, 84 64 S 88 40, 74 34 S 50 40, 44 58 S 30 82, 18 72 S 10 40, 20 30 Z',
+      zigzag: 'M14 20 L 30 28 L 34 44 L 52 50 L 60 66 L 78 70 L 86 86'
+    };
+    return {
+      compact: compact,
+      isEmpty: view !== 'full',
+      isFull: view === 'full',
+      mainPad: compact ? '48px 20px 80px' : '112px 32px 128px',
+      h1Size: compact ? '40px' : '60px',
+      blockTop: compact ? '36px' : '56px',
+      panelPad: compact ? '24px' : '40px 48px',
+      latestSize: compact ? '30px' : '40px',
+      routeMin: compact ? '140px' : '220px',
+      ghostTotals: [{ type: 'Run' }, { type: 'Walk' }, { type: 'Ride' }],
+      totals: [
+        { type: 'Run', year: '412', all: '1,986' },
+        { type: 'Walk', year: '638', all: '2,410' },
+        { type: 'Ride', year: '1,240', all: '4,875' }
+      ],
+      recent: [
+        { type: 'Run', km: '5.2 km', when: 'Yesterday', time: '28:41', d: R.loop },
+        { type: 'Walk', km: '3.8 km', when: 'Sat, 5 Dec', time: '46:10', d: R.park },
+        { type: 'Ride', km: '24.6 km', when: 'Fri, 4 Dec', time: '1:02:15', d: R.climb },
+        { type: 'Run', km: '8.1 km', when: 'Wed, 2 Dec', time: '45:02', d: R.city },
+        { type: 'Walk', km: '2.4 km', when: 'Tue, 1 Dec', time: '29:30', d: R.spiral },
+        { type: 'Ride', km: '18.3 km', when: 'Sun, 29 Nov', time: '51:40', d: R.river }
+      ],
+      routes: [
+        { label: 'Run · 5.2 km', d: R.loop },
+        { label: 'Run · 8.1 km', d: R.city },
+        { label: 'Ride · 18.3 km', d: R.river },
+        { label: 'Walk · 2.4 km', d: R.spiral },
+        { label: 'Ride · 24.6 km', d: R.climb },
+        { label: 'Walk · 3.8 km', d: R.park },
+        { label: 'Run · 10.0 km', d: R.eight },
+        { label: 'Ride · 31.2 km', d: R.zigzag }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

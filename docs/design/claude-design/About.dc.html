@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(1100px 800px at 88% -8%, rgba(46,230,197,.14), transparent 62%), radial-gradient(1000px 900px at -6% 102%, rgba(59,130,255,.12), transparent 62%), #06080c; color: #e9eef3; font-family: 'Geist', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<dc-import name="TopBar" active="about" compact="{{ compact }}" hint-size="100%,72px"></dc-import>
+<main style="flex: 1; width: 100%; max-width: 744px; margin: 0 auto; padding: {{ mainPad }}; box-sizing: border-box">
+
+<header style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">About · Hyderabad, India</p>
+<h1 style="margin: 0; font-size: {{ h1Size }}; line-height: 1.08; font-weight: 500; letter-spacing: -0.03em">Hi, I'm <em style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 1.08em">Aela</em>.</h1>
+<p style="margin: 0; font-size: {{ ledeSize }}; line-height: 1.5; letter-spacing: -0.01em">I'm a full-stack developer in Hyderabad. I build AI-first products: apps where the model does the heavy lifting and the interface stays calm.</p>
+</header>
+
+<div style="margin-top: 40px; font-size: 17px; line-height: 1.7; color: #e9eef3">
+<p style="margin: 0 0 20px">[How you got into building things. A specific first project or moment works better than a summary.]</p>
+<p style="margin: 0 0 20px">Lately that's meant things like <a href="{{ mockrHref }}" style="color: #e9eef3; text-decoration: underline; text-decoration-color: rgba(46,230,197,.5); text-underline-offset: 3px">Mockr</a>, an AI mock-interview platform, and CalorEase, which turns a photo of a meal into nutrition insights. [What ties your projects together?]</p>
+<p style="margin: 0">[Life away from the keyboard: the runs on the Moves page, the music on repeat, anything else that shapes how you work.]</p>
+</div>
+
+<section aria-labelledby="path-h" style="margin-top: 64px">
+<h2 id="path-h" style="margin: 0 0 8px; font-size: 22px; line-height: 1.3; font-weight: 500; letter-spacing: -0.015em">The path so far</h2>
+<dl style="margin: 0; border-top: 1px solid rgba(255,255,255,.08)">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,.08)">
+<dt style="flex: 0 0 140px; padding-top: 4px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Work</dt>
+<dd style="flex: 1 1 360px; margin: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="font-size: 17px; font-weight: 500">Developer Intern · Accenture</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #93a0b0; padding-top: 3px">Feb – Jun 2025</span></span>
+<span style="color: #93a0b0">[What you worked on, in one line.]</span>
+</dd>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 32px; padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,.08)">
+<dt style="flex: 0 0 140px; padding-top: 4px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #93a0b0">Education</dt>
+<dd style="flex: 1 1 360px; margin: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="font-size: 17px; font-weight: 500">[Degree], [University]</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #93a0b0; padding-top: 3px">[Years]</span></span>
+<span style="color: #93a0b0">[Focus or a highlight, if any.]</span>
+</dd>
+</div>
+</dl>
+</section>
+
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#resume" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #e9eef3; color: #06080c; font-size: 14px; font-weight: 500; text-decoration: none">Download résumé <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"></path><path d="M4.5 7L8 10.5 11.5 7"></path><path d="M3 13.5h10"></path></svg></a>
+<a href="#email" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); color: #e9eef3; font-size: 14px; font-weight: 500; text-decoration: none">Email me</a>
+</div>
+
+</main>
+<dc-import name="Footer" hint-size="100%,108px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"compact":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const compact = this.props.compact ?? false;
+    return {
+      compact: compact,
+      mainPad: compact ? '48px 20px 80px' : '112px 32px 128px',
+      h1Size: compact ? '40px' : '60px',
+      ledeSize: compact ? '18px' : '21px',
+      mockrHref: compact ? 'ProjectDetailPhone.dc.html' : 'ProjectDetail.dc.html'
+    };
+  }
+}
+</script>
+</body>
+</html>

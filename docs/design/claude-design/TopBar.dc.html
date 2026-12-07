@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="position: relative; z-index: 20; width: 100%; box-sizing: border-box; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(6,8,12,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #e9eef3; font-family: 'Geist', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+<div style="max-width: 1200px; margin: 0 auto; padding: {{ barPad }}; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<a href="#home" aria-label="Aela Bhagya Charan, home" style="display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #e9eef3; text-decoration: none">
+<span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 23px; line-height: 1">Aela</span>
+<span style="font-size: 15px; font-weight: 500; letter-spacing: -0.01em">Bhagya Charan</span>
+</a>
+
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 2px">
+<sc-for list="{{ links }}" as="l" hint-placeholder-count="5">
+<a href="{{ l.href }}" aria-current="{{ l.current }}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; text-decoration: none; color: {{ l.color }}; background: {{ l.bg }}">{{ l.label }}</a>
+</sc-for>
+</nav>
+<a href="#home" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); color: #e9eef3; font-size: 14px; font-weight: 500; text-decoration: none">Step into the room <span aria-hidden="true" style="color: #2ee6c5">↗</span></a>
+</sc-if>
+
+<sc-if value="{{ compact }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-expanded="{{ open }}" aria-controls="site-menu" onClick="{{ toggle }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); color: #e9eef3; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">
+<sc-if value="{{ closed }}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 5.5h11"></path><path d="M2.5 10.5h11"></path></svg>
+</sc-if>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8"></path><path d="M12 4l-8 8"></path></svg>
+</sc-if>
+<span>{{ menuLabel }}</span>
+</button>
+</sc-if>
+</div>
+
+<sc-if value="{{ showMenu }}" hint-placeholder-val="{{ false }}">
+<nav id="site-menu" aria-label="Main" style="position: absolute; top: calc(100% + 8px); left: 12px; right: 12px; padding: 8px; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(16,22,32,.78), rgba(10,14,20,.82)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 40px 80px -24px rgba(0,0,0,.8); display: flex; flex-direction: column">
+<sc-for list="{{ links }}" as="l" hint-placeholder-count="5">
+<a href="{{ l.href }}" aria-current="{{ l.current }}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border-radius: 12px; font-size: 18px; letter-spacing: -0.01em; text-decoration: none; color: {{ l.color }}; background: {{ l.bg }}"><span>{{ l.label }}</span><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 999px; background: {{ l.dot }}"></span></a>
+</sc-for>
+<div style="height: 1px; margin: 8px 8px; background: rgba(255,255,255,.08)"></div>
+<a href="#home" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 4px; border-radius: 999px; background: #e9eef3; color: #06080c; font-size: 15px; font-weight: 500; text-decoration: none">Step into the room <span aria-hidden="true">↗</span></a>
+</nav>
+</sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["projects","moves","music","now","about",""],"default":"projects"},"compact":{"editor":"boolean","default":false},"menuOpen":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":80}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: false };
+  }
+  renderVals() {
+    const compact = this.props.compact ?? false;
+    const active = this.props.active ?? '';
+    const open = (this.props.menuOpen ?? false) || this.state.open;
+    const s = compact ? 'Phone' : '';
+    const pages = [
+      { id: 'projects', label: 'Projects', file: compact ? 'ProjectsPhone' : 'Main' },
+      { id: 'moves', label: 'Moves', file: 'Moves' + s },
+      { id: 'music', label: 'Music', file: 'Music' + s },
+      { id: 'now', label: 'Now', file: 'Now' + s },
+      { id: 'about', label: 'About', file: 'About' + s }
+    ];
+    const links = pages.map((p) => {
+      const on = p.id === active;
+      return {
+        label: p.label,
+        href: p.file + '.dc.html',
+        current: on ? 'page' : undefined,
+        color: on ? '#e9eef3' : '#93a0b0',
+        bg: on ? 'rgba(255,255,255,.06)' : 'transparent',
+        dot: on ? '#2ee6c5' : 'transparent'
+      };
+    });
+    return {
+      compact: compact,
+      wide: !compact,
+      open: open,
+      closed: !open,
+      showMenu: compact && open,
+      menuLabel: open ? 'Close' : 'Menu',
+      links: links,
+      barPad: compact ? '10px 16px 10px 20px' : '14px 32px',
+      toggle: () => this.setState({ open: !this.state.open })
+    };
+  }
+}
+</script>
+</body>
+</html>
