@@ -1,0 +1,150 @@
+import 'server-only';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import type { ZodType } from 'zod';
+import {
+  aboutFrontmatterSchema,
+  musicSchema,
+  nowFrontmatterSchema,
+  projectFrontmatterSchema,
+  siteSchema,
+  type About,
+  type MusicEntry,
+  type Now,
+  type Project,
+  type Site,
+} from './schemas';
+
+export type { About, MusicEntry, Now, Project, Site };
+
+export function defaultRoot(): string {
+  return path.join(process.cwd(), 'content');
+}
+
+function validate<T>(schema: ZodType<T>, data: unknown, file: string): T {
+  const result = schema.safeParse(data);
+  if (result.success) return result.data;
+  const problems = result.error.issues
+    .map((issue) => `${issue.path.length > 0 ? issue.path.join('.') : '(root)'}: ${issue.message}`)
+    .join('; ');
+  throw new Error(`Invalid content in ${file}: ${problems}`);
+}
+
+// gray-matter turns unquoted YAML dates into Date objects at UTC midnight.
+function normaliseDates(data: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(data)) {
+    out[key] = value instanceof Date ? value.toISOString().slice(0, 10) : value;
+  }
+  return out;
+}
+
+function readText(file: string): string {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    throw new Error(`Cannot read content file ${file}`);
+  }
+}
+
+function readMdx(file: string): { data: Record<string, unknown>; source: string } {
+  const raw = readText(file);
+  let parsed: matter.GrayMatterFile<string>;
+  try {
+    // Empty options object bypasses gray-matter's string cache.
+    parsed = matter(raw, {});
+  } catch (error) {
+    throw new Error(
+      `Invalid frontmatter in ${file}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  return { data: normaliseDates(parsed.data), source: parsed.content.trim() };
+}
+
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readText(file));
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new Error(`Invalid JSON in ${file}: ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+export function loadSite(root: string): Site {
+  const file = path.join(root, 'site.json');
+  return validate(siteSchema, readJson(file), file);
+}
+
+export function loadNow(root: string): Now {
+  const file = path.join(root, 'now.mdx');
+  const { data, source } = readMdx(file);
+  return { ...validate(nowFrontmatterSchema, data, file), source };
+}
+
+export function loadAbout(root: string): About {
+  const file = path.join(root, 'about.mdx');
+  const { data, source } = readMdx(file);
+  return { ...validate(aboutFrontmatterSchema, data, file), source };
+}
+
+export function loadMusic(root: string): MusicEntry[] {
+  const file = path.join(root, 'music.json');
+  return validate(musicSchema, readJson(file), file).onRepeat;
+}
+
+export function loadProjects(root: string): Project[] {
+  const dir = path.join(root, 'projects');
+  const files = readdirSync(dir)
+    .filter((name) => name.endsWith('.mdx'))
+    .sort();
+  return files
+    .map((name) => {
+      const file = path.join(dir, name);
+      const { data, source } = readMdx(file);
+      return {
+        ...validate(projectFrontmatterSchema, data, file),
+        slug: name.replace(/\.mdx$/, ''),
+        source,
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+}
+
+// Cache per process in production. In dev, re-read so content edits show up.
+const memo = new Map<string, unknown>();
+function cached<T>(key: string, load: (root: string) => T): T {
+  if (process.env.NODE_ENV !== 'production') return load(defaultRoot());
+  if (!memo.has(key)) memo.set(key, load(defaultRoot()));
+  return memo.get(key) as T;
+}
+
+export function getSite(): Site {
+  return cached('site', loadSite);
+}
+
+export function getNow(): Now {
+  return cached('now', loadNow);
+}
+
+export function getAbout(): About {
+  return cached('about', loadAbout);
+}
+
+export function getMusic(): MusicEntry[] {
+  return cached('music', loadMusic);
+}
+
+export function getProjects(): Project[] {
+  return cached('projects', loadProjects);
+}
+
+export function getFeaturedProjects(): Project[] {
+  return getProjects().filter((project) => project.featured);
+}
+
+export function getProject(slug: string): Project | null {
+  return getProjects().find((project) => project.slug === slug) ?? null;
+}

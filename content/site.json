@@ -1,0 +1,26 @@
+{
+  "name": { "accent": "Aela", "rest": "Bhagya Charan" },
+  "role": "Full-stack developer building AI-first products.",
+  "location": "Hyderabad, India",
+  "about": "I build AI-first products and scalable web apps, working across React/Next.js, TypeScript, FastAPI and Python, and deploying to Vercel and AWS.",
+  "links": { "github": "#", "linkedin": "#", "x": "#" },
+  "resume": "/resume.pdf",
+  "work": [
+    {
+      "role": "Developer Intern",
+      "org": "Accenture",
+      "start": "2025-02",
+      "end": "2025-06",
+      "summary": "Web development, Python and enterprise platforms (Adobe Campaign Classic). Designed and automated multi-channel communication workflows."
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.Tech, Computer Science (Data Science)",
+      "school": "B V Raju Institute of Technology",
+      "place": "Hyderabad",
+      "start": "2021",
+      "end": "2025"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+
+// `server-only` throws outside React Server Components; stub it for unit tests.
+vi.mock('server-only', () => ({}));
+
+import {
+  defaultRoot,
+  getFeaturedProjects,
+  getProject,
+  getProjects,
+  loadAbout,
+  loadMusic,
+  loadNow,
+  loadProjects,
+  loadSite,
+} from './loaders';
+
+const root = defaultRoot();
+
+describe('real content', () => {
+  it('loads site.json', () => {
+    const site = loadSite(root);
+    expect(site.name.accent).toBe('Aela');
+    expect(site.email).toBeUndefined();
+    expect(site.work[0]?.org).toBe('Accenture');
+    expect(site.education).toHaveLength(1);
+  });
+
+  it('loads now.mdx with an ISO date string', () => {
+    const now = loadNow(root);
+    expect(now.updated).toBe('2026-12-07');
+    expect(now.source).toContain('Building');
+  });
+
+  it('loads about.mdx', () => {
+    const about = loadAbout(root);
+    expect(about.title).toBe('About');
+    expect(about.source).toContain('## Outside work');
+  });
+
+  it('loads six music entries', () => {
+    const music = loadMusic(root);
+    expect(music).toHaveLength(6);
+    expect(music[0]).toMatchObject({ title: 'Album 1', kind: 'album' });
+  });
+
+  it('sorts projects by order and derives slugs from file names', () => {
+    const projects = loadProjects(root);
+    expect(projects.map((p) => p.slug)).toEqual(['mockr', 'calorease', 'next-project']);
+    expect(projects.map((p) => p.order)).toEqual([1, 2, 3]);
+    expect(projects[2]?.placeholder).toBe(true);
+    expect(projects[0]?.placeholder).toBe(false);
+  });
+
+  it('exported loaders read the default root', () => {
+    expect(getProjects()).toHaveLength(3);
+    expect(getFeaturedProjects()).toHaveLength(3);
+    expect(getProject('mockr')?.title).toBe('Mockr');
+    expect(getProject('nope')).toBeNull();
+  });
+});
+
+describe('invalid content', () => {
+  const tmp = mkdtempSync(path.join(tmpdir(), 'content-test-'));
+  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+  it('names the file and field when a required field is missing', () => {
+    mkdirSync(path.join(tmp, 'projects'), { recursive: true });
+    writeFileSync(
+      path.join(tmp, 'projects', 'broken.mdx'),
+      '---\ntitle: "Broken"\nyear: 2025\nstack: []\nlinks: {}\norder: 1\n---\n\nBody\n',
+    );
+    expect(() => loadProjects(tmp)).toThrow(/broken\.mdx.*oneLiner/);
+  });
+
+  it('names the file and nested field for json', () => {
+    writeFileSync(path.join(tmp, 'site.json'), JSON.stringify({ name: { accent: 'A' } }));
+    expect(() => loadSite(tmp)).toThrow(/site\.json.*name\.rest/);
+  });
+
+  it('rejects a malformed date', () => {
+    writeFileSync(path.join(tmp, 'now.mdx'), '---\nupdated: "soon"\nstatus: x\n---\n\nBody\n');
+    expect(() => loadNow(tmp)).toThrow(/now\.mdx.*updated/);
+  });
+});

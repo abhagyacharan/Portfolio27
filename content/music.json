@@ -1,0 +1,10 @@
+{
+  "onRepeat": [
+    { "title": "Album 1", "artist": "Artist", "kind": "album" },
+    { "title": "Album 2", "artist": "Artist", "kind": "album" },
+    { "title": "Album 3", "artist": "Artist", "kind": "album" },
+    { "title": "Album 4", "artist": "Artist", "kind": "album" },
+    { "title": "Album 5", "artist": "Artist", "kind": "album" },
+    { "title": "Album 6", "artist": "Artist", "kind": "album" }
+  ]
+}
