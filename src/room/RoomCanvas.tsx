@@ -47,6 +47,8 @@ export type RoomCanvasProps = {
   running: boolean;
   /** Called once the first frame is on screen. */
   onReady: () => void;
+  /** Called if the browser drops the WebGL context; the room falls back to the still. */
+  onLost: () => void;
 };
 
 /**
@@ -54,7 +56,7 @@ export type RoomCanvasProps = {
  * three.js never reaches pages without the room. Renders continuously while visible, on demand
  * with reduced motion, and not at all when paused.
  */
-export default function RoomCanvas({ running, onReady }: RoomCanvasProps) {
+export default function RoomCanvas({ running, onReady, onLost }: RoomCanvasProps) {
   const reduced = useReducedMotion();
   const frameloop = !running ? 'never' : reduced ? 'demand' : 'always';
 
@@ -69,6 +71,7 @@ export default function RoomCanvas({ running, onReady }: RoomCanvasProps) {
       onCreated={({ gl }) => {
         gl.toneMappingExposure = 1.35;
         gl.setClearColor(0x000000, 0);
+        gl.domElement.addEventListener('webglcontextlost', onLost, { once: true });
       }}
       onPointerMissed={() => useRoomStore.getState().close()}
       style={{ position: 'absolute', inset: 0, touchAction: 'manipulation' }}

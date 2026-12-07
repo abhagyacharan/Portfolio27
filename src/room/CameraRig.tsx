@@ -3,7 +3,14 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector2, Vector3, type OrthographicCamera } from 'three';
-import { CAMERA, cameraOffset, easeFactor, focusOffset, frustum } from '@/lib/room/camera';
+import {
+  CAMERA,
+  cameraOffset,
+  easeFactor,
+  focusOffset,
+  frustum,
+  type FocusOffsetInput,
+} from '@/lib/room/camera';
 import { ROOM_LAYOUT, isPhoneWidth } from '@/lib/room/layout';
 import { ROOM_OBJECTS } from './registry';
 import { roomRuntime } from './runtime';
@@ -20,6 +27,17 @@ const parallax = new Vector2();
 const parallaxGoal = new Vector2();
 const offsetOut: [number, number, number] = [0, 0, 0];
 const shift = { right: 0, up: 0 };
+/** Reused input for focusOffset (filled in each frame; no allocation per frame). */
+const focusInput: FocusOffsetInput = {
+  width: 0,
+  height: 0,
+  frustumWidth: 0,
+  zoom: 1,
+  phone: false,
+  panelWidth: 0,
+  panelGap: 0,
+  sheetHeight: 0,
+};
 
 /**
  * The prototype's isometric orthographic camera: frames the whole room for any aspect ratio,
@@ -93,20 +111,17 @@ export function CameraRig() {
       const entry = ROOM_OBJECTS[active];
       zoomGoal = phone.current ? entry.focusZoom.phone : entry.focusZoom.desktop;
       const focus = roomRuntime.focus[active] ?? entry.focus;
-      focusOffset(
-        {
-          width: state.size.width,
-          height: state.size.height,
-          frustumWidth: camera.right - camera.left,
-          zoom: zoomGoal,
-          phone: phone.current,
-          // The real panel once it is measured; the layout sizes until then.
-          panelWidth: roomRuntime.panel.width || ROOM_LAYOUT.panelWidth,
-          panelGap: ROOM_LAYOUT.panelGap,
-          sheetHeight: roomRuntime.panel.height || state.size.height * ROOM_LAYOUT.sheetRatio,
-        },
-        shift,
-      );
+      focusInput.width = state.size.width;
+      focusInput.height = state.size.height;
+      focusInput.frustumWidth = camera.right - camera.left;
+      focusInput.zoom = zoomGoal;
+      focusInput.phone = phone.current;
+      // The real panel once it is measured; the layout sizes until then.
+      focusInput.panelWidth = roomRuntime.panel.width || ROOM_LAYOUT.panelWidth;
+      focusInput.panelGap = ROOM_LAYOUT.panelGap;
+      focusInput.sheetHeight =
+        roomRuntime.panel.height || state.size.height * ROOM_LAYOUT.sheetRatio;
+      focusOffset(focusInput, shift);
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
       goal.set(focus[0], focus[1], focus[2]);

@@ -37,13 +37,15 @@ const getDust = lazy(createDust);
 export function Dust() {
   const dust = getDust();
 
-  useAmbientFrame(({ clock }) => {
+  useAmbientFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
+    // Drift tuned at 60 fps; scaled by delta so faster screens don't drift further.
+    const step = delta * 60;
     const { positions, seeds } = getDust();
     for (let i = 0; i < COUNT; i++) {
       const s = seeds[i];
-      positions[i * 3] += Math.sin(t * 0.25 + s) * 0.0016;
-      positions[i * 3 + 1] += Math.cos(t * 0.2 + s * 1.3) * 0.0012;
+      positions[i * 3] += Math.sin(t * 0.25 + s) * 0.0016 * step;
+      positions[i * 3 + 1] += Math.cos(t * 0.2 + s * 1.3) * 0.0012 * step;
     }
     (getDust().geometry.getAttribute('position') as BufferAttribute).needsUpdate = true;
   });

@@ -17,6 +17,7 @@ import type { RoomObjectId } from '@/lib/room/ids';
 import { Hint } from './Hint';
 import { Hotspots } from './Hotspots';
 import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
+import { RoomErrorBoundary } from './RoomErrorBoundary';
 import { roomRuntime } from './runtime';
 import { useRoomStore } from './store';
 import { hasWebGL } from './webgl';
@@ -68,6 +69,8 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
   );
   const [onScreen, setOnScreen] = useState(true);
   const [ready, setReady] = useState(false);
+  // The canvas failed (load error, renderer error, lost context): show the still instead.
+  const [broken, setBroken] = useState(false);
   const active = useRoomStore((state) => state.active);
   const close = useRoomStore((state) => state.close);
 
@@ -103,8 +106,13 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
   const previous = useRef(active);
   useEffect(() => {
     if (previous.current && !active) {
-      const opener = useRoomStore.getState().opener;
-      if (opener?.isConnected) {
+      // Only when focus was in the panel (now gone, so it fell to <body>): Esc pressed elsewhere
+      // on the page must not pull focus into the room. Panels opened by ?focus= have no opener;
+      // their hotspot takes focus instead.
+      const focusLost = !document.activeElement || document.activeElement === document.body;
+      const opener =
+        useRoomStore.getState().opener ?? roomRuntime.hotspots[previous.current] ?? null;
+      if (focusLost && opener?.isConnected) {
         roomRuntime.restoringFocus = true;
         opener.focus({ preventScroll: true });
         roomRuntime.restoringFocus = false;
@@ -117,7 +125,11 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
   useEffect(() => () => useRoomStore.setState({ active: null, hovered: null, opener: null }), []);
 
   const onReady = useCallback(() => setReady(true), []);
-  const fallback = webgl === 'none';
+  const onBroken = useCallback(() => {
+    setBroken(true);
+    setReady(false);
+  }, []);
+  const fallback = webgl === 'none' || broken;
   const interactive = fallback || ready;
   const object = active ? copy.objects[active] : null;
 
@@ -139,7 +151,7 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
         {still}
       </div>
 
-      {webgl === 'webgl' ? (
+      {webgl === 'webgl' && !broken ? (
         <div
           aria-hidden="true"
           className={cn(
@@ -147,7 +159,9 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
             ready && 'opacity-100',
           )}
         >
-          <RoomCanvas running={onScreen && pageVisible} onReady={onReady} />
+          <RoomErrorBoundary onError={onBroken}>
+            <RoomCanvas running={onScreen && pageVisible} onReady={onReady} onLost={onBroken} />
+          </RoomErrorBoundary>
         </div>
       ) : null}
 

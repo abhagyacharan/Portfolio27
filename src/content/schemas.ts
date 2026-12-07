@@ -97,7 +97,7 @@ const roomObjectCopySchema = z.object({
   label: text,
   /** The physical thing, lower case ("the desk"); used in backlinks and hints. */
   thing: text,
-  /** Small line above the panel heading ("The desk"). */
+  /** Small line under the panel heading ("The desk"). */
   where: text,
   /** The page the panel's "See all" link goes to. */
   href: text,

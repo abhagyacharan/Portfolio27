@@ -79,6 +79,7 @@ export function RecordPlayer() {
             at={[-0.05, 0.2, z]}
             material={mat(c, { roughness: 0.8 })}
             rotation={[TILTS[i], 0, 0]}
+            castShadow={false}
           />
         );
       })}

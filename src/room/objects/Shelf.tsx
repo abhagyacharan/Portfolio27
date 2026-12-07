@@ -68,7 +68,13 @@ export function Shelf() {
       z: acc.z + t + 0.01,
       items: [
         ...acc.items,
-        <Box key={i} size={[0.5, h, t]} at={[0, 1.12, acc.z + t / 2]} material={mat(c)} />,
+        <Box
+          key={i}
+          size={[0.5, h, t]}
+          at={[0, 1.12, acc.z + t / 2]}
+          material={mat(c)}
+          castShadow={false}
+        />,
       ],
     }),
     { z: -0.9, items: [] },

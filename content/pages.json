@@ -109,7 +109,7 @@
       "accent": "room"
     },
     "intro": "A small 3D room. Every object opens a section: the desk, the bike, the record player, the corkboard and the shelf.",
-    "imageAlt": "A still of the 3D room: a dark room with a desk and monitor, a record player, a shelf and a corkboard, lit in teal and blue."
+    "imageAlt": "A still of the 3D room at night: a gaming desk with two monitors, a bike under a route map, a helmet on the wall, a record player, a shelf and a corkboard, lit in teal and blue."
   },
   "roomUi": {
     "label": "Interactive 3D room. Each object opens a section.",

@@ -84,7 +84,12 @@ export function Hotspots({ copy, mode, visible }: HotspotsProps) {
               hidden && 'invisible',
             )}
             style={style}
-            onClick={(event) => useRoomStore.getState().open(id, event.currentTarget)}
+            onClick={(event) => {
+              // A toggle (aria-expanded): the open object's hotspot closes its panel.
+              const store = useRoomStore.getState();
+              if (store.active === id) store.close();
+              else store.open(id, event.currentTarget);
+            }}
             onPointerEnter={(event) => {
               if (event.pointerType !== 'touch') enter(id);
             }}

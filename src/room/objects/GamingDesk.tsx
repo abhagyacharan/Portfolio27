@@ -27,11 +27,14 @@ import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../
 /** Placeholder for the "latest commit" screen; phase 4 draws the real one. */
 const COMMIT = {
   repo: 'portfolio27',
-  when: '2h ago',
+  when: 'soon',
   branch: 'main',
-  message: 'feat: add the room',
-  hash: 'a3f9c1e',
+  message: 'latest commit here',
+  hash: '-------',
 } as const;
+
+/** Raycast that never hits (decoration inside a clickable group). */
+const noRaycast = () => {};
 
 const monoFamily = () => fontFamilyFromVar('--font-geist-mono', 'ui-monospace, monospace');
 
@@ -402,6 +405,8 @@ export function GamingDesk() {
         ref={floorGlow}
         geometry={planeGeometry(3.8, 1.9)}
         material={floorGlowMaterial()}
+        // Light on the floor, not part of the desk: clicks and hovers pass through it.
+        raycast={noRaycast}
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.03, 0.55]}
       />

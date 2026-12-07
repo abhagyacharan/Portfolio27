@@ -13,7 +13,7 @@ export type PanelProps = {
   id: RoomObjectId;
   /** Heading: the object's label ("Projects"). The panel is labelled by it. */
   title: string;
-  /** Where in the room it is ("The desk"), shown after the heading in muted text. */
+  /** Where in the room it is ("The desk"), shown under the heading in muted text. */
   where?: string;
   /** Accessible name of the close button. */
   closeLabel: string;
@@ -76,17 +76,17 @@ export function Panel({ id, title, where, closeLabel, onClose, children }: Panel
       className="absolute inset-x-3 bottom-3 flex max-h-[64%] flex-col rounded-lg glass shadow-panel outline-none focus-visible:outline-none desk:inset-x-auto desk:top-5 desk:right-5 desk:bottom-5 desk:max-h-none desk:w-[min(420px,calc(100%-40px))]"
     >
       <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-4">
-        <h2
-          id={titleId}
-          className="text-[28px] leading-[1.1] font-medium tracking-[-0.03em] text-ink"
-        >
-          {title}
+        <div>
+          <h2
+            id={titleId}
+            className="text-[28px] leading-[1.1] font-medium tracking-[-0.03em] text-ink"
+          >
+            {title}
+          </h2>
           {where ? (
-            <span className="mt-1.5 block font-serif text-lg leading-snug font-normal tracking-normal text-muted italic">
-              {where}
-            </span>
+            <p className="mt-1.5 font-serif text-lg leading-snug text-muted italic">{where}</p>
           ) : null}
-        </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}

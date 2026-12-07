@@ -17,7 +17,6 @@ export type RoomState = {
   open: (id: RoomObjectId, opener?: HTMLElement | null) => void;
   close: () => void;
   hover: (id: RoomObjectId | null) => void;
-  touch: () => void;
 };
 
 export const useRoomStore = create<RoomState>()((set) => ({
@@ -28,5 +27,4 @@ export const useRoomStore = create<RoomState>()((set) => ({
   open: (id, opener) => set({ active: id, opener: opener ?? null, touched: true }),
   close: () => set((state) => (state.active === null ? state : { active: null })),
   hover: (id) => set((state) => (state.hovered === id ? state : { hovered: id })),
-  touch: () => set((state) => (state.touched ? state : { touched: true })),
 }));
