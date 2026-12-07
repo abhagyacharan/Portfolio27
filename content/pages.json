@@ -162,6 +162,53 @@
       "night": "Night"
     }
   },
+  "terminal": {
+    "button": "Terminal",
+    "title": "Terminal",
+    "description": "Type a command and press Enter. Tab completes, the up and down arrows walk your history, Escape closes.",
+    "hint": "try: ls · open projects · now · help",
+    "prompt": "guest@room:~$",
+    "inputLabel": "Command",
+    "close": "Close the terminal",
+    "sections": [
+      { "name": "projects", "href": "/projects" },
+      { "name": "moves", "href": "/moves" },
+      { "name": "music", "href": "/music" },
+      { "name": "now", "href": "/now" },
+      { "name": "about", "href": "/about" }
+    ],
+    "whoami": ["{name}", "{role} Based in {location}."],
+    "help": [
+      { "usage": "help", "text": "list these commands" },
+      { "usage": "ls", "text": "list the sections" },
+      { "usage": "ls projects", "text": "list projects with a line each" },
+      { "usage": "open <name>", "text": "open a section or a project" },
+      { "usage": "now, cat now", "text": "what I'm doing now" },
+      { "usage": "whoami", "text": "who I am" },
+      { "usage": "git log", "text": "my latest public commits" },
+      { "usage": "play", "text": "what's playing" },
+      { "usage": "stats", "text": "runs and rides this year" },
+      { "usage": "contact", "text": "email and links" },
+      { "usage": "clear", "text": "clear the screen" },
+      { "usage": "exit", "text": "close the terminal" }
+    ],
+    "messages": {
+      "unknown": "command not found: {command}",
+      "suggest": "did you mean {suggestion}?",
+      "notFound": "no such section or project: {name}",
+      "openUsage": "usage: open <section or project>. Try ls or ls projects.",
+      "catUsage": "usage: cat now",
+      "opening": "opening {name}…",
+      "play": "on repeat: {title} by {artist}",
+      "noProjects": "no projects yet"
+    },
+    "fallbacks": {
+      "gitLog": ["Live commits from GitHub show up here soon.", "Until then: open projects"],
+      "stats": ["Runs and rides sync from Strava soon.", "Until then: open moves"],
+      "play": ["Nothing on the turntable yet. Try: open music"],
+      "contact": ["Links are on their way. Until then: open about"]
+    }
+  },
   "ui": {
     "skipLink": "Skip to content",
     "titleRole": "Full-stack developer",
