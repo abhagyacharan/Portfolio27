@@ -43,7 +43,7 @@ How to fill it in:
   - wp3 pages and wp5 e2e: waiting for the Claude Design pass on the subpages
 - Lessons:
   - Windows + worktrees: set `core.longpaths true`, and remove worktree folders with
-    `rd /s /q "\?\<path>"`; pnpm's `node_modules` paths are too long for normal deletes.
+    `rd /s /q "\\?\<path>"`; pnpm's `node_modules` paths are too long for normal deletes.
   - Force LF in `.gitattributes`, or worktrees check files out as CRLF and Prettier fails there.
   - Node 25+ doesn't bundle corepack: install pnpm in the Dockerfile with `npm i -g pnpm@<version>`.
   - TypeScript 7 breaks typescript-eslint (used by eslint-config-next): stay on 6.x for now.
