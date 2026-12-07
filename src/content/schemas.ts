@@ -125,6 +125,23 @@ const roomUiSchema = z.object({
   close: text,
   /** Shown over the still when the browser can't run the 3D room. */
   fallbackNote: text,
+  /** The room's corner clock; `{time}` is the time in Hyderabad ("6:42 pm"). */
+  clock: text.regex(/\{time\}/, 'must contain {time}'),
+  /** The light toggle in the room's corner. */
+  light: z.object({
+    /** Visible label; `{look}` is the current look's name ("Light: Auto"). */
+    button: text.regex(/\{look\}/, 'must contain {look}'),
+    /** Accessible name: `{current}` is the visible label, `{next}` the look a click switches to. */
+    action: text
+      .regex(/\{current\}/, 'must contain {current}')
+      .regex(/\{next\}/, 'must contain {next}'),
+    /** Following the clock. */
+    auto: text,
+    morning: text,
+    day: text,
+    evening: text,
+    night: text,
+  }),
 });
 
 export const pagesSchema = z.object({
