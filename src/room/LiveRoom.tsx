@@ -113,6 +113,9 @@ export function LiveRoom({ copy, still, panels, children, className }: LiveRoomP
       const opener =
         useRoomStore.getState().opener ?? roomRuntime.hotspots[previous.current] ?? null;
       if (focusLost && opener?.isConnected) {
+        // A hotspot under the panel was hidden by the projector; the panel is gone, so show it
+        // now (the next frame would) or focus() would do nothing.
+        if (opener.dataset.roomHotspot) opener.style.visibility = '';
         roomRuntime.restoringFocus = true;
         opener.focus({ preventScroll: true });
         roomRuntime.restoringFocus = false;
