@@ -19,9 +19,9 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 2.5, design refresh (Signal on a dashed grid); phase 2 (the room) done
+- **Current phase:** 3, live room (time of day, terminal); phase 2.5 (design refresh) done
 - **Live at:** not deployed yet
-- **Last updated:** 2026-12-07
+- **Last updated:** 2026-12-08
 
 ## Phases
 
@@ -33,8 +33,8 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 0 | Planning | Prototype, PRD, architecture, ADRs, agent setup | done | 2026-12-07 | 2026-12-07 | ~3 h |
 | 1 | Foundation | Next.js app, tokens, content files, all pages with real or placeholder content, Docker, staging deploy | done (staging deploy pending) | 2026-12-07 | 2026-12-07 | ~5 h |
 | 2 | The room | Prototype ported to React Three Fiber, new objects, panels, hotspots, fallbacks | done | 2026-12-07 | 2026-12-07 | ~4 h |
-| 2.5 | Design refresh | Signal design system on a dashed box grid for the text site; room unchanged | in progress | 2026-12-07 | | |
-| 3 | Live room | Time-of-day lighting, terminal | not started | | | |
+| 2.5 | Design refresh | Signal design system on a dashed box grid for the text site; room unchanged | done | 2026-12-07 | 2026-12-08 | ~5 h |
+| 3 | Live room | Time-of-day lighting, terminal | in progress | 2026-12-07 | | |
 | 4 | Live data | GitHub, Strava, music | not started | | | |
 | 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | not started | | | |
 
@@ -152,6 +152,7 @@ Ask before you:
 
 - PRD: `docs/prd.md`
 - Design brief (product truth for design tools): `PRODUCT.md`
+- Design system as shipped (tokens, type, grid, motion): `DESIGN.md`
 - Design system (Signal, reference copy from Claude Design): `docs/design/signal/`
 - Architecture: `docs/architecture.md`
 - Decisions (ADRs): `docs/adr/`

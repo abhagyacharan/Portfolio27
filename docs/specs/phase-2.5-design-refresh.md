@@ -1,6 +1,6 @@
 # Phase 2.5: Design refresh (Signal on a dashed grid)
 
-Status: building (owner asked for it on 2026-12-07 and waived the stop points for the rest of the phases)
+Status: done (2026-12-08; built without stop points, as the owner asked on 2026-12-07)
 Started: 2026-12-07
 PRD: [../prd.md](../prd.md) §4 (pages), §8 (quality) · ADR: [0012](../adr/0012-signal-design-system.md),
 [0011](../adr/0011-shadcn-ui-components.md) · References: `docs/design/signal/` (the owner's Signal
