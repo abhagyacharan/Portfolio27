@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
+import { RoomLink } from '@/components/site/RoomLink';
 import { getNow, getPages } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear } from '@/lib/dates';
@@ -25,6 +26,7 @@ export default function NowPage() {
           </time>
         }
       />
+      <RoomLink id="corkboard" className="mt-6" />
       <Mdx source={now.source} variant="now" className="mt-9 desk:mt-14" />
       {footnote ? (
         <p className="mt-7 text-sm text-muted">

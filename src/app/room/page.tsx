@@ -5,6 +5,8 @@ import { AccentTitle } from '@/components/site/AccentTitle';
 import { PillLink } from '@/components/ui';
 import { getPages } from '@/content';
 import { LiveRoom } from '@/room/LiveRoom';
+import { FocusFromUrl } from '@/room/panels/FocusFromUrl';
+import { roomPanels } from '@/room/panels/panels';
 
 export function generateMetadata(): Metadata {
   const page = getPages().room;
@@ -21,9 +23,11 @@ export default function RoomPage() {
       </h1>
       <LiveRoom
         copy={pages.roomUi}
+        panels={roomPanels()}
         className="absolute inset-0"
         still={<RoomStill alt={page.imageAlt} sizes="100vw" preload />}
       >
+        <FocusFromUrl />
         <PillLink
           href="/"
           variant="outline"

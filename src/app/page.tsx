@@ -1,5 +1,6 @@
 import { HomeColumn } from '@/components/site/home/HomeColumn';
 import { RoomPreview } from '@/components/site/home/RoomPreview';
+import { roomPanels } from '@/room/panels/panels';
 import { getFeaturedProjects, getNow, getPages, getResumeHref, getSite } from '@/content';
 
 export default function Home() {
@@ -13,12 +14,14 @@ export default function Home() {
         resumeHref={getResumeHref()}
         status={getNow().status}
         projects={getFeaturedProjects()}
+        roomObjects={pages.roomUi.objects}
       />
       <RoomPreview
         label={pages.room.name}
         alt={pages.room.imageAlt}
         linkLabel={pages.home.roomLink}
         copy={pages.roomUi}
+        panels={roomPanels()}
       />
     </div>
   );
