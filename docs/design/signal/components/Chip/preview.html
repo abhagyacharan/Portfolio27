@@ -1,0 +1,25 @@
+<!-- @dsCard group="Actions" height=300 subtitle="Toggle chip, prompt chip, tags" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="sg" style="padding: 24px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" class="sg-chip" aria-pressed="true">LangChain<i>×1</i></button>
+<button type="button" class="sg-chip is-peek" aria-pressed="false">Python<i>×2</i></button>
+<button type="button" class="sg-chip" aria-pressed="false">React<i>×1</i></button>
+</div>
+<div style="max-width: 420px; display: flex; flex-direction: column; gap: 10px">
+<button type="button" class="sg-prompt">Show me your best project<i>02</i></button>
+<button type="button" class="sg-prompt">Are you open to work?<i>04</i></button>
+</div>
+<ul class="sg-tags" aria-label="Stack">
+<li class="sg-tag">React</li><li class="sg-tag">FastAPI</li><li class="sg-tag">PostgreSQL</li><li class="sg-tag sg-tag--signal">New</li>
+</ul>
+</div>
+</body>
+</html>

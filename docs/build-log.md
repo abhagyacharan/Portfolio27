@@ -64,3 +64,42 @@ How to fill it in:
     `NODE_PATH`.
   - Opus for the design-heavy package (wp3) was worth it: it caught a backdrop-filter stacking bug from
     its own screenshots.
+
+---
+
+## Phase 2: The room
+
+- Started: 2026-12-07
+- Finished: 2026-12-07
+- Time taken: ~4 h (same day as phase 1; agents ran in parallel worktrees, with one pause for the
+  5-hour usage limit)
+- Shipped:
+  - wp1 room foundation (Opus, main checkout): R3F canvas loaded with `next/dynamic` (ssr: false)
+    only on `/` and `/room`, Zustand store, registry, camera rig with focus zoom and panel-aware
+    framing, lights, shell, dust, hotspot buttons projected onto objects, no-WebGL still fallback
+  - wp2 ported objects (Sonnet, worktree): record player, shelf (lanyard, degree), corkboard, props
+  - wp3 new objects (Opus, worktree): gaming desk with two canvas-drawn monitors and RGB strip, helmet
+    on its wall holder, bike + shoes + route map corner
+  - wp4 panels and links (Sonnet, worktree): glass panel (side panel / bottom sheet), server-built
+    panel contents, `?focus=` deep links, off-the-clock tiles open panels, "In the room" backlinks
+  - wp5 (Sonnet): 25 room e2e tests per project, the still re-shot from the new room (138 KB), still
+    hotspot positions
+  - Review fixes (orchestrator): error boundary + context-lost fallback, no per-frame allocations,
+    hidden hotspots leave the Tab order, focus return for `?focus=` panels, panel heading, shadows
+  - Checks: 79 unit tests, 49 e2e (desktop + Pixel 7), typecheck, lint, format
+- Numbers (headless SwiftShader, not a real GPU): ~145 ms per frame at 1440×900, so real-hardware
+  60 fps is still unverified. First-load JS: subpages 204 KB gzip, `/` 219 KB; the three.js chunk
+  (247 KB gzip) loads only where the room mounts and WebGL works.
+- Known gaps: on a phone without WebGL the cover-cropped still shows ~38% of its width, so only two
+  fallback hotspots are tappable (the pages still reach everything by text).
+- Lessons:
+  - Give agents a free port each (3102, 3103, 3105…) and say so in the brief: the owner's dev server
+    holds 3000, and two Next servers sharing `.next` break each other.
+  - The reviewer caught three real per-frame costs (an object literal in `useFrame`, a Float32Array
+    cache that never matched float64 values, a missing error boundary) that tests and screenshots
+    could not show. Keep the review step even when everything looks right.
+  - The browser pane can show a stale paint of the still after the canvas fades in; check the DOM
+    (opacity, canvas present) before calling it a bug.
+  - Writing the next phases' specs while agents build the current one kept the orchestrator busy and
+    made later briefs quicker.
+

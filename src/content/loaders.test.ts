@@ -76,6 +76,28 @@ describe('real content', () => {
     expect(pages.room.imageAlt.length).toBeGreaterThan(0);
   });
 
+  it('has room copy for every object in the room', async () => {
+    const { ROOM_OBJECT_IDS } = await import('@/lib/room/ids');
+    const { roomUi } = loadPages(root);
+    expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
+    expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/projects' });
+    expect(roomUi.objects.bike.thing).toBe('the bike');
+    expect(roomUi.hotspotLabel).toContain('{label}');
+    expect(roomUi.backlink).toContain('{thing}');
+  });
+
+  it('rejects room copy without the hotspot label placeholder', () => {
+    const valid = loadPages(root);
+    const broken = { ...valid, roomUi: { ...valid.roomUi, hotspotLabel: 'Open' } };
+    const dir = mkdtempSync(path.join(tmpdir(), 'content-room-'));
+    try {
+      writeFileSync(path.join(dir, 'pages.json'), JSON.stringify(broken));
+      expect(() => loadPages(dir)).toThrow(/pages\.json.*roomUi\.hotspotLabel/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('exported loaders read the default root', () => {
     expect(getProjects()).toHaveLength(4);
     expect(getFeaturedProjects()).toHaveLength(3);

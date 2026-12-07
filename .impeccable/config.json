@@ -95,6 +95,177 @@
         "value": "instrument serif",
         "createdAt": "2026-12-07T11:36:34.676Z",
         "reason": "Claude: Instrument Serif is a brand commitment in PRODUCT.md, carried from the owner's prototype"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/ArtTile/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:47.883Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/AskConsole/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:48.066Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Bento/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:48.207Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Button/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:48.351Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Chip/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:48.513Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/CommandPalette/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:48.698Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Cover/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:48.881Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Footer/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:49.047Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/IndexNav/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:49.226Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Marquee/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:49.420Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Prose/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:49.630Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Readout/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:49.945Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Rows/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:50.189Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/SectionHeader/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:50.433Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Sheet/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:50.648Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/StatusPill/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:50.824Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Timeline/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:50.981Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/Wordmark/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:51.142Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/design/signal/components/WorkList/preview.html"
+        ],
+        "createdAt": "2026-12-07T12:49:51.308Z",
+        "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
       }
     ]
   }

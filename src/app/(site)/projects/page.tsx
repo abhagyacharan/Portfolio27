@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PageContainer } from '@/components/site/PageContainer';
 import { PageHeader } from '@/components/site/PageHeader';
+import { RoomLink } from '@/components/site/RoomLink';
 import { ProjectGrid } from '@/components/site/ProjectGrid';
 import { getPages, getProjects } from '@/content';
 
@@ -14,6 +15,7 @@ export default function ProjectsPage() {
   return (
     <PageContainer>
       <PageHeader title={page.title} intro={page.intro} />
+      <RoomLink id="desk" className="mt-6" />
       <ProjectGrid projects={getProjects()} placeholderLabel={page.placeholderLabel} />
     </PageContainer>
   );

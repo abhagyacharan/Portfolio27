@@ -1,0 +1,203 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import type { RoomUi } from '@/content/schemas';
+import { cn } from '@/lib/cn';
+import type { RoomObjectId } from '@/lib/room/ids';
+import { Hint } from './Hint';
+import { Hotspots } from './Hotspots';
+import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
+import { RoomErrorBoundary } from './RoomErrorBoundary';
+import { roomRuntime } from './runtime';
+import { useRoomStore } from './store';
+import { hasWebGL } from './webgl';
+
+// The only place the 3D code is imported: a separate chunk, fetched only when WebGL works.
+const RoomCanvas = dynamic(() => import('./RoomCanvas'), { ssr: false });
+
+type Support = 'unknown' | 'webgl' | 'none';
+
+let support: Support | undefined;
+const noSubscribe = () => () => {};
+const getSupport = (): Support => (support ??= hasWebGL() ? 'webgl' : 'none');
+const getServerSupport = (): Support => 'unknown';
+
+function subscribeVisibility(onChange: () => void) {
+  document.addEventListener('visibilitychange', onChange);
+  return () => document.removeEventListener('visibilitychange', onChange);
+}
+const getPageVisible = () => document.visibilityState !== 'hidden';
+const getServerPageVisible = () => true;
+
+export type LiveRoomProps = {
+  /** Room copy from content/pages.json (`roomUi`). */
+  copy: RoomUi;
+  /** The still (RoomStill), shown while the room loads and as the no-WebGL fallback. */
+  still: ReactNode;
+  /** Panel content per object, rendered on the server and passed in (wp4 fills these). */
+  panels?: Partial<Record<RoomObjectId, ReactNode>>;
+  /** Extra overlay content above the room (page links, the /room heading). */
+  children?: ReactNode;
+  className?: string;
+};
+
+const ROOM_BACKGROUND =
+  'radial-gradient(110% 80% at 90% -5%, var(--glow-teal), transparent 55%), radial-gradient(80% 70% at 5% 105%, var(--glow-blue), transparent 60%)';
+
+/**
+ * The live room: the still until the canvas has drawn its first frame, then the canvas fades in
+ * over it. Without WebGL the still stays, with the same hotspot buttons over it. Rendering
+ * pauses while the room is off screen or the tab is hidden.
+ */
+export function LiveRoom({ copy, still, panels, children, className }: LiveRoomProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const webgl = useSyncExternalStore(noSubscribe, getSupport, getServerSupport);
+  const pageVisible = useSyncExternalStore(
+    subscribeVisibility,
+    getPageVisible,
+    getServerPageVisible,
+  );
+  const [onScreen, setOnScreen] = useState(true);
+  const [ready, setReady] = useState(false);
+  // The canvas failed (load error, renderer error, lost context): show the still instead.
+  const [broken, setBroken] = useState(false);
+  const active = useRoomStore((state) => state.active);
+  const close = useRoomStore((state) => state.close);
+
+  useEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry) setOnScreen(entry.isIntersecting);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  // Measure the open panel so the camera frames the object in the space it leaves.
+  useEffect(() => {
+    const element = active ? document.getElementById(PANEL_ELEMENT_ID) : null;
+    if (!element) {
+      roomRuntime.panel.width = 0;
+      roomRuntime.panel.height = 0;
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      roomRuntime.panel.width = element.offsetWidth;
+      roomRuntime.panel.height = element.offsetHeight;
+      roomRuntime.invalidate?.();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [active]);
+
+  // Give focus back to whatever opened the panel once it has closed (Esc, close button, a click
+  // on empty space), after the DOM has updated.
+  const previous = useRef(active);
+  useEffect(() => {
+    if (previous.current && !active) {
+      // Only when focus was in the panel (now gone, so it fell to <body>): Esc pressed elsewhere
+      // on the page must not pull focus into the room. Panels opened by ?focus= have no opener;
+      // their hotspot takes focus instead.
+      const focusLost = !document.activeElement || document.activeElement === document.body;
+      const opener =
+        useRoomStore.getState().opener ?? roomRuntime.hotspots[previous.current] ?? null;
+      if (focusLost && opener?.isConnected) {
+        // A hotspot under the panel was hidden by the projector; the panel is gone, so show it
+        // now (the next frame would) or focus() would do nothing.
+        if (opener.dataset.roomHotspot) opener.style.visibility = '';
+        roomRuntime.restoringFocus = true;
+        opener.focus({ preventScroll: true });
+        roomRuntime.restoringFocus = false;
+      }
+    }
+    previous.current = active;
+  }, [active]);
+
+  // The store outlives the page; start fresh next time the room mounts.
+  useEffect(() => () => useRoomStore.setState({ active: null, hovered: null, opener: null }), []);
+
+  const onReady = useCallback(() => setReady(true), []);
+  const onBroken = useCallback(() => {
+    setBroken(true);
+    setReady(false);
+  }, []);
+  const fallback = webgl === 'none' || broken;
+  const interactive = fallback || ready;
+  const object = active ? copy.objects[active] : null;
+
+  return (
+    <div
+      ref={root}
+      role="group"
+      aria-label={copy.label}
+      className={cn('relative overflow-clip bg-bg', className)}
+      style={{ backgroundImage: ROOM_BACKGROUND }}
+    >
+      <div
+        aria-hidden={ready || undefined}
+        className={cn(
+          'absolute inset-0 transition-opacity duration-[1200ms] ease-out',
+          ready && 'opacity-0',
+        )}
+      >
+        {still}
+      </div>
+
+      {webgl === 'webgl' && !broken ? (
+        <div
+          aria-hidden="true"
+          className={cn(
+            'absolute inset-0 opacity-0 transition-opacity duration-[1200ms] ease-out',
+            ready && 'opacity-100',
+          )}
+        >
+          <RoomErrorBoundary onError={onBroken}>
+            <RoomCanvas running={onScreen && pageVisible} onReady={onReady} onLost={onBroken} />
+          </RoomErrorBoundary>
+        </div>
+      ) : null}
+
+      {/* Page links first: they sit at the top-left and come first in the Tab order. */}
+      {children}
+
+      <Hotspots copy={copy} mode={fallback ? 'still' : 'projected'} visible={interactive} />
+
+      <Hint
+        hint={copy.hint}
+        note={fallback ? copy.fallbackNote : undefined}
+        visible={interactive}
+      />
+
+      {active && object ? (
+        <Panel
+          id={active}
+          title={object.label}
+          where={object.where}
+          closeLabel={copy.close}
+          onClose={close}
+        >
+          {panels?.[active] ?? (
+            <Link
+              href={object.href}
+              className="inline-flex items-center gap-1.5 text-sm text-teal no-underline hover:underline"
+            >
+              {copy.seeAll}
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          )}
+        </Panel>
+      ) : null}
+    </div>
+  );
+}

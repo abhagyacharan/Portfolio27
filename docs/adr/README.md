@@ -17,3 +17,4 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0009 | [Keep the prototype as a frozen reference](0009-keep-prototype.md) | accepted |
 | 0010 | [Cloudflare Tunnel in front; no reverse proxy on the server](0010-cloudflare-tunnel.md) | accepted |
 | 0011 | [shadcn/ui for interactive primitives, restyled to the site tokens](0011-shadcn-ui-components.md) | accepted |
+| 0012 | [Signal design system on a dashed box grid for the text site](0012-signal-design-system.md) | accepted |

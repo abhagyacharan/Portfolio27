@@ -1,0 +1,14 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {"v": 1, "at": "2026-12-07T12:20:00Z"},
+  "title": "Signal",
+  "namespace": "Signal",
+  "libraries": [],
+  "sections": {},
+  "groups": [],
+  "assetGroups": {},
+  "blobs": {},
+  "docs": {"readme": "project/README.md", "sections": []},
+  "lastChange": {"by": "Aela Bhagya Charan", "at": "2026-12-07T12:20:00Z", "via": "Claude", "note": "First version, built from the Signal portfolio concept's stylesheet."}
+}

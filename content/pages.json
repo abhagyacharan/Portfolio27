@@ -1,7 +1,6 @@
 {
   "home": {
     "statusPrefix": "Currently:",
-    "roomTag": "The live room is being built",
     "roomLink": "Step into the room",
     "offTheClock": [
       {
@@ -106,12 +105,53 @@
   "room": {
     "name": "The room",
     "title": {
-      "before": "The room is being ",
-      "accent": "built"
+      "before": "The ",
+      "accent": "room"
     },
-    "intro": "Soon every object in it opens a page: the desk, the bike, the record player, the corkboard. For now, here is a still.",
-    "imageAlt": "A still of the 3D room: a dark room with a desk and monitor, a record player, a shelf and a corkboard, lit in teal and blue.",
-    "homeLabel": "Back to the site"
+    "intro": "A small 3D room. Every object opens a section: the desk, the bike, the record player, the corkboard and the shelf.",
+    "imageAlt": "A still of the 3D room at night: a gaming desk with two monitors, a bike under a route map, a helmet on the wall, a record player, a shelf and a corkboard, lit in teal and blue."
+  },
+  "roomUi": {
+    "label": "Interactive 3D room. Each object opens a section.",
+    "objects": {
+      "shelf": {
+        "label": "About",
+        "thing": "the shelf",
+        "where": "The shelf",
+        "href": "/about"
+      },
+      "records": {
+        "label": "Music",
+        "thing": "the record player",
+        "where": "The record player",
+        "href": "/music"
+      },
+      "bike": {
+        "label": "Moves",
+        "thing": "the bike",
+        "where": "The bike",
+        "href": "/moves"
+      },
+      "desk": {
+        "label": "Projects",
+        "thing": "the desk",
+        "where": "The desk",
+        "href": "/projects"
+      },
+      "corkboard": {
+        "label": "Now",
+        "thing": "the corkboard",
+        "where": "The corkboard",
+        "href": "/now"
+      }
+    },
+    "hotspotLabel": "Open {label}",
+    "hint": "Click anything with a glowing dot",
+    "seeAll": "See all",
+    "backlink": "In the room: {thing}",
+    "backToSite": "Back to the site",
+    "close": "Close",
+    "fallbackNote": "Your browser can’t show the 3D room, so here is a still. The dots still open each section."
   },
   "ui": {
     "skipLink": "Skip to content",

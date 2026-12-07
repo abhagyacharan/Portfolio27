@@ -16,10 +16,20 @@ type HomeColumnProps = {
   resumeHref: string | null;
   status: string;
   projects: Project[];
+  /** Room object pages, so the off-the-clock tiles can open the matching panel. */
+  roomObjects: Pages['roomUi']['objects'];
 };
 
 /** The home text column (PRD §4.1): everything a visitor needs, in plain HTML. */
-export function HomeColumn({ site, home, ui, resumeHref, status, projects }: HomeColumnProps) {
+export function HomeColumn({
+  site,
+  home,
+  ui,
+  resumeHref,
+  status,
+  projects,
+  roomObjects,
+}: HomeColumnProps) {
   const { sections, links } = ui;
   const contact = site.email ? `mailto:${site.email}` : null;
   const profiles = [
@@ -82,7 +92,7 @@ export function HomeColumn({ site, home, ui, resumeHref, status, projects }: Hom
 
         <section aria-labelledby="home-clock" className="mt-11">
           <SectionHeading id="home-clock">{sections.offTheClock}</SectionHeading>
-          <OffTheClock items={home.offTheClock} />
+          <OffTheClock items={home.offTheClock} objects={roomObjects} />
         </section>
 
         <section aria-labelledby="home-education" className="mt-11">
