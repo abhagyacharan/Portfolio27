@@ -34,3 +34,6 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 - **Drop `@react-three/drei`** if nothing in phases 3–5 ends up using it (installed in phase 2, unused).
 - **Ask console / command palette** from the Signal design system, as a site-wide entry point.
   (Parked in the design refresh, phase 2.5.)
+- **Glowing materials per look**: dim the screens, neon and RGB strip a little by day (an emissive
+  factor in the look presets). Phase 3 changes only the lights, so glows read the same at noon and
+  at night.
