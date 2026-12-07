@@ -211,19 +211,21 @@ I've started running, walking and jogging, as well as riding.
 
 ## 7. Look and feel
 
-Carried over from the prototype and the 2025 site: dark, gradients, glass.
+Changed in phase 2.5 (ADR 0012): the text site uses the owner's **Signal** design system on a white
+page divided into boxes by dashed lines; the room keeps the prototype's dark, gradient-lit look on an
+ink box. Details: `docs/specs/phase-2.5-design-refresh.md` and `DESIGN.md`.
 
-- **Colours:** background `#06080c`; text `#e9eef3`; muted `#93a0b0`; dim `#5d6878`; hairlines
-  `rgba(255,255,255,.08)`; accents teal `#2ee6c5` and blue `#3b82ff`. Large soft radial gradients
-  (teal top-right, blue bottom-left) behind the room and as page backgrounds.
-- **Glass:** panels, the terminal and the subpage cards use a blurred, semi-transparent dark fill with
-  a 1px light border and a big soft shadow.
-- **Type:** Geist for text, Geist Mono for labels and the terminal, Instrument Serif italic for
-  accents (`Aela`, one word in each panel title).
-- **Motion:** one easing curve (`cubic-bezier(.2,.8,.2,1)`); panels 450–500 ms; hover 200 ms. Nothing
-  moves without a reason. Everything respects `prefers-reduced-motion`.
-- **Subpages:** same tokens; a slim top nav (name, page links, "Step into the room"); content in a
-  readable column (~680 px), with glass cards for projects and activities.
+- **Colours:** ground `#fbfbf9`, grey bands `#f1f1ee`, ink `#0f0f0e`, muted `#5e5e5a`, hairlines at 14%
+  ink. One blue field `#0b63ce` per page; Signal orange `#ff4a1c` for small accents only. The room's
+  ink theme keeps the old dark palette (teal `#2ee6c5`, blue glows).
+- **Layout:** a centred frame with dashed side rules, full-bleed dashed rules between sections, square
+  cells inside; the home keeps text column + room.
+- **Type:** Bricolage Grotesque variable (one light, narrow word per heading), JetBrains Mono for labels,
+  data and the terminal.
+- **Motion:** Signal's tokens (200/350/600 ms, `cubic-bezier(.2,.8,.2,1)`): rising titles, scroll
+  reveals, a scroll progress line, row hovers. Nothing moves without a reason. Everything respects
+  `prefers-reduced-motion`.
+- **Glass:** only on the room's overlays (panels, hint, terminal).
 
 ---
 

@@ -42,14 +42,21 @@ walks and rides. The text is always enough on its own; the room is the extra.
 
 ## Brand Commitments
 
-- Personality: **bold, precise, cinematic**. Reference bar: Linear and Vercel precision.
-- Dark, gradient-lit, glass, carried over from `prototype/index.html`: background `#06080c`, ink
-  `#e9eef3`, muted `#93a0b0`, accents teal `#2ee6c5` and blue `#3b82ff`, soft radial gradients.
-- Type: Geist (text), Geist Mono (labels, terminal, data), Instrument Serif italic for accents
-  (`Aela`, one word in a title).
-- Glass is used on purpose: real overlays (room panels, terminal, phone menu) and key cards, not every
-  surface. Mono labels only where they carry meaning (dates, data, stack), not as decorative eyebrows.
-- Developer craft, not a game. Not a copy of any other room portfolio's layout, palette or wording.
+- Personality: **bold, precise, edited**. Reference bar: Linear and Vercel precision, with the owner's
+  Signal design system (`docs/design/signal/`, ADR 0012) as the source of truth for type, colour and
+  motion.
+- A mostly white page (`#fbfbf9`) divided into boxes by dashed hairlines: a centred frame with dashed
+  side rules, full-bleed dashed rules between sections, square cells, grey bands (`#f1f1ee`) for
+  rhythm. Ink `#0f0f0e` for text, muted `#5e5e5a` for secondary text.
+- Two accents with separate jobs: one saturated blue field (`#0b63ce`) per page as a background block,
+  and Signal orange (`#ff4a1c`) only for small meaningful marks (scroll progress, the status pulse,
+  focus, the brand full stop, a hovered display title). Orange is never small text on paper and never
+  on the field.
+- Type: Bricolage Grotesque variable for everything (one light, narrow word per heading instead of a
+  serif accent), JetBrains Mono for labels and data only where they carry meaning.
+- The 3D room stays dark: its box uses Signal's ink theme, a deliberate inversion inside the white page.
+  Glass appears only on the room's overlays.
+- Developer craft, not a game. Not a copy of any other portfolio's layout, palette or wording.
 
 ## Evidence on Hand
 
@@ -64,7 +71,8 @@ walks and rides. The text is always enough on its own; the room is the extra.
 1. The text works alone. Nothing is reachable only through the room.
 2. Five seconds to the essentials: name, role, work, contact are above the fold, no interaction.
 3. Live means real. Show actual data or an honest fallback, never fake liveliness.
-4. Restraint is the craft. One accent at a time, motion with a reason, glass where it means "overlay".
+4. Restraint is the craft. One field per page, orange only where it means something, motion with a
+   reason.
 
 ## Accessibility & Inclusion
 
