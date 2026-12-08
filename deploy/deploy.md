@@ -4,6 +4,9 @@ The site runs as one Docker container. A Cloudflare Tunnel gives it a public add
 open any ports on your router. Why: [ADR 0002](../docs/adr/0002-self-host-docker-oracle.md) and
 [ADR 0010](../docs/adr/0010-cloudflare-tunnel.md).
 
+Production on the Oracle VM: [production.md](production.md). On staging, set `NOINDEX=1` in
+`.env` so search engines skip it.
+
 All commands run on the server, from the repo root, unless said otherwise.
 
 ## 1. Prerequisites
