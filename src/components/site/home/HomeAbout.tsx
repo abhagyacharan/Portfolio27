@@ -25,14 +25,14 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** A little tighter than the other home blocks, so name, about and the room card share a screen. */
-const ABOUT_PAD = 'px-6 py-9 desk:px-10 desk:py-10';
+/** Roomier on desktop; the room card under it takes what is left of the first screen. */
+const ABOUT_PAD = 'px-6 py-10 desk:px-10 desk:py-16';
 
-/** Home's orange field: the story and two plain links (contact, résumé). */
+/** The first of home's two blue fields: the story and two plain links (contact, résumé). */
 export function HomeAbout({ heading, source, contact, resume }: HomeAboutProps) {
   return (
     <Section aria-labelledby="home-about" className="reveal">
-      <Field tone="orange" pad="none" className={ABOUT_PAD}>
+      <Field pad="none" className={ABOUT_PAD}>
         <div className={HOME_MEASURE}>
           <SectionHeading id="home-about" className="mb-5">
             {heading}

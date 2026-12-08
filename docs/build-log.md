@@ -376,7 +376,8 @@ How to fill it in:
     playing once before it the first time it is seen (`HelloLine`, copy in `pages.json`).
   - The dither came back quieter: more dots, a bit faster, at about a third opacity.
   - On desktop the first screen (name, an orange About field, the room card) fills 1920×1080 and
-    Path starts below the fold. Footer greetings are quicker, its links bigger; the tab icon is
+    Path starts below the fold. (The orange About was tried and dropped: too loud. About is blue
+    again, taller; the card gave up the space; dots at a fifth opacity; footer links centred.) Footer greetings are quicker, its links bigger; the tab icon is
     "ABC.".
   - Desktop builds the room ahead of time (ADR 0018): live 3D 1.3 s after the click instead of
     2.3 s on the GTX 1650, no 1.1 s freeze. The room stays hidden under the photo during the zoom,

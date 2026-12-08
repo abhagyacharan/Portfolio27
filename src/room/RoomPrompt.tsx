@@ -41,7 +41,7 @@ export function RoomPrompt({ label, note, href = '/room', className }: RoomPromp
         className={cn(
           'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-5 px-6 py-6 text-ink no-underline',
           'transition-colors duration-300 ease-out-soft hover:bg-surface-alt focus-visible:bg-surface-alt',
-          'focus-visible:outline-offset-[-4px] desk:flex-1 desk:grid-cols-[minmax(240px,360px)_minmax(0,1fr)_auto] desk:gap-x-10 desk:px-10 desk:py-8',
+          'focus-visible:outline-offset-[-4px] desk:flex-1 desk:grid-cols-[minmax(220px,300px)_minmax(0,1fr)_auto] desk:gap-x-10 desk:px-10 desk:py-6',
         )}
       >
         {/* The frame the room zooms out of (and back into). */}
@@ -51,7 +51,7 @@ export function RoomPrompt({ label, note, href = '/room', className }: RoomPromp
           className="relative col-span-2 block aspect-[3/2] w-full overflow-hidden border border-line bg-surface-sunk desk:col-span-1"
         >
           <span className="absolute inset-0 transition-transform duration-[900ms] ease-out-soft motion-safe:group-hover:scale-[1.04] motion-safe:group-focus-visible:scale-[1.04]">
-            <RoomStill alt="" sizes="(min-width: 56.25rem) 360px, 100vw" />
+            <RoomStill alt="" sizes="(min-width: 56.25rem) 300px, 100vw" />
           </span>
         </span>
         <span className="flex min-w-0 flex-col gap-1.5">
