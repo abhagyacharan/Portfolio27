@@ -73,7 +73,7 @@ describe('real content', () => {
     const pages = loadPages(root);
     expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
     expect(pages.about.name).toBe('About');
-    expect(pages.home.roomPrompt).toBe('Step into the room');
+    expect(pages.home.roomPrompt).toBe('Step into my room');
     expect(pages.home.sections.about).toBe('About');
     expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');
     expect(pages.moves.empty.heading).toBe('Live from Strava soon');

@@ -55,7 +55,7 @@ each decision has an ADR in [adr/](adr/).
 
 | Route | What it is |
 |---|---|
-| `/` | Home and about page: intro, about, work, a full-width "Step into the room" prompt, short teasers (projects, off the clock, education). The room is not embedded. |
+| `/` | Home and about page: intro, about, work, a "Step into my room" card, short teasers (projects, off the clock, education). The room is not embedded. |
 | `/projects` | All projects |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
 | `/moves` | Motorcycle rides first (written up by hand, with photos), Strava below when it has data (§6.3) |
@@ -83,7 +83,7 @@ motorcycle →" link back, which opens `/room` with that object focused (`/room?
 > gone, and Moves no longer shows ride totals. Spec: `docs/specs/phase-7-smooth-room.md`.
 
 > Phase 6 changed this section: home is one column (intro, about on the blue field, work), then a
-> full-width "Step into the room" prompt that expands into the full-screen room, then short
+> "Step into my room" card whose thumbnail expands into the full-screen room, then short
 > teasers (projects with a cursor-following cover preview, off the clock, education) and the footer
 > with contact links. There are no hotspot dots or hint line; objects lift on hover and each keeps a
 > keyboard-only button. The text below is the original v1 design, kept for history.

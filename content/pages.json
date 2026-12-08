@@ -2,7 +2,8 @@
   "home": {
     "statusPrefix": "Currently:",
     "roomLink": "Step into my room",
-    "roomPrompt": "Step into the room",
+    "roomPrompt": "Step into my room",
+    "roomNote": "A little space for the things I make and care about.",
     "roomBack": "Back to the page",
     "timeline": {
       "heading": "Path",

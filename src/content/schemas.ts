@@ -176,6 +176,7 @@ export const pagesSchema = z.object({
     statusPrefix: text,
     roomLink: text,
     roomPrompt: text,
+    roomNote: text,
     roomBack: text,
     timeline: z.object({ heading: text, next: text, present: text }),
     sections: z.object({
