@@ -14,7 +14,9 @@ test.describe('moves', () => {
     await expect(hills).toContainText('112.4 km');
     await expect(hills).toContainText('2 h 50 min');
     await expect(srisailam).toHaveAttribute('href', '/moves/srisailam');
-    await expect(page.locator('[data-field]')).toHaveCount(1);
+    // No totals block (the blue field) and no room link: the page goes from header to rides.
+    await expect(page.locator('[data-field]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /In the room/ })).toHaveCount(0);
   });
 
   test('a ride page shows its numbers, places and photos', async ({ page }) => {

@@ -23,7 +23,7 @@ export function StackTags({ stack, className }: { stack: string[]; className?: s
 }
 
 /**
- * The round arrow at the end of a work row. In a `group` link it fills with signal and turns -45°
+ * The round arrow at the end of a work row. In a `group` link it fills with field blue and turns -45°
  * to point out on hover and keyboard focus (desktop; no turn with reduced motion). `quiet`: the
  * dashed, still version for placeholder rows.
  */
@@ -35,7 +35,7 @@ export function ArrowDisc({ quiet = false, className }: { quiet?: boolean; class
         'grid size-12 shrink-0 place-items-center rounded-pill border desk:size-14',
         quiet
           ? 'border-dashed border-line-strong text-muted'
-          : 'border-line text-ink transition-[background-color,border-color,color,transform] duration-[350ms] ease-out-soft group-hover:border-signal group-hover:bg-signal group-hover:text-on-signal group-focus-visible:border-signal group-focus-visible:bg-signal group-focus-visible:text-on-signal motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45',
+          : 'border-line text-ink transition-[background-color,border-color,color,transform] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45',
         className,
       )}
     >
@@ -68,7 +68,7 @@ function WorkRow({ project, index }: { project: Project; index: number }) {
           {number(index)}
         </span>
         <span className={MAIN}>
-          <h2 className="type-display-l transition-[color,transform] duration-500 ease-out-soft desk:group-hover:text-signal desk:group-focus-visible:text-signal motion-safe:desk:group-hover:translate-x-7 motion-safe:desk:group-focus-visible:translate-x-7">
+          <h2 className="type-display-l transition-colors duration-300 ease-out-soft group-hover:text-signal group-focus-visible:text-signal">
             {project.title}
           </h2>
           <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">
@@ -117,8 +117,8 @@ function NextRow({ project, index, label }: { project: Project; index: number; l
 }
 
 /**
- * Projects as Signal's WorkList: large rows divided by dashed rules. Hovering a row slides its
- * title and turns it signal, turns its arrow, and dims the other rows to 32%.
+ * Projects as Signal's WorkList: large rows divided by dashed rules. Hovering a row turns its
+ * title signal (it does not move), fills its arrow blue, and dims the other rows to 32%.
  */
 export function ProjectGrid({
   projects,

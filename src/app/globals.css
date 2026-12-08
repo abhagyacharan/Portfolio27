@@ -518,44 +518,15 @@
   animation: status-pulse 2s infinite;
 }
 
-/* ---------------------------------------------------------------- the room opening */
+/* ---------------------------------------------------------------- view transitions, the room */
 
-/* View transition: the home page's room prompt opens into the full-screen /room. Both ends carry
-   the `room-stage` name and React gives the pair the `room-open` class only on the prompt's own
-   navigation (src/room/RoomPrompt.tsx). The box grows from the cell to the viewport and clips
-   what it holds; the cell's line fades out at its own size, and the room, also at its own size
-   and centred, is revealed as the box opens. Browsers without the API navigate instantly. */
-@keyframes room-open-out {
-  to {
-    opacity: 0;
-  }
+/* The room opens and closes in place over the page (src/room/stage/RoomStage.tsx, GSAP). While
+   its layer exists the page does not scroll: this covers a direct load of /room before the stage's
+   own scroll lock (which also keeps the page from shifting when the scrollbar goes) runs. */
+html:has([data-room-stage]) {
+  overflow: hidden;
 }
-@keyframes room-open-in {
-  from {
-    opacity: 0;
-  }
-}
-::view-transition-group(.room-open) {
-  overflow: clip;
-  animation-duration: var(--dur-slow);
-  animation-timing-function: var(--easing-out);
-}
-::view-transition-old(.room-open),
-::view-transition-new(.room-open) {
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  inline-size: auto;
-  block-size: auto;
-  translate: -50% -50%;
-  mix-blend-mode: normal;
-}
-::view-transition-old(.room-open) {
-  animation: room-open-out var(--dur-fast) var(--easing-out) both;
-}
-::view-transition-new(.room-open) {
-  animation: room-open-in var(--dur-base) var(--easing-out) both;
-}
+
 /* The theme switch: the whole page crossfades (ThemeToggle). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -639,5 +610,54 @@ time,
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------- phase 7: footer, title fill */
+
+/* The footer's "image": a static grainy gradient on the dark ground. Orange rises from the lower
+   left, blue falls from the upper right, both capped (~55-70%) so ink text keeps AA contrast on
+   the brightest spot; the grain is an SVG noise tile of pale specks (alpha from the noise). */
+@utility footer-art {
+  background-color: var(--bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.7 0 0 0 -.74'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(
+      65% 90% at 6% 110%,
+      color-mix(in srgb, var(--signal) 55%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      60% 85% at 98% -5%,
+      color-mix(in srgb, var(--field) 75%, transparent),
+      transparent 72%
+    );
+  background-size:
+    220px 220px,
+    auto,
+    auto;
+}
+
+/* A page title that starts light grey and fills with ink from left to right on load. The sweep is
+   a hard-edged-ish gradient three times the width, slid across the text (background-clip: text).
+   Reduced motion, or no support for clipping to text: plain ink. */
+@keyframes fill-sweep {
+  to {
+    background-position: 0 0;
+  }
+}
+@utility fill-title {
+  width: fit-content;
+  max-width: 100%;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      color: transparent;
+      background-image: linear-gradient(90deg, var(--ink) 0 33%, var(--line-strong) 40% 100%);
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: fill-sweep 1300ms var(--easing-out) 250ms forwards;
+    }
   }
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowUpRight, FileText, Mail } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
+import { BackToTop } from './BackToTop';
 
 type FooterLink = { label: string; href: string; icon: ReactNode };
 const ICON = 'size-4 shrink-0';
@@ -33,48 +34,70 @@ type SiteFooterProps = {
   /** Accessible name of the links nav. */
   navLabel: string;
   resumeHref: string | null;
+  /** The big line (links to the email). */
+  line: string;
+  /** Accessible name of the back-to-top button. */
+  topLabel: string;
 };
 
 /**
- * The ink footer at the end of every subpage: one row of links and the year, then the giant
- * decorative `Aela.` (aria-hidden; the real name is in the page's h1 and the brand link).
+ * The footer at the end of every page, one block on a grainy blue-and-orange gradient (ink tokens
+ * in both themes). Left: a huge "say hello" line that is the email link, its letters swelling and
+ * turning orange under the cursor. Right: the links in one column. Bottom: � and the way back up.
  */
-export function SiteFooter({ site, labels, navLabel, resumeHref }: SiteFooterProps) {
+export function SiteFooter({
+  site,
+  labels,
+  navLabel,
+  resumeHref,
+  line,
+  topLabel,
+}: SiteFooterProps) {
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
+  // A space is an empty span of word-space width (Bricolage has no no-break space glyph, and a
+  // plain space collapses inside the flex row).
+  const letters = Array.from(line).map((letter, index) =>
+    letter === ' ' ? (
+      <span key={index} className="w-[0.25em]" />
+    ) : (
+      <span key={index}>{letter}</span>
+    ),
+  );
+  const lineClass = 'wordmark flex-wrap type-wordmark text-ink no-underline';
+  const lineStyle = { fontSize: 'clamp(52px, 8.6vw, 116px)', lineHeight: 0.95 };
   return (
-    <footer data-theme="dark" className="relative bleed">
-      <div className="rule-x">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rule-b px-6 py-4 desk:px-10">
-          {links.length > 0 ? (
-            <nav aria-label={navLabel} className="flex flex-wrap gap-x-6">
-              {links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="inline-flex min-h-11 items-center gap-1.5 text-[15px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal"
-                >
-                  {link.label}
-                  {link.icon}
-                </a>
-              ))}
-            </nav>
-          ) : (
-            <span />
-          )}
-          <p className="label">
-            © {year} {site.name.accent} {site.name.rest}
+    <footer data-theme="dark" className="relative isolate footer-art">
+      <div className="grid gap-12 px-6 pt-14 pb-8 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:gap-10 desk:px-10 desk:pt-24 desk:pb-10">
+        {isLiveHref(site.links.email) ? (
+          <a href={site.links.email} aria-label={line} className={lineClass} style={lineStyle}>
+            {letters}
+          </a>
+        ) : (
+          <p className={lineClass} style={lineStyle}>
+            {letters}
           </p>
-        </div>
-        <p
-          aria-hidden="true"
-          className="wordmark overflow-hidden px-3 pt-8 pb-3 type-wordmark desk:px-5 desk:pt-12"
-        >
-          {Array.from(site.name.accent).map((letter, index) => (
-            <span key={index}>{letter}</span>
-          ))}
-          <span className="text-signal">.</span>
+        )}
+        {links.length > 0 ? (
+          <nav aria-label={navLabel} className="flex flex-col items-start desk:items-end">
+            {links.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="inline-flex min-h-11 items-center gap-2 text-[20px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal focus-visible:text-signal"
+              >
+                {link.label}
+                {link.icon}
+              </a>
+            ))}
+          </nav>
+        ) : null}
+      </div>
+      <div className="flex items-center justify-between gap-4 px-6 pb-6 desk:px-10">
+        <p className="text-[13px] text-ink">
+          � {year} {site.name.accent} {site.name.rest}
         </p>
+        <BackToTop label={topLabel} />
       </div>
     </footer>
   );

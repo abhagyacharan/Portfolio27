@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { MusicGrid } from '@/components/site/MusicGrid';
 import { PageHeader } from '@/components/site/PageHeader';
-import { RoomLink } from '@/components/site/RoomLink';
+import { Partition } from '@/components/site/Partition';
 import { NowPlaying } from '@/components/live/NowPlaying';
 import { Cell, Section } from '@/components/ui';
 import { getMusic, getPages } from '@/content';
@@ -23,7 +23,7 @@ export default async function MusicPage() {
   return (
     <>
       <PageHeader title={page.title} intro={page.intro} />
-      <RoomLink id="records" />
+      <Partition />
       {liveTrack ? (
         <Section className="reveal">
           <Cell pad="lg">

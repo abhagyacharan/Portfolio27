@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Frame } from '@/components/ui';
 import type { Pages, Site } from '@/content';
+import { Dither } from './Dither';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader, type NavLink } from './SiteHeader';
 
@@ -32,26 +33,31 @@ type SubpageShellProps = {
  */
 export function SubpageShell({ site, pages, resumeHref, showActive, children }: SubpageShellProps) {
   return (
-    <Frame>
-      <SiteHeader
-        name={site.name}
-        short={site.short}
-        links={navLinks(pages)}
-        room={{ href: '/room', label: pages.home.roomLink }}
-        themeLabels={pages.ui.theme}
-        menuLabels={pages.ui.menu}
-        navLabel={pages.ui.nav.main}
-        showActive={showActive}
-      />
-      <main id="main" className="flex flex-1 flex-col">
-        {children}
-      </main>
-      <SiteFooter
-        site={site}
-        labels={pages.ui.links}
-        navLabel={pages.ui.nav.elsewhere}
-        resumeHref={resumeHref}
-      />
-    </Frame>
+    <>
+      <Dither />
+      <Frame>
+        <SiteHeader
+          name={site.name}
+          short={site.short}
+          links={navLinks(pages)}
+          room={{ href: '/room', label: pages.home.roomLink }}
+          themeLabels={pages.ui.theme}
+          menuLabels={pages.ui.menu}
+          navLabel={pages.ui.nav.main}
+          showActive={showActive}
+        />
+        <main id="main" className="flex flex-1 flex-col">
+          {children}
+        </main>
+        <SiteFooter
+          site={site}
+          labels={pages.ui.links}
+          navLabel={pages.ui.nav.elsewhere}
+          resumeHref={resumeHref}
+          line={pages.ui.footer.line}
+          topLabel={pages.ui.footer.top}
+        />
+      </Frame>
+    </>
   );
 }

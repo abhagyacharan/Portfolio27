@@ -16,7 +16,9 @@ function isPhone(page: Page): boolean {
 test.describe('home without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows name, role, about, work, room prompt, teasers and footer links', async ({ page }) => {
+  test('shows name, role, about, path, room prompt, the half-and-half block and footer links', async ({
+    page,
+  }) => {
     await page.goto('/');
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toContainText('Aela');
@@ -26,7 +28,22 @@ test.describe('home without JavaScript', () => {
     const about = page.getByRole('region', { name: 'About' });
     expect((await about.innerText()).trim().length).toBeGreaterThan(40);
 
-    await expect(page.getByText('Developer Intern · Accenture')).toBeVisible();
+    // The path: school, internship and the current job in one ordered list; no separate sections.
+    const path = about.getByRole('list').first();
+    await expect(path.getByText(/B V Raju Institute/)).toBeVisible();
+    await expect(path.getByText('Developer Intern')).toBeVisible();
+    await expect(path.getByText(/Present/)).toBeVisible();
+    await expect(path.getByText("What's next?")).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Work' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Education' })).toHaveCount(0);
+    await expect(page.getByText('Outside work')).toHaveCount(0);
+
+    // Plain contact and résumé links on the field.
+    await expect(about.getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
+      'href',
+      /^mailto:/,
+    );
+    await expect(about.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', /resume/);
 
     await expect(page.getByRole('link', { name: 'Step into the room' })).toHaveAttribute(
       'href',
@@ -44,6 +61,7 @@ test.describe('home without JavaScript', () => {
     );
 
     const clock = page.getByRole('region', { name: 'Off the clock' });
+    await expect(clock.getByRole('heading', { name: 'Albums' })).toBeVisible();
     await expect(clock.getByRole('link', { name: 'See all rides' })).toHaveAttribute(
       'href',
       '/moves',
@@ -52,10 +70,6 @@ test.describe('home without JavaScript', () => {
       'href',
       '/music',
     );
-
-    await expect(
-      page.getByRole('region', { name: 'Education' }).getByText(/B V Raju Institute/),
-    ).toBeVisible();
 
     const footer = page.getByRole('navigation', { name: 'Elsewhere' });
     await expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
@@ -81,15 +95,34 @@ test.describe('home without JavaScript', () => {
   });
 });
 
-test('home does not load the 3D room before the prompt is used', async ({ page }) => {
-  const requests: string[] = [];
-  page.on('request', (request) => requests.push(request.url()));
+test('home mounts no 3D room before the prompt is used', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('canvas')).toHaveCount(0);
-  expect(requests.filter((url) => /three|react-three|\/room/.test(url))).toEqual([]);
-  // The header has no room link on home; the prompt is the way in.
-  await expect(page.locator('header a[href="/room"]')).toHaveCount(0);
+  // The room may be preloaded on idle (its code, never a canvas): only the side dither draws.
+  await expect(page.locator('canvas:not([data-dither] canvas)')).toHaveCount(0);
+  await expect(page.locator('[data-room-stage]')).toHaveCount(0);
+});
+
+test('home has no hover preview on its projects, and the two halves share one block', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('[data-preview-row]')).toHaveCount(0);
+  const projects = page.getByRole('region', { name: 'Selected projects' });
+  const clock = page.getByRole('region', { name: 'Off the clock' });
+  const a = await projects.boundingBox();
+  const b = await clock.boundingBox();
+  expect(a && b).toBeTruthy();
+  if (!isPhone(page)) {
+    // Side by side, each about half the width.
+    expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
+    expect(Math.abs(a!.width - b!.width)).toBeLessThan(4);
+  }
+  await page.locator('a[href^="/projects/"]').first().hover();
+  await page.mouse.move(5, 5);
+  await expect(page.locator('div[aria-hidden="true"].pointer-events-none.fixed.z-50')).toHaveCount(
+    0,
+  );
 });
 
 test('the projects list shows a hover preview with a mouse on desktop only', async ({ page }) => {
@@ -105,13 +138,34 @@ test('the projects list shows a hover preview with a mouse on desktop only', asy
   }
   await expect(boxes).toHaveCount(1);
   await expect
-    .poll(async () => boxes.evaluate((el) => el.style.transform), { timeout: 3000 })
-    .toMatch(/scale\(1\)/);
+    .poll(async () => boxes.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 })
+    .toBe('1');
   await page.mouse.move(5, 5);
   await page.locator('h1').first().hover();
   await expect
-    .poll(async () => boxes.evaluate((el) => el.style.transform), { timeout: 3000 })
-    .toMatch(/scale\(0\)/);
+    .poll(async () => boxes.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 })
+    .toBe('0');
+});
+
+test('the footer line is the email link and the arrow scrolls back to the top', async ({
+  page,
+}) => {
+  await page.goto('/projects');
+  const footer = page.locator('footer');
+  await expect(footer.getByRole('link', { name: 'Say hello.' })).toHaveAttribute(
+    'href',
+    /^mailto:/,
+  );
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await footer.getByRole('button', { name: 'Back to top' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
+});
+
+test('subpages have no room links under the header', async ({ page }) => {
+  for (const path of ['/projects', '/moves', '/music', '/now']) {
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: /In the room/ })).toHaveCount(0);
+  }
 });
 
 test('each nav link reaches its page', async ({ page }) => {
