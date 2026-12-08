@@ -133,7 +133,7 @@ export function ProjectGrid({
   return (
     <Section aria-label={label}>
       <HoverPreview covers={projects.map((project) => project.cover)}>
-        <ul className="divide-y divide-dashed divide-line [@media(hover:hover)]:[&:hover>li:not(:hover)]:opacity-32">
+        <ul className="divide-rule-y [@media(hover:hover)]:[&:hover>li:not(:hover)]:opacity-32">
           {projects.map((project, index) =>
             project.placeholder ? (
               <NextRow

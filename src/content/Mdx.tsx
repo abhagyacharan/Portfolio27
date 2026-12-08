@@ -132,7 +132,7 @@ const nowList = {
 const rowsList = {
   ...prose,
   ul: ({ className, ...props }: Tag<'ul'>) => (
-    <ul className={cn('divide-y divide-dashed divide-line', className)} {...props} />
+    <ul className={cn('divide-rule-y', className)} {...props} />
   ),
   li: ({ className, children, ...props }: Tag<'li'>) => {
     const { label, rest } = splitLabel(children);

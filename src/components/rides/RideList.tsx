@@ -8,7 +8,7 @@ type Labels = Pages['moves']['rides'];
 /** Rides as rows, newest first; each row links to its page. */
 export function RideList({ rides, labels }: { rides: Ride[]; labels: Labels }) {
   return (
-    <ul className="flex flex-col divide-y divide-dashed divide-line">
+    <ul className="divide-rule-y flex flex-col">
       {rides.map((ride) => (
         <li key={ride.slug}>
           <Link

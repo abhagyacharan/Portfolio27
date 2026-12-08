@@ -45,7 +45,7 @@ export function SiteFooter({ site, labels, navLabel, resumeHref }: SiteFooterPro
   return (
     <footer data-theme="dark" className="relative bleed">
       <div className="rule-x">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-4 rule-b desk:px-10">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rule-b px-6 py-4 desk:px-10">
           {links.length > 0 ? (
             <nav aria-label={navLabel} className="flex flex-wrap gap-x-6">
               {links.map((link) => (

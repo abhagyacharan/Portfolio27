@@ -1,10 +1,16 @@
 {
   "home": {
     "statusPrefix": "Currently:",
-    "roomLink": "Step into the room",
+    "roomLink": "Step into my room",
     "roomPrompt": "Step into the room",
     "roomBack": "Back to the page",
+    "timeline": {
+      "heading": "Path",
+      "next": "What's next?",
+      "present": "Present"
+    },
     "sections": {
+      "albums": "Albums",
       "about": "About",
       "work": "Work",
       "projects": "Selected projects",
@@ -198,6 +204,14 @@
       "close": "Close",
       "description": "Site pages",
       "homeSuffix": "home"
+    },
+    "theme": {
+      "toDark": "Switch to dark mode",
+      "toLight": "Switch to light mode"
+    },
+    "footer": {
+      "line": "Say hello.",
+      "top": "Back to top"
     },
     "nav": {
       "main": "Main",

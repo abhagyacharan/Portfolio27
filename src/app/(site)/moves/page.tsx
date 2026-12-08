@@ -38,7 +38,7 @@ export default async function MovesPage() {
               {labels.totalsHeading}
             </h2>
             <Field pad="none">
-              <dl className="grid grid-cols-2 divide-x divide-dashed divide-line">
+              <dl className="divide-rule-x grid grid-cols-2">
                 <div className="flex min-w-0 flex-col gap-3 px-4 py-7 desk:p-10 desk:pb-12">
                   <dt className="label">{labels.count}</dt>
                   <dd className="tabular type-headline">{totals.count}</dd>

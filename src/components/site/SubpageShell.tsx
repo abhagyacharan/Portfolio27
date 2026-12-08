@@ -26,7 +26,8 @@ type SubpageShellProps = {
 };
 
 /**
- * The dashed frame with the top bar, the main landmark and the footer, shared by every subpage.
+ * The dashed frame with the top bar, the main landmark and the footer, shared by every page (home
+ * included), so the header is the same element across navigations.
  * `main` is a column of the frame: put Sections straight inside it.
  */
 export function SubpageShell({ site, pages, resumeHref, showActive, children }: SubpageShellProps) {
@@ -34,8 +35,10 @@ export function SubpageShell({ site, pages, resumeHref, showActive, children }: 
     <Frame>
       <SiteHeader
         name={site.name}
+        short={site.short}
         links={navLinks(pages)}
         room={{ href: '/room', label: pages.home.roomLink }}
+        themeLabels={pages.ui.theme}
         menuLabels={pages.ui.menu}
         navLabel={pages.ui.nav.main}
         showActive={showActive}

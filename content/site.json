@@ -1,5 +1,6 @@
 {
   "name": { "accent": "Aela", "rest": "Bhagya Charan" },
+  "short": "ABC",
   "role": "Full-stack developer building AI-first products.",
   "location": "Hyderabad, India",
   "about": "I build AI-first products and scalable web apps, working across React/Next.js, TypeScript, FastAPI and Python, and deploying to Vercel and AWS.",

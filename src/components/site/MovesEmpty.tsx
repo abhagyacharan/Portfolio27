@@ -53,7 +53,7 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
 
       <Section className="reveal">
         <Field pad="none">
-          <ul className="grid grid-cols-3 divide-x divide-dashed divide-line">
+          <ul className="divide-rule-x grid grid-cols-3">
             {copy.totals.map((type) => (
               <li key={type} className="flex min-w-0 flex-col gap-3 px-4 py-7 desk:p-10 desk:pb-12">
                 <span className="label">{type}</span>

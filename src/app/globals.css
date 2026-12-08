@@ -2,6 +2,9 @@
 @import 'tw-animate-css';
 @import '../styles/tokens.css';
 
+/* Dark mode is the `dark` class on <html> (src/lib/theme.ts), not the system setting alone. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* `inline` so every utility reads the token where it is used: the same class follows the paper
    or ink theme (data-theme="dark") and the field (data-field) it sits in. */
 @theme inline {
@@ -90,24 +93,188 @@
   margin-inline: auto;
 }
 
-/* Dashed hairlines of the grid (1px, line colour). */
+/* Dashed hairlines of the grid. Drawn with gradients (not `border-style: dashed`) so the weight
+   and the dash length are the tokens --rule-w, --dash and --dash-gap. Each side is its own layer
+   of the element's background, held in a custom property, so `rule-b rule-r` or `rule-x` combine
+   and a `desk:` variant adds a side. The properties don't inherit (see @property). Don't put a
+   background-image of your own on an element that has one of these; the line sits at the very
+   edge of the box (inside it, not around it, so it takes no layout space). */
+@property --rule-t {
+  syntax: '*';
+  inherits: false;
+  initial-value: none;
+}
+@property --rule-b {
+  syntax: '*';
+  inherits: false;
+  initial-value: none;
+}
+@property --rule-l {
+  syntax: '*';
+  inherits: false;
+  initial-value: none;
+}
+@property --rule-r {
+  syntax: '*';
+  inherits: false;
+  initial-value: none;
+}
 @utility rule-t {
-  border-top: 1px dashed var(--line);
+  --rule-t: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+  );
+  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
+  background-size:
+    100% var(--rule-w),
+    100% var(--rule-w),
+    var(--rule-w) 100%,
+    var(--rule-w) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-repeat: no-repeat;
 }
 @utility rule-b {
-  border-bottom: 1px dashed var(--line);
+  --rule-b: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+  );
+  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
+  background-size:
+    100% var(--rule-w),
+    100% var(--rule-w),
+    var(--rule-w) 100%,
+    var(--rule-w) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-repeat: no-repeat;
 }
 @utility rule-l {
-  border-left: 1px dashed var(--line);
+  --rule-l: repeating-linear-gradient(
+    180deg,
+    var(--line) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+  );
+  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
+  background-size:
+    100% var(--rule-w),
+    100% var(--rule-w),
+    var(--rule-w) 100%,
+    var(--rule-w) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-repeat: no-repeat;
 }
 @utility rule-r {
-  border-right: 1px dashed var(--line);
+  --rule-r: repeating-linear-gradient(
+    180deg,
+    var(--line) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+  );
+  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
+  background-size:
+    100% var(--rule-w),
+    100% var(--rule-w),
+    var(--rule-w) 100%,
+    var(--rule-w) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-repeat: no-repeat;
 }
 @utility rule-x {
-  border-inline: 1px dashed var(--line);
+  --rule-l: repeating-linear-gradient(
+    180deg,
+    var(--line) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+  );
+  --rule-r: var(--rule-l);
+  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
+  background-size:
+    100% var(--rule-w),
+    100% var(--rule-w),
+    var(--rule-w) 100%,
+    var(--rule-w) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-repeat: no-repeat;
 }
 @utility rule-y {
-  border-block: 1px dashed var(--line);
+  --rule-t: repeating-linear-gradient(
+    90deg,
+    var(--line) 0 var(--dash),
+    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+  );
+  --rule-b: var(--rule-t);
+  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
+  background-size:
+    100% var(--rule-w),
+    100% var(--rule-w),
+    var(--rule-w) 100%,
+    var(--rule-w) 100%;
+  background-position:
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-repeat: no-repeat;
+}
+
+/* Dividers between the children of a grid or list: a dashed line before every child but the first,
+   across the top (`divide-rule-y`) or down the left (`divide-rule-x`). Use `desk:divide-rule-x`
+   after `divide-rule-y` to switch direction. Children are made `position: relative` (zero
+   specificity, so a child's own `absolute` or `sticky` still wins). */
+@utility divide-rule-y {
+  & > :where(* + *) {
+    position: relative;
+  }
+  & > :where(* + *)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: auto;
+    height: var(--rule-w);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--line) 0 var(--dash),
+      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+    );
+    pointer-events: none;
+  }
+}
+@utility divide-rule-x {
+  & > :where(* + *) {
+    position: relative;
+  }
+  & > :where(* + *)::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--rule-w);
+    height: auto;
+    background-image: repeating-linear-gradient(
+      180deg,
+      var(--line) 0 var(--dash),
+      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+    );
+    pointer-events: none;
+  }
 }
 
 /* Full-bleed versions for things inside the frame column: a fill that runs to both viewport
@@ -128,7 +295,12 @@
     top: 0;
     left: -100vmax;
     right: -100vmax;
-    border-top: 1px dashed var(--line);
+    height: var(--rule-w);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--line) 0 var(--dash),
+      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+    );
     pointer-events: none;
   }
 }
@@ -139,21 +311,32 @@
     bottom: 0;
     left: -100vmax;
     right: -100vmax;
-    border-bottom: 1px dashed var(--line);
+    height: var(--rule-w);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--line) 0 var(--dash),
+      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
+    );
     pointer-events: none;
   }
 }
 
-/* The blue field: flat colour with a soft lighter glow in the top-right corner. On-field text
-   reads 5.4:1 on the flat colour and stays above 4.5:1 even at the glow's brightest point (the
-   glow is capped at 30% of field-hi for that reason; don't raise it). */
+/* The blue field: flat colour with a soft lighter glow in the top-right corner and a film grain
+   over it. The grain is an SVG noise tile (feTurbulence) of black specks at up to ~30% alpha, so it
+   only ever darkens: on-field text keeps at least its 5.4:1 on the flat colour, and the glow is
+   capped at 30% of field-hi so the brightest corner stays above 4.5:1 (don't raise it). */
 @utility field-glow {
   background-color: var(--field);
-  background-image: radial-gradient(
-    70% 90% at 100% 0%,
-    color-mix(in srgb, var(--field-hi) 30%, transparent),
-    transparent 70%
-  );
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(
+      70% 90% at 100% 0%,
+      color-mix(in srgb, var(--field-hi) 30%, transparent),
+      transparent 70%
+    );
+  background-size:
+    200px 200px,
+    auto;
   color: var(--on-field);
 }
 
@@ -373,6 +556,12 @@
 ::view-transition-new(.room-open) {
   animation: room-open-in var(--dur-base) var(--easing-out) both;
 }
+/* The theme switch: the whole page crossfades (ThemeToggle). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
+}
 /* Clicks during the short animation go to the page underneath. */
 ::view-transition {
   pointer-events: none;
@@ -393,6 +582,10 @@ html {
   background: var(--bg);
   scrollbar-color: var(--line-strong) transparent;
   scrollbar-width: thin;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
