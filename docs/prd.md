@@ -124,12 +124,12 @@ Dark, cosy, gradient-lit, as in the prototype. Lived-in rather than staged: thin
 | Object | Opens | Live? |
 |---|---|---|
 | **Desk**: two monitors, headset, keyboard with one soft backlight, mouse, lamp, chair | Projects and work | Left monitor: latest commit (§6.1). Right monitor: a game scene or my editor. Clicking the left monitor opens the terminal (§5.3). |
-| **Motorcycle** on a one-lane road outside the room, a full-face **helmet** on its seat; **running shoes** and the **wall map** inside | Moves | Latest rides; Strava totals and map routes when Strava has data (§6.3) |
+| **Motorcycle** on a one-lane road outside the room, a full-face **helmet** and **riding gloves** on it; **running shoes** and the **wall map** inside | Moves | Latest rides; Strava totals and map routes when Strava has data (§6.3) |
 | **Record player** with speakers | Music | Spinning record shows the current or last track (§6.2) |
 | **Corkboard** with sticky notes | Now | Notes are the lines in `content/now.mdx` |
 | **Window** | Not a panel; shows the sky | Sky and room lighting follow Hyderabad time (§5.2) |
 | **Polaroid wall** (if Q2 is yes) | Photos | No |
-| **Shelf**: Accenture lanyard, framed degree, books, a camera in one cube, a brick-built F1 car on top | About (home) | No |
+| **Shelf**: Accenture lanyard, framed degree, a globe, books, a 3×3 puzzle cube, a retro rangefinder camera, and on top a brick-built F1 car and a brick-built Death Star (shapes only, no marks) | About (home) | No |
 
 Background props, not clickable: rug, a plant, a pouf, headphones on the desk.
 Ambient life: the record spinning, monitor glow, the lamp at night. (Phase 6 removed the dust, the

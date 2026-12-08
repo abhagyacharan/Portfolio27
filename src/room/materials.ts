@@ -22,6 +22,7 @@ export const COLORS = {
   paperSunk: '#e6e6e1', // --surface-sunk
   line: '#dadad7', // --line (14 % ink on --bg, as a solid)
   lineStrong: '#b9b9b6', // --line-strong (28 % ink on --bg, as a solid)
+  greyMid: '#8b8b88', // mix: 50 % --muted, 50 % --line-strong (the brick ball's trench and dish)
   muted: '#5e5e5a', // --muted
   inkSoft: '#2e2e2b', // --ink-soft
   ink: '#0f0f0e', // --ink
@@ -38,6 +39,16 @@ export const COLORS = {
 
   /* The one orange accent. */
   signal: '#ff4a1c', // --signal
+  signalMuted: '#ae543b', // mix: 50 % --signal, 50 % --muted (one book spine; not a second signal)
+
+  /*
+   * The puzzle cube's stickers: the classic six, greyed a little with --muted so they sit with
+   * the palette (no tokens of their own). White and blue use --bg and --field.
+   */
+  cubeRed: '#b8423a',
+  cubeOrange: '#dc7a3c',
+  cubeYellow: '#e2c25a',
+  cubeGreen: '#46845c',
 
   /* Light sources (self-lit, never a surface colour). */
   lampGlow: '#fff1dc', // mix: 12 % --signal on --bg (a warm white bulb)

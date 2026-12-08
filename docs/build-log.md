@@ -297,3 +297,14 @@ How to fill it in:
     `node_modules` costs 250–750 MB here.
   - Name shared look recipes in code (`ROOM_CONTROL`) so parallel packages import one source instead of
     copying class strings.
+
+## Room props (after phase 6)
+
+- Date: 2026-12-08 · Time taken: ~45 min (one Opus implementer in this checkout, then checks)
+- The owner's prop list: a brick-built Death Star beside the brick F1 car on the shelf top, a retro
+  rangefinder camera (X100 spirit), real-looking books (standing, leaning, a lying stack), a lightly
+  scrambled 3×3 puzzle cube, and riding gloves on the motorcycle. Shapes only, no brand marks. New
+  still re-shot (74 KB). Shelf props live in `src/room/objects/shelf/`.
+- Checks: 425 unit tests, 99 e2e on the production build; room 16.6 ms mean frame time.
+- Note: ink gloves on the ink seat read only up close; a lighter accent panel would help if the owner
+  wants them more visible.

@@ -26,11 +26,13 @@ import { useRoomLive } from '../live';
 import { COLORS, darkMetal, mat, metal } from '../materials';
 import { Box, Cylinder, RoundedBox, SoftShadow } from '../primitives';
 import { canvasTexture, fontFamilyFromVar, lazy, redrawCanvasTexture } from '../textures';
+import { Glove } from './Gloves';
 
 /*
  * The motorcycle (opens Moves): a modern-classic roadster (round headlamp, teardrop tank, single
  * flat seat, short upswept exhaust, cast wheels, short fenders, a tubular frame and a finned
- * single-cylinder engine). No logos, text or brand marks. A full-face helmet rests on the seat.
+ * single-cylinder engine). No logos, text or brand marks. A full-face helmet rests on the seat;
+ * a pair of riding gloves (Gloves.tsx) lies on the seat's nose and the tank.
  *
  * Clickable: Room.tsx wraps it in <Interactive id="bike">, so everything is in LOCAL coordinates
  * around the origin on the road surface (registry `bike`): +x is forward (the headlamp), +y up,
@@ -277,6 +279,27 @@ function Helmet() {
         />
       </group>
     </group>
+  );
+}
+
+const GLOVE_SCALE = 1.3;
+const QUARTER_TURN = Math.PI / 2;
+
+/**
+ * The pair of gloves: the right one on the seat's nose, its hand hanging over the edge towards
+ * the camera; the left one lying along the back of the tank's top, fingers towards the cap,
+ * pitched up with the tank.
+ */
+function RidingGloves() {
+  return (
+    <>
+      <group position={[-0.21, 1.12, 0.13]} rotation={[0, -QUARTER_TURN, 0]} scale={GLOVE_SCALE}>
+        <Glove bend={1.1} />
+      </group>
+      <group position={[0.04, 1.282, -0.04]} rotation={[0, -0.45, 0.2]} scale={GLOVE_SCALE}>
+        <Glove left bend={0.25} />
+      </group>
+    </>
   );
 }
 
@@ -711,6 +734,7 @@ export function Motorcycle() {
         <Body />
         <Front />
         <Helmet />
+        <RidingGloves />
         {tag ? <DistanceTag text={tag} /> : null}
       </group>
     </group>
