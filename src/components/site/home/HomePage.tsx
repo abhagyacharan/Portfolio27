@@ -39,8 +39,8 @@ export async function HomePage() {
         contact={{ href: site.links.email, label: pages.ui.links.contact }}
         resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
       />
-      <Section as="div">
-        <RoomPrompt label={home.roomPrompt} />
+      <Section as="div" className="reveal">
+        <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
       </Section>
       <HomeSplit
         projects={{

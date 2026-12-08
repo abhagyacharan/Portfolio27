@@ -83,11 +83,13 @@ function layerSize(layer: HTMLElement) {
 function flipTo(target: HTMLElement | null, layer: HTMLElement): Flip | null {
   if (!target?.isConnected) return null;
   const viewport = layerSize(layer);
-  const rect = target.getBoundingClientRect();
+  // A trigger with a framed photo (the home card's thumbnail) zooms from that frame.
+  const frame = target.querySelector<HTMLElement>('[data-room-photo]') ?? target;
+  const rect = frame.getBoundingClientRect();
   if (!isOnScreen(rect, viewport)) return null;
-  const photo = target.querySelector('img')?.getBoundingClientRect();
+  const photo = frame.querySelector('img')?.getBoundingClientRect();
   return flipToRect(viewport, rect, {
-    radius: Number.parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0,
+    radius: Number.parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0,
     image: STILL_SIZE,
     imageBox: photo && photo.width > 0 ? photo : undefined,
   });

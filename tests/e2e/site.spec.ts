@@ -49,10 +49,7 @@ test.describe('home without JavaScript', () => {
       existsSync('public/resume.pdf') ? 1 : 0,
     );
 
-    await expect(page.getByRole('link', { name: 'Step into the room' })).toHaveAttribute(
-      'href',
-      '/room',
-    );
+    await expect(page.locator('[data-room-prompt]')).toHaveAttribute('href', '/room');
 
     const projects = page.getByRole('region', { name: 'Selected projects' });
     await expect(projects.getByRole('link', { name: /Mockr/ })).toHaveAttribute(
