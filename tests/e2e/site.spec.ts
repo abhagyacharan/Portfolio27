@@ -243,7 +243,9 @@ test('every page sits in the dashed frame with at most one blue field', async ({
     // Dashes are drawn as a repeating gradient (longer than the browser's own dashes).
     const image = await rules.evaluate((element) => getComputedStyle(element).backgroundImage);
     expect(image, path).toContain('repeating-linear-gradient');
-    expect(await page.locator('[data-field]').count(), path).toBeLessThanOrEqual(1);
+    // One blue field per page; home has two (About and Path).
+    const fields = await page.locator('[data-field]').count();
+    expect(fields, path).toBeLessThanOrEqual(path === '/' ? 2 : 1);
   }
 });
 

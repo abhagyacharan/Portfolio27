@@ -369,3 +369,9 @@ How to fill it in:
   - Footer: "Say hello." on one line, sized to the width; email gets the arrow; back to top is blue.
   - The room has a hint line ("Look around, and try clicking things."), and the still-to-3D
     crossfade is 500 ms instead of 1200 ms.
+  - Home fits name, About and the room card on one 1920×1080 screen: no status pill, one About
+    paragraph, a tighter field. The card is a square row of the dashed grid with the round row
+    arrow. Path is home's second blue field.
+  - Footer back to the two-line "Say hello." (a little bigger), with "hello" in ten languages
+    playing once before it the first time it is seen (`HelloLine`, copy in `pages.json`).
+  - The dither gutters are gone.

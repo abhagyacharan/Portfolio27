@@ -3,6 +3,7 @@ import { ArrowUpRight, FileText } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { BackToTop } from './BackToTop';
+import { HelloLine } from './HelloLine';
 
 type FooterLink = { label: string; href: string; icon: ReactNode };
 const ICON = 'size-4 shrink-0';
@@ -35,14 +36,17 @@ type SiteFooterProps = {
   resumeHref: string | null;
   /** The big line (links to the email). */
   line: string;
+  /** "Hello" in other languages, played before the line the first time it is seen. */
+  greetings: { text: string; lang: string }[];
   /** Accessible name of the back-to-top button. */
   topLabel: string;
 };
 
 /**
  * The footer at the end of every page, one block on a grainy blue-and-orange gradient (ink tokens
- * in both themes). Top: a huge one-line "say hello" that is the email link, its letters swelling
- * and turning orange under the cursor. Under it: the links in a row. Bottom: © and the way back up.
+ * in both themes). Left: a huge "say hello" that is the email link (hello in ten languages
+ * first, the first time it is seen; letters swell and turn orange under the cursor). Right: the
+ * links in one column. Bottom: © and the way back up.
  */
 export function SiteFooter({
   site,
@@ -50,37 +54,25 @@ export function SiteFooter({
   navLabel,
   resumeHref,
   line,
+  greetings,
   topLabel,
 }: SiteFooterProps) {
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
-  // One line, one letter row (the per-letter hover); the space stays a fixed gap so it never breaks.
-  const letters = (
-    <span className="wordmark whitespace-nowrap">
-      {Array.from(line).map((letter, index) => (
-        <span key={index}>{letter === ' ' ? ' ' : letter}</span>
-      ))}
-    </span>
-  );
-  const lineClass = 'block type-wordmark text-ink no-underline';
-  const lineStyle = { fontSize: 'min(400px, calc((100vw - 48px) / 3.6))', lineHeight: 0.86 };
+  const lineClass = 'type-wordmark text-ink no-underline';
+  const lineStyle = { fontSize: 'clamp(84px, 15.5vw, 236px)', lineHeight: 0.86 };
   return (
     <footer data-theme="dark" className="relative isolate footer-art">
-      <div className="flex flex-col gap-10 px-6 pt-14 pb-8 desk:gap-14 desk:px-10 desk:pt-20 desk:pb-12">
-        {isLiveHref(site.links.email) ? (
-          <a href={site.links.email} aria-label={line} className={lineClass} style={lineStyle}>
-            {letters}
-          </a>
-        ) : (
-          <p aria-label={line} className={lineClass} style={lineStyle}>
-            {letters}
-          </p>
-        )}
+      <div className="grid gap-12 px-6 pt-14 pb-8 desk:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] desk:gap-10 desk:px-10 desk:pt-20 desk:pb-12">
+        <HelloLine
+          line={line}
+          greetings={greetings}
+          href={isLiveHref(site.links.email) ? site.links.email : null}
+          className={lineClass}
+          style={lineStyle}
+        />
         {links.length > 0 ? (
-          <nav
-            aria-label={navLabel}
-            className="flex flex-col items-start desk:flex-row desk:flex-wrap desk:gap-x-10"
-          >
+          <nav aria-label={navLabel} className="flex flex-col items-start desk:items-end">
             {links.map((link) => (
               <a
                 key={link.label}

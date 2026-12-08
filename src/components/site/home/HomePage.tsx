@@ -1,14 +1,12 @@
 import { HomeAbout, HomePath } from '@/components/site/home/HomeAbout';
 import { HomeIntro } from '@/components/site/home/HomeIntro';
 import { HomeSplit } from '@/components/site/home/HomeSplit';
-import { Section } from '@/components/ui';
 import { RoomPrompt } from '@/room/RoomPrompt';
 import { liveData } from '@/server/live';
 import {
   getAbout,
   getFeaturedProjects,
   getMusic,
-  getNow,
   getPages,
   getResumeHref,
   getRides,
@@ -29,16 +27,14 @@ export async function HomePage() {
   const live = await liveData();
   return (
     <>
-      <HomeIntro site={site} statusPrefix={home.statusPrefix} status={getNow().status} />
+      <HomeIntro site={site} />
       <HomeAbout
         heading={home.sections.about}
         source={getAbout().source}
         contact={{ href: site.links.email, label: pages.ui.links.contact }}
         resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
       />
-      <Section as="div" className="reveal">
-        <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
-      </Section>
+      <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
       <HomePath
         heading={home.timeline.heading}
         education={site.education}

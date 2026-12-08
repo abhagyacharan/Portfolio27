@@ -34,11 +34,10 @@ before first paint from localStorage or the system setting; the toggle crossfade
 transition). The room overlay forces paper tokens (`data-theme="light"`): it has no dark mode.
 The blue field carries a visible film grain (an SVG noise layer that only darkens). Dashed rules are
 drawn as repeating gradients: `--rule-w` 1.5px, `--dash` 7px, `--dash-gap` 7px. The footer sits on
-a static "image": near-black with soft orange and blue glows and grain (`footer-art`). The empty
-side gutters on desktop play a light Bayer dither of blue and orange dots that brightens near the
-pointer (`Dither.tsx`; static with reduced motion, absent on phones).
+a static "image": near-black with soft orange and blue glows and grain (`footer-art`). The side
+gutters are plain paper (the dither was removed).
 
-Rules: at most one `[data-field]` per page (an e2e test checks it). Orange: scroll progress line,
+Rules: at most one `[data-field]` per page, two on home (About and Path; an e2e test checks it). Orange: scroll progress line,
 status pulse, focus ring, the brand full stop, a hovered display title (≥ 48px). Never body-size
 text on paper, never on the field (inside `[data-field]` the `signal` token maps to `on-field`). The
 room (phase 6) uses the same tokens: a light Signal palette for the 3D objects in

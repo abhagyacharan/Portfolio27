@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Cell, Field, Section, SectionHeading } from '@/components/ui';
+import { Field, Section, SectionHeading } from '@/components/ui';
 import { Mdx } from '@/content/Mdx';
 import type { Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
@@ -25,11 +25,14 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** The page's one blue field: the story and two plain links (contact, résumé). */
+/** A little tighter than the other home blocks, so name, about and the room card share a screen. */
+const ABOUT_PAD = 'px-6 py-9 desk:px-10 desk:py-10';
+
+/** The first of home's two blue fields: the story and two plain links (contact, résumé). */
 export function HomeAbout({ heading, source, contact, resume }: HomeAboutProps) {
   return (
     <Section aria-labelledby="home-about" className="reveal">
-      <Field pad="none" className={HOME_PAD}>
+      <Field pad="none" className={ABOUT_PAD}>
         <div className={HOME_MEASURE}>
           <SectionHeading id="home-about" className="mb-5">
             {heading}
@@ -54,17 +57,16 @@ type HomePathProps = {
   copy: { next: string; present: string };
 };
 
-/** The path so far: the career timeline across the full width (it stacks on phones). */
+/** The path so far, on home's second blue field: the timeline across the full width (it stacks on phones). */
 export function HomePath({ heading, education, work, copy }: HomePathProps) {
   return (
     <Section aria-labelledby="home-path" className="reveal">
-      <Cell pad="none" className={HOME_PAD}>
-        {/* The same underlined label as the projects and off-the-clock headings below it. */}
-        <h2 id="home-path" className="mb-8 w-fit border-b-2 border-signal pb-1.5 label text-ink">
+      <Field pad="none" className={HOME_PAD}>
+        <SectionHeading id="home-path" className="mb-8">
           {heading}
-        </h2>
+        </SectionHeading>
         <HomeTimeline education={education} work={work} copy={copy} />
-      </Cell>
+      </Field>
     </Section>
   );
 }
