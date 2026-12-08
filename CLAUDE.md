@@ -21,10 +21,10 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 6 done (home, rides, the room in Signal, terminal shell); launch waits on the
-  owner tasks in `docs/launch-checklist.md`
+- **Current phase:** 7 done (the room zooms in and out in place, dark mode, new home and footer);
+  launch waits on the owner tasks in `docs/launch-checklist.md`
 - **Live at:** not deployed yet
-- **Last updated:** 2026-12-08
+- **Last updated:** 2026-12-09
 
 ## Phases
 
@@ -41,10 +41,11 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 4 | Live data | GitHub, Strava, music | done | 2026-12-07 | 2026-12-08 | ~4 h |
 | 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | done (owner launch tasks pending) | 2026-12-08 | 2026-12-08 | ~3 h |
 | 6 | Home, rides, room in Signal | Home as the about page, rides on Moves, full-screen light room with a motorcycle, terminal shell | done | 2026-12-08 | 2026-12-08 | ~3.5 h |
+| 7 | Smooth room, dark mode | Room as an overlay zoomed in and out in place, one persistent nav, dark mode, timeline, image footer, dither gutters | done | 2026-12-08 | 2026-12-09 | ~3 h |
 
 ## Stack
 
-Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · shadcn/ui (Radix) + lucide icons · React Three Fiber + drei · Zustand ·
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · shadcn/ui (Radix) + lucide icons · React Three Fiber + drei · Zustand · GSAP ·
 MDX + JSON content validated with Zod · SQLite (`node:sqlite`) for live-data cache · Vitest · Playwright ·
 pnpm · Docker on an Oracle Cloud ARM VM, served through a Cloudflare Tunnel. Each choice and why: [docs/adr/](docs/adr/).
 
@@ -98,8 +99,9 @@ worktrees need no isolation beyond their own folder.
   outside API lives in `src/server/` and starts with `import 'server-only'`.
 - **Content is data.** Pages read content only through `src/content/` loaders, which validate with Zod.
   Never hard-code site text in components when it belongs in `content/`.
-- **3D stays in `src/room/`**, loaded with `next/dynamic` (`ssr: false`) only on `/` and `/room`.
-  Room state shared between the canvas and the HTML overlay goes through the Zustand store in
+- **3D stays in `src/room/`.** The room is an overlay of the `(site)` layout (`src/room/stage/`,
+  ADR 0017); its canvas code loads on demand (preloaded on hover, focus or idle) and mounts only
+  while the room is open. Room state shared between the canvas and the HTML overlay goes through the Zustand store in
   `src/room/store.ts`.
 - **Every live-data source has a fallback** (static value or hidden section). The site never shows an
   error because an outside API is down.

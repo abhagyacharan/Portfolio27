@@ -20,14 +20,23 @@ How the text site looks and moves, as shipped in phase 2.5. The source of truth 
 
 | Token | Paper | Ink (`data-theme="dark"`) | Use |
 |---|---|---|---|
-| `bg` | `#fbfbf9` | `#0f0f0e` | page ground |
-| `surface-alt` | `#f1f1ee` | `#1d1d1b` | grey bands, quiet tiles |
-| `surface-sunk` | `#e6e6e1` | `#262624` | placeholders, inline code |
+| `bg` | `#f7f5ef` (eggshell) | `#0f0f0e` | page ground |
+| `surface-alt` | `#efece4` | `#1d1d1b` | grey bands, quiet tiles |
+| `surface-sunk` | `#e5e1d7` | `#262624` | placeholders, inline code |
 | `ink` / `ink-soft` | `#0f0f0e` / `#2e2e2b` | `#f1f1ee` / `#d6d6d0` | text |
 | `muted` | `#5e5e5a` | `#a3a39c` | secondary text, mono labels |
 | `line` / `line-strong` | 14% / 28% ink | 16% / 30% paper | hairlines, dashed grid, hover borders |
 | `signal` | `#ff4a1c` | `#ff4a1c` | small accents only |
 | `field` / `field-hi` / `on-field` | `#0b63ce` / `#3f8ef0` / `#fbfbf9` | same | the blue block |
+
+Dark mode (phase 7): the `dark` class on `<html>` applies the ink column to the whole site, set
+before first paint from localStorage or the system setting; the toggle crossfades (300 ms view
+transition). The room overlay forces paper tokens (`data-theme="light"`): it has no dark mode.
+The blue field carries a visible film grain (an SVG noise layer that only darkens). Dashed rules are
+drawn as repeating gradients: `--rule-w` 1.5px, `--dash` 7px, `--dash-gap` 7px. The footer sits on
+a static "image": near-black with soft orange and blue glows and grain (`footer-art`). The empty
+side gutters on desktop play a light Bayer dither of blue and orange dots that brightens near the
+pointer (`Dither.tsx`; static with reduced motion, absent on phones).
 
 Rules: at most one `[data-field]` per page (an e2e test checks it). Orange: scroll progress line,
 status pulse, focus ring, the brand full stop, a hovered display title (≥ 48px). Never body-size
@@ -81,12 +90,18 @@ Tokens: 200ms (colour), 350ms (arrows, lifts), 600ms (titles, sheets); `ease-out
 - `reveal`: sections fade up as they enter (`animation-timeline: view()`); visible where scroll
   timelines aren't supported.
 - `progress-line`: 2px signal line along the header (`scroll(root)`).
-- Work rows: title slides and turns signal (display sizes only), other rows dim to 32%.
+- Work rows: the title turns signal (it does not move), the arrow disc turns field blue, other
+  rows dim to 32%.
+- Nav pill: one ink pill slides to the active link (450 ms ease-out); none on first paint.
+- `fill-title`: the Projects and Moves titles start light grey and fill with ink left to right on
+  load (1.3 s).
 - `status-pulse`: the live dot.
-- Hover preview: follows the cursor like gsap `quickTo` (0.4 s, power3.out), scales in 0.4 s and out
-  0.3 s (power2.out), slides the cover strip one image per row; off on touch, below 768 px and with
-  reduced motion (snaps).
-- Room prompt: the cell grows into the full-screen room over 600 ms; instant with reduced motion.
+- Hover preview (gsap, ADR 0016): `quickTo` cursor follow (0.5 s, power3.out), scale and fade in
+  0.4 s and out 0.3 s, the cover strip slides 0.5 s; off on touch, narrow screens and with reduced
+  motion. Only on `/projects`.
+- Room zoom (ADR 0017): the photo grows from the prompt (or the nav button) to the viewport in
+  0.9 s and shrinks back in 0.8 s (power3.inOut; transform and clip-path only); instant with
+  reduced motion.
 - `prefers-reduced-motion`: all of it stops; content is fully visible.
 
 ## Accessibility

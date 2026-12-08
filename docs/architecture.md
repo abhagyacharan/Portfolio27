@@ -16,7 +16,7 @@ separate API server, no Postgres.
      ┌──────────────────────────────────────────────┐
      │  HTML from the server (text, pages)          │
      │  + room bundle (React Three Fiber), loaded   │
-     │    after the text, only on / and /room       │
+     │    on demand, only when the room opens       │
      └───────────────┬──────────────────────────────┘
                      │ HTTPS
      ┌───────────────▼──────────────────────────────┐
@@ -52,8 +52,9 @@ separate API server, no Postgres.
    cached copy in SQLite. If it's fresh, it's used. If it's stale, the cached copy is still returned
    and a refresh starts in the background (stale-while-revalidate). If there's nothing at all, the
    fallback is used.
-3. The browser then loads the room bundle. The room gets its live values as props from the page (no
-   extra API round trip) and its time of day from the browser clock, converted to Asia/Kolkata.
+3. The room bundle loads only when it is wanted (preloaded when a visitor hovers or focuses a way
+   into the room, or on idle on home). The room is an overlay of the `(site)` layout (ADR 0017): the
+   layout passes its live values and panels as props (no extra API round trip) and its time of day from the browser clock, converted to Asia/Kolkata.
 4. Clicking an object updates the Zustand store. The canvas (camera, highlight) and the HTML overlay
    (panel, hotspots, terminal) both read from the store.
 

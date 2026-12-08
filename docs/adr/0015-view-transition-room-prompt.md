@@ -1,6 +1,6 @@
 # 0015. The home prompt opens the room with React's `<ViewTransition>`
 
-- Status: accepted
+- Status: superseded by 0017
 - Date: 2026-12-08
 
 ## Context
