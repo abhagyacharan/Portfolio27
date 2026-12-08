@@ -19,7 +19,7 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 5, launch preparation; phase 4 (live data) done
+- **Current phase:** 5 built; launch waits on the owner tasks in `docs/launch-checklist.md`
 - **Live at:** not deployed yet
 - **Last updated:** 2026-12-08
 
@@ -36,7 +36,7 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 2.5 | Design refresh | Signal design system on a dashed box grid for the text site; room unchanged | done | 2026-12-07 | 2026-12-08 | ~5 h |
 | 3 | Live room | Time-of-day lighting, terminal | done | 2026-12-07 | 2026-12-08 | ~3 h |
 | 4 | Live data | GitHub, Strava, music | done | 2026-12-07 | 2026-12-08 | ~4 h |
-| 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | in progress | 2026-12-08 | | |
+| 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | done (owner launch tasks pending) | 2026-12-08 | 2026-12-08 | ~3 h |
 
 ## Stack
 
@@ -159,6 +159,8 @@ Ask before you:
 - Phase specs and build plans: `docs/specs/`
 - Build log and lessons: `docs/build-log.md`
 - Parked ideas: `docs/ideas.md`
+- Launch checklist (owner tasks): `docs/launch-checklist.md`
+- Deploy guides: `deploy/deploy.md` (staging), `deploy/production.md` (Oracle VM)
 - Reusable agent kit (for other projects): `docs/templates/claude-kit/`
 
 ## How work gets done

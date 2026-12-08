@@ -116,6 +116,7 @@ Portfolio27/
 │  │  ├─ layout.tsx  page.tsx  globals.css (imports styles/)
 │  │  ├─ projects/  projects/[slug]/  moves/  music/  photos/  now/  about/  room/
 │  │  └─ api/health/route.ts
+│  ├─ proxy.ts               per-request headers (X-Robots-Tag when NOINDEX=1)
 │  ├─ components/            SHARED UI
 │  │  ├─ site/               nav, footer, text column, section rows
 │  │  └─ ui/                 glass card, pill button, tag

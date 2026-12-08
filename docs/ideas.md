@@ -22,10 +22,15 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 - **Automatic deploys**: GitHub Actions builds the arm64 image, pushes to GHCR, and the server pulls it.
 - **Uptime check** pinging `/api/health` from the home server.
 - **Privacy-friendly analytics** (self-hosted Umami or similar) if I ever want to know who visits.
-- **`noindex` on staging**: staging is public through the tunnel; block indexing unless `SITE_URL` is
-  the production host. (From the phase 1 review.)
-- **`SITE_URL` as a Docker build arg** before the OG image lands (phase 5): `metadataBase` is fixed
-  at build time, unlike the sitemap and robots, which read it at runtime.
+- ~~**`noindex` on staging**~~: built in phase 5 (`NOINDEX=1`).
+- ~~**`SITE_URL` as a Docker build arg**~~: proposed in phase 5 on `proposal/site-url-build-arg`
+  (deploy change, waits for the owner).
+- **Canonical URLs** (`alternates.canonical` per page): skipped in phase 5; worth adding once the
+  domain and `SITE_URL` build arg are in, so they point at the real host.
+- **Signal type in the OG image**: load a Bricolage TTF through `ImageResponse`'s `fonts`; Satori
+  cannot read next/font's woff2, so it uses its built-in sans for now.
+- **Build warning when `SITE_URL` is blank** in a Docker build, so share URLs never silently point at
+  localhost.
 - **Stricter content schemas**: `.strict()` frontmatter so typos fail, slug checks on file names.
 - **Playwright against the standalone server** (`node .next/standalone/server.js`) so e2e tests what
   ships, and no reuse of a running dev server.

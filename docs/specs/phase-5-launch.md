@@ -1,6 +1,7 @@
 # Phase 5: Launch preparation
 
-Status: building, the parts that need no owner input (owner waived the stop points, 2026-12-07)
+Status: done 2026-12-08, the parts that need no owner input (owner waived the stop points,
+2026-12-07). Launch waits on the owner: [launch-checklist.md](../launch-checklist.md).
 Started: 2026-12-07
 PRD: [../prd.md](../prd.md) §8, §10, §11 stage 5 · ADR: [0002](../adr/0002-self-host-docker-oracle.md),
 [0010](../adr/0010-cloudflare-tunnel.md)

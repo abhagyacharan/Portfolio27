@@ -80,7 +80,7 @@ export function Hotspots({ copy, mode, visible }: HotspotsProps) {
             aria-expanded={active === id}
             aria-controls={active === id ? PANEL_ELEMENT_ID : undefined}
             className={cn(
-              'group pointer-events-auto absolute top-0 left-0 grid size-8 cursor-pointer place-items-center rounded-pill',
+              'group pointer-events-auto absolute top-0 left-0 grid size-11 cursor-pointer place-items-center rounded-pill',
               hidden && 'invisible',
             )}
             style={style}

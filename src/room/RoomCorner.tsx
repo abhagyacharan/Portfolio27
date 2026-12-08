@@ -90,7 +90,7 @@ export function RoomCorner({ clock, light, relight, children }: RoomCornerProps)
                 onClick={cycleLook}
                 aria-label={fillTemplate(light.action, { current, next })}
                 className={cn(
-                  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-pill glass px-3.5 text-xs font-medium text-ink',
+                  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill glass px-3.5 text-xs font-medium text-ink',
                   'transition-colors duration-200 ease-out-soft hover:border-line-strong',
                 )}
               >
