@@ -1,15 +1,13 @@
 import { HomeAbout } from '@/components/site/home/HomeAbout';
-import { HomeEducation } from '@/components/site/home/HomeEducation';
 import { HomeIntro } from '@/components/site/home/HomeIntro';
-import { HomeOffTheClock } from '@/components/site/home/HomeOffTheClock';
-import { HomeSelectedProjects } from '@/components/site/home/HomeSelectedProjects';
-import { HomeWork } from '@/components/site/home/HomeWork';
+import { HomeSplit } from '@/components/site/home/HomeSplit';
 import { Section } from '@/components/ui';
 import { RoomPrompt } from '@/room/RoomPrompt';
 import { liveData } from '@/server/live';
 import {
   getAbout,
   getFeaturedProjects,
+  getMusic,
   getNow,
   getPages,
   getResumeHref,
@@ -18,9 +16,10 @@ import {
 } from '@/content';
 
 /**
- * Home (phase 6 spec §3.2): the about page as one reading column on the dashed grid. Intro, the
- * story on the page's one blue field, work, the way into the room, then short teasers. It renders
- * inside SubpageShell's `main`, so the header and footer are the layout's.
+ * Home (phase 7 spec): the about page as one reading column on the dashed grid. Intro, the story
+ * and path on the page's one blue field, the way into the room, then one half-and-half block:
+ * selected projects beside off the clock. It renders inside SubpageShell's `main`, so the header
+ * and footer are the layout's.
  */
 export async function HomePage() {
   const site = getSite();
@@ -31,32 +30,37 @@ export async function HomePage() {
   return (
     <>
       <HomeIntro site={site} statusPrefix={home.statusPrefix} status={getNow().status} />
-      <HomeAbout heading={home.sections.about} source={getAbout().source} />
-      <HomeWork
-        heading={home.sections.work}
+      <HomeAbout
+        heading={home.sections.about}
+        source={getAbout().source}
+        education={site.education}
         work={site.work}
+        timeline={home.timeline}
+        contact={{ href: site.links.email, label: pages.ui.links.contact }}
         resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
       />
       <Section as="div">
         <RoomPrompt label={home.roomPrompt} />
       </Section>
-      <HomeSelectedProjects
-        heading={home.sections.projects}
-        seeAll={home.sections.seeAllProjects}
-        projects={getFeaturedProjects()}
-      />
-      <HomeOffTheClock
-        heading={home.sections.offTheClock}
-        ride={getRides()[0] ?? null}
-        track={live.track}
-        copy={{
-          rides: pages.moves.rides,
-          music: pages.live.music,
+      <HomeSplit
+        projects={{
+          heading: home.sections.projects,
+          seeAll: home.sections.seeAllProjects,
+          items: getFeaturedProjects(),
+        }}
+        clock={{
+          heading: home.sections.offTheClock,
+          ridesHeading: pages.moves.rides.heading,
+          albumsHeading: home.sections.albums,
           seeAllMoves: home.sections.seeAllMoves,
           seeAllMusic: home.sections.seeAllMusic,
+          rides: pages.moves.rides,
+          music: pages.live.music,
+          latestRides: getRides().slice(0, 2),
+          albums: getMusic().slice(0, 3),
+          track: live.track,
         }}
       />
-      <HomeEducation heading={home.sections.education} education={site.education} />
     </>
   );
 }

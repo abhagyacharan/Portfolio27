@@ -45,7 +45,8 @@ describe('real content', () => {
   it('loads about.mdx', () => {
     const about = loadAbout(root);
     expect(about.title).toBe('About');
-    expect(about.source).toContain('## Outside work');
+    expect(about.source).toContain('Placeholder');
+    expect(about.source).not.toContain('Outside work');
   });
 
   it('loads six music entries', () => {
