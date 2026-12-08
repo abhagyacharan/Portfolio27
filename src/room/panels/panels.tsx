@@ -7,14 +7,16 @@ import { StravaCredit } from '@/components/live/StravaCredit';
 import { NowPlaying } from '@/components/live/NowPlaying';
 import { StackTags } from '@/components/site/ProjectGrid';
 import { Badge } from '@/components/ui';
-import { getFeaturedProjects, getMusic, getNow, getPages, getSite } from '@/content';
+import { getFeaturedProjects, getMusic, getNow, getPages, getRides, getSite } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear, formatRange } from '@/lib/dates';
+import { formatDistance, formatRideDate } from '@/lib/rides/format';
 import type { RoomObjectId } from '@/lib/room/ids';
 import type { LiveData } from '@/server/live';
 import { SeeAll } from './SeeAll';
 
 const MUSIC_COUNT = 4;
+const RIDE_COUNT = 3;
 
 function Entry({ title, meta, children }: { title: string; meta?: string; children: ReactNode }) {
   return (
@@ -71,25 +73,54 @@ function DeskPanel({ live }: { live: LiveData | null }) {
 function BikePanel({ live }: { live: LiveData | null }) {
   const pages = getPages();
   const copy = pages.moves.empty;
+  const labels = pages.moves.rides;
+  const rides = getRides().slice(0, RIDE_COUNT);
   const moves = live?.moves;
-  if (moves && moves.recent.length > 0) {
-    const strava = pages.live.strava;
-    return (
-      <div className="flex flex-col gap-4">
-        <LatestActivity activity={moves.recent[0] ?? null} labels={strava} />
-        <ActivityList activities={moves.recent.slice(1, 4)} labels={strava} />
-        <StravaCredit label={strava.credit} className="text-muted" />
-      </div>
-    );
-  }
+  const hasStrava = Boolean(moves && moves.recent.length > 0);
+  const strava = pages.live.strava;
   return (
-    <div className="flex flex-col items-start gap-3">
-      <Badge variant="status">
-        <span aria-hidden="true" className="size-1.5 rounded-pill bg-teal shadow-dot" />
-        {copy.status}
-      </Badge>
-      <p className="text-lg leading-snug font-medium tracking-[-0.01em]">{copy.heading}</p>
-      <p className="text-sm text-muted">{copy.body}</p>
+    <div className="flex flex-col gap-4">
+      {rides.length > 0 ? (
+        <ul className="flex flex-col">
+          {rides.map((ride) => (
+            <li
+              key={ride.slug}
+              className="flex flex-col gap-1 border-t border-line py-4 first:border-t-0 first:pt-0"
+            >
+              <Link
+                href={`/moves/${ride.slug}`}
+                className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-teal"
+              >
+                {ride.title}
+              </Link>
+              <p className="text-sm text-muted">
+                {ride.from} → {ride.to}
+              </p>
+              <p className="font-mono text-xs text-muted">
+                {formatDistance(ride.distanceKm)} {labels.km} ·{' '}
+                <time dateTime={ride.date}>{formatRideDate(ride.date)}</time>
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {moves && hasStrava ? (
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <LatestActivity activity={moves.recent[0] ?? null} labels={strava} />
+          <ActivityList activities={moves.recent.slice(1, 4)} labels={strava} />
+          <StravaCredit label={strava.credit} className="text-muted" />
+        </div>
+      ) : null}
+      {rides.length === 0 && !hasStrava ? (
+        <div className="flex flex-col items-start gap-3">
+          <Badge variant="status">
+            <span aria-hidden="true" className="size-1.5 rounded-pill bg-teal shadow-dot" />
+            {copy.status}
+          </Badge>
+          <p className="text-lg leading-snug font-medium tracking-[-0.01em]">{copy.heading}</p>
+          <p className="text-sm text-muted">{copy.body}</p>
+        </div>
+      ) : null}
     </div>
   );
 }
