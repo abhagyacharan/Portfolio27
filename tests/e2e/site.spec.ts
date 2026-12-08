@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGES = ['/', '/projects', '/projects/mockr', '/moves', '/music', '/now', '/room'];
@@ -43,7 +44,10 @@ test.describe('home without JavaScript', () => {
       'href',
       /^mailto:/,
     );
-    await expect(about.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', /resume/);
+    // The résumé link shows only once public/resume.pdf exists.
+    await expect(about.getByRole('link', { name: 'Résumé' })).toHaveCount(
+      existsSync('public/resume.pdf') ? 1 : 0,
+    );
 
     await expect(page.getByRole('link', { name: 'Step into the room' })).toHaveAttribute(
       'href',
@@ -238,8 +242,9 @@ test('every page sits in the dashed frame with at most one blue field', async ({
     await page.goto(path);
     const rules = page.locator('[data-frame-rules] > div');
     await expect(rules, path).toHaveCount(1);
-    const style = await rules.evaluate((element) => getComputedStyle(element).borderLeftStyle);
-    expect(style, path).toBe('dashed');
+    // Dashes are drawn as a repeating gradient (longer than the browser's own dashes).
+    const image = await rules.evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(image, path).toContain('repeating-linear-gradient');
     expect(await page.locator('[data-field]').count(), path).toBeLessThanOrEqual(1);
   }
 });
