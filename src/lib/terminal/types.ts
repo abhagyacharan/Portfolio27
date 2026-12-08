@@ -1,19 +1,33 @@
 import type { RoomObjectId } from '@/lib/room/ids';
 
-/** A section of the site the terminal can list and open ("projects" at /projects). */
-export type TerminalSection = {
-  /** Lower-case name used in commands and printed by `ls` ("projects"). */
+/** One printed line. `href` makes it a link; `tone` dims it or marks it as an error. */
+export type TerminalLine = { text: string; href?: string; tone?: 'muted' | 'error' };
+
+/**
+ * What `open` does with a file or folder: open the room panel `room` when the room is on the page,
+ * otherwise go to `href`. `newTab` opens `href` in a new tab instead (the résumé).
+ */
+export type OpenTarget = { room: RoomObjectId | null; href: string; newTab?: boolean };
+
+/** A read-only file in the terminal's virtual tree. Its contents are printed lines. */
+export type FsFile = {
+  kind: 'file';
   name: string;
-  /** The section page. */
-  href: string;
-  /** The room object whose panel shows this section, or null if it has none. */
-  roomId: RoomObjectId | null;
+  lines: TerminalLine[];
+  open?: OpenTarget;
+  /** Not text (the résumé PDF): `cat` refuses it, `open` opens it. */
+  binary?: boolean;
 };
 
-export type TerminalProject = { slug: string; oneLiner: string };
+/** A folder. Children keep the order they were built in; `ls` and `tree` sort by name. */
+export type FsDir = { kind: 'dir'; name: string; children: FsNode[]; open?: OpenTarget };
 
-/** One public commit for `git log`. Phase 4 fills these from GitHub. */
+export type FsNode = FsFile | FsDir;
+
+/** One public commit for `git log`. */
 export type TerminalCommit = {
+  /** Short hash, when the commit URL has one. */
+  sha?: string;
   repo: string;
   message: string;
   /** Already formatted ("3h ago"), so the client needs no clock or locale logic. */
@@ -21,48 +35,70 @@ export type TerminalCommit = {
   url?: string;
 };
 
-/** The track `play` prints. Phase 3: the first curated entry; phase 4: the current or last one. */
+/** The track `play` prints: the live one, else the first curated entry. */
 export type TerminalTrack = { title: string; artist: string; href?: string };
 
-/** A contact line: the label column and the link it prints. */
-export type TerminalLink = { label: string; href: string; text: string };
+/** A command's line in `help` and its `man` page. */
+export type TerminalCommandHelp = { name: string; usage: string; text: string };
 
-/** Words the terminal UI shows (content/pages.json `terminal`). */
+/** Words the terminal UI shows (content/terminal.json). */
 export type TerminalUiCopy = {
   button: string;
   title: string;
   description: string;
-  hint: string;
-  prompt: string;
   inputLabel: string;
   close: string;
+  /** `{user}@{host}:{path}$`. */
+  prompt: string;
+  user: string;
+  host: string;
 };
 
-/** Templates and lines the commands print (content/pages.json `terminal`). */
+/** Templates the commands print (content/terminal.json `messages`). `{…}` are filled in by run(). */
 export type TerminalMessages = {
-  /** `{command}`: the first word typed. */
-  unknown: string;
-  /** `{suggestion}`: the closest command or name. */
-  suggest: string;
-  /** `{name}`: the section or project that does not exist. */
   notFound: string;
-  openUsage: string;
-  catUsage: string;
-  /** `{name}`: the section or project being opened. */
+  didYouMean: string;
+  noSuchFile: string;
+  lsNoSuch: string;
+  cdNoSuch: string;
+  cdNotDir: string;
+  cdTooMany: string;
+  cdNoPrevious: string;
+  notDir: string;
+  isDir: string;
+  badOption: string;
+  missingOperand: string;
+  binary: string;
   opening: string;
-  /** `{title}`, `{artist}`. */
+  openNothing: string;
+  manWhat: string;
+  manNone: string;
+  /** A `man` page, one line each: `{name}`, `{usage}`, `{text}`. */
+  manPage: string[];
+  gitUsage: string;
+  gitUnknown: string;
+  gitLine: string;
   play: string;
-  noProjects: string;
+  readOnly: string;
+  rmReadOnly: string;
+  redirect: string;
+  pipe: string;
+  treeNoSuch: string;
+  treeSummary: string;
+  directory: string;
+  directories: string;
+  file: string;
+  files: string;
+  date: string;
 };
 
-export type TerminalFallbacks = {
-  gitLog: string[];
-  stats: string[];
-  play: string[];
-  contact: string[];
+/** Harmless answers to commands that would change things (content/terminal.json `eggs`). */
+export type TerminalEggs = {
+  sudo: string[];
+  rmRoot: string[];
+  editor: string[];
+  ssh: string[];
 };
-
-export type TerminalHelpLine = { usage: string; text: string };
 
 /**
  * Everything the terminal needs, built on the server by `terminalData()` and passed to the client
@@ -70,34 +106,49 @@ export type TerminalHelpLine = { usage: string; text: string };
  */
 export type TerminalData = {
   ui: TerminalUiCopy;
-  help: TerminalHelpLine[];
+  /** In the order `help` lists them. */
+  commands: TerminalCommandHelp[];
   messages: TerminalMessages;
-  fallbacks: TerminalFallbacks;
-  sections: TerminalSection[];
-  projects: TerminalProject[];
-  now: string[];
-  whoami: string[];
-  contact: TerminalLink[];
+  eggs: TerminalEggs;
+  fallbacks: { gitLog: string[]; play: string[] };
+  uname: { short: string; all: string };
+  /** The whole tree from `/`; the visitor's home is HOME (src/lib/terminal/path.ts). */
+  fs: FsDir;
+  /** Outside links `open <url>` may open: the ones the files print. Nothing else opens. */
+  links: string[];
   play: TerminalTrack | null;
-  /** Newest first. Empty until phase 4; `git log` prints the fallback then. */
+  /** Newest first. Empty without GitHub; `git log` prints the fallback then. */
   gitLog: TerminalCommit[];
-  /** Moves totals, one line each. Empty until phase 4; `stats` prints the fallback then. */
-  stats: string[];
 };
 
-/** One printed line. `href` makes it a link; `tone` dims it or marks it as an error. */
-export type TerminalLine = { text: string; href?: string; tone?: 'muted' | 'error' };
+/** Where the visitor is: the working directory and the one before it (for `cd -`). */
+export type ShellState = { cwd: readonly string[]; previous: readonly string[] | null };
 
 /** What the UI should do after printing. Data, not side effects: the UI runs it. */
 export type TerminalEffect =
   | { type: 'open'; id: RoomObjectId }
   | { type: 'navigate'; href: string }
+  | { type: 'external'; href: string }
   | { type: 'clear' }
   | { type: 'close' };
 
-export type TerminalResult = { lines: TerminalLine[]; effect: TerminalEffect | null };
+/**
+ * What one command line printed, what to do next and the shell state after it. With a `clear`
+ * effect, `lines` are what came after the clear (`clear; ls`), and the screen shows only those.
+ */
+export type TerminalResult = {
+  lines: TerminalLine[];
+  effect: TerminalEffect | null;
+  state: ShellState;
+};
 
 export type TerminalContext = {
-  /** The live room is on this page, so sections open its panels instead of navigating. */
+  /** The live room is on this page, so files and folders open its panels instead of navigating. */
   room: boolean;
+  /** Defaults to the home folder. */
+  state?: ShellState;
+  /** Past commands, oldest first, for `history`. */
+  history?: readonly string[];
+  /** The time `date` prints; defaults to now. */
+  now?: Date;
 };

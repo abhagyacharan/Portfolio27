@@ -21,6 +21,7 @@ import {
   loadProjects,
   loadRides,
   loadSite,
+  loadTerminalCopy,
 } from './loaders';
 
 const root = defaultRoot();
@@ -129,8 +130,9 @@ describe('real content', () => {
 
   it('loads the terminal copy from terminal.json', () => {
     const copy = getTerminalCopy();
-    expect(copy.sections.map((section) => section.name)).toContain('about');
-    expect(copy.help.length).toBeGreaterThan(0);
+    expect(copy.commands.map((command) => command.name)).toContain('cd');
+    expect(copy.prompt).toContain('{path}');
+    expect(copy.files.ride.length).toBeGreaterThan(0);
   });
 
   it('exported loaders read the default root', () => {
@@ -172,6 +174,16 @@ describe('invalid content', () => {
   it('rejects a malformed date', () => {
     writeFileSync(path.join(tmp, 'now.mdx'), '---\nupdated: "soon"\nstatus: x\n---\n\nBody\n');
     expect(() => loadNow(tmp)).toThrow(/now\.mdx.*updated/);
+  });
+
+  it('rejects terminal copy missing a command or a placeholder', () => {
+    const valid = loadTerminalCopy(root);
+    const noCd = { ...valid, commands: valid.commands.filter((c) => c.name !== 'cd') };
+    writeFileSync(path.join(tmp, 'terminal.json'), JSON.stringify(noCd));
+    expect(() => loadTerminalCopy(tmp)).toThrow(/terminal\.json.*commands.*every command/);
+    const noPath = { ...valid, prompt: '{user}@{host}$' };
+    writeFileSync(path.join(tmp, 'terminal.json'), JSON.stringify(noPath));
+    expect(() => loadTerminalCopy(tmp)).toThrow(/terminal\.json.*prompt.*\{path\}/);
   });
 });
 

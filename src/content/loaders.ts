@@ -13,7 +13,6 @@ import {
   projectFrontmatterSchema,
   rideFrontmatterSchema,
   siteSchema,
-  terminalSchema,
   type About,
   type AccentTitle,
   type MusicEntry,
@@ -22,8 +21,8 @@ import {
   type Project,
   type Ride,
   type Site,
-  type TerminalCopy,
 } from './schemas';
+import { terminalSchema, type TerminalCopy } from './terminal-schema';
 
 export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Ride, Site, TerminalCopy };
 
