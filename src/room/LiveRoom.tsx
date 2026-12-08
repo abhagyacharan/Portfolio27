@@ -64,20 +64,6 @@ export type LiveRoomProps = {
 };
 
 /**
- * The room is a light Signal room on the paper tokens. Older overlay pieces that still name the
- * ink theme's room tokens (`text-teal`, `glass`, `shadow-dot` in the panel content and the
- * terminal launcher) read these paper equivalents until they are restyled; then drop this.
- */
-const LEGACY_ROOM_TOKENS = {
-  '--teal': 'var(--field)',
-  '--surface-1': 'transparent',
-  '--glass-border': 'var(--line-strong)',
-  '--glass-fill': 'linear-gradient(color-mix(in srgb, var(--bg) 90%, transparent))',
-  '--glass-blur': 'blur(12px)',
-  '--elev-dot': 'none',
-} as React.CSSProperties;
-
-/**
  * The live room: the still until the canvas has drawn its first frame, then the canvas fades in
  * over it. Without WebGL the still stays, with the same hotspot buttons over it (named, always
  * shown). Over the canvas the buttons show only on keyboard focus. Rendering pauses while the
@@ -183,7 +169,6 @@ export function LiveRoom({
       role="group"
       aria-label={copy.label}
       className={cn('relative overflow-clip bg-bg', className)}
-      style={LEGACY_ROOM_TOKENS}
     >
       <div
         aria-hidden={ready || undefined}

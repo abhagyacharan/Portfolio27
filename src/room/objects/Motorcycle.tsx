@@ -107,7 +107,7 @@ function Rods({
       material={material}
       position={position}
       rotation={[0, 0, angle]}
-      castShadow
+      castShadow={false}
     />
   ));
 }
@@ -370,7 +370,7 @@ function Wheel({ at, disc }: { at: Pt; disc?: boolean }) {
         castShadow
       />
       <mesh geometry={torusGeometry(WHEEL.radius - 0.065, 0.018, 6, 40)} material={lip} />
-      <mesh geometry={spokesGeometry()} material={lip} castShadow />
+      <mesh geometry={spokesGeometry()} material={lip} castShadow={false} />
       <Cylinder
         top={0.065}
         bottom={0.065}
@@ -423,7 +423,7 @@ function Engine() {
       {/* cylinder, leaning forward a little, with fins and a head */}
       <group position={[0.2, 0.56, 0]} rotation={[0, 0, -0.2]}>
         <Box size={[0.24, 0.3, 0.22]} at={[0, 0, 0]} material={block} />
-        <mesh geometry={finsGeometry()} material={fin} castShadow />
+        <mesh geometry={finsGeometry()} material={fin} castShadow={false} />
         <RoundedBox size={[0.3, 0.1, 0.26]} at={[0, 0.3, 0]} radius={0.03} material={block} />
       </group>
       {/* radiator in front of the cylinder */}
@@ -502,7 +502,7 @@ function Front() {
         material={chrome}
         position={[0.5, 1.41, 0]}
         rotation={[Math.PI / 2, 0, 0]}
-        castShadow
+        castShadow={false}
       />
       {[-1, 1].map((side) => (
         <group key={side}>
@@ -575,7 +575,7 @@ function Body() {
         />
       ))}
       {/* side panel under the seat's nose */}
-      <mesh geometry={sidePanelGeometry()} material={paint} castShadow />
+      <mesh geometry={sidePanelGeometry()} material={paint} castShadow={false} />
       {/* single flat seat on its pan */}
       <RoundedBox size={[0.8, 0.04, 0.26]} at={[-0.52, 1.0, 0]} radius={0.015} material={ink} />
       <RoundedBox size={[0.78, 0.09, 0.28]} at={[-0.52, 1.03, 0]} radius={0.04} material={seat} />
@@ -604,7 +604,7 @@ function Body() {
         position={[FRONT[0], FRONT[1], 0]}
         rotation={[0, 0, 0.45]}
         scale={[1, 1, 2.6]}
-        castShadow
+        castShadow={false}
       />
       <mesh
         geometry={torusGeometry(WHEEL.radius + WHEEL.tyre + 0.04, 0.026, 6, 20, 1.0)}
@@ -612,10 +612,10 @@ function Body() {
         position={[REAR[0], REAR[1], 0]}
         rotation={[0, 0, 1.75]}
         scale={[1, 1, 2.8]}
-        castShadow
+        castShadow={false}
       />
       {/* exhaust: header pipe, then a short upswept can with a metal end cap */}
-      <mesh geometry={headerGeometry()} material={chrome} castShadow />
+      <mesh geometry={headerGeometry()} material={chrome} castShadow={false} />
       <group position={[-0.42, 0.44, 0.23]} rotation={[0, 0, 0.32]}>
         <mesh
           geometry={cylinderGeometry(0.075, 0.07, 0.46, 20)}

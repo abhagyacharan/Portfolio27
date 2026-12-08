@@ -31,7 +31,7 @@ const ICONS: Record<Look | 'auto', LucideIcon> = {
  * and a nearly opaque paper fill with a blur behind it, so it reads on the light room by day and
  * on the dim room at night alike.
  */
-export const ROOM_SURFACE = 'rounded border border-line-strong bg-bg/90 backdrop-blur-md';
+export const ROOM_SURFACE = 'rounded-xs border border-line-strong bg-bg/90 backdrop-blur-md';
 
 /**
  * A button or link in the room's corner (back, light, terminal): ROOM_SURFACE at 44 px tall with

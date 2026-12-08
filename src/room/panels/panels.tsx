@@ -50,7 +50,7 @@ function DeskPanel({ live }: { live: LiveData | null }) {
           >
             <Link
               href={`/projects/${project.slug}`}
-              className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-teal"
+              className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-field"
             >
               {project.title}
             </Link>
@@ -89,7 +89,7 @@ function BikePanel({ live }: { live: LiveData | null }) {
             >
               <Link
                 href={`/moves/${ride.slug}`}
-                className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-teal"
+                className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-field"
               >
                 {ride.title}
               </Link>
@@ -100,6 +100,9 @@ function BikePanel({ live }: { live: LiveData | null }) {
                 {formatDistance(ride.distanceKm)} {labels.km} ·{' '}
                 <time dateTime={ride.date}>{formatRideDate(ride.date)}</time>
               </p>
+              {ride.placeholder ? (
+                <p className="label text-muted">{labels.placeholderLabel}</p>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -114,7 +117,7 @@ function BikePanel({ live }: { live: LiveData | null }) {
       {rides.length === 0 && !hasStrava ? (
         <div className="flex flex-col items-start gap-3">
           <Badge variant="status">
-            <span aria-hidden="true" className="size-1.5 rounded-pill bg-teal shadow-dot" />
+            <span aria-hidden="true" className="size-1.5 rounded-pill bg-signal" />
             {copy.status}
           </Badge>
           <p className="text-lg leading-snug font-medium tracking-[-0.01em]">{copy.heading}</p>
@@ -147,7 +150,7 @@ function RecordsPanel({ live }: { live: LiveData | null }) {
               {entry.link ? (
                 <a
                   href={entry.link}
-                  className="text-ink no-underline transition-colors duration-200 hover:text-teal"
+                  className="text-ink no-underline transition-colors duration-200 hover:text-field"
                 >
                   {entry.title}
                 </a>
