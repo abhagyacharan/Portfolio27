@@ -73,14 +73,14 @@ export function Lights() {
   useLayoutEffect(() => {
     const light = sun.current;
     if (!light) return;
-    light.target.position.set(1.5, 0, 0);
+    light.target.position.set(0, 0, 1.2);
     light.target.updateMatrixWorld();
     const cam = light.shadow.camera;
     // Covers the room and the road beside it.
-    cam.left = -11;
-    cam.right = 11;
-    cam.top = 11;
-    cam.bottom = -11;
+    cam.left = -9;
+    cam.right = 9;
+    cam.top = 9;
+    cam.bottom = -9;
     cam.near = 1;
     cam.far = 30;
     cam.updateProjectionMatrix();
@@ -176,7 +176,7 @@ export function Lights() {
         intensity={night.lamp}
         distance={6}
         decay={1.8}
-        position={[0.05, 2.28, -4.25]}
+        position={[-0.45, 2.28, -3.45]}
       />
       {/* In front of the monitors. */}
       <pointLight
@@ -185,7 +185,7 @@ export function Lights() {
         intensity={night.monitor}
         distance={5}
         decay={1.8}
-        position={[1.55, 2.4, -3.5]}
+        position={[1.05, 2.4, -2.7]}
       />
     </>
   );

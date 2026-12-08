@@ -37,10 +37,10 @@ const dashGeometry = () =>
 
 /** Low, rounded shrubs on the verges: x, z, radius. */
 const SHRUBS = [
-  [-1.55, 5.3, 0.2],
-  [-1.2, 5.24, 0.14],
-  [0.6, 7.86, 0.17],
-  [5.35, 7.88, 0.15],
+  [plinth.x0 + 0.5, plinth.z0 + 0.3, 0.2],
+  [plinth.x0 + 0.85, plinth.z0 + 0.24, 0.14],
+  [plinth.x0 + 4.0, plinth.z1 - 0.24, 0.17],
+  [plinth.x1 - 0.45, plinth.z1 - 0.22, 0.15],
 ] as const;
 
 export function Road() {

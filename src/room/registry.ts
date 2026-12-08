@@ -61,15 +61,30 @@ export type RoomObject = {
 const ZOOM = { desktop: 1.6, phone: 1.35 } as const;
 
 /**
- * The one-lane road beside the room, outside its open front (z > 5), on its own lower plinth. The
- * lane runs along x. World units: the room's floor is y 0 and its base ends at z 5; the road's
- * surface is a little lower.
+ * Half the room's width and depth: the floor spans x and z from -ROOM_HALF to ROOM_HALF (8.4 units,
+ * down from 10 in phase 6). The room's walls are on the -x and -z sides; +x and +z are open.
+ */
+export const ROOM_HALF = 4.2;
+
+/**
+ * The one-lane road beside the room, outside its open front (z > ROOM_HALF), on its own lower
+ * plinth. The lane runs along x and the plinth spans the room's whole width, from the outer face of
+ * the left wall to the right edge of the floor, so it neither stops short nor pokes past either
+ * end. World units: the room's floor is y 0 and its base ends at z ROOM_HALF; the road's surface is
+ * a little lower.
  */
 export const ROAD = {
   /** The plinth under the verges, kerbs and road: x and z ranges, top and bottom. */
-  plinth: { x0: -2, x1: 5.8, z0: 5, z1: 8.1, top: -0.3, bottom: -0.85 },
+  plinth: {
+    x0: -ROOM_HALF - 0.16,
+    x1: ROOM_HALF,
+    z0: ROOM_HALF,
+    z1: ROOM_HALF + 3.1,
+    top: -0.3,
+    bottom: -0.85,
+  },
   /** The asphalt strip: z range (the lane runs along x). */
-  lane: { z0: 5.65, z1: 7.65 },
+  lane: { z0: ROOM_HALF + 0.65, z1: ROOM_HALF + 2.65 },
   /** Height of the road surface. */
   surface: -0.27,
 } as const;
@@ -80,24 +95,24 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     id: 'shelf',
     copyKey: 'shelf',
     panel: 'shelf',
-    position: [-4.55, 0, 2.7],
+    position: [-3.75, 0, 2.45],
     footprint: [0.8, 4.6, 2.1],
-    anchor: [-4.5, 4.95, 2.7],
-    focus: [-4.55, 2.2, 2.7],
+    anchor: [-3.7, 4.95, 2.45],
+    focus: [-3.75, 2.2, 2.45],
     focusZoom: ZOOM,
-    still: { x: 29.6, y: 29.1 },
+    still: { x: 30.6, y: 28.6 },
   },
   // Left wall, under the window: record cabinet, turntable and two speakers.
   records: {
     id: 'records',
     copyKey: 'records',
     panel: 'records',
-    position: [-4.4, 0, -1],
+    position: [-3.6, 0, -1.15],
     footprint: [1.1, 1.3, 4.1],
-    anchor: [-4.35, 1.85, -1.5],
-    focus: [-4.4, 0.7, -1],
+    anchor: [-3.55, 1.85, -0.65],
+    focus: [-3.6, 0.7, -1.15],
     focusZoom: ZOOM,
-    still: { x: 41.9, y: 36.6 },
+    still: { x: 40.8, y: 39.9 },
   },
   // Outside, on the road along the room's front: the motorcycle (Moves), a helmet on its seat.
   // The origin is on the road surface in the middle of the lane; the bike points along +x.
@@ -105,36 +120,36 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     id: 'bike',
     copyKey: 'bike',
     panel: 'bike',
-    position: [4.1, ROAD.surface, 6.65],
+    position: [2.4, ROAD.surface, (ROAD.lane.z0 + ROAD.lane.z1) / 2],
     footprint: [3.1, 1.8, 0.9],
-    anchor: [4.2, 1.05, 6.6],
-    focus: [4.1, 0.45, 6.65],
+    anchor: [3.2, 1.05, 5.8],
+    focus: [2.4, 0.45, 5.85],
     focusZoom: { desktop: 2.1, phone: 1.75 },
-    still: { x: 43.2, y: 79.9 },
+    still: { x: 41.8, y: 79.2 },
   },
   // Back wall, middle: the desk with its chair in front.
   desk: {
     id: 'desk',
     copyKey: 'desk',
     panel: 'desk',
-    position: [1, 0, -4],
+    position: [0.5, 0, -3.2],
     footprint: [3.4, 2.7, 3.4],
-    anchor: [1.2, 3.4, -4.35],
-    focus: [1, 1.6, -3.6],
+    anchor: [0.7, 3.4, -3.55],
+    focus: [0.5, 1.6, -2.8],
     focusZoom: ZOOM,
-    still: { x: 65.7, y: 34.4 },
+    still: { x: 63.4, y: 34.0 },
   },
   // Back wall, right: corkboard with notes. The origin is on the wall surface.
   corkboard: {
     id: 'corkboard',
     copyKey: 'corkboard',
     panel: 'corkboard',
-    position: [3.6, 0, -4.97],
+    position: [3.1, 0, -ROOM_HALF + 0.03],
     footprint: [1.9, 1.4, 0.15],
-    anchor: [3.6, 4.3, -4.8],
-    focus: [3.6, 3.2, -4.9],
+    anchor: [3.1, 4.3, -4.0],
+    focus: [3.1, 3.2, -4.1],
     focusZoom: ZOOM,
-    still: { x: 73.8, y: 34.0 },
+    still: { x: 72.4, y: 33.5 },
   },
 };
 
@@ -149,5 +164,5 @@ export const ROOM_OBJECT_LIST: readonly RoomObject[] = ROOM_OBJECT_IDS.map(
  *   surface, at floor height; +z points into the room). The running shoes sit below it.
  */
 export const DECOR = {
-  wallMap: [-2.6, 0, -4.97] as Vec3,
+  wallMap: [-2.7, 0, -ROOM_HALF + 0.03] as Vec3,
 } as const;

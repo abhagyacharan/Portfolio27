@@ -4,14 +4,17 @@ import { LatheGeometry, Vector2 } from 'three';
 import { coneGeometry, sharedGeometry, torusGeometry } from '../geometries';
 import { COLORS, mat } from '../materials';
 import { Cylinder, RoundedBox, SoftShadow } from '../primitives';
+import { ROOM_HALF } from '../registry';
 
 /**
- * Decor on the floor: a rug, a snake plant in the back-right corner and a pouf under the wall
- * map. Not clickable: world coordinates. Kept clear of the desk (x -0.7..2.7, z -5..-2), the
+ * Decor on the floor: a rug, a snake plant in the back-right corner and a pouf near the wall
+ * map. Not clickable: world coordinates. Kept clear of the desk (x -1.2..2.2, z -4.2..-1.2), the
  * shelf and record areas and the room's open front (the view out to the road).
  */
 
-const PLANT = { x: 4.25, z: -4.25 };
+const PLANT = { x: ROOM_HALF - 0.75, z: -ROOM_HALF + 0.75 };
+/** The pouf, on the floor between the record cabinet and the desk. */
+const POUF = { x: -2.1, z: -2.0 };
 
 /** Snake-plant blades: x and z offset in the pot, height, lean (x, z radians), turn (fixed). */
 const BLADES = [
@@ -61,14 +64,14 @@ export function Props() {
       {/* rug: a pale field with a blue hairline border, square to the floor grid */}
       <RoundedBox
         size={[3.6, 0.016, 2.8]}
-        at={[0.7, 0, 0.5]}
+        at={[0.3, 0, 0.7]}
         radius={0.006}
         material={border}
         castShadow={false}
       />
       <RoundedBox
         size={[3.48, 0.018, 2.68]}
-        at={[0.7, 0, 0.5]}
+        at={[0.3, 0, 0.7]}
         radius={0.006}
         material={rug}
         castShadow={false}
@@ -105,19 +108,19 @@ export function Props() {
         </group>
       ))}
 
-      {/* a pouf under the wall map, with piping round its top */}
-      <SoftShadow at={[-3.45, 0, -3.75]} size={[1.8, 1.8]} opacity={0.22} />
+      {/* a pouf on the floor beside the wall map, with piping round its top */}
+      <SoftShadow at={[POUF.x, 0, POUF.z]} size={[1.8, 1.8]} opacity={0.22} />
       <mesh
         geometry={poufGeometry()}
         material={mat(COLORS.fieldMuted, { roughness: 0.95 })}
-        position={[-3.45, 0, -3.75]}
+        position={[POUF.x, 0, POUF.z]}
         castShadow
         receiveShadow
       />
       <mesh
         geometry={torusGeometry(0.62, 0.018, 6, 48)}
         material={rim}
-        position={[-3.45, 0.462, -3.75]}
+        position={[POUF.x, 0.462, POUF.z]}
         rotation={[Math.PI / 2, 0, 0]}
       />
     </group>

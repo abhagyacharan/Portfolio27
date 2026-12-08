@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROOM_OBJECT_IDS } from '@/lib/room/ids';
 import { projectToCanvas } from '@/lib/room/camera';
-import { DECOR, ROAD, ROOM_OBJECTS, ROOM_OBJECT_LIST } from './registry';
+import { DECOR, ROAD, ROOM_HALF, ROOM_OBJECTS, ROOM_OBJECT_LIST } from './registry';
 
 describe('room registry', () => {
   it('lists every object once, in Tab order', () => {
@@ -18,13 +18,19 @@ describe('room registry', () => {
       x >= ROAD.plinth.x0 && x <= ROAD.plinth.x1 && z >= ROAD.plinth.z0 && z <= ROAD.plinth.z1;
     for (const object of ROOM_OBJECT_LIST) {
       for (const point of [object.position, object.anchor, object.focus]) {
-        const inRoom = Math.abs(point[0]) <= 5 && Math.abs(point[2]) <= 5;
+        const inRoom = Math.abs(point[0]) <= ROOM_HALF && Math.abs(point[2]) <= ROOM_HALF;
         expect(inRoom || onRoad(point[0], point[2])).toBe(true);
         expect(point[1]).toBeGreaterThanOrEqual(ROAD.surface);
         expect(point[1]).toBeLessThanOrEqual(6);
       }
     }
-    expect(Math.abs(DECOR.wallMap[0])).toBeLessThanOrEqual(5);
+    expect(Math.abs(DECOR.wallMap[0])).toBeLessThanOrEqual(ROOM_HALF);
+  });
+
+  it('runs the road from the left wall to the right edge of the floor, no further', () => {
+    expect(ROAD.plinth.x0).toBeCloseTo(-ROOM_HALF - 0.16);
+    expect(ROAD.plinth.x1).toBe(ROOM_HALF);
+    expect(ROAD.plinth.z0).toBe(ROOM_HALF);
   });
 
   it('puts the motorcycle on the road, in the lane', () => {
@@ -34,6 +40,9 @@ describe('room registry', () => {
     expect(y).toBe(ROAD.surface);
     expect(x).toBeGreaterThan(ROAD.plinth.x0);
     expect(x).toBeLessThan(ROAD.plinth.x1);
+    // The bike is 3.1 long (x -1.55..1.55): all of it is on the road.
+    expect(x - 1.55).toBeGreaterThanOrEqual(ROAD.plinth.x0);
+    expect(x + 1.55).toBeLessThanOrEqual(ROAD.plinth.x1);
   });
 
   it('places each still hotspot where its anchor projects on the 1600×1000 still', () => {
