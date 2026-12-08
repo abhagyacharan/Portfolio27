@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, FileText, Mail } from 'lucide-react';
+import { ArrowUpRight, FileText } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { BackToTop } from './BackToTop';
@@ -14,12 +14,11 @@ export function elsewhereLinks(
   labels: LinkLabels,
   resumeHref: string | null,
 ): FooterLink[] {
-  // lucide has no brand icons: outside profiles share the quiet arrow, email and résumé get their own.
-  const mail = <Mail aria-hidden="true" strokeWidth={1.75} className={ICON} />;
+  // lucide has no brand icons: email and the outside profiles share the quiet arrow; the résumé is a file.
   const arrow = <ArrowUpRight aria-hidden="true" strokeWidth={1.75} className={ICON} />;
   const file = <FileText aria-hidden="true" strokeWidth={1.75} className={ICON} />;
   const links: { label: string; href: string | null | undefined; icon: ReactNode }[] = [
-    { label: labels.email, href: site.links.email, icon: mail },
+    { label: labels.email, href: site.links.email, icon: arrow },
     { label: labels.github, href: site.links.github, icon: arrow },
     { label: labels.linkedin, href: site.links.linkedin, icon: arrow },
     { label: labels.x, href: site.links.x, icon: arrow },
@@ -42,8 +41,8 @@ type SiteFooterProps = {
 
 /**
  * The footer at the end of every page, one block on a grainy blue-and-orange gradient (ink tokens
- * in both themes). Left: a huge "say hello" line that is the email link, its letters swelling and
- * turning orange under the cursor. Right: the links in one column. Bottom: © and the way back up.
+ * in both themes). Top: a huge one-line "say hello" that is the email link, its letters swelling
+ * and turning orange under the cursor. Under it: the links in a row. Bottom: © and the way back up.
  */
 export function SiteFooter({
   site,
@@ -55,31 +54,33 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
-  // One row per word, each its own letter row (the per-letter hover works within a row), so the
-  // line breaks only between words and fills the footer's height.
-  const words = line.split(' ').map((word, row) => (
-    <span key={row} className="wordmark">
-      {Array.from(word).map((letter, index) => (
-        <span key={index}>{letter}</span>
+  // One line, one letter row (the per-letter hover); the space stays a fixed gap so it never breaks.
+  const letters = (
+    <span className="wordmark whitespace-nowrap">
+      {Array.from(line).map((letter, index) => (
+        <span key={index}>{letter === ' ' ? ' ' : letter}</span>
       ))}
     </span>
-  ));
-  const lineClass = 'flex flex-col type-wordmark text-ink no-underline';
-  const lineStyle = { fontSize: 'clamp(76px, 13.5vw, 196px)', lineHeight: 0.86 };
+  );
+  const lineClass = 'block type-wordmark text-ink no-underline';
+  const lineStyle = { fontSize: 'min(400px, calc((100vw - 48px) / 3.6))', lineHeight: 0.86 };
   return (
     <footer data-theme="dark" className="relative isolate footer-art">
-      <div className="grid gap-12 px-6 pt-14 pb-8 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:gap-10 desk:px-10 desk:pt-20 desk:pb-12">
+      <div className="flex flex-col gap-10 px-6 pt-14 pb-8 desk:gap-14 desk:px-10 desk:pt-20 desk:pb-12">
         {isLiveHref(site.links.email) ? (
           <a href={site.links.email} aria-label={line} className={lineClass} style={lineStyle}>
-            {words}
+            {letters}
           </a>
         ) : (
           <p aria-label={line} className={lineClass} style={lineStyle}>
-            {words}
+            {letters}
           </p>
         )}
         {links.length > 0 ? (
-          <nav aria-label={navLabel} className="flex flex-col items-start desk:items-end">
+          <nav
+            aria-label={navLabel}
+            className="flex flex-col items-start desk:flex-row desk:flex-wrap desk:gap-x-10"
+          >
             {links.map((link) => (
               <a
                 key={link.label}

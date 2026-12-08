@@ -121,7 +121,7 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
           >
             <span className="flex min-w-0 flex-col gap-3">
               <span className="text-[15px] text-muted">{labels.next}</span>
-              <span className="type-display-l transition-[color,transform] duration-500 ease-out-soft desk:group-hover:text-signal desk:group-focus-visible:text-signal motion-safe:desk:group-hover:translate-x-5 motion-safe:desk:group-focus-visible:translate-x-5">
+              <span className="type-display-l transition-colors duration-500 ease-out-soft desk:group-hover:text-signal desk:group-focus-visible:text-signal">
                 {next.title}
               </span>
             </span>

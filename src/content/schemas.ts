@@ -137,6 +137,8 @@ const roomObjectCopySchema = z.object({
 const roomUiSchema = z.object({
   /** Accessible name of the room region. */
   label: text,
+  /** The quiet line at the bottom of the room, telling visitors the objects open things. */
+  hint: text,
   /** Keys are the object ids in src/lib/room/ids.ts. */
   objects: z.object({
     shelf: roomObjectCopySchema,

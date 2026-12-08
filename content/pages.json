@@ -120,6 +120,7 @@
   },
   "roomUi": {
     "label": "Interactive 3D room. Each object opens a section.",
+    "hint": "Look around, and try clicking things.",
     "objects": {
       "shelf": {
         "label": "About",

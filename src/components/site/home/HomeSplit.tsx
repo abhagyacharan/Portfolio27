@@ -105,40 +105,32 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
             <div className="flex min-w-0 flex-col gap-3">
               <h3 className="label text-muted">{clock.albumsHeading}</h3>
               {clock.track?.nowPlaying ? <NowPlaying track={clock.track} labels={music} /> : null}
-              <ul className={ROW_LIST}>
+              <ul>
                 {clock.albums.map((album, index) => (
-                  <li key={`${album.title}-${index}`} className={ROW_ITEM}>
-                    <Link href="/music" className={ROW_LINK}>
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="relative size-12 flex-none overflow-hidden rounded-md border border-line bg-surface-alt"
-                        >
-                          {album.cover ? (
-                            <Image
-                              src={album.cover}
-                              alt=""
-                              fill
-                              sizes="48px"
-                              className="object-cover"
-                            />
-                          ) : null}
-                        </span>
-                        <span className="min-w-0">
-                          <b
-                            className={`block truncate text-base leading-snug font-semibold ${ROW_TITLE_HOVER}`}
-                          >
-                            {album.title}
-                          </b>
-                          <span className="block truncate type-body-s text-muted">
-                            {album.artist}
-                          </span>
-                        </span>
-                      </span>
-                      <span aria-hidden="true" className={ROW_ARROW}>
-                        <ArrowRight strokeWidth={1.75} className="size-4" />
-                      </span>
-                    </Link>
+                  <li
+                    key={`${album.title}-${index}`}
+                    className="flex min-w-0 items-center gap-3 py-4 not-first:rule-t"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="relative size-12 flex-none overflow-hidden rounded-md border border-line bg-surface-alt"
+                    >
+                      {album.cover ? (
+                        <Image
+                          src={album.cover}
+                          alt=""
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="min-w-0">
+                      <b className="block truncate text-base leading-snug font-semibold">
+                        {album.title}
+                      </b>
+                      <span className="block truncate type-body-s text-muted">{album.artist}</span>
+                    </span>
                   </li>
                 ))}
               </ul>

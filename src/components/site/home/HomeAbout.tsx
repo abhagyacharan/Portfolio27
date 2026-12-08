@@ -1,17 +1,14 @@
 import type { ReactNode } from 'react';
-import { Field, Section, SectionHeading } from '@/components/ui';
+import { Cell, Field, Section, SectionHeading } from '@/components/ui';
 import { Mdx } from '@/content/Mdx';
 import type { Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { HomeTimeline } from './HomeTimeline';
-import { HOME_PAD } from './HomeSection';
+import { HOME_MEASURE, HOME_PAD } from './HomeSection';
 
 type HomeAboutProps = {
   heading: string;
   source: string;
-  education: Site['education'];
-  work: Site['work'];
-  timeline: { heading: string; next: string; present: string };
   contact: { href: string; label: string };
   /** The résumé link, or null when there is none. */
   resume: { href: string; label: string } | null;
@@ -28,21 +25,12 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** The page's one blue field in two halves: the story with two plain links, and the path so far. */
-export function HomeAbout({
-  heading,
-  source,
-  education,
-  work,
-  timeline,
-  contact,
-  resume,
-}: HomeAboutProps) {
+/** The page's one blue field: the story and two plain links (contact, résumé). */
+export function HomeAbout({ heading, source, contact, resume }: HomeAboutProps) {
   return (
     <Section aria-labelledby="home-about" className="reveal">
-      <Field pad="none" className="grid grid-cols-1 desk:grid-cols-2">
-        {/* About: the story and the two plain links. */}
-        <div className={`${HOME_PAD} flex flex-col`}>
+      <Field pad="none" className={HOME_PAD}>
+        <div className={HOME_MEASURE}>
           <SectionHeading id="home-about" className="mb-5">
             {heading}
           </SectionHeading>
@@ -54,18 +42,29 @@ export function HomeAbout({
             {resume ? <TextLink href={resume.href}>{resume.label}</TextLink> : null}
           </div>
         </div>
-        {/* Path: the timeline, beside the story on desktop, divided by an on-field dashed rule. */}
-        <div className={`${HOME_PAD} rule-t desk:rule-l desk:[--rule-t:none]`}>
-          <SectionHeading as="h3" className="mb-6">
-            {timeline.heading}
-          </SectionHeading>
-          <HomeTimeline
-            education={education}
-            work={work}
-            copy={{ next: timeline.next, present: timeline.present }}
-          />
-        </div>
       </Field>
+    </Section>
+  );
+}
+
+type HomePathProps = {
+  heading: string;
+  education: Site['education'];
+  work: Site['work'];
+  copy: { next: string; present: string };
+};
+
+/** The path so far: the career timeline across the full width (it stacks on phones). */
+export function HomePath({ heading, education, work, copy }: HomePathProps) {
+  return (
+    <Section aria-labelledby="home-path" className="reveal">
+      <Cell pad="none" className={HOME_PAD}>
+        {/* The same underlined label as the projects and off-the-clock headings below it. */}
+        <h2 id="home-path" className="mb-8 w-fit border-b-2 border-signal pb-1.5 label text-ink">
+          {heading}
+        </h2>
+        <HomeTimeline education={education} work={work} copy={copy} />
+      </Cell>
     </Section>
   );
 }

@@ -361,3 +361,11 @@ How to fill it in:
     browser before the review.
   - Commit test and asset changes before the review: the reviewer checks the committed branch, and an
     uncommitted still and spec showed up as a failing branch.
+- Follow-ups (2026-12-09):
+  - Home order: About on the blue field, the "Step into my room" card under it, then the path as a
+    full-width timeline. The nav room button on home zooms from the card too.
+  - Albums are plain rows; project descriptions and stacks are darker; the next-project title no
+    longer slides on hover.
+  - Footer: "Say hello." on one line, sized to the width; email gets the arrow; back to top is blue.
+  - The room has a hint line ("Look around, and try clicking things."), and the still-to-3D
+    crossfade is 500 ms instead of 1200 ms.
