@@ -13,5 +13,5 @@ export function proxy() {
 
 export const config = {
   // Pages and routes only: not build assets, images or files from public/.
-  matcher: ['/((?!_next/static|_next/image|.*\.(?:png|jpg|svg|ico|pdf|woff2?)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|.*\\.(?:png|jpg|svg|ico|pdf|woff2?)$).*)'],
 };
