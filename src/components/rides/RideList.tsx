@@ -17,7 +17,7 @@ export function RideList({ rides, labels }: { rides: Ride[]; labels: Labels }) {
           >
             <Image
               src={ride.cover.src}
-              alt={ride.cover.alt}
+              alt=""
               width={800}
               height={500}
               sizes="(min-width: 1024px) 40vw, 100vw"

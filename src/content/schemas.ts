@@ -184,9 +184,7 @@ export const pagesSchema = z.object({
       seeAllProjects: text,
       seeAllMoves: text,
       seeAllMusic: text,
-      seeAllNow: text,
     }),
-    offTheClock: z.array(z.object({ label: text, hint: text, href: text })).length(4),
   }),
   projects: pageHeaderSchema.extend({ placeholderLabel: text }),
   moves: pageHeaderSchema.extend({
@@ -211,8 +209,15 @@ export const pagesSchema = z.object({
       riddenOn: text,
       places: text,
       photos: text,
-      from: text,
       to: text,
+      /** Names of the three stats on a ride page (units go in the values) and the totals' section. */
+      totalsHeading: text,
+      distance: text,
+      time: text,
+      averageSpeed: text,
+      speedUnit: text,
+      /** A ride page's description: "{from} to {to}, {distance} {km} on the {bike}." */
+      metaDescription: text,
       stravaHeading: text,
       placeholderLabel: text,
       empty: text,
@@ -230,7 +235,7 @@ export const pagesSchema = z.object({
       })
       .optional(),
   }),
-  about: pageHeaderSchema.extend({ pathHeading: text, resumeLabel: text, emailLabel: text }),
+  about: z.object({ name: text }),
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   room: pageHeaderSchema.extend({ imageAlt: text }),
   roomUi: roomUiSchema,
@@ -269,14 +274,6 @@ export const pagesSchema = z.object({
       x: text,
       email: text,
       resume: text,
-    }),
-    sections: z.object({
-      about: text,
-      work: text,
-      projects: text,
-      offTheClock: text,
-      education: text,
-      seeAll: text,
     }),
     project: z.object({
       back: text,

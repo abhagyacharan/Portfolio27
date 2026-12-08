@@ -1,7 +1,10 @@
+import type { ReactNode } from 'react';
+import { ArrowUpRight, FileText, Mail } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 
-type FooterLink = { label: string; href: string };
+type FooterLink = { label: string; href: string; icon: ReactNode };
+const ICON = 'size-4 shrink-0';
 type LinkLabels = Pages['ui']['links'];
 
 /** Links shown in the footer, in order. Placeholders ("#") and a missing résumé are left out. */
@@ -10,12 +13,16 @@ export function elsewhereLinks(
   labels: LinkLabels,
   resumeHref: string | null,
 ): FooterLink[] {
-  const links: { label: string; href: string | null | undefined }[] = [
-    { label: labels.github, href: site.links.github },
-    { label: labels.linkedin, href: site.links.linkedin },
-    { label: labels.x, href: site.links.x },
-    { label: labels.email, href: site.links.email },
-    { label: labels.resume, href: resumeHref },
+  // lucide has no brand icons: outside profiles share the quiet arrow, email and résumé get their own.
+  const mail = <Mail aria-hidden="true" strokeWidth={1.75} className={ICON} />;
+  const arrow = <ArrowUpRight aria-hidden="true" strokeWidth={1.75} className={ICON} />;
+  const file = <FileText aria-hidden="true" strokeWidth={1.75} className={ICON} />;
+  const links: { label: string; href: string | null | undefined; icon: ReactNode }[] = [
+    { label: labels.email, href: site.links.email, icon: mail },
+    { label: labels.github, href: site.links.github, icon: arrow },
+    { label: labels.linkedin, href: site.links.linkedin, icon: arrow },
+    { label: labels.x, href: site.links.x, icon: arrow },
+    { label: labels.resume, href: resumeHref, icon: file },
   ];
   return links.filter((link): link is FooterLink => isLiveHref(link.href));
 }
@@ -45,9 +52,10 @@ export function SiteFooter({ site, labels, navLabel, resumeHref }: SiteFooterPro
                 <a
                   key={link.label}
                   href={link.href}
-                  className="inline-flex min-h-11 items-center text-[15px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[15px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal"
                 >
                   {link.label}
+                  {link.icon}
                 </a>
               ))}
             </nav>

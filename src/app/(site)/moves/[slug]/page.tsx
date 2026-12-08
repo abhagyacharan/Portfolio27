@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { RideDetail } from '@/components/rides/RideDetail';
 import { getPages, getRide, getRides } from '@/content';
 import { formatDistance } from '@/lib/rides/format';
+import { fillTemplate } from '@/lib/room/template';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,10 +17,16 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ride = getRide((await params).slug);
   if (!ride) return {};
-  const km = getPages().moves.rides.km;
+  const labels = getPages().moves.rides;
   return {
     title: ride.title,
-    description: `${ride.from} to ${ride.to}, ${formatDistance(ride.distanceKm)} ${km} on the ${ride.bike}.`,
+    description: fillTemplate(labels.metaDescription, {
+      from: ride.from,
+      to: ride.to,
+      distance: formatDistance(ride.distanceKm),
+      km: labels.km,
+      bike: ride.bike,
+    }),
   };
 }
 

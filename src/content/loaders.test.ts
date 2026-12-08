@@ -71,13 +71,7 @@ describe('real content', () => {
   it('loads pages.json with accent titles and defaults', () => {
     const pages = loadPages(root);
     expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
-    expect(pages.about.title.after).toBe('.');
-    expect(pages.home.offTheClock.map((item) => item.href)).toEqual([
-      '/moves',
-      '/music',
-      '/now',
-      '/',
-    ]);
+    expect(pages.about.name).toBe('About');
     expect(pages.home.roomPrompt).toBe('Step into the room');
     expect(pages.home.sections.education).toBe('Education');
     expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');

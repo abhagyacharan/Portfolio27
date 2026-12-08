@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { NowPlaying } from '@/components/live/NowPlaying';
 import type { Pages, Ride } from '@/content';
+import { formatDistance } from '@/lib/rides/format';
 import type { Track } from '@/lib/live/types';
 
 type OffTheClockProps = {
@@ -48,8 +49,11 @@ export function OffTheClock({ ride, track, copy }: OffTheClockProps) {
             {ride.from} → {ride.to}
           </p>
           <p className="label">
-            {ride.distanceKm} {copy.rides.km}
+            {formatDistance(ride.distanceKm)} {copy.rides.km}
           </p>
+          {ride.placeholder ? (
+            <p className="label text-muted">{copy.rides.placeholderLabel}</p>
+          ) : null}
           <SeeAll href="/moves">{copy.seeAllMoves}</SeeAll>
         </div>
       ) : null}

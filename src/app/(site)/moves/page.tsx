@@ -33,9 +33,9 @@ export default async function MovesPage() {
       <RoomLink id="bike" />
       {rides.length > 0 ? (
         <>
-          <Section aria-labelledby="moves-rides-heading" className="reveal">
-            <h2 id="moves-rides-heading" className="sr-only">
-              {labels.heading}
+          <Section aria-labelledby="moves-totals-heading" className="reveal">
+            <h2 id="moves-totals-heading" className="sr-only">
+              {labels.totalsHeading}
             </h2>
             <Field pad="none">
               <dl className="grid grid-cols-2 divide-x divide-dashed divide-line">

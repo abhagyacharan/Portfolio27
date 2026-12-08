@@ -2,28 +2,6 @@
   "home": {
     "statusPrefix": "Currently:",
     "roomLink": "Step into the room",
-    "offTheClock": [
-      {
-        "label": "Moves",
-        "hint": "the motorcycle",
-        "href": "/moves"
-      },
-      {
-        "label": "Music",
-        "hint": "the record player",
-        "href": "/music"
-      },
-      {
-        "label": "Now",
-        "hint": "the corkboard",
-        "href": "/now"
-      },
-      {
-        "label": "About",
-        "hint": "the shelf",
-        "href": "/"
-      }
-    ],
     "roomPrompt": "Step into the room",
     "roomBack": "Back to the page",
     "sections": {
@@ -34,8 +12,7 @@
       "education": "Education",
       "seeAllProjects": "See all projects",
       "seeAllMoves": "See all rides",
-      "seeAllMusic": "See all music",
-      "seeAllNow": "See the now page"
+      "seeAllMusic": "See all music"
     }
   },
   "projects": {
@@ -78,11 +55,16 @@
       "riddenOn": "Ridden on",
       "places": "Places",
       "photos": "Photos",
-      "from": "From",
       "to": "To",
       "stravaHeading": "Also on Strava",
       "placeholderLabel": "Sample ride",
-      "empty": "Rides are on their way."
+      "empty": "Rides are on their way.",
+      "totalsHeading": "This year",
+      "distance": "Distance",
+      "time": "Time",
+      "averageSpeed": "Average speed",
+      "speedUnit": "km/h",
+      "metaDescription": "{from} to {to}, {distance} {km} on the {bike}."
     }
   },
   "music": {
@@ -110,16 +92,7 @@
     }
   },
   "about": {
-    "name": "About",
-    "title": {
-      "before": "Hi, I'm ",
-      "accent": "Aela",
-      "after": "."
-    },
-    "intro": "I'm a full-stack developer in Hyderabad. I build AI-first products: apps where the model does the heavy lifting and the interface stays calm.",
-    "pathHeading": "The path so far",
-    "resumeLabel": "Download résumé",
-    "emailLabel": "Email me"
+    "name": "About"
   },
   "notFound": {
     "name": "Page not found",
@@ -129,7 +102,7 @@
       "after": "."
     },
     "intro": "Nothing lives at this address. The room is right where you left it, though.",
-    "homeLabel": "Back to the room",
+    "homeLabel": "Go home",
     "projectsLabel": "See projects"
   },
   "room": {
@@ -237,14 +210,6 @@
       "x": "X",
       "email": "Email",
       "resume": "Résumé"
-    },
-    "sections": {
-      "about": "About",
-      "work": "Work",
-      "projects": "Selected projects",
-      "offTheClock": "Off the clock",
-      "education": "Education",
-      "seeAll": "See all"
     },
     "project": {
       "back": "All projects",

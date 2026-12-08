@@ -60,8 +60,8 @@ export function RideDetail({ ride, labels }: { ride: Ride; labels: Pages['moves'
             <h2 className="label">{labels.places}</h2>
             <ol className="flex flex-col gap-2 type-body">
               <li>{ride.from}</li>
-              {ride.places.map((place) => (
-                <li key={place}>{place}</li>
+              {ride.places.map((place, index) => (
+                <li key={index}>{place}</li>
               ))}
             </ol>
           </Cell>
@@ -75,8 +75,8 @@ export function RideDetail({ ride, labels }: { ride: Ride; labels: Pages['moves'
               {labels.photos}
             </h2>
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 desk:grid-cols-3">
-              {ride.photos.map((photo) => (
-                <li key={photo.src}>
+              {ride.photos.map((photo, index) => (
+                <li key={index}>
                   <Image
                     src={photo.src}
                     alt={photo.alt}

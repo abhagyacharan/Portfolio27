@@ -6,9 +6,9 @@ type Labels = Pages['moves']['rides'];
 /** Distance, time and average speed as three stat cells (works on paper and on the blue field). */
 export function RideStats({ ride, labels }: { ride: Ride; labels: Labels }) {
   const items = [
-    { label: labels.km, value: formatDistance(ride.distanceKm) },
-    { label: labels.min, value: formatDuration(ride.duration, labels.hr, labels.min) },
-    { label: labels.avgSpeed, value: String(ride.avgSpeedKmh) },
+    { label: labels.distance, value: `${formatDistance(ride.distanceKm)} ${labels.km}` },
+    { label: labels.time, value: formatDuration(ride.duration, labels.hr, labels.min) },
+    { label: labels.averageSpeed, value: `${ride.avgSpeedKmh} ${labels.speedUnit}` },
   ];
   return (
     <dl className="grid grid-cols-3 divide-x divide-dashed divide-line">
