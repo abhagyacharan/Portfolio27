@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getProjects } from '@/content';
+import { getProjects, getRides } from '@/content';
 import { siteUrl } from '@/server/site-url';
 
 // Rendered per request so SITE_URL comes from the running container, not the build.
@@ -13,5 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const projects = getProjects()
     .filter((project) => !project.placeholder)
     .map((project) => `/projects/${project.slug}`);
-  return [...PAGES, ...projects].map((path) => ({ url: `${base}${path === '/' ? '' : path}` }));
+  const rides = getRides().map((ride) => `/moves/${ride.slug}`);
+  return [...PAGES, ...projects, ...rides].map((path) => ({
+    url: `${base}${path === '/' ? '' : path}`,
+  }));
 }

@@ -166,9 +166,11 @@ test.describe('live data fallbacks', () => {
     await expect(log).not.toContainText('Nothing on the turntable yet');
   });
 
-  test('/moves shows the syncing-soon state and /music no now-playing line', async ({ page }) => {
+  test('/moves has no Strava section without data and /music no now-playing line', async ({
+    page,
+  }) => {
     await page.goto('/moves');
-    await expect(page.getByRole('heading', { name: 'Live from Strava soon' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Also on Strava' })).toHaveCount(0);
     await expect(page.getByText('Powered by Strava')).toHaveCount(0);
     await page.goto('/music');
     await expect(page.getByText('Now playing')).toHaveCount(0);
