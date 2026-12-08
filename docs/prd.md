@@ -55,7 +55,7 @@ each decision has an ADR in [adr/](adr/).
 
 | Route | What it is |
 |---|---|
-| `/` | Home and about page: intro, about (with contact and résumé links), a "Step into my room" card right under it, the path as a timeline, then projects beside off the clock. Every way into the room on home zooms from the card. The room is not embedded. |
+| `/` | Home and about page: intro, about (with contact and résumé links), a "Step into my room" card right under it, the path as a timeline on a second blue field, then projects beside off the clock. Every way into the room on home zooms from the card. The room is not embedded. |
 | `/projects` | All projects |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
 | `/moves` | Motorcycle rides first (written up by hand, with photos), Strava below when it has data (§6.3) |

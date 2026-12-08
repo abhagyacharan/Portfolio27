@@ -175,7 +175,6 @@ const roomUiSchema = z.object({
 
 export const pagesSchema = z.object({
   home: z.object({
-    statusPrefix: text,
     roomLink: text,
     roomPrompt: text,
     roomNote: text,
@@ -269,7 +268,12 @@ export const pagesSchema = z.object({
     skipLink: text,
     titleRole: text,
     theme: z.object({ toDark: text, toLight: text }),
-    footer: z.object({ line: text, top: text }),
+    footer: z.object({
+      line: text,
+      /** "Hello" in other languages, shown one after another before the line (in this order). */
+      greetings: z.array(z.object({ text, lang: z.string().min(2) })),
+      top: text,
+    }),
     menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
     /** Accessible names of the header's page nav and the footer's links. */
     nav: z.object({ main: text, elsewhere: text }),

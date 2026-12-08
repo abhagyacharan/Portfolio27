@@ -41,7 +41,7 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 4 | Live data | GitHub, Strava, music | done | 2026-12-07 | 2026-12-08 | ~4 h |
 | 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | done (owner launch tasks pending) | 2026-12-08 | 2026-12-08 | ~3 h |
 | 6 | Home, rides, room in Signal | Home as the about page, rides on Moves, full-screen light room with a motorcycle, terminal shell | done | 2026-12-08 | 2026-12-08 | ~3.5 h |
-| 7 | Smooth room, dark mode | Room as an overlay zoomed in and out in place, one persistent nav, dark mode, timeline, image footer, dither gutters | done | 2026-12-08 | 2026-12-09 | ~3 h |
+| 7 | Smooth room, dark mode | Room as an overlay zoomed in and out in place, one persistent nav, dark mode, timeline, image footer | done | 2026-12-08 | 2026-12-09 | ~3 h |
 
 ## Stack
 

@@ -1,6 +1,5 @@
 {
   "home": {
-    "statusPrefix": "Currently:",
     "roomLink": "Step into my room",
     "roomPrompt": "Step into my room",
     "roomNote": "A little space for the things I make and care about.",
@@ -210,6 +209,18 @@
     },
     "footer": {
       "line": "Say hello.",
+      "greetings": [
+        { "text": "Hola", "lang": "es" },
+        { "text": "नमस्ते", "lang": "hi" },
+        { "text": "你好", "lang": "zh" },
+        { "text": "నమస్కారం", "lang": "te" },
+        { "text": "Bonjour", "lang": "fr" },
+        { "text": "வணக்கம்", "lang": "ta" },
+        { "text": "مرحبا", "lang": "ar" },
+        { "text": "নমস্কার", "lang": "bn" },
+        { "text": "Olá", "lang": "pt" },
+        { "text": "ನಮಸ್ಕಾರ", "lang": "kn" }
+      ],
       "top": "Back to top"
     },
     "nav": {
