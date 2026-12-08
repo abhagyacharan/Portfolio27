@@ -82,6 +82,18 @@ export function lookup(root: FsDir, path: readonly string[]): Lookup {
   return { ok: true, node, path: real };
 }
 
+/**
+ * Looks up a path as typed at the prompt. Like a shell, a trailing slash means "this is a
+ * folder": `about.md/` on a file fails with `notDir`.
+ */
+export function lookupTyped(root: FsDir, cwd: readonly string[], input: string): Lookup {
+  const found = lookup(root, resolvePath(cwd, input));
+  if (found.ok && found.node.kind !== 'dir' && input.endsWith('/')) {
+    return { ok: false, reason: 'notDir' };
+  }
+  return found;
+}
+
 /** Splits a typed path at its last slash: `moves/ri` gives `moves/` and `ri`. */
 export function splitLast(input: string): { dir: string; base: string } {
   const index = input.lastIndexOf('/');

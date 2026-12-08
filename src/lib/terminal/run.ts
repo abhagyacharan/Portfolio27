@@ -8,6 +8,7 @@ import {
   HOME,
   listName,
   lookup,
+  lookupTyped,
   resolvePath,
   sortedChildren,
   splitLast,
@@ -153,13 +154,18 @@ function ls(args: string[], env: Env): Out {
   const files: { node: FsNode; name: string }[] = [];
   const dirs: { node: FsDir; name: string }[] = [];
   for (const operand of operands) {
-    const found = lookup(env.data.fs, resolvePath(env.state.cwd, operand));
+    const found = lookupTyped(env.data.fs, env.state.cwd, operand);
     if (!found.ok) {
       const line =
         found.reason === 'notDir'
           ? fillTemplate(messages.notDir, { command: 'ls', path: operand })
           : fillTemplate(messages.lsNoSuch, { path: operand });
-      errors.push(...withSuggestion(line, pathSuggestion(env, 'ls', operand)));
+      errors.push(
+        ...withSuggestion(
+          line,
+          found.reason === 'missing' ? pathSuggestion(env, 'ls', operand) : null,
+        ),
+      );
     } else if (found.node.kind === 'dir') {
       dirs.push({ node: found.node, name: operand });
     } else {
@@ -216,7 +222,7 @@ function cat(args: string[], env: Env): Out {
   const lines: TerminalLine[] = [];
   let ok = true;
   for (const operand of parsed.operands) {
-    const found = lookup(env.data.fs, resolvePath(env.state.cwd, operand));
+    const found = lookupTyped(env.data.fs, env.state.cwd, operand);
     const vars = { command: 'cat', path: operand };
     if (!found.ok) {
       ok = false;
@@ -252,7 +258,7 @@ function open(args: string[], env: Env, command: string): Out {
     if (href) return out(env, [opening], true, { type: 'external', href });
   }
 
-  const found = lookup(env.data.fs, resolvePath(env.state.cwd, arg));
+  const found = lookupTyped(env.data.fs, env.state.cwd, arg);
   const vars = { command, path: arg };
   if (!found.ok) {
     if (found.reason === 'notDir')
@@ -290,7 +296,7 @@ function tree(args: string[], env: Env): Out {
   const parsed = parseOptions(args, '');
   if ('bad' in parsed) return badOption(env, 'tree', parsed.bad);
   const operand = parsed.operands[0] ?? '.';
-  const found = lookup(env.data.fs, resolvePath(env.state.cwd, operand));
+  const found = lookupTyped(env.data.fs, env.state.cwd, operand);
   if (!found.ok || found.node.kind !== 'dir') {
     return out(env, [error(fillTemplate(messages.treeNoSuch, { path: operand }))], false);
   }

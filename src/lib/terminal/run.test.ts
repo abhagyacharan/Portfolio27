@@ -100,6 +100,7 @@ describe('run: ls', () => {
     ]);
     expect(texts('ls zzzzzz')).toEqual(["ls: cannot access 'zzzzzz': No such file or directory"]);
     expect(texts('ls about.md/x')).toEqual(['ls: about.md/x: Not a directory']);
+    expect(texts('ls about.md/')).toEqual(['ls: about.md/: Not a directory']);
   });
 
   it('rejects unknown options', () => {
@@ -205,6 +206,7 @@ describe('run: cat', () => {
     ]);
     expect(texts('cat qqqq.txt')).toEqual(['cat: qqqq.txt: No such file or directory']);
     expect(texts('cat about.md/x')).toEqual(['cat: about.md/x: Not a directory']);
+    expect(texts('cat about.md/')).toEqual(['cat: about.md/: Not a directory']);
     expect(texts('cat')).toEqual(['cat: missing operand']);
     expect(texts('cat -n about.md')).toEqual(["cat: invalid option -- 'n'"]);
     expect(texts('cat resume.pdf')).toEqual(['cat: resume.pdf: binary file']);

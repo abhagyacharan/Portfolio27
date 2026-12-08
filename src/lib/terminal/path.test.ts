@@ -7,6 +7,7 @@ import {
   HOME,
   listName,
   lookup,
+  lookupTyped,
   resolvePath,
   sortedChildren,
   splitLast,
@@ -122,5 +123,13 @@ describe('helpers', () => {
       'resume.pdf',
       'work.md',
     ]);
+  });
+});
+
+describe('lookupTyped', () => {
+  it('treats a trailing slash as a folder, like a shell', () => {
+    expect(lookupTyped(fs, home, 'about.md').ok).toBe(true);
+    expect(lookupTyped(fs, home, 'about.md/')).toEqual({ ok: false, reason: 'notDir' });
+    expect(lookupTyped(fs, home, 'projects/').ok).toBe(true);
   });
 });
