@@ -55,9 +55,10 @@ Put them in `.env.local` to try locally, then in the server's `.env` ([deploy/pr
 - [ ] Strava's brand guidelines and API agreement: check that the text credit "Powered by Strava"
       and the use of your own data on a public page are fine as of today (spec phase 4, D2).
 - [ ] Music from YouTube Music (optional): YT Music has no API for what you play, so scrobble it to
-      Last.fm: make a Last.fm account, install Pano Scrobbler on Android (reads the YT Music app)
-      and/or the Web Scrobbler extension for music.youtube.com on desktop, then set
-      `LASTFM_API_KEY` and `LASTFM_USER`. The record player and `/music` then show your latest track.
+      ListenBrainz (free, no key): make a ListenBrainz account, connect Web Scrobbler on desktop
+      and/or Pano Scrobbler on Android with your ListenBrainz user token, then set
+      `LISTENBRAINZ_USER`. The record player and `/music` then show your latest track. Step by step:
+      `docs/music-setup.md`.
 - [ ] Try it locally: `pnpm build && pnpm start`, open `/`, `/moves`, `/music`, then type
       `git log`, `stats` and `play` in the terminal.
 

@@ -7,7 +7,7 @@ import { Cell, Section } from '@/components/ui';
 import { getMusic, getPages } from '@/content';
 import { liveData } from '@/server/live';
 
-// The Last.fm track: rendered again at most once a minute (ADR 0013).
+// The ListenBrainz track: rendered again at most once a minute (ADR 0013).
 export const revalidate = 60;
 
 export function generateMetadata(): Metadata {

@@ -42,7 +42,7 @@ Edit `.env`:
 | `NOINDEX`                                                          | leave empty (staging sets `1`)                                                                              |
 | `GITHUB_USER`, `GITHUB_TOKEN`                                      | your username; a fine-grained token with public read-only access                                            |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | from your Strava API app (the refresh token is only the first one; newer ones are saved in the data volume) |
-| `LASTFM_API_KEY`, `LASTFM_USER`                                    | optional                                                                                                    |
+| `LISTENBRAINZ_USER`                                                | optional: your ListenBrainz username (no key)                                                               |
 | `DATA_DIR`                                                         | leave empty (it is `/app/data`, the volume)                                                                 |
 
 Every live-data variable is optional: an empty one means that source shows its fallback. `.env` is

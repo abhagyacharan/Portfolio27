@@ -7,7 +7,7 @@ import {
   dataDir,
   env,
   githubConfig,
-  lastfmConfig,
+  listenbrainzConfig,
   parseEnv,
   resetEnvForTests,
   stravaConfig,
@@ -24,7 +24,7 @@ describe('parseEnv', () => {
     const e = parseEnv({});
     expect(githubConfig(e)).toBeNull();
     expect(stravaConfig(e)).toBeNull();
-    expect(lastfmConfig(e)).toBeNull();
+    expect(listenbrainzConfig(e)).toBeNull();
     expect(dataDir(e)).toBe(DEFAULT_DATA_DIR);
   });
 
@@ -70,12 +70,9 @@ describe('source configs', () => {
     expect(stravaConfig(parseEnv({ ...full, STRAVA_CLIENT_SECRET: '' }))).toBeNull();
   });
 
-  it('last.fm needs both the key and the user', () => {
-    expect(lastfmConfig(parseEnv({ LASTFM_API_KEY: 'k', LASTFM_USER: 'u' }))).toEqual({
-      apiKey: 'k',
-      user: 'u',
-    });
-    expect(lastfmConfig(parseEnv({ LASTFM_API_KEY: 'k' }))).toBeNull();
+  it('listenbrainz needs only the user', () => {
+    expect(listenbrainzConfig(parseEnv({ LISTENBRAINZ_USER: 'u' }))).toEqual({ user: 'u' });
+    expect(listenbrainzConfig(parseEnv({ LISTENBRAINZ_USER: '  ' }))).toBeNull();
   });
 });
 

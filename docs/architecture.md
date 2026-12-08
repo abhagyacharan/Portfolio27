@@ -41,7 +41,7 @@ separate API server, no Postgres.
                                                │ a few calls an hour, never per visitor
                      ┌─────────────┬───────────┴──────┬──────────────┐
                      ▼             ▼                  ▼              ▼
-                  GitHub        Strava       Last.fm (optional)   (nothing else)
+                  GitHub        Strava       ListenBrainz (optional)   (nothing else)
 ```
 
 ### Request flow
@@ -78,7 +78,7 @@ visits, nothing needs refreshing. It means one fewer moving part to run and moni
 | 3D effects | **@react-three/postprocessing** (optional) | Bloom for glowing screens (not used: the light room needs none) | Only if it stays within the 60 fps budget |
 | State | **Zustand** | Room state shared by canvas and HTML: focused object, panel, terminal, time-of-day override | Tiny, works inside and outside the R3F tree |
 | Content | **MDX** (`next-mdx-remote`), JSON, **gray-matter**, **Zod** | Project write-ups, about, now; structured lists; validation at build | Content stays in files; a typo fails the build instead of the page (ADR 0003) |
-| Live data | `fetch` + **SQLite** via Node's built-in `node:sqlite` | Calls GitHub, Strava, Last.fm; caches results and stores the Strava token | One file, no extra server, no native build on ARM (ADR 0004) |
+| Live data | `fetch` + **SQLite** via Node's built-in `node:sqlite` | Calls GitHub, Strava, ListenBrainz; caches results and stores the Strava token | One file, no extra server, no native build on ARM (ADR 0004) |
 | Routes | Hand-written polyline decoder (`src/lib/live/route.ts`) | Decodes Strava route lines for the SVG map | A few lines; no dependency needed (ADR 0007) |
 | Tests | **Vitest**, **Playwright** | Unit tests for pure logic; end-to-end tests on desktop and phone | Fast; Playwright covers the room's click flow and mobile layout |
 | Quality | **ESLint**, **Prettier** | Lint and format | Standard |
@@ -130,7 +130,7 @@ Portfolio27/
 │  │  ├─ terminal/           Terminal.tsx, data.ts (the virtual file tree); shell logic in src/lib/terminal/
 │  │  └─ fallback/           no-WebGL image with labels
 │  ├─ content/               LOADERS: read content/, validate with Zod, return typed data
-│  ├─ server/                SERVER-ONLY: env.ts, db.ts (SQLite), swr.ts, github.ts, strava.ts, lastfm.ts
+│  ├─ server/                SERVER-ONLY: env.ts, db.ts (SQLite), swr.ts, github.ts, strava.ts, listenbrainz.ts
 │  ├─ lib/                   PURE HELPERS: room/, live/ (format, route, totals), terminal/ (+ tests)
 │  └─ styles/                tokens.css (colours, glass, motion)
 │
@@ -199,7 +199,7 @@ closed (closing them is safer). The domain's DNS must be on Cloudflare.
 | Images, résumé | `public/`, in git | Edit and push |
 | Live-data cache (commit, track, Moves totals and routes) | SQLite `data/portfolio.db`, in a Docker volume | Refreshed by the app |
 | Strava refresh token | Same SQLite file | Rotated by the app when Strava issues a new one |
-| Secrets (GitHub token, Strava client id and secret, Last.fm key) | `.env.local` / server env file | By hand |
+| Secrets (GitHub token, Strava client id and secret; the ListenBrainz username is not secret) | `.env.local` / server env file | By hand |
 
 The SQLite file holds only things that can be rebuilt. Losing it means one Strava re-authorisation
 and an empty cache for a minute. Backing it up is copying one file.

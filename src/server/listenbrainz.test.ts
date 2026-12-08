@@ -17,10 +17,9 @@ vi.mock('server-only', () => ({}));
 
 import { closeDb, getDb } from './db';
 import { resetEnvForTests } from './env';
-import { currentTrack, parseRecentTrack, recentTrack } from './lastfm';
+import { currentTrack, parseListen, recentTrack } from './listenbrainz';
 import { resetSwrForTests } from './swr';
 
-const KEY = 'sekrit-api-key-123';
 let dir: string;
 let fetchMock: MockInstance<typeof fetch>;
 let errors: MockInstance<typeof console.error>;
@@ -31,33 +30,45 @@ function json(body: unknown, status = 200): Response {
 }
 
 function configure(on: boolean) {
-  vi.stubEnv('LASTFM_API_KEY', on ? KEY : '');
-  vi.stubEnv('LASTFM_USER', on ? 'someone' : '');
+  vi.stubEnv('LISTENBRAINZ_USER', on ? 'some one' : '');
   resetEnvForTests();
 }
 
-const nowPlayingTrack = {
-  name: 'Song',
-  artist: { '#text': 'Band' },
-  url: 'https://www.last.fm/music/Band/_/Song',
-  '@attr': { nowplaying: 'true' },
-};
-const playing = { recenttracks: { track: [nowPlayingTrack] } };
-const played = {
-  recenttracks: {
-    track: [
+const nothingPlaying = { payload: { count: 0, listens: [], playing_now: true, user_id: 'x' } };
+const playing = {
+  payload: {
+    count: 1,
+    playing_now: true,
+    listens: [
       {
-        name: 'Older',
-        artist: { '#text': 'Group' },
-        url: 'http://insecure.example/x',
-        date: { uts: '1700000000', '#text': '14 Nov 2023' },
+        playing_now: true,
+        track_metadata: {
+          artist_name: 'Band',
+          track_name: 'Song',
+          additional_info: { origin_url: 'https://music.youtube.com/watch?v=abc' },
+        },
+      },
+    ],
+  },
+};
+const lastListen = {
+  payload: {
+    count: 1,
+    listens: [
+      {
+        listened_at: 1700000000,
+        track_metadata: {
+          artist_name: 'Group',
+          track_name: 'Older',
+          additional_info: { origin_url: 'http://insecure.example/x' },
+        },
       },
     ],
   },
 };
 
 beforeAll(() => {
-  dir = mkdtempSync(path.join(tmpdir(), 'portfolio-lastfm-'));
+  dir = mkdtempSync(path.join(tmpdir(), 'portfolio-listenbrainz-'));
   vi.stubEnv('DATA_DIR', dir);
   resetEnvForTests();
 });
@@ -83,69 +94,66 @@ afterEach(() => {
 });
 
 describe('recentTrack', () => {
-  it('is null without credentials and does not fetch', async () => {
+  it('is null without a username and does not fetch', async () => {
     configure(false);
     expect(await recentTrack()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('reads a now playing track with no playedAt', async () => {
+  it('reads what is playing now, with its YouTube Music link and no playedAt', async () => {
     fetchMock.mockResolvedValue(json(playing));
     expect(await recentTrack()).toEqual({
       title: 'Song',
       artist: 'Band',
-      url: 'https://www.last.fm/music/Band/_/Song',
+      url: 'https://music.youtube.com/watch?v=abc',
       nowPlaying: true,
     });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(String(url)).toContain('method=user.getrecenttracks');
-    expect(String(url)).toContain('limit=1');
+    // The username is escaped into the path.
+    expect(String(url)).toBe('https://api.listenbrainz.org/1/user/some%20one/playing-now');
     expect(init).toMatchObject({ headers: { 'User-Agent': 'portfolio27' } });
-    expect(init?.cache).toBeUndefined();
     expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it('reads a last played track with an ISO playedAt and drops non-https urls', async () => {
-    fetchMock.mockResolvedValue(json(played));
+  it('falls back to the last listen, with an ISO playedAt, dropping non-https links', async () => {
+    fetchMock.mockResolvedValueOnce(json(nothingPlaying)).mockResolvedValueOnce(json(lastListen));
     expect(await recentTrack()).toEqual({
       title: 'Older',
       artist: 'Group',
       nowPlaying: false,
       playedAt: '2023-11-14T22:13:20.000Z',
     });
+    expect(String(fetchMock.mock.calls[1]![0])).toBe(
+      'https://api.listenbrainz.org/1/user/some%20one/listens?count=1',
+    );
+  });
+
+  it('is null with nothing played yet', async () => {
+    fetchMock.mockResolvedValue(json(nothingPlaying));
+    expect(await recentTrack()).toBeNull();
   });
 
   it('is null for a malformed response', async () => {
-    fetchMock.mockResolvedValue(json({ error: 6, message: 'User not found' }));
+    fetchMock.mockResolvedValue(json({ code: 404, error: 'Cannot find user' }));
     expect(await recentTrack()).toBeNull();
   });
 
-  it.each([500, 429])('is null on HTTP %i', async (status) => {
+  it.each([404, 429, 500])('is null on HTTP %i, and logs only the status', async (status) => {
     fetchMock.mockResolvedValue(json({}, status));
     expect(await recentTrack()).toBeNull();
-  });
-
-  it('never logs the api key, even when the request throws', async () => {
-    fetchMock.mockRejectedValue(new TypeError(`failed https://x/?api_key=${KEY}`));
-    expect(await recentTrack()).toBeNull();
-    fetchMock.mockResolvedValue(json({}, 500));
-    resetSwrForTests();
-    getDb().exec('DELETE FROM cache');
-    expect(await recentTrack()).toBeNull();
-    expect(errors).toHaveBeenCalled();
     const logged = JSON.stringify([...errors.mock.calls, ...warnings.mock.calls]);
-    expect(logged).not.toContain(KEY);
+    expect(logged).not.toContain('some one');
   });
 });
 
-describe('parseRecentTrack', () => {
-  it('accepts a single track object and rejects a played track without a date', () => {
-    expect(parseRecentTrack({ recenttracks: { track: nowPlayingTrack } })).toMatchObject({
-      title: 'Song',
-    });
-    expect(
-      parseRecentTrack({ recenttracks: { track: [{ name: 'A', artist: { '#text': 'B' } }] } }),
-    ).toBeNull();
+describe('parseListen', () => {
+  it('rejects a past listen without a time', () => {
+    const noTime = {
+      payload: { listens: [{ track_metadata: { artist_name: 'A', track_name: 'B' } }] },
+    };
+    expect(parseListen(noTime, false)).toBeNull();
+    expect(parseListen(noTime, true)).toMatchObject({ title: 'B', nowPlaying: true });
   });
 });
 

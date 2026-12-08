@@ -13,7 +13,7 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0005 | [Refresh live data on request (stale-while-revalidate); no cron](0005-refresh-on-request.md) | accepted |
 | 0006 | [React Three Fiber for the room; props from primitives first](0006-react-three-fiber.md) | accepted |
 | 0007 | [Route maps drawn as SVG; no map tiles](0007-svg-route-maps.md) | accepted |
-| 0008 | [Music: curated list first, Last.fm optional](0008-music-curated-then-lastfm.md) | accepted |
+| 0008 | [Music: curated list first, Last.fm optional](0008-music-curated-then-lastfm.md) | live source superseded by 0019 |
 | 0009 | [Keep the prototype as a frozen reference](0009-keep-prototype.md) | accepted |
 | 0010 | [Cloudflare Tunnel in front; no reverse proxy on the server](0010-cloudflare-tunnel.md) | accepted |
 | 0011 | [shadcn/ui for interactive primitives, restyled to the site tokens](0011-shadcn-ui-components.md) | accepted |
@@ -24,3 +24,4 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0016 | [GSAP for the hover preview and the room zoom](0016-gsap-for-motion.md) | accepted |
 | 0017 | [The room is an overlay of the site layout, zoomed in and out in place](0017-room-overlay-stage.md) | accepted |
 | 0018 | [Desktop builds the room ahead of time](0018-warm-room-on-desktop.md) | accepted |
+| 0019 | [ListenBrainz, not Last.fm, for live music](0019-listenbrainz-for-live-music.md) | accepted |

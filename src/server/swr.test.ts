@@ -113,11 +113,11 @@ describe('cached', () => {
       error.message = 'https://api.example.com/?api_key=SECRET body: {"token":"SECRET"}';
       throw error;
     });
-    expect(await cached({ key: 'lastfm:track', maxAgeMs: 1, fetcher, fallback: 'fb' })).toBe('fb');
-    expect(readCache('lastfm:track')).toBeNull();
+    expect(await cached({ key: 'music:track', maxAgeMs: 1, fetcher, fallback: 'fb' })).toBe('fb');
+    expect(readCache('music:track')).toBeNull();
     expect(errors).toHaveBeenCalledTimes(1);
     const line = String(errors.mock.calls[0]![0]);
-    expect(line).toBe('[live] lastfm:track: refresh failed (status 429)');
+    expect(line).toBe('[live] music:track: refresh failed (status 429)');
     expect(line).not.toContain('SECRET');
   });
 

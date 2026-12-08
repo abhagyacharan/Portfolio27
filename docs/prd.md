@@ -210,8 +210,9 @@ YouTube Music has no official API for what I'm listening to. Two levels:
 
 1. **v1, curated:** `content/music.json` lists albums and tracks on repeat (title, artist, cover image,
    YouTube Music link). The record shows the first one. Covers come from YouTube Music links.
-2. **Optional live:** scrobble YouTube Music to Last.fm (the Web Scrobbler browser extension supports
-   YouTube Music), then read Last.fm's recent-tracks API, which marks a track that is playing now.
+2. **Optional live:** scrobble YouTube Music to ListenBrainz (Web Scrobbler on desktop, Pano
+   Scrobbler on Android), then read ListenBrainz's public `playing-now` and `listens` API (no key;
+   ADR 0019; Last.fm now needs a paid plan for API keys).
    Cached for 1 minute. The record shows "Now playing" or "Last played · 3h ago". This only covers
    listening that is scrobbled (for example on desktop), so the panel always shows the curated list too.
 
@@ -299,7 +300,7 @@ ink box. Details: `docs/specs/phase-2.5-design-refresh.md` and `DESIGN.md`.
 | Music on repeat: 6–10 albums or tracks | `content/music.json` | Record player, `/music` |
 | Photos (if Q2 is yes) | `public/photos/` + `content/photos.json` | `/photos` |
 | Links: email, GitHub, LinkedIn, X, résumé PDF | `content/site.json`, `public/resume.pdf` | Everywhere |
-| Accounts set up: GitHub token, Strava API app + refresh token, optional Last.fm API key + Web Scrobbler | `.env.local` / server env file | Live data |
+| Accounts set up: GitHub token, Strava API app + refresh token, optional ListenBrainz account + Web Scrobbler or Pano Scrobbler | `.env.local` / server env file | Live data |
 
 ---
 
@@ -313,7 +314,7 @@ Each stage leaves a working, deployable site.
    shoes); panels; hotspots; `?focus=`; reduced motion and no-WebGL fallback.
 3. **Live room:** time-of-day lighting; terminal.
 4. **Live data:** GitHub commit; Strava (SQLite cache and token, privacy trimming); music (curated, then optional
-   Last.fm).
+   ListenBrainz).
 5. **Polish and launch:** real content, phone test, Lighthouse, OG image, production deploy on the
    Oracle VM, domain.
 6. **Home, rides and the room in Signal** (added after the owner's review): home as the about page,

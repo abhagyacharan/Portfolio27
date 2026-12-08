@@ -47,7 +47,7 @@ export type MovesSummary = {
   recent: Activity[];
 };
 
-/** The record player's track: curated or live from Last.fm. */
+/** The record player's track: curated or live from ListenBrainz. */
 export type Track = {
   title: string;
   artist: string;

@@ -167,6 +167,7 @@ Ask before you:
 - Build log and lessons: `docs/build-log.md`
 - Parked ideas: `docs/ideas.md`
 - Launch checklist (owner tasks): `docs/launch-checklist.md`
+- Live music setup (YouTube Music → ListenBrainz): `docs/music-setup.md`
 - Deploy guides: `deploy/deploy.md` (staging), `deploy/production.md` (Oracle VM)
 - Reusable agent kit (for other projects): `docs/templates/claude-kit/`
 
