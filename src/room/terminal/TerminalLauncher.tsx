@@ -3,6 +3,7 @@
 import { SquareTerminal } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { TERMINAL_HOTKEY } from '@/lib/terminal/hotkey';
+import { ROOM_CONTROL } from '@/room/RoomCorner';
 import { useTerminalStore } from './store';
 
 export type TerminalLauncherProps = {
@@ -26,11 +27,7 @@ export function TerminalLauncher({ label, className }: TerminalLauncherProps) {
       aria-expanded={open}
       aria-keyshortcuts={TERMINAL_HOTKEY}
       onClick={(event) => useTerminalStore.getState().show(event.currentTarget)}
-      className={cn(
-        'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-line bg-bg/80 px-3.5 text-xs font-medium text-ink backdrop-blur',
-        'transition-colors duration-200 ease-out-soft hover:border-line-strong',
-        className,
-      )}
+      className={cn(ROOM_CONTROL, className)}
     >
       <SquareTerminal aria-hidden="true" strokeWidth={1.75} className="size-3.5 text-muted" />
       {label}

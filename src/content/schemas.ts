@@ -145,13 +145,11 @@ const roomUiSchema = z.object({
   }),
   /** Accessible name of a hotspot button; `{label}` is the object's label. */
   hotspotLabel: text.regex(/\{label\}/, 'must contain {label}'),
-  hint: text,
   seeAll: text,
   /** Subpage link back to the room; `{thing}` is the object's physical name. */
   backlink: text.regex(/\{thing\}/, 'must contain {thing}'),
   close: text,
   /** Shown over the still when the browser can't run the 3D room. */
-  fallbackNote: text,
   /** The room's corner clock; `{time}` is the time in Hyderabad ("6:42 pm"). */
   clock: text.regex(/\{time\}/, 'must contain {time}'),
   /** The light toggle in the room's corner. */

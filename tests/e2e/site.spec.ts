@@ -179,7 +179,8 @@ test('no console errors on any page', async ({ page }) => {
 });
 
 test('every page sits in the dashed frame with at most one blue field', async ({ page }) => {
-  for (const path of [...PAGES, '/does-not-exist']) {
+  // /room is full-screen on purpose: no frame.
+  for (const path of [...PAGES.filter((p) => p !== '/room'), '/does-not-exist']) {
     await page.goto(path);
     const rules = page.locator('[data-frame-rules] > div');
     await expect(rules, path).toHaveCount(1);
