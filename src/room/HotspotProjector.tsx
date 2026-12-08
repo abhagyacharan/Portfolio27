@@ -5,7 +5,6 @@ import { useFrame } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { HOVER_LIFT } from './Interactive';
 import { ROOM_LAYOUT, isPhoneWidth } from '@/lib/room/layout';
-import { labelSide } from '@/lib/room/still';
 import { ROOM_OBJECT_IDS, ROOM_OBJECTS } from './registry';
 import { roomRuntime } from './runtime';
 
@@ -25,7 +24,8 @@ function underPanel(x: number, y: number, size: { width: number; height: number 
 
 /**
  * Moves each hotspot button (HTML, outside the canvas) onto its object's anchor every frame by
- * writing a transform through the element; no React state per frame. Runs after the camera rig
+ * writing a transform through the element (centred on the anchor, so a button that shows on
+ * keyboard focus sits on its object); no React state per frame. Runs after the camera rig
  * and the objects, so it uses this frame's camera and hover lift.
  */
 export function HotspotProjector() {
@@ -55,8 +55,6 @@ export function HotspotProjector() {
       last[i * 2] = x;
       last[i * 2 + 1] = y;
       element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      const side = labelSide(x, size.width);
-      if (element.dataset.side !== side) element.dataset.side = side;
     }
   });
 

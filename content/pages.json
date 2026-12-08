@@ -2,28 +2,18 @@
   "home": {
     "statusPrefix": "Currently:",
     "roomLink": "Step into the room",
-    "offTheClock": [
-      {
-        "label": "Moves",
-        "hint": "the bike",
-        "href": "/moves"
-      },
-      {
-        "label": "Music",
-        "hint": "the record player",
-        "href": "/music"
-      },
-      {
-        "label": "Now",
-        "hint": "the corkboard",
-        "href": "/now"
-      },
-      {
-        "label": "About",
-        "hint": "the shelf",
-        "href": "/about"
-      }
-    ]
+    "roomPrompt": "Step into the room",
+    "roomBack": "Back to the page",
+    "sections": {
+      "about": "About",
+      "work": "Work",
+      "projects": "Selected projects",
+      "offTheClock": "Off the clock",
+      "education": "Education",
+      "seeAllProjects": "See all projects",
+      "seeAllMoves": "See all rides",
+      "seeAllMusic": "See all music"
+    }
   },
   "projects": {
     "name": "Projects",
@@ -40,7 +30,7 @@
       "before": "Out and ",
       "accent": "about"
     },
-    "intro": "Time away from the keyboard, synced from Strava.",
+    "intro": "Rides on the Speed 400, and whatever else gets me away from the keyboard.",
     "empty": {
       "status": "Syncing soon",
       "heading": "Live from Strava soon",
@@ -53,6 +43,28 @@
       "unit": "km",
       "noData": "No data yet",
       "period": "this year"
+    },
+    "rides": {
+      "heading": "Rides",
+      "km": "km",
+      "min": "min",
+      "hr": "h",
+      "count": "Rides",
+      "back": "All rides",
+      "avgSpeed": "avg km/h",
+      "riddenOn": "Ridden on",
+      "places": "Places",
+      "photos": "Photos",
+      "to": "To",
+      "stravaHeading": "Also on Strava",
+      "placeholderLabel": "Sample ride",
+      "empty": "Rides are on their way.",
+      "totalsHeading": "This year",
+      "distance": "Distance",
+      "time": "Time",
+      "averageSpeed": "Average speed",
+      "speedUnit": "km/h",
+      "metaDescription": "{from} to {to}, {distance} {km} on the {bike}."
     }
   },
   "music": {
@@ -80,16 +92,7 @@
     }
   },
   "about": {
-    "name": "About",
-    "title": {
-      "before": "Hi, I'm ",
-      "accent": "Aela",
-      "after": "."
-    },
-    "intro": "I'm a full-stack developer in Hyderabad. I build AI-first products: apps where the model does the heavy lifting and the interface stays calm.",
-    "pathHeading": "The path so far",
-    "resumeLabel": "Download résumé",
-    "emailLabel": "Email me"
+    "name": "About"
   },
   "notFound": {
     "name": "Page not found",
@@ -99,7 +102,7 @@
       "after": "."
     },
     "intro": "Nothing lives at this address. The room is right where you left it, though.",
-    "homeLabel": "Back to the room",
+    "homeLabel": "Go home",
     "projectsLabel": "See projects"
   },
   "room": {
@@ -108,8 +111,8 @@
       "before": "The ",
       "accent": "room"
     },
-    "intro": "A small 3D room. Every object opens a section: the desk, the bike, the record player, the corkboard and the shelf.",
-    "imageAlt": "A still of the 3D room at night: a gaming desk with two monitors, a bike under a route map, a helmet on the wall, a record player, a shelf and a corkboard, lit in teal and blue."
+    "intro": "A small 3D room. Every object opens a section: the desk, the motorcycle, the record player, the corkboard and the shelf.",
+    "imageAlt": "A still of the 3D room by day: a desk with two monitors, a record player under the window, a shelf with a brick-built F1 car, a corkboard and a route map; outside on the road, a blue motorcycle with a helmet on its seat."
   },
   "roomUi": {
     "label": "Interactive 3D room. Each object opens a section.",
@@ -118,7 +121,7 @@
         "label": "About",
         "thing": "the shelf",
         "where": "The shelf",
-        "href": "/about"
+        "href": "/"
       },
       "records": {
         "label": "Music",
@@ -128,8 +131,8 @@
       },
       "bike": {
         "label": "Moves",
-        "thing": "the bike",
-        "where": "The bike",
+        "thing": "the motorcycle",
+        "where": "The motorcycle",
         "href": "/moves"
       },
       "desk": {
@@ -146,11 +149,9 @@
       }
     },
     "hotspotLabel": "Open {label}",
-    "hint": "Click anything with a glowing dot",
     "seeAll": "See all",
     "backlink": "In the room: {thing}",
     "close": "Close",
-    "fallbackNote": "Your browser can’t show the 3D room, so here is a still. The dots still open each section.",
     "clock": "{time} in Hyderabad",
     "light": {
       "button": "Light: {look}",
@@ -160,53 +161,6 @@
       "day": "Day",
       "evening": "Evening",
       "night": "Night"
-    }
-  },
-  "terminal": {
-    "button": "Terminal",
-    "title": "Terminal",
-    "description": "Type a command and press Enter. Tab completes, the up and down arrows walk your history, Escape closes.",
-    "hint": "try: ls · open projects · now · help",
-    "prompt": "guest@room:~$",
-    "inputLabel": "Command",
-    "close": "Close the terminal",
-    "sections": [
-      { "name": "projects", "href": "/projects" },
-      { "name": "moves", "href": "/moves" },
-      { "name": "music", "href": "/music" },
-      { "name": "now", "href": "/now" },
-      { "name": "about", "href": "/about" }
-    ],
-    "whoami": ["{name}", "{role} Based in {location}."],
-    "help": [
-      { "usage": "help", "text": "list these commands" },
-      { "usage": "ls", "text": "list the sections" },
-      { "usage": "ls projects", "text": "list projects with a line each" },
-      { "usage": "open <name>", "text": "open a section or a project" },
-      { "usage": "now, cat now", "text": "what I'm doing now" },
-      { "usage": "whoami", "text": "who I am" },
-      { "usage": "git log", "text": "my latest public commits" },
-      { "usage": "play", "text": "what's playing" },
-      { "usage": "stats", "text": "runs and rides this year" },
-      { "usage": "contact", "text": "email and links" },
-      { "usage": "clear", "text": "clear the screen" },
-      { "usage": "exit", "text": "close the terminal" }
-    ],
-    "messages": {
-      "unknown": "command not found: {command}",
-      "suggest": "did you mean {suggestion}?",
-      "notFound": "no such section or project: {name}",
-      "openUsage": "usage: open <section or project>. Try ls or ls projects.",
-      "catUsage": "usage: cat now",
-      "opening": "opening {name}…",
-      "play": "on repeat: {title} by {artist}",
-      "noProjects": "no projects yet"
-    },
-    "fallbacks": {
-      "gitLog": ["Live commits from GitHub show up here soon.", "Until then: open projects"],
-      "stats": ["Runs and rides sync from Strava soon.", "Until then: open moves"],
-      "play": ["Nothing on the turntable yet. Try: open music"],
-      "contact": ["Links are on their way. Until then: open about"]
     }
   },
   "live": {
@@ -220,7 +174,11 @@
       "latest": "Latest outing",
       "recent": "Recent outings",
       "credit": "Powered by Strava",
-      "types": { "run": "run", "ride": "ride", "walk": "walk" },
+      "types": {
+        "run": "run",
+        "ride": "ride",
+        "walk": "walk"
+      },
       "activity": "{distance} {type} · {time}",
       "routeLabel": "Route of a {distance} {type}",
       "bikeTag": "{distance} this year",
@@ -252,14 +210,6 @@
       "x": "X",
       "email": "Email",
       "resume": "Résumé"
-    },
-    "sections": {
-      "about": "About",
-      "work": "Work",
-      "projects": "Selected projects",
-      "offTheClock": "Off the clock",
-      "education": "Education",
-      "seeAll": "See all"
     },
     "project": {
       "back": "All projects",

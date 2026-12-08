@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Badge, Section, Tag } from '@/components/ui';
 import { getPages, type Project } from '@/content';
+import { HoverPreview } from './HoverPreview';
 import { cn } from '@/lib/cn';
 
 // Used by the project detail page and the room's desk panel.
@@ -58,7 +59,7 @@ function number(index: number): string {
 
 function WorkRow({ project, index }: { project: Project; index: number }) {
   return (
-    <li className="transition-opacity duration-[350ms] ease-out-soft">
+    <li data-preview-row={index} className="transition-opacity duration-[350ms] ease-out-soft">
       <Link
         href={`/projects/${project.slug}`}
         className={cn(ROW, 'group reveal text-ink no-underline')}
@@ -91,7 +92,7 @@ function WorkRow({ project, index }: { project: Project; index: number }) {
 /** Signal's `--next` row: an outlined title for work that isn't out yet. Not a link. */
 function NextRow({ project, index, label }: { project: Project; index: number; label: string }) {
   return (
-    <li className="transition-opacity duration-[350ms] ease-out-soft">
+    <li data-preview-row={index} className="transition-opacity duration-[350ms] ease-out-soft">
       <div className={cn(ROW, 'reveal')}>
         <span aria-hidden="true" className={NUM}>
           {number(index)}
@@ -131,15 +132,22 @@ export function ProjectGrid({
 }) {
   return (
     <Section aria-label={label}>
-      <ul className="divide-y divide-dashed divide-line [@media(hover:hover)]:[&:hover>li:not(:hover)]:opacity-32">
-        {projects.map((project, index) =>
-          project.placeholder ? (
-            <NextRow key={project.slug} project={project} index={index} label={placeholderLabel} />
-          ) : (
-            <WorkRow key={project.slug} project={project} index={index} />
-          ),
-        )}
-      </ul>
+      <HoverPreview covers={projects.map((project) => project.cover)}>
+        <ul className="divide-y divide-dashed divide-line [@media(hover:hover)]:[&:hover>li:not(:hover)]:opacity-32">
+          {projects.map((project, index) =>
+            project.placeholder ? (
+              <NextRow
+                key={project.slug}
+                project={project}
+                index={index}
+                label={placeholderLabel}
+              />
+            ) : (
+              <WorkRow key={project.slug} project={project} index={index} />
+            ),
+          )}
+        </ul>
+      </HoverPreview>
     </Section>
   );
 }

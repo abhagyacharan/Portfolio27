@@ -12,12 +12,13 @@ export { ROOM_OBJECT_IDS, type RoomObjectId };
  *
  * - `Room.tsx` wraps each clickable object in `<Interactive id>`, which places the group at
  *   `position` below and handles hover lift, tint, pointer cursor, clicks and the camera focus
- *   point. So a clickable object component (GamingDesk, MovesCorner, RecordPlayer, Shelf,
+ *   point. So a clickable object component (GamingDesk, Motorcycle, RecordPlayer, Shelf,
  *   Corkboard) renders its meshes in LOCAL coordinates around that origin (like the prototype's
  *   `g` groups) and does not add its own `<Interactive>` or pointer handlers.
- * - Decor components (Helmet, Props) are not wrapped; they render in WORLD coordinates. Their
- *   anchor points are in `DECOR` below.
- * - Build from `Box` / `Cylinder` (primitives.tsx), `mat()` and `COLORS` (materials.ts), shared
+ * - Decor components (Road, WallMap, Props) are not wrapped; they render in WORLD coordinates.
+ *   Their anchor points are in `DECOR` and `ROAD` below.
+ * - Build from `Box` / `RoundedBox` / `Cylinder` / `SoftShadow` (primitives.tsx), `mat()` and
+ *   `COLORS` (materials.ts, the Signal palette; no hex in object files), shared
  *   geometries (geometries.ts) and `canvasTexture()` (textures.ts). Animate with
  *   `useAmbientFrame` (ambient.ts), which stands still with reduced motion. Never allocate inside
  *   a frame callback.
@@ -51,26 +52,40 @@ export type RoomObject = {
   focusZoom: { desktop: number; phone: number };
   /**
    * Where the hotspot sits on the still (public/room-preview.png), in percent. Used when WebGL
-   * is missing. Projected from `anchor` with the resting camera; re-check when the still is
-   * re-shot.
+   * is missing. Projected from `anchor` with the resting camera (projectToCanvas at 1600×1000;
+   * registry.test.ts checks it); re-check when the still is re-shot.
    */
   still: StillPoint;
 };
 
 const ZOOM = { desktop: 1.6, phone: 1.35 } as const;
 
+/**
+ * The one-lane road beside the room, outside its open front (z > 5), on its own lower plinth. The
+ * lane runs along x. World units: the room's floor is y 0 and its base ends at z 5; the road's
+ * surface is a little lower.
+ */
+export const ROAD = {
+  /** The plinth under the verges, kerbs and road: x and z ranges, top and bottom. */
+  plinth: { x0: -2, x1: 5.8, z0: 5, z1: 8.1, top: -0.3, bottom: -0.85 },
+  /** The asphalt strip: z range (the lane runs along x). */
+  lane: { z0: 5.65, z1: 7.65 },
+  /** Height of the road surface. */
+  surface: -0.27,
+} as const;
+
 export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
-  // Left wall, front: the prototype's shelf.
+  // Left wall, front: the shelf, a brick-built F1 car on top.
   shelf: {
     id: 'shelf',
     copyKey: 'shelf',
     panel: 'shelf',
     position: [-4.55, 0, 2.7],
-    footprint: [0.8, 4.4, 2.1],
+    footprint: [0.8, 4.6, 2.1],
     anchor: [-4.5, 4.95, 2.7],
     focus: [-4.55, 2.2, 2.7],
     focusZoom: ZOOM,
-    still: { x: 24.6, y: 40.0 },
+    still: { x: 29.6, y: 29.1 },
   },
   // Left wall, under the window: record cabinet, turntable and two speakers.
   records: {
@@ -82,22 +97,22 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [-4.35, 1.85, -1.5],
     focus: [-4.4, 0.7, -1],
     focusZoom: ZOOM,
-    still: { x: 39.7, y: 41.0 },
+    still: { x: 41.9, y: 36.6 },
   },
-  // Back wall, left: bike leaning on the wall, shoes on the floor, route map above
-  // (the prototype's polaroid spot). The origin is on the wall surface, z grows into the room.
+  // Outside, on the road along the room's front: the motorcycle (Moves), a helmet on its seat.
+  // The origin is on the road surface in the middle of the lane; the bike points along +x.
   bike: {
     id: 'bike',
     copyKey: 'bike',
     panel: 'bike',
-    position: [-2.6, 0, -4.97],
-    footprint: [3.3, 4.4, 0.9],
-    anchor: [-2.6, 4.3, -4.8],
-    focus: [-2.6, 2.2, -4.6],
-    focusZoom: ZOOM,
-    still: { x: 56.3, y: 37.0 },
+    position: [4.1, ROAD.surface, 6.65],
+    footprint: [3.1, 1.8, 0.9],
+    anchor: [4.2, 1.05, 6.6],
+    focus: [4.1, 0.45, 6.65],
+    focusZoom: { desktop: 2.1, phone: 1.75 },
+    still: { x: 43.2, y: 79.9 },
   },
-  // Back wall, middle: the gaming desk with its chair in front.
+  // Back wall, middle: the desk with its chair in front.
   desk: {
     id: 'desk',
     copyKey: 'desk',
@@ -107,9 +122,9 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [1.2, 3.4, -4.35],
     focus: [1, 1.6, -3.6],
     focusZoom: ZOOM,
-    still: { x: 69.0, y: 41.0 },
+    still: { x: 65.7, y: 34.4 },
   },
-  // Back wall, right: corkboard with sticky notes. The origin is on the wall surface.
+  // Back wall, right: corkboard with notes. The origin is on the wall surface.
   corkboard: {
     id: 'corkboard',
     copyKey: 'corkboard',
@@ -119,7 +134,7 @@ export const ROOM_OBJECTS: Record<RoomObjectId, RoomObject> = {
     anchor: [3.6, 4.3, -4.8],
     focus: [3.6, 3.2, -4.9],
     focusZoom: ZOOM,
-    still: { x: 79.9, y: 40.0 },
+    still: { x: 73.8, y: 34.0 },
   },
 };
 
@@ -130,11 +145,9 @@ export const ROOM_OBJECT_LIST: readonly RoomObject[] = ROOM_OBJECT_IDS.map(
 
 /**
  * Anchor points for decor (not clickable), in world coordinates.
- * - helmet: centre of the wall holder, on the back wall above the desk, right of the neon sign
- *   (the sign spans x 0 to 2.4 at y 4.3 to 4.9; the corkboard starts at x 2.65 below y 3.9).
- * - neon: centre of the "hello, world" sign (drawn by the shell).
+ * - wallMap: the framed route map on the back wall, left of the desk (its origin is on the wall
+ *   surface, at floor height; +z points into the room). The running shoes sit below it.
  */
 export const DECOR = {
-  helmet: [2.75, 4.45, -4.97] as Vec3,
-  neon: [1.2, 4.6, -4.97] as Vec3,
+  wallMap: [-2.6, 0, -4.97] as Vec3,
 } as const;

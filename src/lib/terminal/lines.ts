@@ -41,3 +41,70 @@ export function markdownLines(source: string): string[] {
       : rows.filter((row) => row !== '' && !row.startsWith('#'));
   return picked.map(plainText).filter((line) => line !== '');
 }
+
+/**
+ * A Markdown (MDX) body as the lines `cat` prints: headings keep their `#`, list items their
+ * marker, each paragraph becomes one line, blocks are separated by one blank line, inline Markdown
+ * is removed. Code fences print as they are; import, export and JSX lines are dropped.
+ */
+export function markdownText(source: string): string[] {
+  const blocks: string[][] = [];
+  let block: string[] = [];
+  let paragraph: string[] = [];
+  let fenced = false;
+  const endParagraph = () => {
+    if (paragraph.length > 0) block.push(plainText(paragraph.join(' ')));
+    paragraph = [];
+  };
+  const endBlock = () => {
+    endParagraph();
+    if (block.length > 0) blocks.push(block);
+    block = [];
+  };
+  for (const raw of source.split(/\r?\n/)) {
+    const row = raw.trim();
+    if (row.startsWith('```')) {
+      endBlock();
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) {
+      block.push(raw.trimEnd());
+      continue;
+    }
+    if (row === '') {
+      endBlock();
+      continue;
+    }
+    if (/^(import|export)\s/.test(row) || row.startsWith('<')) continue;
+    const heading = /^(#{1,6})\s+(.*)$/.exec(row);
+    if (heading) {
+      endBlock();
+      blocks.push([`${heading[1]} ${plainText(heading[2])}`]);
+      continue;
+    }
+    const item = /^([-*+]|\d+\.)\s+(.*)$/.exec(row);
+    if (item) {
+      endParagraph();
+      const marker = /^\d/.test(item[1]) ? item[1] : '-';
+      block.push(`${marker} ${plainText(item[2])}`);
+      continue;
+    }
+    paragraph.push(row);
+  }
+  endBlock();
+  return blocks.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines]));
+}
+
+/** Bytes of a file's text (UTF-8, lines joined with newlines), for `ls -l`. */
+export function byteSize(lines: readonly { text: string }[]): number {
+  const text = lines.map((line) => `${line.text}\n`).join('');
+  return new TextEncoder().encode(text).length;
+}
+
+/** A size the way `ls -lh` prints it: 512, 1.2K, 3.4M. */
+export function humanSize(bytes: number): string {
+  if (bytes < 1024) return String(bytes);
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}K`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)}M`;
+}

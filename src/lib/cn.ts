@@ -8,8 +8,8 @@ export type { ClassValue };
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ['pill'],
-      shadow: ['panel', 'float', 'dot'],
+      radius: ['xs', 'pill'],
+      shadow: ['panel', 'float'],
     },
   },
 });

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
@@ -11,12 +11,17 @@ import {
   getFeaturedProjects,
   getProject,
   getProjects,
+  getRide,
+  getRides,
+  getTerminalCopy,
   loadAbout,
   loadMusic,
   loadNow,
   loadPages,
   loadProjects,
+  loadRides,
   loadSite,
+  loadTerminalCopy,
 } from './loaders';
 
 const root = defaultRoot();
@@ -25,7 +30,8 @@ describe('real content', () => {
   it('loads site.json', () => {
     const site = loadSite(root);
     expect(site.name.accent).toBe('Aela');
-    expect(site.email).toBeUndefined();
+    expect(site.links.email).toBe('mailto:a.bhagyacharan@gmail.com');
+    expect(site.links.github).toBe('https://github.com/abhagyacharan');
     expect(site.work[0]?.org).toBe('Accenture');
     expect(site.education).toHaveLength(1);
   });
@@ -65,13 +71,10 @@ describe('real content', () => {
   it('loads pages.json with accent titles and defaults', () => {
     const pages = loadPages(root);
     expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
-    expect(pages.about.title.after).toBe('.');
-    expect(pages.home.offTheClock.map((item) => item.href)).toEqual([
-      '/moves',
-      '/music',
-      '/now',
-      '/about',
-    ]);
+    expect(pages.about.name).toBe('About');
+    expect(pages.home.roomPrompt).toBe('Step into the room');
+    expect(pages.home.sections.education).toBe('Education');
+    expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');
     expect(pages.moves.empty.heading).toBe('Live from Strava soon');
     expect(pages.room.imageAlt.length).toBeGreaterThan(0);
   });
@@ -81,7 +84,7 @@ describe('real content', () => {
     const { roomUi } = loadPages(root);
     expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
     expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/projects' });
-    expect(roomUi.objects.bike.thing).toBe('the bike');
+    expect(roomUi.objects.bike.thing).toBe('the motorcycle');
     expect(roomUi.hotspotLabel).toContain('{label}');
     expect(roomUi.backlink).toContain('{thing}');
   });
@@ -98,11 +101,42 @@ describe('real content', () => {
     }
   });
 
+  it('gives every project a cover that exists in public/', () => {
+    for (const project of loadProjects(root)) {
+      expect(project.cover).toBe(`/projects/${project.slug}/cover.svg`);
+      expect(existsSync(path.join(process.cwd(), 'public', project.cover))).toBe(true);
+    }
+  });
+
+  it('loads rides newest first with computed average speed and existing images', () => {
+    const rides = loadRides(root);
+    expect(rides.map((ride) => ride.slug)).toEqual(['ananthagiri-hills', 'srisailam']);
+    const [first] = rides;
+    expect(first).toMatchObject({ placeholder: true, bike: 'Triumph Speed 400' });
+    expect(first?.avgSpeedKmh).toBe(39.7);
+    expect(first?.source).toContain('Placeholder');
+    for (const ride of rides) {
+      for (const image of [ride.cover, ...ride.photos]) {
+        expect(existsSync(path.join(process.cwd(), 'public', image.src))).toBe(true);
+      }
+    }
+  });
+
+  it('loads the terminal copy from terminal.json', () => {
+    const copy = getTerminalCopy();
+    expect(copy.commands.map((command) => command.name)).toContain('cd');
+    expect(copy.prompt).toContain('{path}');
+    expect(copy.files.ride.length).toBeGreaterThan(0);
+  });
+
   it('exported loaders read the default root', () => {
     expect(getProjects()).toHaveLength(4);
     expect(getFeaturedProjects()).toHaveLength(3);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
+    expect(getRides()).toHaveLength(2);
+    expect(getRide('srisailam')?.title).toBe('Hyderabad to Srisailam');
+    expect(getRide('nope')).toBeNull();
   });
 });
 
@@ -134,6 +168,66 @@ describe('invalid content', () => {
   it('rejects a malformed date', () => {
     writeFileSync(path.join(tmp, 'now.mdx'), '---\nupdated: "soon"\nstatus: x\n---\n\nBody\n');
     expect(() => loadNow(tmp)).toThrow(/now\.mdx.*updated/);
+  });
+
+  it('rejects terminal copy missing a command or a placeholder', () => {
+    const valid = loadTerminalCopy(root);
+    const noCd = { ...valid, commands: valid.commands.filter((c) => c.name !== 'cd') };
+    writeFileSync(path.join(tmp, 'terminal.json'), JSON.stringify(noCd));
+    expect(() => loadTerminalCopy(tmp)).toThrow(/terminal\.json.*commands.*every command/);
+    const noPath = { ...valid, prompt: '{user}@{host}$' };
+    writeFileSync(path.join(tmp, 'terminal.json'), JSON.stringify(noPath));
+    expect(() => loadTerminalCopy(tmp)).toThrow(/terminal\.json.*prompt.*\{path\}/);
+  });
+});
+
+describe('rides', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'content-rides-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const doc = (...fields: string[]) =>
+    [
+      '---',
+      'title: A',
+      'date: 2026-01-02',
+      'from: X',
+      'to: Y',
+      'places: []',
+      'cover: { src: /rides/a/cover.svg, alt: x }',
+      ...fields,
+      '---',
+      '',
+      'Body',
+      '',
+    ].join(String.fromCharCode(10));
+
+  it('returns no rides without a rides folder', () => {
+    expect(loadRides(dir)).toEqual([]);
+  });
+
+  it('applies defaults and keeps a given average speed', () => {
+    mkdirSync(path.join(dir, 'rides'));
+    writeFileSync(
+      path.join(dir, 'rides', 'a.mdx'),
+      doc('distanceKm: 100', 'duration: 120', 'avgSpeedKmh: 61.2'),
+    );
+    const [ride] = loadRides(dir);
+    expect(ride).toMatchObject({ avgSpeedKmh: 61.2, photos: [], placeholder: false });
+    expect(ride?.bike).toBe('Triumph Speed 400');
+  });
+
+  it('rejects a non-positive distance and names the field', () => {
+    writeFileSync(path.join(dir, 'rides', 'b.mdx'), doc('distanceKm: 0', 'duration: 60'));
+    expect(() => loadRides(dir)).toThrow(/b[.]mdx.*distanceKm/);
+  });
+});
+
+describe('site email', () => {
+  it('must be a mailto link', async () => {
+    const { siteSchema } = await import('./schemas');
+    const site = loadSite(root);
+    expect(siteSchema.safeParse(site).success).toBe(true);
+    const bad = { ...site, links: { ...site.links, email: 'a@b.test' } };
+    expect(siteSchema.safeParse(bad).success).toBe(false);
   });
 });
 

@@ -246,3 +246,54 @@ How to fill it in:
   - Run e2e against the production build when a change only exists in production (headers): the
     dev server sends none, so a dev run proves nothing.
   - Check escapes in strings that become regexes: `'\.'` in JavaScript is just `.`.
+
+## Phase 6: Home, rides and the room in Signal
+
+- Started: 2026-12-08
+- Finished: 2026-12-08
+- Time taken: ~3.5 h (wp1 alone, then wp2, wp3, wp4 and wp6 in four parallel worktrees, then wp5;
+  one pause for a usage limit)
+- Why: the owner's review after phase 5. Home felt ragged (text left, room right), Moves was about
+  Strava he barely uses, the room did not match the Signal system, and the terminal felt
+  hand-holdy. Owner decisions and scope: [spec](specs/phase-6-home-room-redesign.md).
+- Shipped:
+  - wp1 foundation (Sonnet): rides collection and loaders, project covers, footer links (owner's
+    GitHub, LinkedIn, X, email), terminal copy in its own file, nav About · Projects · Moves · Music ·
+    Now, `/about` → `/` redirect
+  - wp2 home (Sonnet): home as the about page in one column, the room prompt, teasers, footer icons;
+    the project hover preview with an in-house tween that matches gsap `quickTo` (ADR 0014); more
+    colour on `/now`
+  - wp3 Moves (Sonnet): rides first (year totals, list, `/moves/[slug]` with stats, places, photos),
+    Strava below only with data, the motorcycle panel lists rides
+  - wp4 room shell (Opus): full-screen `/room` with "Back to the page", the prompt that grows into
+    the room (React `<ViewTransition>`, ADR 0015), no dots or hint (keyboard-only buttons on
+    `:focus-visible`), square overlays
+  - wp5 room models (Opus): the light Signal palette, a motorcycle (Speed 400 spirit, no marks) on
+    a one-lane road outside, a new helmet on its seat, a brick-built F1 car on the shelf and the
+    camera inside it, one-colour keyboard; dust, neon sign, wall helmet and RGB strip removed; a new
+    daytime still (74 KB)
+  - wp6 terminal (Opus): a read-only shell over a virtual file tree built from content (`ls`, `cd`,
+    `pwd`, `cat`, `open`, `tree`, `echo`, `history`, `date`, `uname`, `man`, `git log`, `play`),
+    path completion, "did you mean", chaining, easter eggs; square window, blurred room behind
+  - Integration and review fixes: Tab completion kept focus in the input (Radix's focus trap had
+    looped it to the close button), one prompt marker on home, placeholder rides labelled on the
+    page and kept out of the sitemap and terminal, legacy teal and glass tokens removed, a 4 px
+    `--r-xs` radius for room controls, dead copy and the About timeline removed, ride stat labels,
+    thin motorcycle parts cast no shadows, home sections split into components
+  - Docs: PRD (site map, home, objects, terminal, Moves), DESIGN.md, architecture, ADRs 0014 and
+    0015, launch checklist (rides, covers, YouTube Music via a scrobbler to Last.fm)
+  - Checks: 425 unit tests, 99 e2e (desktop + Pixel 7) against the production build, typecheck,
+    lint, format
+- Numbers: room frame time 16.7 ms mean, 16.8 ms p95 on the GTX 1650 (light room, dpr 1 and 2);
+  home no longer loads three.js until the visitor opens the room.
+- Not checked: the room on a real phone and notched screens, screen-reader announcements of the
+  focus-only hotspot buttons, Safari's view transition.
+- Lessons:
+  - A late, wide review is cheaper with one fix package than with many small ones: 14 findings went to
+    one Sonnet agent in this checkout while the orchestrator wrote docs in other files.
+  - Test focus, not just values: the Tab-completion e2e checked the input's text and missed that
+    focus had jumped to the close button. A hand check in the browser caught it.
+  - On a nearly full disk, run the last big package in the main checkout; each worktree with
+    `node_modules` costs 250–750 MB here.
+  - Name shared look recipes in code (`ROOM_CONTROL`) so parallel packages import one source instead of
+    copying class strings.

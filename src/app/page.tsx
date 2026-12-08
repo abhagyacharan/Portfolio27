@@ -2,21 +2,35 @@ import { Frame, Section } from '@/components/ui';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { navLinks } from '@/components/site/SubpageShell';
-import { HomeColumn } from '@/components/site/home/HomeColumn';
-import { RoomPreview } from '@/components/site/home/RoomPreview';
-import { roomPanels } from '@/room/panels/panels';
-import { terminalData } from '@/room/terminal/data';
+import { HomeAbout } from '@/components/site/home/HomeAbout';
+import { HomeEducation } from '@/components/site/home/HomeEducation';
+import { HomeIntro } from '@/components/site/home/HomeIntro';
+import { HomeOffTheClock } from '@/components/site/home/HomeOffTheClock';
+import { HomeSelectedProjects } from '@/components/site/home/HomeSelectedProjects';
+import { HomeWork } from '@/components/site/home/HomeWork';
+import { RoomPrompt } from '@/room/RoomPrompt';
 import { liveData } from '@/server/live';
-import { roomLive } from '@/server/room-live';
-import { getFeaturedProjects, getNow, getPages, getResumeHref, getSite } from '@/content';
+import {
+  getAbout,
+  getFeaturedProjects,
+  getNow,
+  getPages,
+  getResumeHref,
+  getRides,
+  getSite,
+} from '@/content';
 
-// Live data in the room and the column: rendered again at most once a minute (ADR 0013).
+// The record on the teaser can be live (Last.fm): rendered again at most once a minute (ADR 0013).
 export const revalidate = 60;
 
-/** Home (PRD §4.1): the text column beside the live room, on the dashed grid. */
+/**
+ * Home (phase 6 spec §3.2): the about page as one reading column on the dashed grid. Intro, the
+ * story on the page's one blue field, work, the way into the room, then short teasers.
+ */
 export default async function Home() {
   const site = getSite();
   const pages = getPages();
+  const { home } = pages;
   const resumeHref = getResumeHref();
   const live = await liveData();
   return (
@@ -24,37 +38,38 @@ export default async function Home() {
       <SiteHeader
         name={site.name}
         links={navLinks(pages)}
-        room={{ href: '/room', label: pages.home.roomLink }}
         menuLabels={pages.ui.menu}
         navLabel={pages.ui.nav.main}
       />
-      <Section
-        as="div"
-        rules="none"
-        className="flex-1 desk:grid desk:grid-cols-[clamp(360px,34vw,440px)_minmax(0,1fr)]"
-      >
-        <HomeColumn
-          site={site}
-          home={pages.home}
-          ui={pages.ui}
-          resumeHref={resumeHref}
-          status={getNow().status}
+      <main id="main" className="flex flex-1 flex-col">
+        <HomeIntro site={site} statusPrefix={home.statusPrefix} status={getNow().status} />
+        <HomeAbout heading={home.sections.about} source={getAbout().source} />
+        <HomeWork
+          heading={home.sections.work}
+          work={site.work}
+          resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
+        />
+        <Section as="div">
+          <RoomPrompt label={home.roomPrompt} />
+        </Section>
+        <HomeSelectedProjects
+          heading={home.sections.projects}
+          seeAll={home.sections.seeAllProjects}
           projects={getFeaturedProjects()}
-          roomObjects={pages.roomUi.objects}
-          commit={live.commits[0] ?? null}
-          liveCopy={pages.live}
         />
-        <RoomPreview
-          label={pages.room.name}
-          intro={pages.room.intro}
-          alt={pages.room.imageAlt}
-          linkLabel={pages.home.roomLink}
-          copy={pages.roomUi}
-          panels={roomPanels(live)}
-          terminal={terminalData(live)}
-          live={await roomLive()}
+        <HomeOffTheClock
+          heading={home.sections.offTheClock}
+          ride={getRides()[0] ?? null}
+          track={live.track}
+          copy={{
+            rides: pages.moves.rides,
+            music: pages.live.music,
+            seeAllMoves: home.sections.seeAllMoves,
+            seeAllMusic: home.sections.seeAllMusic,
+          }}
         />
-      </Section>
+        <HomeEducation heading={home.sections.education} education={site.education} />
+      </main>
       <SiteFooter
         site={site}
         labels={pages.ui.links}

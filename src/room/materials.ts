@@ -3,55 +3,53 @@ import { Color, MeshStandardMaterial, type MeshStandardMaterialParameters } from
 /**
  * Shared materials for the room. `mat(color, options)` returns the same MeshStandardMaterial for
  * the same arguments, so objects never create a material per render. The defaults (rough, not
- * metallic) give the prototype's flat low-poly look.
+ * metallic) give a flat, soft illustration look.
  *
  * Don't mutate a material from `mat()` in one object: it is shared with every other user. The
  * hover tint is safe because `<Interactive>` gives its group private copies.
  */
 
-/** Colours from prototype/index.html, by what they paint. */
+/**
+ * The room's palette, mapped from the Signal tokens (src/styles/tokens.css, paper theme). Object
+ * files use these names only, never a hex of their own. A few shades have no token of their own;
+ * they are mixes of tokens (noted on each) so the room stays inside the site's palette: paper and
+ * ink, the blue field, and one orange signal per view.
+ */
 export const COLORS = {
-  floor: '#262d3a',
-  base: '#0d1118',
-  wall: '#243047',
-  wallCap: '#2b3547',
-  trim: '#141922',
-  windowFrame: '#d9d4cb',
-  wood: '#6e4b32',
-  woodDark: '#4a3324',
-  woodDeep: '#22180f',
-  woodLight: '#d6c7ad',
-  metal: '#232832',
-  plastic: '#2a303b',
-  cream: '#e8e1d6',
-  paper: '#f1ede6',
-  chair: '#1d6b62',
-  shade: '#d8d2c4',
-  lampGlow: '#ffb36b',
-  teal: '#2ee6c5',
-  tealSoft: '#9ff5e6',
-  blue: '#3b82ff',
-  red: '#e0525a',
-  yellow: '#ffd36b',
-  pink: '#ff8fb1',
-  periwinkle: '#8fb4ff',
-  violet: '#7b61ff',
-  orange: '#ff8a5b',
-  lime: '#c3f584',
-  leaf: '#3f8f5a',
-  leafDark: '#2f7a4c',
-  pot: '#c96f4a',
-  rug: '#16474e',
-  rugInner: '#1c5a60',
-  beanbag: '#34456b',
-  cork: '#b08a5e',
-  corkFrame: '#3a2c20',
-  speaker: '#181b22',
-  black: '#0d0d10',
+  /* Paper and ink. */
+  paper: '#fbfbf9', // --bg
+  paperAlt: '#f1f1ee', // --surface-alt
+  paperSunk: '#e6e6e1', // --surface-sunk
+  line: '#dadad7', // --line (14 % ink on --bg, as a solid)
+  lineStrong: '#b9b9b6', // --line-strong (28 % ink on --bg, as a solid)
+  muted: '#5e5e5a', // --muted
+  inkSoft: '#2e2e2b', // --ink-soft
+  ink: '#0f0f0e', // --ink
+  inkRaised: '#1d1d1b', // --surface-alt in the ink theme
+  inkLine: '#3b3b38', // --line in the ink theme (16 % paper on ink, as a solid)
+
+  /* The blue field. */
+  field: '#0b63ce', // --field
+  fieldHi: '#3f8ef0', // --field-hi
+  fieldTint: '#c9dcf2', // mix: 22 % --field on --bg
+  fieldMist: '#e3ecf7', // mix: 10 % --field on --bg
+  fieldMuted: '#2f5f9c', // mix: 60 % --field, 40 % --muted (the motorcycle's paint)
+  fieldDeep: '#0d3d78', // mix: 55 % --field, 45 % --ink
+
+  /* The one orange accent. */
+  signal: '#ff4a1c', // --signal
+
+  /* Light sources (self-lit, never a surface colour). */
+  lampGlow: '#fff1dc', // mix: 12 % --signal on --bg (a warm white bulb)
+  screenGlow: '#9cc4f6', // mix: 50 % --field-hi on --bg (monitor and keyboard light)
+
+  /* The one natural colour: the plants (no token; a green greyed with --muted). */
+  leaf: '#6f8f78',
+  leafDeep: '#4f6e5a',
 } as const;
 
-/** The teal the hover tint lerps towards. */
-export const ACCENT = new Color(COLORS.teal);
+/** The blue the hover tint lerps towards. */
+export const ACCENT = new Color(COLORS.fieldHi);
 
 const cache = new Map<string, MeshStandardMaterial>();
 
@@ -69,11 +67,17 @@ export function mat(color: string, options: MatOptions = {}): MeshStandardMateri
   const key = `${color}|${entries.map(([k, v]) => `${k}=${keyPart(v)}`).join(',')}`;
   let material = cache.get(key);
   if (!material) {
-    material = new MeshStandardMaterial({ color, roughness: 0.82, metalness: 0, ...options });
+    material = new MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...options });
     cache.set(key, material);
   }
   return material;
 }
+
+/** Brushed metal for small details (spokes, forks, stands): light, a little shiny. */
+export const metal = () => mat(COLORS.lineStrong, { roughness: 0.38, metalness: 0.55 });
+
+/** Dark metal (engine, exhaust can, frames). */
+export const darkMetal = () => mat(COLORS.inkSoft, { roughness: 0.45, metalness: 0.45 });
 
 /**
  * Marks a material so `<Interactive>` leaves its emissive alone (for things that glow on their

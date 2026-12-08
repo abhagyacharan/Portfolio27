@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMMAND_NAMES } from './commands';
+import { COMMANDS } from './commands';
 import { editDistance, suggest } from './suggest';
 
 describe('editDistance', () => {
@@ -22,38 +22,39 @@ describe('editDistance', () => {
 
 describe('suggest', () => {
   it('suggests the closest command within two edits', () => {
-    expect(suggest('hlep', COMMAND_NAMES)).toBe('help');
-    expect(suggest('sl', COMMAND_NAMES)).toBe('ls');
-    expect(suggest('whomai', COMMAND_NAMES)).toBe('whoami');
-    expect(suggest('contcat', COMMAND_NAMES)).toBe('contact');
-    expect(suggest('clr', COMMAND_NAMES)).toBe('clear');
-    expect(suggest('opne', COMMAND_NAMES)).toBe('open');
+    expect(suggest('hlep', COMMANDS)).toBe('help');
+    expect(suggest('sl', COMMANDS)).toBe('ls');
+    expect(suggest('whomai', COMMANDS)).toBe('whoami');
+    expect(suggest('pdw', COMMANDS)).toBe('pwd');
+    expect(suggest('tre', COMMANDS)).toBe('tree');
+    expect(suggest('clr', COMMANDS)).toBe('clear');
+    expect(suggest('opne', COMMANDS)).toBe('open');
   });
 
   it('prefers a command that starts with the input', () => {
-    expect(suggest('cle', COMMAND_NAMES)).toBe('clear');
-    expect(suggest('wh', COMMAND_NAMES)).toBe('whoami');
-    expect(suggest('l', COMMAND_NAMES)).toBe('ls');
+    expect(suggest('cle', COMMANDS)).toBe('clear');
+    expect(suggest('wh', COMMANDS)).toBe('whoami');
+    expect(suggest('l', COMMANDS)).toBe('ls');
   });
 
   it('is case-insensitive', () => {
-    expect(suggest('HELP', COMMAND_NAMES)).toBe('help');
-    expect(suggest('Hlep', COMMAND_NAMES)).toBe('help');
+    expect(suggest('HELP', COMMANDS)).toBe('help');
+    expect(suggest('Hlep', COMMANDS)).toBe('help');
   });
 
   it('suggests nothing beyond two edits', () => {
-    expect(suggest('banana', COMMAND_NAMES)).toBeNull();
-    expect(suggest('xyzzy', COMMAND_NAMES)).toBeNull();
+    expect(suggest('banana', COMMANDS)).toBeNull();
+    expect(suggest('xyzzy', COMMANDS)).toBeNull();
   });
 
   it('suggests nothing when the guess would replace the whole input', () => {
-    expect(suggest('x', COMMAND_NAMES)).toBeNull();
-    expect(suggest('zz', COMMAND_NAMES)).toBeNull();
+    expect(suggest('q', COMMANDS)).toBeNull();
+    expect(suggest('zz', COMMANDS)).toBeNull();
   });
 
   it('suggests nothing for blank input or no candidates', () => {
-    expect(suggest('', COMMAND_NAMES)).toBeNull();
-    expect(suggest('  ', COMMAND_NAMES)).toBeNull();
+    expect(suggest('', COMMANDS)).toBeNull();
+    expect(suggest('  ', COMMANDS)).toBeNull();
     expect(suggest('help', [])).toBeNull();
   });
 

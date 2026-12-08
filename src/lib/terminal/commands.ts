@@ -1,59 +1,48 @@
-import type { TerminalData } from './types';
-
 /**
- * Every command, in the order `help` lists them and Tab completion offers them (PRD §5.3, minus
- * `photos/`). Two-word commands are typed as two words.
+ * Every command the terminal runs, in the order `help` lists them (spec §3.8). Each needs a line
+ * in content/terminal.json `commands` (the schema checks it).
  */
-export const COMMAND_NAMES = [
-  'help',
+export const COMMANDS = [
   'ls',
-  'open',
+  'cd',
+  'pwd',
   'cat',
-  'now',
-  'whoami',
-  'git log',
-  'play',
-  'stats',
-  'contact',
+  'open',
+  'xdg-open',
+  'tree',
+  'echo',
   'clear',
+  'history',
+  'whoami',
+  'date',
+  'uname',
+  'git',
+  'play',
+  'man',
+  'help',
   'exit',
 ] as const;
 
-export type CommandName = (typeof COMMAND_NAMES)[number];
+export type CommandName = (typeof COMMANDS)[number];
 
-/** The section listing `ls projects` and `cat now` take (the only things those commands read). */
-export const LS_TARGETS = ['projects'] as const;
-export const CAT_TARGETS = ['now'] as const;
+/** Commands whose arguments are paths (Tab completes files and folders after them). */
+export const PATH_COMMANDS: readonly string[] = ['ls', 'cd', 'cat', 'open', 'xdg-open', 'tree'];
 
-/** Names `open` takes: sections first, then project slugs, without duplicates. */
-export function openTargets(data: Pick<TerminalData, 'sections' | 'projects'>): string[] {
-  const names = [...data.sections.map((s) => s.name), ...data.projects.map((p) => p.slug)];
-  return [...new Set(names)];
-}
+/** Of those, the ones that only take folders (Tab offers folders only). */
+export const DIR_COMMANDS: readonly string[] = ['cd', 'tree'];
 
-/**
- * What Tab completes after `command`: the argument names, or an empty list for a command that
- * takes none. `git` completes to `log`, the second word of `git log`.
- */
-export function argumentsFor(
-  command: string,
-  data: Pick<TerminalData, 'sections' | 'projects'>,
-): string[] {
-  switch (command) {
-    case 'open':
-      return openTargets(data);
-    case 'ls':
-      return [...LS_TARGETS];
-    case 'cat':
-      return [...CAT_TARGETS];
-    case 'git':
-      return ['log'];
-    default:
-      return [];
-  }
-}
+/** Commands whose argument is a command name. */
+export const COMMAND_ARG_COMMANDS: readonly string[] = ['man', 'help'];
 
-/** True for commands that take an argument (completion adds a space after them). */
-export function takesArgument(command: string): boolean {
-  return command === 'open' || command === 'ls' || command === 'cat';
+/** Subcommands Tab offers after `git`. */
+export const GIT_SUBCOMMANDS: readonly string[] = ['log'];
+
+/** Editors: there is nothing to edit (read-only), so they answer politely. */
+export const EDITORS: readonly string[] = ['vim', 'vi', 'nvim', 'nano', 'emacs'];
+
+/** Commands that would write: they answer "Read-only file system". */
+export const WRITERS: readonly string[] = ['touch', 'mkdir', 'rmdir', 'mv', 'cp'];
+
+export function isCommandName(value: string): value is CommandName {
+  return (COMMANDS as readonly string[]).includes(value);
 }

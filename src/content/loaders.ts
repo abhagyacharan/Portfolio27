@@ -4,12 +4,14 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import type { ZodType } from 'zod';
 import { isLiveHref } from '@/lib/links';
+import { avgSpeedKmh } from '@/lib/rides/stats';
 import {
   aboutFrontmatterSchema,
   musicSchema,
   nowFrontmatterSchema,
   pagesSchema,
   projectFrontmatterSchema,
+  rideFrontmatterSchema,
   siteSchema,
   type About,
   type AccentTitle,
@@ -17,10 +19,12 @@ import {
   type Now,
   type Pages,
   type Project,
+  type Ride,
   type Site,
 } from './schemas';
+import { terminalSchema, type TerminalCopy } from './terminal-schema';
 
-export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Site };
+export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Ride, Site, TerminalCopy };
 
 export function defaultRoot(): string {
   return path.join(process.cwd(), 'content');
@@ -122,6 +126,31 @@ export function loadProjects(root: string): Project[] {
     .sort((a, b) => a.order - b.order);
 }
 
+export function loadRides(root: string): Ride[] {
+  const dir = path.join(root, 'rides');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.mdx'))
+    .sort()
+    .map((name) => {
+      const file = path.join(dir, name);
+      const { data, source } = readMdx(file);
+      const ride = validate(rideFrontmatterSchema, data, file);
+      return {
+        ...ride,
+        avgSpeedKmh: ride.avgSpeedKmh ?? avgSpeedKmh(ride.distanceKm, ride.duration),
+        slug: name.replace(/\.mdx$/, ''),
+        source,
+      };
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
+export function loadTerminalCopy(root: string): TerminalCopy {
+  const file = path.join(root, 'terminal.json');
+  return validate(terminalSchema, readJson(file), file);
+}
+
 // Cache per process in production. In dev, re-read so content edits show up.
 const memo = new Map<string, unknown>();
 function cached<T>(key: string, load: (root: string) => T): T {
@@ -148,6 +177,19 @@ export function getAbout(): About {
 
 export function getMusic(): MusicEntry[] {
   return cached('music', loadMusic);
+}
+
+export function getTerminalCopy(): TerminalCopy {
+  return cached('terminal', loadTerminalCopy);
+}
+
+/** Rides, newest first. */
+export function getRides(): Ride[] {
+  return cached('rides', loadRides);
+}
+
+export function getRide(slug: string): Ride | null {
+  return getRides().find((ride) => ride.slug === slug) ?? null;
 }
 
 export function getProjects(): Project[] {

@@ -18,9 +18,6 @@
   --color-field: var(--field);
   --color-field-hi: var(--field-hi);
   --color-on-field: var(--on-field);
-  /* The room overlay only (defined inside the ink theme, see tokens.css). */
-  --color-teal: var(--teal);
-  --color-surface-1: var(--surface-1);
 
   /* Names the shadcn/ui components use, mapped onto the site tokens (ADR 0011). (`muted` stays
      the site's muted text colour; shadcn's muted text is `muted-foreground`.) */
@@ -41,6 +38,7 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* Register any new radius or shadow name in src/lib/cn.ts too. */
+  --radius-xs: var(--r-xs);
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
@@ -49,7 +47,6 @@
 
   --shadow-panel: var(--elev-panel);
   --shadow-float: var(--elev-float);
-  --shadow-dot: var(--elev-dot);
 
   --ease-out-soft: var(--easing-out);
   --ease-swap: var(--easing-swap);
@@ -301,32 +298,6 @@
   }
 }
 
-/* A Timeline rail that draws itself along its length as it scrolls into view: downwards on phones
-   (vertical rail), left to right on desktop. Drawn in full where the browser has no scroll-driven
-   animations, and with reduced motion. */
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes draw-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-@utility draw-rail {
-  transform-origin: 50% 0;
-  @supports (animation-timeline: view()) {
-    animation: draw-y linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 40%;
-  }
-  @media (min-width: 56.25rem) {
-    transform-origin: 0 50%;
-    animation-name: draw-x;
-  }
-}
-
 /* The header's progress line: scales from 0 to the full width as the page scrolls. Stays hidden
    where scroll timelines aren't supported. */
 @keyframes grow-x {
@@ -364,13 +335,55 @@
   animation: status-pulse 2s infinite;
 }
 
-/* Blurred dark glass. Only inside the room's ink box (its tokens live in the ink theme); never
-   on paper. */
-@utility glass {
-  border: 1px solid var(--glass-border);
-  background-image: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+/* ---------------------------------------------------------------- the room opening */
+
+/* View transition: the home page's room prompt opens into the full-screen /room. Both ends carry
+   the `room-stage` name and React gives the pair the `room-open` class only on the prompt's own
+   navigation (src/room/RoomPrompt.tsx). The box grows from the cell to the viewport and clips
+   what it holds; the cell's line fades out at its own size, and the room, also at its own size
+   and centred, is revealed as the box opens. Browsers without the API navigate instantly. */
+@keyframes room-open-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes room-open-in {
+  from {
+    opacity: 0;
+  }
+}
+::view-transition-group(.room-open) {
+  overflow: clip;
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--easing-out);
+}
+::view-transition-old(.room-open),
+::view-transition-new(.room-open) {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  inline-size: auto;
+  block-size: auto;
+  translate: -50% -50%;
+  mix-blend-mode: normal;
+}
+::view-transition-old(.room-open) {
+  animation: room-open-out var(--dur-fast) var(--easing-out) both;
+}
+::view-transition-new(.room-open) {
+  animation: room-open-in var(--dur-base) var(--easing-out) both;
+}
+/* Clicks during the short animation go to the page underneath. */
+::view-transition {
+  pointer-events: none;
+}
+/* Reduced motion: the swap is instant (the `*` rule below does not reach these pseudo-elements). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------- page */

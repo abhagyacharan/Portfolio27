@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROOM_OBJECT_IDS } from '@/lib/room/ids';
-import { DECOR, ROOM_OBJECTS, ROOM_OBJECT_LIST } from './registry';
+import { projectToCanvas } from '@/lib/room/camera';
+import { DECOR, ROAD, ROOM_OBJECTS, ROOM_OBJECT_LIST } from './registry';
 
 describe('room registry', () => {
   it('lists every object once, in Tab order', () => {
@@ -12,16 +13,35 @@ describe('room registry', () => {
     }
   });
 
-  it('keeps anchors, focus points and positions inside the room', () => {
+  it('keeps anchors, focus points and positions in the room or on the road beside it', () => {
+    const onRoad = (x: number, z: number) =>
+      x >= ROAD.plinth.x0 && x <= ROAD.plinth.x1 && z >= ROAD.plinth.z0 && z <= ROAD.plinth.z1;
     for (const object of ROOM_OBJECT_LIST) {
       for (const point of [object.position, object.anchor, object.focus]) {
-        expect(Math.abs(point[0])).toBeLessThanOrEqual(5);
-        expect(point[1]).toBeGreaterThanOrEqual(0);
+        const inRoom = Math.abs(point[0]) <= 5 && Math.abs(point[2]) <= 5;
+        expect(inRoom || onRoad(point[0], point[2])).toBe(true);
+        expect(point[1]).toBeGreaterThanOrEqual(ROAD.surface);
         expect(point[1]).toBeLessThanOrEqual(6);
-        expect(Math.abs(point[2])).toBeLessThanOrEqual(5);
       }
     }
-    expect(Math.abs(DECOR.helmet[0])).toBeLessThanOrEqual(5);
+    expect(Math.abs(DECOR.wallMap[0])).toBeLessThanOrEqual(5);
+  });
+
+  it('puts the motorcycle on the road, in the lane', () => {
+    const [x, y, z] = ROOM_OBJECTS.bike.position;
+    expect(z).toBeGreaterThan(ROAD.lane.z0);
+    expect(z).toBeLessThan(ROAD.lane.z1);
+    expect(y).toBe(ROAD.surface);
+    expect(x).toBeGreaterThan(ROAD.plinth.x0);
+    expect(x).toBeLessThan(ROAD.plinth.x1);
+  });
+
+  it('places each still hotspot where its anchor projects on the 1600×1000 still', () => {
+    for (const object of ROOM_OBJECT_LIST) {
+      const p = projectToCanvas(object.anchor, 1.6);
+      expect(Math.abs(p.x - object.still.x)).toBeLessThan(1);
+      expect(Math.abs(p.y - object.still.y)).toBeLessThan(1);
+    }
   });
 
   it('places the still hotspots on the image', () => {

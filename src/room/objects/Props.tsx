@@ -1,143 +1,125 @@
 'use client';
 
-import { icosahedronGeometry, sphereGeometry } from '../geometries';
+import { LatheGeometry, Vector2 } from 'three';
+import { coneGeometry, sharedGeometry, torusGeometry } from '../geometries';
 import { COLORS, mat } from '../materials';
-import { Box, Cylinder } from '../primitives';
+import { Cylinder, RoundedBox, SoftShadow } from '../primitives';
 
 /**
- * Decor on the floor: rug, plant, beanbag, a hoodie, a water bottle and a few cables. Not
- * clickable: world coordinates. Kept clear of the desk (x 0..3, z -5..-2), the bike corner and
- * the shelf and record areas.
+ * Decor on the floor: a rug, a snake plant in the back-right corner and a pouf under the wall
+ * map. Not clickable: world coordinates. Kept clear of the desk (x -0.7..2.7, z -5..-2), the
+ * shelf and record areas and the room's open front (the view out to the road).
  */
 
 const PLANT = { x: 4.25, z: -4.25 };
 
-/** Leaf offsets x, y, z and radius (fixed; the prototype randomised them). */
-const LEAVES = [
-  [-0.2, 0.9, 0.1, 0.3],
-  [0.15, 1.25, -0.2, 0.25],
-  [0.25, 0.85, 0.2, 0.28],
-  [-0.1, 1.5, 0.05, 0.23],
-  [0.0, 1.05, -0.28, 0.32],
-  [-0.28, 1.2, -0.12, 0.26],
-  [0.1, 1.65, 0.12, 0.22],
-  [0.22, 1.4, 0.25, 0.27],
-  [-0.15, 0.8, -0.2, 0.3],
+/** Snake-plant blades: x and z offset in the pot, height, lean (x, z radians), turn (fixed). */
+const BLADES = [
+  [0, 0, 1.45, 0.02, -0.04, 0.2],
+  [0.1, 0.06, 1.15, 0.18, 0.12, 1.1],
+  [-0.1, 0.04, 1.25, -0.16, 0.08, 2.0],
+  [0.04, -0.1, 1.05, 0.06, -0.22, 0.6],
+  [-0.06, -0.08, 0.95, -0.12, -0.2, 2.6],
+  [0.12, -0.04, 0.85, 0.26, -0.06, 1.6],
+  [-0.12, 0.1, 0.8, -0.22, 0.24, 0.3],
 ] as const;
 
-/** Cable segments on the floor: x, z, length, heading (radians about y). */
-const CABLES = [
-  [4.55, -1.5, 0.5, 0.2],
-  [4.4, -1.05, 0.45, -0.35],
-  [4.2, -0.65, 0.4, 0.15],
-  [4.05, -0.3, 0.35, 0.6],
-] as const;
+/** A sword-shaped blade: a four-sided cone, flattened (scaled in z where it is used). */
+const bladeGeometry = (height: number) => coneGeometry(0.09, height, 4);
+
+/** The pouf: a soft drum with rounded shoulders, a lathe. */
+const poufGeometry = () =>
+  sharedGeometry('props:pouf', () => {
+    const profile: [number, number][] = [
+      [0, 0],
+      [0.6, 0],
+      [0.68, 0.03],
+      [0.72, 0.12],
+      [0.73, 0.28],
+      [0.71, 0.4],
+      [0.64, 0.47],
+      [0.5, 0.5],
+      [0, 0.49],
+    ];
+    return new LatheGeometry(
+      profile.map(([r, h]) => new Vector2(r, h)),
+      40,
+    );
+  });
 
 export function Props() {
-  const rug = mat(COLORS.rug, { roughness: 1 });
-  const rugInner = mat(COLORS.rugInner, { roughness: 1 });
-  const leafLight = mat(COLORS.leafDark, { flatShading: true });
-  const leaf = mat(COLORS.leaf, { flatShading: true });
-  const hoodie = mat(COLORS.violet, { roughness: 1 });
-  const cable = mat(COLORS.black, { roughness: 0.6 });
+  const border = mat(COLORS.field, { roughness: 1 });
+  const rug = mat(COLORS.fieldMist, { roughness: 1 });
+  const pot = mat(COLORS.paper, { roughness: 0.6 });
+  const rim = mat(COLORS.ink, { roughness: 0.6 });
+  const leaf = mat(COLORS.leaf, { flatShading: true, roughness: 0.8 });
+  const leafDeep = mat(COLORS.leafDeep, { flatShading: true, roughness: 0.8 });
+  const soil = mat(COLORS.inkSoft, { roughness: 1 });
 
   return (
     <group>
-      {/* rug */}
-      <Cylinder
-        top={2.5}
-        bottom={2.5}
-        height={0.02}
-        segments={48}
-        at={[0.8, 0, 0.4]}
+      {/* rug: a pale field with a blue hairline border, square to the floor grid */}
+      <RoundedBox
+        size={[3.6, 0.016, 2.8]}
+        at={[0.7, 0, 0.5]}
+        radius={0.006}
+        material={border}
+        castShadow={false}
+      />
+      <RoundedBox
+        size={[3.48, 0.018, 2.68]}
+        at={[0.7, 0, 0.5]}
+        radius={0.006}
         material={rug}
         castShadow={false}
       />
+
+      {/* plant: a paper pot with an ink rim */}
+      <SoftShadow at={[PLANT.x, 0, PLANT.z]} size={[1.0, 1.0]} opacity={0.2} />
+      <Cylinder top={0.3} bottom={0.24} height={0.58} at={[PLANT.x, 0, PLANT.z]} material={pot} />
       <Cylinder
-        top={2.1}
-        bottom={2.1}
-        height={0.022}
-        segments={48}
-        at={[0.8, 0, 0.4]}
-        material={rugInner}
+        top={0.31}
+        bottom={0.31}
+        height={0.04}
+        at={[PLANT.x, 0.58, PLANT.z]}
+        material={rim}
         castShadow={false}
       />
-      {/* plant */}
       <Cylinder
-        top={0.3}
-        bottom={0.24}
-        height={0.55}
-        at={[PLANT.x, 0, PLANT.z]}
-        material={mat(COLORS.pot)}
+        top={0.27}
+        bottom={0.27}
+        height={0.02}
+        at={[PLANT.x, 0.54, PLANT.z]}
+        material={soil}
+        castShadow={false}
       />
-      {LEAVES.map(([dx, y, dz, r], i) => (
-        <mesh
-          key={i}
-          geometry={icosahedronGeometry(r, 0)}
-          material={i % 2 ? leaf : leafLight}
-          position={[PLANT.x + dx, y, PLANT.z + dz]}
-          castShadow
-        />
+      {BLADES.map(([dx, dz, h, lx, lz, turn], i) => (
+        <group key={i} position={[PLANT.x + dx, 0.55, PLANT.z + dz]} rotation={[lz, turn, -lx]}>
+          <mesh
+            geometry={bladeGeometry(h)}
+            material={i % 2 ? leaf : leafDeep}
+            position={[0, h / 2, 0]}
+            scale={[1, 1, 0.28]}
+            castShadow
+          />
+        </group>
       ))}
-      {/* beanbag */}
+
+      {/* a pouf under the wall map, with piping round its top */}
+      <SoftShadow at={[-3.45, 0, -3.75]} size={[1.8, 1.8]} opacity={0.22} />
       <mesh
-        geometry={sphereGeometry(0.8, 24, 18)}
-        material={mat(COLORS.beanbag, { roughness: 1 })}
-        position={[3.0, 0.45, 1.9]}
-        scale={[1, 0.62, 1]}
+        geometry={poufGeometry()}
+        material={mat(COLORS.fieldMuted, { roughness: 0.95 })}
+        position={[-3.45, 0, -3.75]}
         castShadow
         receiveShadow
       />
-      {/* a hoodie dropped on the floor, in front of the shelf */}
-      <group position={[-2.7, 0, 3.3]} rotation={[0, 0.5, 0]}>
-        <Box size={[0.75, 0.09, 0.6]} at={[0, 0, 0]} material={hoodie} />
-        <Box
-          size={[0.22, 0.07, 0.55]}
-          at={[-0.34, 0, 0.44]}
-          material={hoodie}
-          rotation={[0, 0.5, 0]}
-        />
-        <Box
-          size={[0.22, 0.07, 0.55]}
-          at={[0.3, 0, -0.5]}
-          material={hoodie}
-          rotation={[0, -0.4, 0]}
-        />
-        <mesh
-          geometry={sphereGeometry(0.2, 14, 10)}
-          material={hoodie}
-          position={[0.42, 0.08, 0.12]}
-          scale={[1, 0.45, 1.1]}
-          castShadow
-          receiveShadow
-        />
-      </group>
-      {/* a water bottle by the beanbag */}
-      <Cylinder
-        top={0.09}
-        bottom={0.09}
-        height={0.5}
-        at={[4.1, 0, 0.9]}
-        material={mat(COLORS.teal, { roughness: 0.4, metalness: 0.2 })}
+      <mesh
+        geometry={torusGeometry(0.62, 0.018, 6, 48)}
+        material={rim}
+        position={[-3.45, 0.462, -3.75]}
+        rotation={[Math.PI / 2, 0, 0]}
       />
-      <Cylinder
-        top={0.05}
-        bottom={0.06}
-        height={0.08}
-        at={[4.1, 0.5, 0.9]}
-        material={mat(COLORS.metal)}
-      />
-      {/* a few cables, running along the right wall */}
-      {CABLES.map(([x, z, length, heading], i) => (
-        <Box
-          key={i}
-          size={[0.035, 0.025, length]}
-          at={[x, 0, z]}
-          material={cable}
-          rotation={[0, heading, 0]}
-          castShadow={false}
-        />
-      ))}
     </group>
   );
 }

@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/projects', '/projects/mockr', '/moves', '/music', '/now', '/about', '/room'];
+const PAGES = ['/', '/projects', '/projects/mockr', '/moves', '/music', '/now', '/room'];
 const NAV = [
+  { label: 'About', path: '/' },
   { label: 'Projects', path: '/projects' },
   { label: 'Moves', path: '/moves' },
   { label: 'Music', path: '/music' },
   { label: 'Now', path: '/now' },
-  { label: 'About', path: '/about' },
 ];
 
 function isPhone(page: Page): boolean {
@@ -16,26 +16,102 @@ function isPhone(page: Page): boolean {
 test.describe('home without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows name, role, work, projects and links', async ({ page }) => {
+  test('shows name, role, about, work, room prompt, teasers and footer links', async ({ page }) => {
     await page.goto('/');
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toContainText('Aela');
     await expect(h1).toContainText('Bhagya Charan');
     await expect(page.getByText('Full-stack developer building AI-first products.')).toBeVisible();
+
+    const about = page.getByRole('region', { name: 'About' });
+    expect((await about.innerText()).trim().length).toBeGreaterThan(40);
+
     await expect(page.getByText('Developer Intern · Accenture')).toBeVisible();
+
+    await expect(page.getByRole('link', { name: 'Step into the room' })).toHaveAttribute(
+      'href',
+      '/room',
+    );
+
     const projects = page.getByRole('region', { name: 'Selected projects' });
     await expect(projects.getByRole('link', { name: /Mockr/ })).toHaveAttribute(
       'href',
       '/projects/mockr',
     );
+    await expect(projects.getByRole('link', { name: 'See all projects' })).toHaveAttribute(
+      'href',
+      '/projects',
+    );
+
+    const clock = page.getByRole('region', { name: 'Off the clock' });
+    await expect(clock.getByRole('link', { name: 'See all rides' })).toHaveAttribute(
+      'href',
+      '/moves',
+    );
+    await expect(clock.getByRole('link', { name: 'See all music' })).toHaveAttribute(
+      'href',
+      '/music',
+    );
+
+    await expect(
+      page.getByRole('region', { name: 'Education' }).getByText(/B V Raju Institute/),
+    ).toBeVisible();
+
+    const footer = page.getByRole('navigation', { name: 'Elsewhere' });
+    await expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
+    await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      /^https:\/\/github\.com\//,
+    );
+    await expect(footer.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.linkedin\.com\//,
+    );
+    await expect(footer.getByRole('link', { name: 'X', exact: true })).toHaveAttribute(
+      'href',
+      /^https:\/\/x\.com\//,
+    );
   });
 
   test('renders no placeholder links', async ({ page }) => {
-    for (const path of ['/', '/about', '/projects/mockr', '/moves']) {
+    for (const path of ['/', '/projects/mockr', '/moves']) {
       await page.goto(path);
       await expect(page.locator('a[href="#"]')).toHaveCount(0);
     }
   });
+});
+
+test('home does not load the 3D room before the prompt is used', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(requests.filter((url) => /three|react-three|\/room/.test(url))).toEqual([]);
+  // The header has no room link on home; the prompt is the way in.
+  await expect(page.locator('header a[href="/room"]')).toHaveCount(0);
+});
+
+test('the projects list shows a hover preview with a mouse on desktop only', async ({ page }) => {
+  await page.goto('/projects');
+  const row = page.locator('[data-preview-row="0"]');
+  await row.scrollIntoViewIfNeeded();
+  await row.hover();
+  // Phones are touch and narrow: no preview box at all.
+  const boxes = page.locator('div[aria-hidden="true"].pointer-events-none.fixed.z-50');
+  if (isPhone(page)) {
+    await expect(boxes).toHaveCount(0);
+    return;
+  }
+  await expect(boxes).toHaveCount(1);
+  await expect
+    .poll(async () => boxes.evaluate((el) => el.style.transform), { timeout: 3000 })
+    .toMatch(/scale\(1\)/);
+  await page.mouse.move(5, 5);
+  await page.locator('h1').first().hover();
+  await expect
+    .poll(async () => boxes.evaluate((el) => el.style.transform), { timeout: 3000 })
+    .toMatch(/scale\(0\)/);
 });
 
 test('each nav link reaches its page', async ({ page }) => {
@@ -58,7 +134,7 @@ test('each nav link reaches its page', async ({ page }) => {
 
 test('phone menu closes on Escape and returns focus', async ({ page }) => {
   test.skip(!isPhone(page), 'phone menu only');
-  await page.goto('/about');
+  await page.goto('/projects');
   const button = page.getByRole('button', { name: 'Menu' });
   await button.click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -103,7 +179,8 @@ test('no console errors on any page', async ({ page }) => {
 });
 
 test('every page sits in the dashed frame with at most one blue field', async ({ page }) => {
-  for (const path of [...PAGES, '/does-not-exist']) {
+  // /room is full-screen on purpose: no frame.
+  for (const path of [...PAGES.filter((p) => p !== '/room'), '/does-not-exist']) {
     await page.goto(path);
     const rules = page.locator('[data-frame-rules] > div');
     await expect(rules, path).toHaveCount(1);

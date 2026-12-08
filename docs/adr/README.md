@@ -19,3 +19,5 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0011 | [shadcn/ui for interactive primitives, restyled to the site tokens](0011-shadcn-ui-components.md) | accepted |
 | 0012 | [Signal design system on a dashed box grid for the text site](0012-signal-design-system.md) | accepted |
 | 0013 | [Live pages revalidate every 60 s; routes reach the browser only projected](0013-revalidate-live-pages.md) | accepted |
+| 0014 | [The hover preview uses an in-house tween, not gsap](0014-in-house-tween-no-gsap.md) | accepted |
+| 0015 | [The home prompt opens the room with React's `<ViewTransition>`](0015-view-transition-room-prompt.md) | accepted |

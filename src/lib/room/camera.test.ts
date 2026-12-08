@@ -11,9 +11,9 @@ import {
 } from './camera';
 
 describe('viewHeight', () => {
-  it('shows at least 12.6 units tall on wide canvases', () => {
-    expect(viewHeight(1.6)).toBe(12.6);
-    expect(viewHeight(2.5)).toBe(12.6);
+  it('shows at least 15.6 units tall on wide canvases', () => {
+    expect(viewHeight(1.6)).toBe(15.6);
+    expect(viewHeight(2.5)).toBe(15.6);
   });
 
   it('grows on narrow canvases so 16 units always fit across', () => {
@@ -22,18 +22,18 @@ describe('viewHeight', () => {
   });
 
   it('falls back for a zero or broken aspect', () => {
-    expect(viewHeight(0)).toBe(12.6);
-    expect(viewHeight(Number.NaN)).toBe(12.6);
+    expect(viewHeight(0)).toBe(15.6);
+    expect(viewHeight(Number.NaN)).toBe(15.6);
   });
 });
 
 describe('frustum', () => {
   it('is centred and matches the view height and aspect', () => {
     const f = frustum(2);
-    expect(f.top).toBeCloseTo(6.3);
-    expect(f.bottom).toBeCloseTo(-6.3);
-    expect(f.right).toBeCloseTo(12.6);
-    expect(f.left).toBeCloseTo(-12.6);
+    expect(f.top).toBeCloseTo(7.8);
+    expect(f.bottom).toBeCloseTo(-7.8);
+    expect(f.right).toBeCloseTo(15.6);
+    expect(f.left).toBeCloseTo(-15.6);
   });
 });
 
@@ -55,10 +55,23 @@ describe('projectToCanvas', () => {
     expect(p.y).toBeCloseTo(50);
   });
 
-  it('matches where the prototype drew the desk hotspot on the 1600×1000 still', () => {
-    const p = projectToCanvas([1.2, 3.4, -4.35], 1.6);
-    expect(p.x).toBeCloseTo(69.5, 0);
-    expect(p.y).toBeCloseTo(33.8, 0);
+  it('keeps the room and the road beside it inside the 1600×1000 still', () => {
+    const corners = [
+      [-5.3, 6.05, -5.3], // top of the back corner
+      [-5.3, 6.05, 5], // left wall, front top
+      [-5.3, -0.85, 5], // left front, bottom of the base
+      [5, 6.05, -5.3], // back wall, right top
+      [-2, -0.85, 8.1], // the road's plinth, left front
+      [5.8, -0.85, 8.1], // the road's plinth, right front
+      [5.8, -0.85, 5], // the road's plinth, right back
+    ] as const;
+    for (const corner of corners) {
+      const p = projectToCanvas(corner, 1.6);
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(100);
+      expect(p.y).toBeGreaterThan(0);
+      expect(p.y).toBeLessThan(100);
+    }
   });
 
   it('puts the left wall on the left and the back wall on the right', () => {

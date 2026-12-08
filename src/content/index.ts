@@ -8,7 +8,20 @@ export {
   getPages,
   getProject,
   getProjects,
+  getRide,
+  getRides,
   getResumeHref,
   getSite,
+  getTerminalCopy,
 } from './loaders';
-export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Site } from './loaders';
+export type {
+  About,
+  AccentTitle,
+  MusicEntry,
+  Now,
+  Pages,
+  Project,
+  Ride,
+  Site,
+  TerminalCopy,
+} from './loaders';

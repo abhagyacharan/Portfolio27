@@ -3,7 +3,12 @@
   "role": "Full-stack developer building AI-first products.",
   "location": "Hyderabad, India",
   "about": "I build AI-first products and scalable web apps, working across React/Next.js, TypeScript, FastAPI and Python, and deploying to Vercel and AWS.",
-  "links": { "github": "#", "linkedin": "#", "x": "#" },
+  "links": {
+    "github": "https://github.com/abhagyacharan",
+    "linkedin": "https://www.linkedin.com/in/abhagyacharan/",
+    "x": "https://x.com/ohhwork",
+    "email": "mailto:a.bhagyacharan@gmail.com"
+  },
   "resume": "/resume.pdf",
   "work": [
     {

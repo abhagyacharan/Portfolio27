@@ -32,7 +32,10 @@ How the text site looks and moves, as shipped in phase 2.5. The source of truth 
 Rules: at most one `[data-field]` per page (an e2e test checks it). Orange: scroll progress line,
 status pulse, focus ring, the brand full stop, a hovered display title (≥ 48px). Never body-size
 text on paper, never on the field (inside `[data-field]` the `signal` token maps to `on-field`). The
-room's own tokens (teal, glass, glows) exist only inside the ink theme.
+room (phase 6) uses the same tokens: a light Signal palette for the 3D objects in
+`src/room/materials.ts` (each colour commented with its token), paper overlays, and the small 4 px
+radius (`--r-xs`) for every room control, panel and the terminal window. The old teal and glow
+tokens are gone from the room.
 
 ## Type
 
@@ -55,8 +58,9 @@ room's own tokens (teal, glass, glows) exist only inside the ink theme.
   rules; they stack with dashed separators on phones. `index` is the 2/7/3 split shared by page
   headers and the project list, so column rules line up.
 - `Field`: a `Cell` with the blue fill, its highlight and on-field text.
-- Home: header across the top; the text column (a stack of cells) beside a sticky room box on
-  desktop; text first, then the room on phones. Subpages: `SubpageShell` (header, `Frame`, footer)
+- Home (phase 6): one column on one left grid line: intro, about on the blue field, work, a
+  full-width room prompt that expands into the full-screen `/room` (React `<ViewTransition>`),
+  then teasers and the footer. `/room` has no header or frame. Subpages: `SubpageShell` (header, `Frame`, footer)
   and `PageHeader` (title in the wide cell, intro in the aside).
 
 ## Components
@@ -64,8 +68,8 @@ room's own tokens (teal, glass, glows) exist only inside the ink theme.
 shadcn/ui on Radix, restyled (ADR 0011): `Button` (pill: `solid`, `ghost`, `signal`, `link`;
 44px tall on touch; `data-arrow` icons rotate −45° on hover), `Badge` (`tag`, `status`, `outline`,
 `signal`), `Sheet` (phone menu: paper, `shadow-panel`). Ported Signal patterns: WorkList rows
-(projects), Prose (MDX), Rows (Now), Timeline (About), ArtTile (music covers), stat cells (Moves),
-status pill, Bento tiles (off the clock), the ink footer with the decorative wordmark. Icons: lucide
+(projects), Prose (MDX), Rows (Now), ArtTile (music covers), stat cells (Moves),
+status pill, the hover preview (a cover that follows the cursor on project rows), the ink footer with the decorative wordmark. Icons: lucide
 at stroke 1.75.
 
 ## Motion
@@ -77,9 +81,12 @@ Tokens: 200ms (colour), 350ms (arrows, lifts), 600ms (titles, sheets); `ease-out
 - `reveal`: sections fade up as they enter (`animation-timeline: view()`); visible where scroll
   timelines aren't supported.
 - `progress-line`: 2px signal line along the header (`scroll(root)`).
-- `draw-rail`: the About timeline rail draws on scroll.
 - Work rows: title slides and turns signal (display sizes only), other rows dim to 32%.
-- `status-pulse`: the live dot. Bento tiles lift and tilt half a degree.
+- `status-pulse`: the live dot.
+- Hover preview: follows the cursor like gsap `quickTo` (0.4 s, power3.out), scales in 0.4 s and out
+  0.3 s (power2.out), slides the cover strip one image per row; off on touch, below 768 px and with
+  reduced motion (snaps).
+- Room prompt: the cell grows into the full-screen room over 600 ms; instant with reduced motion.
 - `prefers-reduced-motion`: all of it stops; content is fully visible.
 
 ## Accessibility

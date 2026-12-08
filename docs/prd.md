@@ -2,7 +2,8 @@
 
 Status: approved direction; open questions in §12
 Owner: Aela Bhagya Charan
-Last updated: 2026-12-07
+Last updated: 2026-12-08 (phase 6: home as the about page, rides, light Signal room, terminal
+shell; spec [phase-6](specs/phase-6-home-room-redesign.md))
 Prototype: `prototype/index.html` (one-file Three.js proof of the room and panels)
 Related: [architecture.md](architecture.md) (how it's built) · [adr/](adr/) (decisions) · [ideas.md](ideas.md) (parked)
 
@@ -54,22 +55,28 @@ each decision has an ADR in [adr/](adr/).
 
 | Route | What it is |
 |---|---|
-| `/` | Home: text column + live room side by side (desktop); text first, room below (phone) |
+| `/` | Home and about page: intro, about, work, a full-width "Step into the room" prompt, short teasers (projects, off the clock, education). The room is not embedded. |
 | `/projects` | All projects |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
-| `/moves` | Rides, runs and walks: totals, recent activities, route map (§6.3) |
+| `/moves` | Motorcycle rides first (written up by hand, with photos), Strava below when it has data (§6.3) |
+| `/moves/[slug]` | One ride: the write-up, distance, time, average speed, places, photos |
 | `/music` | What's playing and what's on repeat (§6.2) |
 | `/photos` | Photo grid, if there are photos (open question Q2) |
 | `/now` | What I'm building, learning, reading, looking for. Dated. |
-| `/about` | Longer story: background, education, what I care about, résumé link |
-| `/room` | The room fullscreen, no text column. Later the home of walk mode. |
+| `/room` | The room full-screen: no navbar or frame, a "Back to the page" button top right. The home prompt expands into it. `/about` redirects to `/`. |
 
 Every room panel ends with a "See all →" link to its page. Every page has a small "In the room: the
-bike →" link back, which opens `/` with that object focused (`/?focus=bike`).
+motorcycle →" link back, which opens `/room` with that object focused (`/room?focus=bike`).
 
 ---
 
 ## 4. Home page
+
+> Phase 6 changed this section: home is one column (intro, about on the blue field, work), then a
+> full-width "Step into the room" prompt that expands into the full-screen room, then short
+> teasers (projects with a cursor-following cover preview, off the clock, education) and the footer
+> with contact links. There are no hotspot dots or hint line; objects lift on hover and each keeps a
+> keyboard-only button. The text below is the original v1 design, kept for history.
 
 ### 4.1 Text column (layer 1)
 
@@ -104,24 +111,29 @@ static image of the room (a pre-rendered PNG) sits in its place so nothing jumps
 
 ## 5. The room
 
+> Phase 6: the room is redrawn in the light Signal palette (paper walls, ink and blue objects, one
+> orange accent), square overlays. The bicycle became a motorcycle (in the spirit of a Triumph Speed
+> 400, no marks) on a one-lane road outside, with a helmet on its seat; the wall helmet, dust, neon
+> sign and RGB strip are gone; the shelf has a brick-built F1 car on top and the camera inside;
+> the keyboard has one soft colour. Night still dims towards ink.
+
 Dark, cosy, gradient-lit, as in the prototype. Lived-in rather than staged: things lying around.
 
 ### 5.1 Objects
 
 | Object | Opens | Live? |
 |---|---|---|
-| **Gaming desk**: two monitors, RGB strip under the desk, headset, keyboard, mouse, chair. On the wall above it, my **helmet on a wall-mounted holder**: white full-face helmet with a smoked black visor | Projects and work | Left monitor: latest commit (§6.1). Right monitor: a game scene or my editor. Clicking the left monitor opens the terminal (§5.3). |
-| **Bike** leaning on the wall, **running shoes** on the floor, **wall map** with pinned routes | Moves | Totals and the latest activity (§6.3); pins on the map are real routes |
+| **Desk**: two monitors, headset, keyboard with one soft backlight, mouse, lamp, chair | Projects and work | Left monitor: latest commit (§6.1). Right monitor: a game scene or my editor. Clicking the left monitor opens the terminal (§5.3). |
+| **Motorcycle** on a one-lane road outside the room, a full-face **helmet** on its seat; **running shoes** and the **wall map** inside | Moves | Latest rides; Strava totals and map routes when Strava has data (§6.3) |
 | **Record player** with speakers | Music | Spinning record shows the current or last track (§6.2) |
 | **Corkboard** with sticky notes | Now | Notes are the lines in `content/now.mdx` |
 | **Window** | Not a panel; shows the sky | Sky and room lighting follow Hyderabad time (§5.2) |
 | **Polaroid wall** (if Q2 is yes) | Photos | No |
-| **Shelf**: Accenture lanyard, framed degree, books, small things | About | No |
+| **Shelf**: Accenture lanyard, framed degree, books, a camera in one cube, a brick-built F1 car on top | About (home) | No |
 
-Background props, not clickable: rug, plants, beanbag, a jacket on the chair, a water bottle,
-headphones on the desk, a hoodie on the floor, a few cables.
-Ambient life: dust in the window light, the record spinning, monitor glow, the neon "hello, world"
-sign flickering now and then, the RGB strip slowly cycling.
+Background props, not clickable: rug, a plant, a pouf, headphones on the desk.
+Ambient life: the record spinning, monitor glow, the lamp at night. (Phase 6 removed the dust, the
+neon sign and the RGB strip.)
 
 ### 5.2 Time of day
 
@@ -132,16 +144,20 @@ Lighting follows the current time in Asia/Kolkata, worked out in the browser:
 | 06:00–10:00 | Pale teal to soft gold | Cool daylight from the window |
 | 10:00–16:30 | Bright teal to blue | Strongest window light, lamp off |
 | 16:30–19:00 | Orange to magenta to blue | Warm low sun, long shadows, lamp turns on |
-| 19:00–06:00 | Deep blue, stars, moon | Night look from the prototype: lamp, monitors, neon |
+| 19:00–06:00 | Deep blue, stars, moon | Dims towards ink: lamp and monitors light the room |
 
 Transitions blend over the boundary minutes. A small corner label says "6:42 pm in Hyderabad".
 A toggle in the room's corner lets visitors cycle through the four looks.
 
 ### 5.3 Terminal
 
-Opens by clicking the left monitor, pressing `/`, or with the terminal button in the room corner. It
-is a glass overlay with a prompt, not a real shell. It shows the hint
-`try: ls · open projects · now · help`.
+Opens by clicking the left monitor, pressing `/`, or with the terminal button in the room corner.
+
+> Phase 6: it is now a small read-only shell over a virtual file tree built from content
+> (`~/about.md`, `projects/`, `moves/rides/`, `music/`, `now.md`, `contact.md`…), with `ls`, `cd`,
+> `pwd`, `cat`, `open`, `tree`, `echo`, `history`, `date`, `uname`, `man`, `git log`, `play`, path
+> completion, "did you mean" and no hint line. Square window, the room blurred behind it. The table
+> below is the original v1 command set.
 
 | Command | Does |
 |---|---|
@@ -190,6 +206,10 @@ YouTube Music has no official API for what I'm listening to. Two levels:
    listening that is scrobbled (for example on desktop), so the panel always shows the curated list too.
 
 ### 6.3 Moves: Strava
+
+> Phase 6: Moves leads with motorcycle rides written up by hand (`content/rides/*.mdx`: places,
+> distance, time, average speed, photos). Strava stays as a smaller section below, shown only when it
+> has data.
 
 I've started running, walking and jogging, as well as riding.
 
@@ -263,7 +283,9 @@ ink box. Details: `docs/specs/phase-2.5-design-refresh.md` and `DESIGN.md`.
 |---|---|---|
 | 3–5 projects: name, one-liner, problem, what I built, stack, links, 1–3 screenshots | `content/projects/*.mdx` | Desk panel, `/projects` |
 | Now lines: building, learning, reading, looking for | `content/now.mdx` | Corkboard, status line, `/now` |
-| About: a short story, education, what I care about | `content/about.mdx` | `/about`, shelf |
+| About: a short story, education, what I care about | `content/about.mdx` | Home, shelf |
+| Rides: write-ups, numbers, photos | `content/rides/*.mdx`, `public/rides/<slug>/` | `/moves`, motorcycle panel |
+| Project cover screenshots | `public/projects/<slug>/` | Project hover preview |
 | Music on repeat: 6–10 albums or tracks | `content/music.json` | Record player, `/music` |
 | Photos (if Q2 is yes) | `public/photos/` + `content/photos.json` | `/photos` |
 | Links: email, GitHub, LinkedIn, X, résumé PDF | `content/site.json`, `public/resume.pdf` | Everywhere |
@@ -284,6 +306,8 @@ Each stage leaves a working, deployable site.
    Last.fm).
 5. **Polish and launch:** real content, phone test, Lighthouse, OG image, production deploy on the
    Oracle VM, domain.
+6. **Home, rides and the room in Signal** (added after the owner's review): home as the about page,
+   rides on Moves, the full-screen light room with a motorcycle, the terminal as a small shell.
 
 Each stage gets its own detailed spec and build plan in `docs/specs/phase-<n>-<name>.md`, written by
 the build-feature workflow when the stage starts. Progress and time taken go in

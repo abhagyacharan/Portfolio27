@@ -10,6 +10,7 @@ import {
   resolveLook,
   type LookPreset,
 } from '@/lib/room/time-of-day';
+import { COLORS } from './materials';
 import { useRoomStore, type RoomState } from './store';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -37,11 +38,12 @@ function approachColor(color: Color, hex: number, k: number): boolean {
 }
 
 /**
- * The room's lights: a hemisphere, the light through the window (the only shadow-casting light), a
- * fill from the front, the warm desk lamp, the monitor glow and the teal neon. The JSX holds the
- * prototype's night; the look for the time in Hyderabad (or the visitor's pick) is eased in each
- * frame through refs, and the callback does nothing once the lights have settled. With reduced
- * motion the look snaps in one frame.
+ * The room's lights: a hemisphere, the light through the window (the only shadow-casting light,
+ * with a soft, light shadow), a fill from the front, the warm desk lamp and the monitor glow, and
+ * the colour behind the room (paper by day, ink at night). The JSX holds the night; the look for
+ * the time in Hyderabad (or the visitor's pick) is eased in each frame through refs, and the
+ * callback does nothing once the lights have settled. With reduced motion the look snaps in one
+ * frame.
  */
 export function Lights() {
   const hemi = useRef<HemisphereLight>(null);
@@ -49,7 +51,6 @@ export function Lights() {
   const fill = useRef<DirectionalLight>(null);
   const lamp = useRef<PointLight>(null);
   const monitor = useRef<PointLight>(null);
-  const neon = useRef<PointLight>(null);
 
   const target = useRef<LookPreset>(copyLook(PRESETS.night));
   const settled = useRef(true);
@@ -57,17 +58,29 @@ export function Lights() {
   const snap = useRef(true);
   const reduced = useReducedMotion();
   const invalidate = useThree((state) => state.invalidate);
+  const get = useThree((state) => state.get);
+
+  // The backdrop: the scene's background colour, eased with the lights. Set on mount, removed on
+  // unmount (the canvas is transparent without it).
+  useLayoutEffect(() => {
+    const { scene } = get();
+    scene.background = new Color(PRESETS.night.backdrop);
+    return () => {
+      scene.background = null;
+    };
+  }, [get]);
 
   useLayoutEffect(() => {
     const light = sun.current;
     if (!light) return;
-    light.target.position.set(1, 0, -0.5);
+    light.target.position.set(1.5, 0, 0);
     light.target.updateMatrixWorld();
     const cam = light.shadow.camera;
-    cam.left = -9;
-    cam.right = 9;
-    cam.top = 9;
-    cam.bottom = -9;
+    // Covers the room and the road beside it.
+    cam.left = -11;
+    cam.right = 11;
+    cam.top = 11;
+    cam.bottom = -11;
     cam.near = 1;
     cam.far = 30;
     cam.updateProjectionMatrix();
@@ -94,8 +107,8 @@ export function Lights() {
     const f = fill.current;
     const l = lamp.current;
     const m = monitor.current;
-    const n = neon.current;
-    if (!h || !s || !f || !l || !m || !n) return;
+    const backdrop = state.scene.background;
+    if (!h || !s || !f || !l || !m || !(backdrop instanceof Color)) return;
 
     const t = target.current;
     const k = reduced || snap.current ? 1 : 1 - Math.exp(-Math.min(delta, 0.1) * EASE_RATE);
@@ -105,13 +118,13 @@ export function Lights() {
     moving = approachColor(h.groundColor, t.hemiGround, k) || moving;
     moving = approachColor(s.color, t.windowColor, k) || moving;
     moving = approachColor(f.color, t.fillColor, k) || moving;
+    moving = approachColor(backdrop, t.backdrop, k) || moving;
 
     h.intensity = approach(h.intensity, t.hemiIntensity, k);
     s.intensity = approach(s.intensity, t.windowIntensity, k);
     f.intensity = approach(f.intensity, t.fillIntensity, k);
     l.intensity = approach(l.intensity, t.lamp, k);
     m.intensity = approach(m.intensity, t.monitor, k);
-    n.intensity = approach(n.intensity, t.neon, k);
     s.position.set(
       approach(s.position.x, t.windowX, k),
       approach(s.position.y, t.windowY, k),
@@ -125,7 +138,6 @@ export function Lights() {
       f.intensity !== t.fillIntensity ||
       l.intensity !== t.lamp ||
       m.intensity !== t.monitor ||
-      n.intensity !== t.neon ||
       s.position.x !== t.windowX ||
       s.position.y !== t.windowY ||
       s.position.z !== t.windowZ;
@@ -134,44 +146,46 @@ export function Lights() {
     else settled.current = true;
   });
 
+  // The JSX holds the night look (PRESETS.night); the frame callback eases to the real one.
+  const night = PRESETS.night;
   return (
     <>
-      <hemisphereLight ref={hemi} args={['#a9c4ff', '#141a26', 1.5]} />
+      <hemisphereLight ref={hemi} args={[night.hemiSky, night.hemiGround, night.hemiIntensity]} />
       <directionalLight
         ref={sun}
-        color="#86ecff"
-        intensity={3.2}
-        position={[-9, 7.5, -1.2]}
+        color={night.windowColor}
+        intensity={night.windowIntensity}
+        position={[night.windowX, night.windowY, night.windowZ]}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
-        shadow-radius={3}
+        shadow-radius={4}
+        shadow-intensity={0.8}
       />
-      <directionalLight ref={fill} color="#5a74ff" intensity={0.7} position={[8, 6, 9]} />
+      <directionalLight
+        ref={fill}
+        color={night.fillColor}
+        intensity={night.fillIntensity}
+        position={[10, 7, 6]}
+      />
+      {/* In the desk lamp's shade (desk local (-0.95, 2.28, -0.25)). */}
       <pointLight
         ref={lamp}
-        color="#ffb36b"
-        intensity={9}
-        distance={7}
-        decay={1.6}
-        position={[0.25, 2.3, -4.3]}
+        color={COLORS.lampGlow}
+        intensity={night.lamp}
+        distance={6}
+        decay={1.8}
+        position={[0.05, 2.28, -4.25]}
       />
+      {/* In front of the monitors. */}
       <pointLight
         ref={monitor}
-        color="#5aa8ff"
-        intensity={5}
-        distance={4.5}
-        decay={2}
-        position={[1.2, 2.5, -3.5]}
-      />
-      <pointLight
-        ref={neon}
-        color="#2ee6c5"
-        intensity={3}
-        distance={3.5}
-        decay={2}
-        position={[1.2, 4.6, -4.5]}
+        color={COLORS.screenGlow}
+        intensity={night.monitor}
+        distance={5}
+        decay={1.8}
+        position={[1.55, 2.4, -3.5]}
       />
     </>
   );

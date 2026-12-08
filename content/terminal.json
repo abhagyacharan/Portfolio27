@@ -1,0 +1,115 @@
+{
+  "button": "Terminal",
+  "title": "Terminal",
+  "description": "A small read-only shell over this site. Type a command and press Enter; help lists them. Tab completes, the up and down arrows walk your history, Escape closes.",
+  "inputLabel": "Command",
+  "close": "Close the terminal",
+  "prompt": "{user}@{host}:{path}$",
+  "user": "guest",
+  "host": "room",
+  "commands": [
+    { "name": "ls", "usage": "ls [-la] [path...]", "text": "list a folder" },
+    { "name": "cd", "usage": "cd [path]", "text": "change folder (.., ~, -)" },
+    { "name": "pwd", "usage": "pwd", "text": "print the current folder" },
+    { "name": "cat", "usage": "cat <file...>", "text": "print files" },
+    { "name": "open", "usage": "open <path>", "text": "open a file or folder as its page" },
+    { "name": "xdg-open", "usage": "xdg-open <path>", "text": "same as open" },
+    { "name": "tree", "usage": "tree [path]", "text": "show a folder as a tree" },
+    { "name": "echo", "usage": "echo [text...]", "text": "print text" },
+    { "name": "clear", "usage": "clear", "text": "clear the screen (Ctrl+L)" },
+    { "name": "history", "usage": "history", "text": "list past commands" },
+    { "name": "whoami", "usage": "whoami", "text": "print your user name" },
+    { "name": "date", "usage": "date", "text": "the date and time in Hyderabad" },
+    { "name": "uname", "usage": "uname [-a]", "text": "print system information" },
+    { "name": "git", "usage": "git log", "text": "latest public commits" },
+    { "name": "play", "usage": "play", "text": "what's on the turntable" },
+    { "name": "man", "usage": "man <command>", "text": "a command's manual" },
+    { "name": "help", "usage": "help", "text": "list commands" },
+    { "name": "exit", "usage": "exit", "text": "close the terminal" }
+  ],
+  "uname": {
+    "short": "Linux",
+    "all": "Linux room 6.8.0-room aarch64 GNU/Linux"
+  },
+  "messages": {
+    "notFound": "command not found: {command}",
+    "didYouMean": "did you mean: {suggestion}?",
+    "noSuchFile": "{command}: {path}: No such file or directory",
+    "lsNoSuch": "ls: cannot access '{path}': No such file or directory",
+    "cdNoSuch": "cd: no such file or directory: {path}",
+    "cdNotDir": "cd: not a directory: {path}",
+    "cdTooMany": "cd: too many arguments",
+    "cdNoPrevious": "cd: OLDPWD not set",
+    "notDir": "{command}: {path}: Not a directory",
+    "isDir": "{command}: {path}: Is a directory",
+    "badOption": "{command}: invalid option -- '{option}'",
+    "missingOperand": "{command}: missing operand",
+    "binary": "{command}: {path}: binary file, not printed",
+    "opening": "opening {path}…",
+    "openNothing": "{command}: {path}: nothing opens this",
+    "manWhat": "What manual page do you want?",
+    "manNone": "No manual entry for {command}",
+    "manPage": ["{name} - {text}", "usage: {usage}"],
+    "gitUsage": "usage: git log",
+    "gitUnknown": "git: '{sub}' is not a git command here",
+    "gitLine": "{sha}  {repo}  {message}  ({when})",
+    "play": "♪ {title} by {artist}",
+    "readOnly": "{command}: Read-only file system",
+    "rmReadOnly": "rm: cannot remove '{path}': Read-only file system",
+    "redirect": "read-only file system: {path}",
+    "pipe": "pipes are not supported here",
+    "treeNoSuch": "{path} [error opening dir]",
+    "treeSummary": "{dirs}, {files}",
+    "directory": "{n} directory",
+    "directories": "{n} directories",
+    "file": "{n} file",
+    "files": "{n} files",
+    "date": "{weekday} {month} {day} {time} IST {year}"
+  },
+  "eggs": {
+    "sudo": [
+      "{user} is not in the sudoers file. This incident will be reported.",
+      "(It won't. Nothing here needs root.)"
+    ],
+    "rmRoot": [
+      "rm: it is dangerous to operate recursively on '/'",
+      "Nothing was removed. The room is read-only, and it likes being a room."
+    ],
+    "editor": [
+      "{command}: the files here are read-only, so there is nothing to edit.",
+      "Good news: you won't need to remember how to quit."
+    ],
+    "ssh": ["ssh: you are already in the room."]
+  },
+  "fallbacks": {
+    "gitLog": ["No public commits to show right now."],
+    "play": ["Nothing on the turntable right now."]
+  },
+  "files": {
+    "work": {
+      "heading": "Work",
+      "row": "{role}, {org}",
+      "dates": "{start} – {end}",
+      "present": "now"
+    },
+    "education": {
+      "heading": "Education",
+      "row": "{degree}, {school}, {place}",
+      "dates": "{start} – {end}"
+    },
+    "contact": { "heading": "Contact" },
+    "project": { "meta": "{year} · {stack}" },
+    "ride": [
+      "{date} · {from} to {to}",
+      "via {places}",
+      "{distance} km in {duration} · {speed} km/h average",
+      "bike: {bike}"
+    ],
+    "onRepeat": { "heading": "On repeat", "row": "{title} by {artist}" },
+    "nowPlaying": {
+      "playing": "now playing: {title} by {artist}",
+      "last": "last played: {title} by {artist}, {when}"
+    },
+    "now": { "heading": "Now", "updated": "updated {date}" }
+  }
+}

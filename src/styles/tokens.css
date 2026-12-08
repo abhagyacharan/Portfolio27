@@ -43,7 +43,8 @@
   --frame-max: 1280px;
   --frame-margin: 20px;
 
-  /* Radius: 14 menu items, 20 art tiles, 28 bento tiles and menus, 32 sheets, pill controls. */
+  /* Radius: 4 room controls and the hover preview, 14 menu items, 20 art tiles, 28 bento tiles and menus, 32 sheets, pill controls. */
+  --r-xs: 4px;
   --r-sm: 14px;
   --r-md: 20px;
   --r-lg: 28px;
@@ -100,17 +101,4 @@
   --selection: rgba(46, 230, 197, 0.28);
   /* Shadows on ink need to be darker to read; this one keeps the room panel as it was. */
   --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
-
-  /* The room overlay's own look (phase 2), unchanged: teal hotspots, glass labels and panel,
-     the faint glows behind the canvas. Only used inside the room's ink box. */
-  --teal: #2ee6c5;
-  --surface-1: rgba(255, 255, 255, 0.02);
-  --glass-from: rgba(16, 22, 32, 0.78);
-  --glass-to: rgba(10, 14, 20, 0.82);
-  --glass-fill: linear-gradient(180deg, var(--glass-from), var(--glass-to));
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: blur(20px) saturate(140%);
-  --elev-dot: 0 0 12px rgba(46, 230, 197, 0.8);
-  --glow-teal: rgba(46, 230, 197, 0.14);
-  --glow-blue: rgba(59, 130, 255, 0.12);
 }

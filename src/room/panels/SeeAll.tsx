@@ -6,7 +6,7 @@ export function SeeAll({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-teal no-underline hover:underline"
+      className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-field no-underline hover:underline"
     >
       {label}
       <ArrowRight aria-hidden="true" className="size-3.5" />

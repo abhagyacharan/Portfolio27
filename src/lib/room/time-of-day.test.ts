@@ -139,29 +139,14 @@ describe('presets', () => {
     }
   });
 
-  it('keeps the night equal to the prototype lighting', () => {
-    expect(PRESETS.night).toMatchObject({
-      hemiSky: 0xa9c4ff,
-      hemiGround: 0x141a26,
-      hemiIntensity: 1.5,
-      windowColor: 0x86ecff,
-      windowIntensity: 3.2,
-      windowX: -9,
-      windowY: 7.5,
-      windowZ: -1.2,
-      fillColor: 0x5a74ff,
-      fillIntensity: 0.7,
-      lamp: 9,
-      monitor: 5,
-      neon: 3,
-      skyTop: 0x2ef0c4,
-      skyMid: 0x0f7fae,
-      skyHorizon: 0x0a1a44,
-      skyline: 0x071230,
-      stars: 1,
-      moon: 1,
-      sun: 0,
-    });
+  it('dims the night towards ink, lit by the lamp and the monitors', () => {
+    expect(PRESETS.night.backdrop).toBe(0x0f0f0e);
+    expect(PRESETS.day.backdrop).toBe(0xfbfbf9);
+    expect(PRESETS.night.lamp).toBeGreaterThan(0);
+    expect(PRESETS.night.monitor).toBeGreaterThan(PRESETS.day.monitor);
+    expect(PRESETS.night.hemiIntensity).toBeLessThan(PRESETS.day.hemiIntensity);
+    expect(PRESETS.night.windowIntensity).toBeLessThan(PRESETS.day.windowIntensity);
+    expect(PRESETS.night).toMatchObject({ stars: 1, moon: 1, sun: 0 });
   });
 
   it('turns the lamp off in the day and on in the evening, with a lower sun in the evening', () => {
