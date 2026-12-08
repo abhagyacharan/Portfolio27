@@ -8,6 +8,9 @@ export const size = OG_SIZE;
 export const contentType = 'image/png';
 const site = getSite();
 
+// Like the page: unknown slugs 404 instead of a generic image.
+export const dynamicParams = false;
+
 export const alt = `A project by ${site.name.accent} ${site.name.rest}`;
 
 export function generateStaticParams() {

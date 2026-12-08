@@ -48,18 +48,24 @@ export function OgFrame({ title, subtitle, footer, room }: OgFrameProps) {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          {/* Satori has no inline flow: one item per word, the full stop inside the last one, so
+              it stays after the last word when a long title wraps. */}
           <div
             style={{
               display: 'flex',
-              alignItems: 'flex-end',
+              flexWrap: 'wrap',
+              columnGap: 18,
               fontSize: 76,
-              fontWeight: 700,
               letterSpacing: -3,
-              lineHeight: 1,
+              lineHeight: 1.05,
             }}
           >
-            {title}
-            <span style={{ color: SIGNAL }}>.</span>
+            {title.split(/\s+/).map((word, index, words) => (
+              <span key={index} style={{ display: 'flex' }}>
+                {word}
+                {index === words.length - 1 ? <span style={{ color: SIGNAL }}>.</span> : null}
+              </span>
+            ))}
           </div>
           <div style={{ display: 'flex', fontSize: 32, lineHeight: 1.3, maxWidth: 440 }}>
             {subtitle}

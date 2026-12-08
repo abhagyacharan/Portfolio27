@@ -29,7 +29,8 @@ export function generateMetadata(): Metadata {
     metadataBase: new URL(siteUrl()),
     title: { default: `${name} · ${getPages().ui.titleRole}`, template: `%s · ${name}` },
     description,
-    openGraph: { type: 'website', siteName: name, locale: 'en_IN', description },
+    // No description here: each page's own description fills og:description.
+    openGraph: { type: 'website', siteName: name, locale: 'en_IN' },
     twitter: { card: 'summary_large_image' },
     // Staging: NOINDEX=1 also sends X-Robots-Tag from src/proxy.ts at runtime.
     ...(noindex() ? { robots: { index: false, follow: false } } : {}),

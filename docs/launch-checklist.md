@@ -58,7 +58,8 @@ Put them in `.env.local` to try locally, then in the server's `.env` ([deploy/pr
 
 ## 4. Domain and production
 
-- [ ] Choose the domain (PRD open question Q1) and add it to Cloudflare.
+- [ ] Choose the domain (PRD open question Q1) and add it to Cloudflare; turn on "Always Use
+      HTTPS" and HSTS there (the app sends no HSTS header itself).
 - [ ] Deploy on the Oracle VM: [deploy/production.md](../deploy/production.md).
 - [ ] Staging, if you keep it: set `NOINDEX=1` in its `.env` so search engines skip it (robots.txt
       disallows everything and every response carries `X-Robots-Tag: noindex`; both read the

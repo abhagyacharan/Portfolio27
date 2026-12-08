@@ -10,8 +10,9 @@ All commands run on the VM, from the repo root, unless said otherwise.
 ## 1. Prerequisites
 
 - The VM (arm64, Ubuntu or Oracle Linux) with Docker Engine and the Compose plugin:
-  `docker compose version` should work. On Ubuntu: `sudo apt install docker.io docker-compose-v2`,
-  then `sudo usermod -aG docker $USER` and log in again.
+  `docker compose version` should work. On Ubuntu: `sudo apt install docker.io docker-compose-v2 docker-buildx` (the
+  Dockerfile's cache mounts need BuildKit); on Oracle Linux, Docker's own repository for RHEL. Then
+  `sudo usermod -aG docker $USER` and log in again.
 - git, and outbound internet (the image build downloads fonts and packages).
 - `cloudflared` already running on the VM for its tunnel (it serves your other sites).
 - Disk: about 2 GB free for the build; the running image is about 250 MB.
@@ -104,11 +105,13 @@ latest Strava refresh token (Strava rotates it; if it is lost, authorise the app
 new token in `.env`). A weekly copy is enough:
 
 ```
-docker compose -f deploy/compose.yaml exec web node -e "require('node:sqlite'); new (require('node:sqlite').DatabaseSync)('/app/data/portfolio.db').exec(\"VACUUM INTO '/app/data/backup.db'\")"
+docker compose -f deploy/compose.yaml exec web node -e "require('node:fs').rmSync('/app/data/backup.db',{force:true}); new (require('node:sqlite').DatabaseSync)('/app/data/portfolio.db').exec(\"VACUUM INTO '/app/data/backup.db'\")"
 docker compose -f deploy/compose.yaml cp web:/app/data/backup.db ./portfolio-backup-$(date +%F).db
 ```
 
-`VACUUM INTO` writes a consistent copy while the site runs. Keep the copies off the VM.
+`VACUUM INTO` writes a consistent copy while the site runs (it needs an empty target, so the
+command removes the last one first). Keep the copies off the VM, and as privately as `.env`: they
+hold the live Strava refresh token.
 
 ## 9. Logs and checks
 

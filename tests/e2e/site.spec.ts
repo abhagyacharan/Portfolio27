@@ -112,3 +112,30 @@ test('every page sits in the dashed frame with at most one blue field', async ({
     expect(await page.locator('[data-field]').count(), path).toBeLessThanOrEqual(1);
   }
 });
+
+test('share images: the site and a project serve a PNG named in their own metadata', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/', '/projects/mockr']) {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(image).toBeTruthy();
+    // Path only: the host is SITE_URL, which may not be this server.
+    const url = new URL(image ?? '');
+    const response = await request.get(url.pathname + url.search);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('image/png');
+    const description = await page
+      .locator('meta[property="og:description"]')
+      .getAttribute('content');
+    expect(description).toBe(
+      await page.locator('meta[name="description"]').getAttribute('content'),
+    );
+  }
+});
+
+test('robots.txt allows crawling when NOINDEX is not set', async ({ request }) => {
+  const body = await (await request.get('/robots.txt')).text();
+  expect(body).not.toMatch(/Disallow: \/\s*$/m);
+});
