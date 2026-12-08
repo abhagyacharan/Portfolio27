@@ -93,6 +93,19 @@
   --selection: rgba(247, 245, 239, 0.3);
 }
 
+/* The orange field (home's About): the same switch, in orange with ink text (white on this orange
+   would fail AA; ink passes at about 6:1). */
+[data-field='orange'] {
+  --field: #ff4a1c;
+  --field-hi: #ff8a5c;
+  --on-field: #0f0f0e;
+  --surface-alt: rgba(15, 15, 14, 0.08);
+  --surface-sunk: rgba(15, 15, 14, 0.14);
+  --line: rgba(15, 15, 14, 0.3);
+  --line-strong: rgba(15, 15, 14, 0.55);
+  --selection: rgba(15, 15, 14, 0.18);
+}
+
 :root.dark {
   color-scheme: dark;
 }

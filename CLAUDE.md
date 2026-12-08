@@ -80,7 +80,7 @@ pnpm typecheck        # tsc --noEmit
 pnpm lint             # eslint
 pnpm format:check     # prettier --check (fix: pnpm exec prettier --write <files>)
 pnpm test             # vitest unit tests
-pnpm test:e2e         # playwright (desktop + phone); add --workers=1 against the dev server
+pnpm test:e2e         # playwright (desktop + phone); use --workers=2 (--workers=1 against the dev server)
 ```
 
 **Checks** (every change must pass before it is called done): `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`.
@@ -100,8 +100,9 @@ worktrees need no isolation beyond their own folder.
 - **Content is data.** Pages read content only through `src/content/` loaders, which validate with Zod.
   Never hard-code site text in components when it belongs in `content/`.
 - **3D stays in `src/room/`.** The room is an overlay of the `(site)` layout (`src/room/stage/`,
-  ADR 0017); its canvas code loads on demand (preloaded on hover, focus or idle) and mounts only
-  while the room is open. Room state shared between the canvas and the HTML overlay goes through the Zustand store in
+  ADR 0017); on phones its canvas code loads on demand (preloaded on hover, focus or idle) and
+  mounts only while the room is open; on desktop it is built hidden and paused once the page has
+  loaded (ADR 0018). Room state shared between the canvas and the HTML overlay goes through the Zustand store in
   `src/room/store.ts`.
 - **Every live-data source has a fallback** (static value or hidden section). The site never shows an
   error because an outside API is down.

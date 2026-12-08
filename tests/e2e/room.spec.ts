@@ -489,11 +489,12 @@ test('control: the signature check does see three.js when the room loads', async
   expect(found).toBe(true);
 });
 
-// Home is not here: with the prompt on the page it fetches the room (three.js included) once the
-// browser is idle, so the zoom ends on a ready room (RoomStage).
-test.describe('subpages', () => {
+// Phones only: a desktop builds the room on every page once it has loaded (RoomStage), so
+// three.js is expected there. Home is not here either: it fetches the room on idle.
+test.describe('subpages on a phone', () => {
   for (const path of SUBPAGES) {
     test(`${path} loads no three.js`, async ({ page }) => {
+      test.skip(!isPhone(page), 'desktop builds the room ahead of time');
       let count = 0;
       const pending: Promise<void>[] = [];
       page.on('response', (response) => {

@@ -374,4 +374,10 @@ How to fill it in:
     arrow. Path is home's second blue field.
   - Footer back to the two-line "Say hello." (a little bigger), with "hello" in ten languages
     playing once before it the first time it is seen (`HelloLine`, copy in `pages.json`).
-  - The dither gutters are gone.
+  - The dither came back quieter: more dots, a bit faster, at about a third opacity.
+  - On desktop the first screen (name, an orange About field, the room card) fills 1920×1080 and
+    Path starts below the fold. Footer greetings are quicker, its links bigger; the tab icon is
+    "ABC.".
+  - Desktop builds the room ahead of time (ADR 0018): live 3D 1.3 s after the click instead of
+    2.3 s on the GTX 1650, no 1.1 s freeze. The room stays hidden under the photo during the zoom,
+    or the zoom stutters.

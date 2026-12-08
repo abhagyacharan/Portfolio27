@@ -17,7 +17,7 @@ type HelloLineProps = {
 };
 
 /** How long each greeting stays (ms); the fade takes most of it. */
-const STEP_MS = 620;
+const STEP_MS = 440;
 
 /**
  * The footer's big line. The first time it scrolls into view, "hello" passes through other

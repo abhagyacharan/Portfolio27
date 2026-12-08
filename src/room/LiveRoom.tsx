@@ -69,6 +69,11 @@ export type LiveRoomProps = {
    * over the room (the stage's zoom photo) can go without a flash.
    */
   onStillShown?: () => void;
+  /**
+   * Built ahead of time and not on screen: draws its first frame (so the shaders are compiled),
+   * then pauses; the terminal hotkey is off.
+   */
+  parked?: boolean;
   /** Extra content inside the room (FocusFromUrl). */
   children?: ReactNode;
   className?: string;
@@ -89,6 +94,7 @@ export function LiveRoom({
   back,
   onBack,
   onStillShown,
+  parked = false,
   children,
   className,
 }: LiveRoomProps) {
@@ -113,7 +119,7 @@ export function LiveRoom({
   useEffect(() => resetRoomLive, []);
 
   // `/` opens the terminal anywhere on the page (not only inside the room box).
-  useTerminalHotkey(terminal !== undefined);
+  useTerminalHotkey(terminal !== undefined && !parked);
 
   // Tell the stage when the still is on screen (decoded, then two frames for the paint).
   useEffect(() => {
@@ -226,7 +232,11 @@ export function LiveRoom({
           )}
         >
           <RoomErrorBoundary onError={onBroken}>
-            <RoomCanvas running={onScreen && pageVisible} onReady={onReady} onLost={onBroken} />
+            <RoomCanvas
+              running={onScreen && pageVisible && !(parked && ready)}
+              onReady={onReady}
+              onLost={onBroken}
+            />
           </RoomErrorBoundary>
         </div>
       ) : null}

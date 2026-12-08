@@ -77,7 +77,7 @@ export function SiteFooter({
               <a
                 key={link.label}
                 href={link.href}
-                className="inline-flex min-h-11 items-center gap-2 text-[20px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal focus-visible:text-signal"
+                className="inline-flex min-h-11 items-center gap-2 text-[24px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal focus-visible:text-signal"
               >
                 {link.label}
                 {link.icon}
