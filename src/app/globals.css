@@ -373,6 +373,57 @@
   backdrop-filter: var(--glass-blur);
 }
 
+/* ---------------------------------------------------------------- the room opening */
+
+/* View transition: the home page's room prompt opens into the full-screen /room. Both ends carry
+   the `room-stage` name and React gives the pair the `room-open` class only on the prompt's own
+   navigation (src/room/RoomPrompt.tsx). The box grows from the cell to the viewport and clips
+   what it holds; the cell's line fades out at its own size, and the room, also at its own size
+   and centred, is revealed as the box opens. Browsers without the API navigate instantly. */
+@keyframes room-open-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes room-open-in {
+  from {
+    opacity: 0;
+  }
+}
+::view-transition-group(.room-open) {
+  overflow: clip;
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--easing-out);
+}
+::view-transition-old(.room-open),
+::view-transition-new(.room-open) {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  inline-size: auto;
+  block-size: auto;
+  translate: -50% -50%;
+  mix-blend-mode: normal;
+}
+::view-transition-old(.room-open) {
+  animation: room-open-out var(--dur-fast) var(--easing-out) both;
+}
+::view-transition-new(.room-open) {
+  animation: room-open-in var(--dur-base) var(--easing-out) both;
+}
+/* Clicks during the short animation go to the page underneath. */
+::view-transition {
+  pointer-events: none;
+}
+/* Reduced motion: the swap is instant (the `*` rule below does not reach these pseudo-elements). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* ---------------------------------------------------------------- page */
 
 html {

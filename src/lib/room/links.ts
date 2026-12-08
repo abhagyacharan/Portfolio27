@@ -11,7 +11,7 @@ export function roomIdForHref(
   return ROOM_OBJECT_IDS.find((id) => objects[id].href === href) ?? null;
 }
 
-/** The link from a subpage back to the room with that object's panel open. */
+/** The link from a subpage back to the full-screen room with that object's panel open. */
 export function roomFocusHref(id: RoomObjectId): string {
-  return `/?focus=${id}`;
+  return `/room?focus=${id}`;
 }

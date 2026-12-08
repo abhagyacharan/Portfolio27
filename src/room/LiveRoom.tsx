@@ -16,7 +16,6 @@ import { cn } from '@/lib/cn';
 import type { RoomLive } from '@/lib/live/types';
 import type { RoomObjectId } from '@/lib/room/ids';
 import type { TerminalData } from '@/lib/terminal/types';
-import { Hint } from './Hint';
 import { Hotspots } from './Hotspots';
 import { resetRoomLive, useRoomLive } from './live';
 import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
@@ -57,18 +56,32 @@ export type LiveRoomProps = {
   terminal?: TerminalData;
   /** Live data for the room's objects (`roomLive()`, built on the server). Absent: fallbacks. */
   live?: RoomLive;
-  /** Extra overlay content above the room (page links, the /room heading). */
+  /** The way out ("Back to the page"), first in the corner group at the top right. */
+  back?: { label: string; href: string };
+  /** Extra content inside the room (FocusFromUrl). */
   children?: ReactNode;
   className?: string;
 };
 
-const ROOM_BACKGROUND =
-  'radial-gradient(110% 80% at 90% -5%, var(--glow-teal), transparent 55%), radial-gradient(80% 70% at 5% 105%, var(--glow-blue), transparent 60%)';
+/**
+ * The room is a light Signal room on the paper tokens. Older overlay pieces that still name the
+ * ink theme's room tokens (`text-teal`, `glass`, `shadow-dot` in the panel content and the
+ * terminal launcher) read these paper equivalents until they are restyled; then drop this.
+ */
+const LEGACY_ROOM_TOKENS = {
+  '--teal': 'var(--field)',
+  '--surface-1': 'transparent',
+  '--glass-border': 'var(--line-strong)',
+  '--glass-fill': 'linear-gradient(color-mix(in srgb, var(--bg) 90%, transparent))',
+  '--glass-blur': 'blur(12px)',
+  '--elev-dot': 'none',
+} as React.CSSProperties;
 
 /**
  * The live room: the still until the canvas has drawn its first frame, then the canvas fades in
- * over it. Without WebGL the still stays, with the same hotspot buttons over it. Rendering
- * pauses while the room is off screen or the tab is hidden.
+ * over it. Without WebGL the still stays, with the same hotspot buttons over it (named, always
+ * shown). Over the canvas the buttons show only on keyboard focus. Rendering pauses while the
+ * room is off screen or the tab is hidden.
  */
 export function LiveRoom({
   copy,
@@ -76,6 +89,7 @@ export function LiveRoom({
   panels,
   terminal,
   live,
+  back,
   children,
   className,
 }: LiveRoomProps) {
@@ -168,10 +182,8 @@ export function LiveRoom({
       ref={root}
       role="group"
       aria-label={copy.label}
-      // The room keeps its dark look on the paper site: its box is Signal's ink theme.
-      data-theme="dark"
       className={cn('relative overflow-clip bg-bg', className)}
-      style={{ backgroundImage: ROOM_BACKGROUND }}
+      style={LEGACY_ROOM_TOKENS}
     >
       <div
         aria-hidden={ready || undefined}
@@ -197,21 +209,15 @@ export function LiveRoom({
         </div>
       ) : null}
 
-      {/* Page links first: they sit at the top-left and come first in the Tab order. */}
       {children}
 
-      <Hotspots copy={copy} mode={fallback ? 'still' : 'projected'} visible={interactive} />
-
-      <Hint
-        hint={copy.hint}
-        note={fallback ? copy.fallbackNote : undefined}
-        visible={interactive}
-      />
-
-      {/* The time in Hyderabad; the light toggle once the canvas is drawn (never in the fallback). */}
-      <RoomCorner clock={copy.clock} light={copy.light} relight={ready}>
+      {/* First in the Tab order: the way back, the time in Hyderabad, the light toggle once the
+          canvas is drawn (never in the fallback), the terminal. */}
+      <RoomCorner clock={copy.clock} light={copy.light} relight={ready} back={back}>
         {terminal ? <TerminalLauncher label={terminal.ui.button} /> : null}
       </RoomCorner>
+
+      <Hotspots copy={copy} mode={fallback ? 'still' : 'projected'} visible={interactive} />
 
       {/* A modal in a portal: where it sits in the tree does not matter. */}
       {terminal ? <Terminal data={terminal} inRoom /> : null}
@@ -227,7 +233,7 @@ export function LiveRoom({
           {panels?.[active] ?? (
             <Link
               href={object.href}
-              className="inline-flex items-center gap-1.5 text-sm text-teal no-underline hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-200 ease-out-soft hover:decoration-ink"
             >
               {copy.seeAll}
               <ArrowRight aria-hidden="true" className="size-3.5" />
