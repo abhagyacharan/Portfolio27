@@ -112,6 +112,12 @@ test.describe('terminal', () => {
     await input(page).fill('cd pro');
     await input(page).press('Tab');
     await expect(input(page)).toHaveValue('cd projects/');
+    // Focus stays in the field, so Enter runs the command instead of closing the terminal.
+    await expect(input(page)).toBeFocused();
+    await input(page).press('Enter');
+    await expect(terminal(page)).toBeVisible();
+    await input(page).fill('cd ~');
+    await input(page).press('Enter');
 
     await input(page).fill('ls m');
     await input(page).press('Tab');

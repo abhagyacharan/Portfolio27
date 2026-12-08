@@ -201,8 +201,10 @@ export function Terminal({ data, inRoom }: TerminalProps) {
       }
     }
     if (event.key === 'Tab' && !event.shiftKey && value.trim() !== '') {
-      // With text typed, Tab completes; on an empty line it moves focus as usual.
+      // With text typed, Tab completes; on an empty line it moves focus as usual. Stop it here:
+      // Radix's focus trap would otherwise loop focus from this last field to the close button.
       event.preventDefault();
+      event.stopPropagation();
       const completion = complete(value, data, shell.cwd);
       if (completion.value !== value) replaceValue(completion.value);
       if (completion.options.length > 1) {
