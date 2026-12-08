@@ -12,9 +12,9 @@ export const siteSchema = z.object({
     github: z.string().min(1),
     linkedin: z.string().min(1),
     x: z.string().min(1),
+    email: z.string().regex(/^mailto:\S+@\S+$/, 'must be a mailto: link'),
   }),
   resume: z.string().min(1),
-  email: z.string().min(1).optional(),
   work: z.array(
     z.object({
       role: z.string().min(1),
@@ -71,6 +71,34 @@ export const projectFrontmatterSchema = z.object({
   }),
   featured: z.boolean().default(false),
   order: z.number().int(),
+  placeholder: z.boolean().default(false),
+  /** Cover image in public/projects/<slug>/. */
+  cover: z
+    .string()
+    .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/cover.svg')
+    .default('/projects/placeholder/cover.svg'),
+});
+
+/** An image in public/rides/<slug>/ with its alt text. */
+const rideImageSchema = z.object({
+  src: z.string().regex(/^\/rides\/[^/]+\/[^/]+$/, 'must be a path like /rides/<slug>/cover.svg'),
+  alt: z.string().min(1),
+});
+
+export const rideFrontmatterSchema = z.object({
+  title: z.string().min(1),
+  date: isoDate,
+  from: z.string().min(1),
+  to: z.string().min(1),
+  places: z.array(z.string().min(1)),
+  distanceKm: z.number().positive(),
+  /** Riding time in minutes. */
+  duration: z.number().int().positive(),
+  /** When missing, the loader computes it from distance and duration. */
+  avgSpeedKmh: z.number().positive().optional(),
+  bike: z.string().min(1).default('Triumph Speed 400'),
+  cover: rideImageSchema,
+  photos: z.array(rideImageSchema).default([]),
   placeholder: z.boolean().default(false),
 });
 
@@ -151,7 +179,7 @@ const template = (...keys: string[]) =>
   );
 
 /** Copy for the room terminal (src/room/terminal): labels, help, messages, fallbacks. */
-const terminalSchema = z.object({
+export const terminalSchema = z.object({
   /** The launcher button's text and accessible name. */
   button: text,
   /** The dialog's accessible name. */
@@ -196,6 +224,19 @@ export const pagesSchema = z.object({
   home: z.object({
     statusPrefix: text,
     roomLink: text,
+    roomPrompt: text,
+    roomBack: text,
+    sections: z.object({
+      about: text,
+      work: text,
+      projects: text,
+      offTheClock: text,
+      education: text,
+      seeAllProjects: text,
+      seeAllMoves: text,
+      seeAllMusic: text,
+      seeAllNow: text,
+    }),
     offTheClock: z.array(z.object({ label: text, hint: text, href: text })).length(4),
   }),
   projects: pageHeaderSchema.extend({ placeholderLabel: text }),
@@ -209,6 +250,20 @@ export const pagesSchema = z.object({
       unit: text,
       noData: text,
       period: text,
+    }),
+    rides: z.object({
+      heading: text,
+      km: text,
+      min: text,
+      avgSpeed: text,
+      riddenOn: text,
+      places: text,
+      photos: text,
+      from: text,
+      to: text,
+      stravaHeading: text,
+      placeholderLabel: text,
+      empty: text,
     }),
   }),
   music: pageHeaderSchema.extend({ gridHeading: text }),
@@ -227,7 +282,6 @@ export const pagesSchema = z.object({
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   room: pageHeaderSchema.extend({ imageAlt: text }),
   roomUi: roomUiSchema,
-  terminal: terminalSchema,
   /** Words around live data (phase 4). `{…}` are filled in by the components. */
   live: z.object({
     github: z.object({ heading: text, view: text }),
@@ -299,5 +353,11 @@ export type Now = z.infer<typeof nowFrontmatterSchema> & { source: string };
 export type About = z.infer<typeof aboutFrontmatterSchema> & { source: string };
 export type Project = z.infer<typeof projectFrontmatterSchema> & {
   slug: string;
+  source: string;
+};
+export type Ride = z.infer<typeof rideFrontmatterSchema> & {
+  slug: string;
+  /** The given average speed, or distance over duration, one decimal. */
+  avgSpeedKmh: number;
   source: string;
 };

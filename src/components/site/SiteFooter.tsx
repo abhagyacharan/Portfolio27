@@ -14,7 +14,7 @@ export function elsewhereLinks(
     { label: labels.github, href: site.links.github },
     { label: labels.linkedin, href: site.links.linkedin },
     { label: labels.x, href: site.links.x },
-    { label: labels.email, href: site.email ? `mailto:${site.email}` : null },
+    { label: labels.email, href: site.links.email },
     { label: labels.resume, href: resumeHref },
   ];
   return links.filter((link): link is FooterLink => isLiveHref(link.href));

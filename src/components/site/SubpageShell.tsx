@@ -7,11 +7,11 @@ import { SiteHeader, type NavLink } from './SiteHeader';
 /** The subpage nav links, labelled from pages.json. */
 export function navLinks(pages: Pages): NavLink[] {
   return [
+    { href: '/', label: pages.about.name },
     { href: '/projects', label: pages.projects.name },
     { href: '/moves', label: pages.moves.name },
     { href: '/music', label: pages.music.name },
     { href: '/now', label: pages.now.name },
-    { href: '/about', label: pages.about.name },
   ];
 }
 

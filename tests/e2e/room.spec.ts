@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const OBJECTS = [
-  { id: 'shelf', label: 'About', href: '/about' },
+  { id: 'shelf', label: 'About', href: '/' },
   { id: 'records', label: 'Music', href: '/music' },
   { id: 'bike', label: 'Moves', href: '/moves' },
   { id: 'desk', label: 'Projects', href: '/projects' },
   { id: 'corkboard', label: 'Now', href: '/now' },
 ] as const;
 
-const SUBPAGES = ['/projects', '/moves', '/music', '/now', '/about'];
+const SUBPAGES = ['/projects', '/moves', '/music', '/now'];
 
 // Headless Chromium draws with software GL, so the room is slow to start.
 test.setTimeout(90_000);

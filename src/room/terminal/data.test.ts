@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 // `server-only` throws outside React Server Components; stub it for unit tests.
 vi.mock('server-only', () => ({}));
 
-import { getMusic, getPages, getProjects, getSite } from '@/content';
+import { getMusic, getProjects, getSite, getTerminalCopy } from '@/content';
 import { run } from '@/lib/terminal/run';
 import { terminalData } from './data';
 
@@ -54,7 +54,7 @@ describe('terminalData', () => {
   it('only lists contact links that are live', () => {
     const site = getSite();
     const live = Object.values(site.links).filter((href) => href !== '#' && href !== '');
-    expect(data.contact).toHaveLength(live.length + (site.email ? 1 : 0));
+    expect(data.contact).toHaveLength(live.length);
     expect(data.contact.every((link) => link.href !== '#')).toBe(true);
   });
 
@@ -64,7 +64,7 @@ describe('terminalData', () => {
   });
 
   it('leaves live sources empty without live data so commands print fallbacks', () => {
-    const copy = getPages().terminal;
+    const copy = getTerminalCopy();
     expect(data.gitLog).toEqual([]);
     expect(data.stats).toEqual([]);
     expect(run('git log', data, { room: true }).lines.map((l) => l.text)).toEqual(

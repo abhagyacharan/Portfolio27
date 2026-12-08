@@ -56,7 +56,9 @@ export function HomeColumn({
         site={site}
         statusPrefix={home.statusPrefix}
         status={status}
-        contact={site.email ? { label: links.contact, href: `mailto:${site.email}` } : null}
+        contact={
+          isLiveHref(site.links.email) ? { label: links.contact, href: site.links.email } : null
+        }
         resume={resumeHref ? { label: links.resume, href: resumeHref } : null}
         profiles={profiles}
       />

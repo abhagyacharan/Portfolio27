@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/projects', '/projects/mockr', '/moves', '/music', '/now', '/about', '/room'];
+const PAGES = ['/', '/projects', '/projects/mockr', '/moves', '/music', '/now', '/room'];
 const NAV = [
+  { label: 'About', path: '/' },
   { label: 'Projects', path: '/projects' },
   { label: 'Moves', path: '/moves' },
   { label: 'Music', path: '/music' },
   { label: 'Now', path: '/now' },
-  { label: 'About', path: '/about' },
 ];
 
 function isPhone(page: Page): boolean {
@@ -31,7 +31,7 @@ test.describe('home without JavaScript', () => {
   });
 
   test('renders no placeholder links', async ({ page }) => {
-    for (const path of ['/', '/about', '/projects/mockr', '/moves']) {
+    for (const path of ['/', '/projects/mockr', '/moves']) {
       await page.goto(path);
       await expect(page.locator('a[href="#"]')).toHaveCount(0);
     }
@@ -58,7 +58,7 @@ test('each nav link reaches its page', async ({ page }) => {
 
 test('phone menu closes on Escape and returns focus', async ({ page }) => {
   test.skip(!isPhone(page), 'phone menu only');
-  await page.goto('/about');
+  await page.goto('/projects');
   const button = page.getByRole('button', { name: 'Menu' });
   await button.click();
   await expect(page.getByRole('dialog')).toBeVisible();

@@ -1,5 +1,5 @@
 import 'server-only';
-import { getMusic, getNow, getPages, getProjects, getSite } from '@/content';
+import { getMusic, getNow, getPages, getProjects, getSite, getTerminalCopy } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { timeAgo } from '@/lib/live/format';
 import { formatKm } from '@/lib/live/strava';
@@ -10,7 +10,7 @@ import { displayHref, markdownLines } from '@/lib/terminal/lines';
 import type { TerminalData, TerminalLink, TerminalTrack } from '@/lib/terminal/types';
 import type { LiveData } from '@/server/live';
 
-const PROFILES = ['github', 'linkedin', 'x'] as const;
+const PROFILES = ['email', 'github', 'linkedin', 'x'] as const;
 
 /**
  * Everything the room terminal prints, built from content/ and live data on the server and passed
@@ -20,13 +20,10 @@ const PROFILES = ['github', 'linkedin', 'x'] as const;
 export function terminalData(live: LiveData | null = null): TerminalData {
   const pages = getPages();
   const site = getSite();
-  const copy = pages.terminal;
+  const copy = getTerminalCopy();
   const labels = pages.ui.links;
 
   const contact: TerminalLink[] = [];
-  if (site.email) {
-    contact.push({ label: labels.email, href: `mailto:${site.email}`, text: site.email });
-  }
   for (const key of PROFILES) {
     const href = site.links[key];
     if (isLiveHref(href)) contact.push({ label: labels[key], href, text: displayHref(href) });
