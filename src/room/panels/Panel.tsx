@@ -89,7 +89,7 @@ export function Panel({ id, title, where, closeLabel, onClose, children }: Panel
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill border border-line bg-surface-1 text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink"
+          className="relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-pill border border-line bg-surface-1 text-muted transition-colors duration-200 after:absolute after:-inset-1.5 hover:border-line-strong hover:text-ink"
         >
           <X aria-hidden="true" className="size-3.5" />
         </button>

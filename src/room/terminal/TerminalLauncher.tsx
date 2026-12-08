@@ -27,7 +27,7 @@ export function TerminalLauncher({ label, className }: TerminalLauncherProps) {
       aria-keyshortcuts={TERMINAL_HOTKEY}
       onClick={(event) => useTerminalStore.getState().show(event.currentTarget)}
       className={cn(
-        'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-pill glass px-3.5 text-xs font-medium text-ink',
+        'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill glass px-3.5 text-xs font-medium text-ink',
         'transition-colors duration-200 ease-out-soft hover:border-line-strong',
         className,
       )}

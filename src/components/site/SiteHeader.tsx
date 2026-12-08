@@ -47,7 +47,7 @@ function Brand({
     <Link
       href="/"
       aria-label={`${name.accent} ${name.rest}, ${homeSuffix}`}
-      className="inline-flex min-h-11 items-center text-[19px] font-extrabold tracking-[-0.03em] text-ink no-underline"
+      className="inline-flex min-h-11 min-w-11 items-center text-[19px] font-extrabold tracking-[-0.03em] text-ink no-underline"
       onClick={onClick}
     >
       {name.accent}
