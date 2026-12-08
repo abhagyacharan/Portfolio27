@@ -1,71 +1,64 @@
-'use client';
-
-import type { MouseEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { RoomUi } from '@/content/schemas';
-import { cn } from '@/lib/cn';
-import { ROOM_ELEMENT_ID, roomIdForHref } from '@/lib/room/links';
-import { isPhoneWidth } from '@/lib/room/layout';
-import { useRoomStore } from '@/room/store';
+import { NowPlaying } from '@/components/live/NowPlaying';
+import type { Pages, Ride } from '@/content';
+import type { Track } from '@/lib/live/types';
 
-type Item = { label: string; hint: string; href: string };
-
-/* A checkerboard of quiet fills: grey band, outline, outline, grey band. */
-const FILLS = [
-  'border-transparent bg-surface-alt',
-  'border-line-strong',
-  'border-line-strong',
-  'border-transparent bg-surface-alt',
-];
-
-/**
- * The 2×2 Bento of section tiles. With the room on the page a tile opens its panel instead of
- * navigating (without JS, or with a modifier key held, it is a plain link).
- */
-export function OffTheClock({ items, objects }: { items: Item[]; objects: RoomUi['objects'] }) {
-  const onClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const id = roomIdForHref(href, objects);
-    const room = document.getElementById(ROOM_ELEMENT_ID);
-    if (!id || !room) return;
-    event.preventDefault();
-    // Phones: the room is below the text. Desktop: the sticky room is pushed up by its caption
-    // near the end of the page, which would hide the top of the panel under the header.
-    const headerSpace = parseFloat(getComputedStyle(room).scrollMarginTop) || 0;
-    if (isPhoneWidth(window.innerWidth) || room.getBoundingClientRect().top < headerSpace - 1) {
-      room.scrollIntoView({ block: 'start' });
-    }
-    useRoomStore.getState().open(id, event.currentTarget);
+type OffTheClockProps = {
+  /** The newest ride, or null when there are none. */
+  ride: Ride | null;
+  track: Track | null;
+  copy: {
+    rides: Pages['moves']['rides'];
+    music: Pages['live']['music'];
+    seeAllMoves: string;
+    seeAllMusic: string;
   };
+};
 
+const seeAll =
+  'group inline-flex min-h-11 w-fit items-center gap-1.5 text-[15px] text-ink no-underline underline-offset-4 hover:underline';
+
+function SeeAll({ href, children }: { href: string; children: string }) {
   return (
-    <ul className="grid grid-cols-2 gap-3">
-      {items.map((item, index) => (
-        <li key={item.href} className="flex">
+    <Link href={href} className={seeAll}>
+      {children}
+      <ArrowRight
+        aria-hidden="true"
+        className="size-4 transition-transform duration-[350ms] ease-out-soft group-hover:translate-x-[3px]"
+      />
+    </Link>
+  );
+}
+
+/** Off the clock: the latest ride and the record on repeat (or what is playing). */
+export function OffTheClock({ ride, track, copy }: OffTheClockProps) {
+  return (
+    <div className="grid grid-cols-1 gap-x-10 gap-y-8 desk:grid-cols-2">
+      {ride ? (
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <p className="label">{copy.rides.heading}</p>
           <Link
-            href={item.href}
-            onClick={(event) => onClick(event, item.href)}
-            className={cn(
-              'group flex min-h-32 w-full flex-col justify-between gap-6 rounded-md border p-4 text-ink no-underline transition-[translate,rotate,border-color] duration-[450ms] ease-out-soft hover:border-ink motion-safe:hover:-translate-y-1.5 motion-safe:hover:-rotate-[0.5deg] desk:p-5',
-              FILLS[index % FILLS.length],
-            )}
+            href={`/moves/${ride.slug}`}
+            className="type-title text-balance text-ink no-underline underline-offset-4 hover:underline"
           >
-            <b className="text-[22px] leading-none font-semibold tracking-[-0.03em]">
-              {item.label}
-            </b>
-            <span className="flex items-center justify-between gap-2">
-              <span className="label">{item.hint}</span>
-              <ArrowRight
-                aria-hidden="true"
-                strokeWidth={1.75}
-                className="size-4 shrink-0 transition-[rotate] duration-[350ms] ease-out-soft motion-safe:group-hover:-rotate-45"
-              />
-            </span>
+            {ride.title}
           </Link>
-        </li>
-      ))}
-    </ul>
+          <p className="type-body-s text-muted">
+            {ride.from} → {ride.to}
+          </p>
+          <p className="label">
+            {ride.distanceKm} {copy.rides.km}
+          </p>
+          <SeeAll href="/moves">{copy.seeAllMoves}</SeeAll>
+        </div>
+      ) : null}
+      {track ? (
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <NowPlaying track={track} labels={copy.music} />
+          <SeeAll href="/music">{copy.seeAllMusic}</SeeAll>
+        </div>
+      ) : null}
+    </div>
   );
 }

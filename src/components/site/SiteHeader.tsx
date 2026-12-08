@@ -20,7 +20,8 @@ export type NavLink = { href: string; label: string };
 type SiteHeaderProps = {
   name: { accent: string; rest: string };
   links: NavLink[];
-  room: NavLink;
+  /** The link into the room; left out on home, where the room prompt replaces it. */
+  room?: NavLink;
   /** Labels for the phone menu, from pages.json. */
   menuLabels: { open: string; close: string; description: string; homeSuffix: string };
   /** Accessible name of the page nav, from pages.json. */
@@ -109,12 +110,16 @@ export function SiteHeader({
           })}
         </nav>
 
-        <Button asChild variant="ghost" size="sm" className="hidden desk:inline-flex">
-          <Link href={room.href}>
-            {room.label}
-            <ArrowRight aria-hidden="true" data-arrow="" />
-          </Link>
-        </Button>
+        {room ? (
+          <Button asChild variant="ghost" size="sm" className="hidden desk:inline-flex">
+            <Link href={room.href}>
+              {room.label}
+              <ArrowRight aria-hidden="true" data-arrow="" />
+            </Link>
+          </Button>
+        ) : (
+          <span aria-hidden="true" className="hidden desk:block" />
+        )}
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -162,12 +167,14 @@ export function SiteHeader({
                 );
               })}
             </nav>
-            <Button asChild className="m-1 mt-3">
-              <Link href={room.href} onClick={close}>
-                {room.label}
-                <ArrowRight aria-hidden="true" data-arrow="" />
-              </Link>
-            </Button>
+            {room ? (
+              <Button asChild className="m-1 mt-3">
+                <Link href={room.href} onClick={close}>
+                  {room.label}
+                  <ArrowRight aria-hidden="true" data-arrow="" />
+                </Link>
+              </Button>
+            ) : null}
           </SheetContent>
         </Sheet>
       </div>
