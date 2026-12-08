@@ -84,7 +84,7 @@ export default async function Home() {
           ) : null}
         </HomeSection>
 
-        <Section as="div" data-room-prompt="">
+        <Section as="div">
           <RoomPrompt label={home.roomPrompt} />
         </Section>
 
