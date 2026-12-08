@@ -13,7 +13,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const projects = getProjects()
     .filter((project) => !project.placeholder)
     .map((project) => `/projects/${project.slug}`);
-  const rides = getRides().map((ride) => `/moves/${ride.slug}`);
+  // Sample rides are labelled on the pages but kept out of machine lists too.
+  const rides = getRides()
+    .filter((ride) => !ride.placeholder)
+    .map((ride) => `/moves/${ride.slug}`);
   return [...PAGES, ...projects, ...rides].map((path) => ({
     url: `${base}${path === '/' ? '' : path}`,
   }));

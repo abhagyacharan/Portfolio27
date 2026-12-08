@@ -105,19 +105,22 @@ export function terminalData(live: LiveData | null = null): TerminalData {
         ].filter((link): link is FsLink => isLiveHref(link.href)),
         body: project.source,
       })),
-    rides: getRides().map((ride) => ({
-      slug: ride.slug,
-      title: ride.title,
-      date: ride.date,
-      from: ride.from,
-      to: ride.to,
-      places: ride.places,
-      distanceKm: ride.distanceKm,
-      duration: ride.duration,
-      avgSpeedKmh: ride.avgSpeedKmh,
-      bike: ride.bike,
-      body: ride.source,
-    })),
+    // Sample rides are labelled on the pages; the terminal lists only the real ones.
+    rides: getRides()
+      .filter((ride) => !ride.placeholder)
+      .map((ride) => ({
+        slug: ride.slug,
+        title: ride.title,
+        date: ride.date,
+        from: ride.from,
+        to: ride.to,
+        places: ride.places,
+        distanceKm: ride.distanceKm,
+        duration: ride.duration,
+        avgSpeedKmh: ride.avgSpeedKmh,
+        bike: ride.bike,
+        body: ride.source,
+      })),
     // The credit goes wherever Strava data appears (phase 4 spec §2.3).
     strava: stravaLines.length > 0 ? [...stravaLines, strava.credit] : null,
     onRepeat: getMusic().map((entry) => ({

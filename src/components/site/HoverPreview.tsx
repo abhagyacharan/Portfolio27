@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { previewEntry } from '@/lib/motion/preview';
 import { createTween, power2Out, power3Out, retarget, snap, step } from '@/lib/motion/tween';
 
 const BOX_W = 320;
@@ -60,9 +61,9 @@ function createController(box: HTMLElement, strip: HTMLElement, count: number): 
   return {
     move(clientX, clientY, index) {
       if (index >= 0 && index !== row) {
-        // Hidden (or all but): appear at the pointer at once, no fly-in from the corner.
-        const hidden = !shown || scale.value < 0.01;
-        if (hidden) {
+        // Fully hidden: appear at the pointer at once, no fly-in from the corner. Re-entering a row
+        // while the box is still scaling out keeps its position, so it does not jump.
+        if (previewEntry(scale.value) === 'snap') {
           snap(x, clientX);
           snap(y, clientY);
           snap(slide, index);
@@ -152,10 +153,10 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
           }}
         >
           <div ref={stripRef} className="will-change-transform">
-            {covers.map((src) => (
+            {covers.map((src, index) => (
               // eslint-disable-next-line @next/next/no-img-element -- fixed-size decoration; covers are small local SVGs/images that next/image would not improve
               <img
-                key={src}
+                key={index}
                 src={src}
                 alt=""
                 width={BOX_W}
