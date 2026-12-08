@@ -34,6 +34,8 @@ type StageRoomProps = {
   onStillShown: () => void;
   /** The room is zooming out: put away the panel and the terminal first. */
   closing: boolean;
+  /** Built ahead of time and not shown (or still zooming in): drawn once, then paused. */
+  parked?: boolean;
 };
 
 /**
@@ -47,6 +49,7 @@ export default function StageRoom({
   onBack,
   onStillShown,
   closing,
+  parked = false,
 }: StageRoomProps) {
   useEffect(() => {
     if (!closing) return;
@@ -63,6 +66,7 @@ export default function StageRoom({
       back={{ label: room.backLabel, href: backHref }}
       onBack={onBack}
       onStillShown={onStillShown}
+      parked={parked}
       className="absolute inset-0"
       still={<RoomStill alt={room.alt} sizes={STILL_SIZES} preload />}
     >

@@ -27,14 +27,18 @@ export async function HomePage() {
   const live = await liveData();
   return (
     <>
-      <HomeIntro site={site} />
-      <HomeAbout
-        heading={home.sections.about}
-        source={getAbout().source}
-        contact={{ href: site.links.email, label: pages.ui.links.contact }}
-        resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
-      />
-      <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
+      {/* The first screen on desktop: name, about and the way into the room fill the window under
+          the 64px header (the room card takes what is left), so the path starts below the fold. */}
+      <div className="desk:flex desk:min-h-[calc(100svh-64px)] desk:flex-col">
+        <HomeIntro site={site} />
+        <HomeAbout
+          heading={home.sections.about}
+          source={getAbout().source}
+          contact={{ href: site.links.email, label: pages.ui.links.contact }}
+          resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
+        />
+        <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
+      </div>
       <HomePath
         heading={home.timeline.heading}
         education={site.education}

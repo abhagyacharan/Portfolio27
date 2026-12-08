@@ -727,6 +727,6 @@ time,
   }
 }
 .hello-step {
-  animation: hello-step 620ms var(--easing-out) both;
+  animation: hello-step 440ms var(--easing-out) both;
   /* Tailwind's -translate-y-1/2 is the `translate` property; the keyframes move `transform`. */
 }

@@ -23,3 +23,4 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0015 | [The home prompt opens the room with React's `<ViewTransition>`](0015-view-transition-room-prompt.md) | superseded by 0017 |
 | 0016 | [GSAP for the hover preview and the room zoom](0016-gsap-for-motion.md) | accepted |
 | 0017 | [The room is an overlay of the site layout, zoomed in and out in place](0017-room-overlay-stage.md) | accepted |
+| 0018 | [Desktop builds the room ahead of time](0018-warm-room-on-desktop.md) | accepted |

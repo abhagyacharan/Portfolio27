@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Frame } from '@/components/ui';
 import type { Pages, Site } from '@/content';
+import { Dither } from './Dither';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader, type NavLink } from './SiteHeader';
 
@@ -33,6 +34,7 @@ type SubpageShellProps = {
 export function SubpageShell({ site, pages, resumeHref, showActive, children }: SubpageShellProps) {
   return (
     <>
+      <Dither />
       <Frame>
         <SiteHeader
           name={site.name}

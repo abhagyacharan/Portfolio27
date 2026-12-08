@@ -167,11 +167,22 @@ export function Cell({ as: Tag = 'div', pad = 'md', className, children, ...rest
   );
 }
 
+type FieldProps = CellProps & {
+  /** Blue (the default) or the orange field (home's About), which carries ink text. */
+  tone?: 'blue' | 'orange';
+};
+
 /**
- * The blue field: a Cell filled with the field colour and its soft highlight, carrying on-field
- * text (tokens inside it switch, so buttons and labels adapt). At most one per page; never put
- * signal orange on it. Marked `data-field` so tests can count them.
+ * The colour field: a Cell filled with the field colour and its soft highlight, carrying on-field
+ * text (tokens inside it switch, so buttons and labels adapt). One per page (two on home); never
+ * put signal orange on a blue field. Marked `data-field` so tests can count them.
  */
-export function Field({ className, ...props }: CellProps) {
-  return <Cell data-field="" className={cn('relative isolate field-glow', className)} {...props} />;
+export function Field({ className, tone = 'blue', ...props }: FieldProps) {
+  return (
+    <Cell
+      data-field={tone === 'orange' ? 'orange' : ''}
+      className={cn('relative isolate field-glow', className)}
+      {...props}
+    />
+  );
 }

@@ -35,7 +35,8 @@ transition). The room overlay forces paper tokens (`data-theme="light"`): it has
 The blue field carries a visible film grain (an SVG noise layer that only darkens). Dashed rules are
 drawn as repeating gradients: `--rule-w` 1.5px, `--dash` 7px, `--dash-gap` 7px. The footer sits on
 a static "image": near-black with soft orange and blue glows and grain (`footer-art`). The side
-gutters are plain paper (the dither was removed).
+gutters on desktop play a quiet Bayer dither of blue and orange dots at about a third opacity
+(`Dither.tsx`; static with reduced motion, absent on phones, paused while the room is up).
 
 Rules: at most one `[data-field]` per page, two on home (About and Path; an e2e test checks it). Orange: scroll progress line,
 status pulse, focus ring, the brand full stop, a hovered display title (≥ 48px). Never body-size

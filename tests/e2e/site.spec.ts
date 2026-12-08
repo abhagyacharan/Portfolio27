@@ -97,12 +97,28 @@ test.describe('home without JavaScript', () => {
   });
 });
 
-test('home mounts no 3D room before the prompt is used', async ({ page }) => {
+test('the room is built ahead of time on desktop only, hidden and out of reach', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  // The room may be preloaded on idle (its code, never a canvas): only the side dither draws.
-  await expect(page.locator('canvas:not([data-dither] canvas)')).toHaveCount(0);
+  // Never on stage until it is opened.
   await expect(page.locator('[data-room-stage]')).toHaveCount(0);
+  const warm = page.locator('[data-room-warm]');
+  if (isPhone(page)) {
+    // Phones build it on open: no canvas but the side dither (absent on phones anyway).
+    await expect(page.locator('canvas:not([data-dither] canvas)')).toHaveCount(0);
+    await expect(warm).toHaveCount(0);
+    return;
+  }
+  // Desktop: built once the page has loaded, invisible, inert and hidden from assistive tech.
+  await expect(warm.locator('canvas')).toHaveCount(1, { timeout: 15_000 });
+  await expect(warm).toHaveAttribute('inert', '');
+  await expect(warm).toHaveAttribute('aria-hidden', 'true');
+  await expect(warm).not.toBeVisible();
+  // Its terminal hotkey is off while it is put away.
+  await page.keyboard.press('/');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('home has no hover preview on its projects, and the two halves share one block', async ({

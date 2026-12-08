@@ -13,6 +13,7 @@ import { flushSync } from 'react-dom';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { RoomStill } from '@/components/site/RoomStill';
+import { cn } from '@/lib/cn';
 import { STILL_SIZE } from '@/lib/room/still';
 import { RoomStageContext, type RoomStageApi } from './context';
 import {
@@ -36,6 +37,7 @@ import {
   type Gsap,
 } from './preload';
 import type { StageRoomData } from './StageRoom';
+import { hasWebGL } from '../webgl';
 
 const loadStageRoom = () => import('./StageRoom');
 // Server-rendered when the page starts with the room open (/room); otherwise fetched on intent.
@@ -55,6 +57,10 @@ const FADE_IN = 0.2;
 const FADE_OUT = 0.15;
 /** No trigger on screen: a plain fade. */
 const FADE_ONLY = 0.35;
+/** Where the room is built ahead of time: a desktop with a mouse (phones build it on open). */
+const WARM_QUERY = '(min-width: 56.25rem) and (hover: hover) and (pointer: fine)';
+/** The cover photo fades off a room that was built ahead of time. */
+const COVER_FADE = 0.35;
 /** How long a click waits for GSAP and the decoded photo before it opens anyway. */
 const START_WAIT_MS = 500;
 
@@ -150,6 +156,14 @@ export function RoomStage({ room, children }: RoomStageProps) {
   // The photo laid over the room while it zooms and until the room's own still is painted.
   const [cover, setCover] = useState(false);
   const [backHref, setBackHref] = useState('/');
+  // Desktop: the room is built once the page has loaded, hidden and paused, and stays mounted, so
+  // opening it only has to show it.
+  const [warm, setWarm] = useState(false);
+  const warmWanted = useRef(false);
+  const warmRef = useRef(false);
+  useEffect(() => {
+    warmRef.current = warm;
+  }, [warm]);
 
   const phaseRef = useRef(phase);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -213,12 +227,30 @@ export function RoomStage({ room, children }: RoomStageProps) {
     if (gsap && targets.length > 0) gsap.set(targets, { clearProps: 'all' });
     commit('open');
     headingRef.current?.focus({ preventScroll: true });
+    // A room built ahead of time is already drawn under the photo: fade the photo off it. (A room
+    // built now drops the photo itself, once its own still is on screen.)
+    if (warmRef.current) {
+      const photo = coverRef.current;
+      if (gsap && photo) {
+        gsap.to(photo, { opacity: 0, duration: COVER_FADE, onComplete: () => setCover(false) });
+      } else {
+        setCover(false);
+      }
+    }
   }, [commit]);
+
+  /** A layer that stays mounted (a warm room) keeps no zoom styles once it is put away. */
+  const clearLayer = useCallback(() => {
+    const targets = [layerRef.current, roomRef.current].filter(Boolean);
+    if (gsapRef.current && targets.length > 0) gsapRef.current.set(targets, { clearProps: 'all' });
+  }, []);
 
   const finishClose = useCallback(
     (target: HTMLElement | null) => {
       timeline.current = null;
       leaving.current = false;
+      clearLayer();
+      if (warmWanted.current) setWarm(true);
       commit('closed', false);
       releaseScroll();
       const focus = target?.isConnected ? target : opener.current;
@@ -227,7 +259,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
       // Forward was pressed during the zoom out: the URL is /room again.
       if (window.location.pathname === ROOM_PATH) reopen.current?.();
     },
-    [commit, releaseScroll],
+    [commit, releaseScroll, clearLayer],
   );
 
   /** Gone at once (a link in the room went to another page, which is already rendered). */
@@ -241,8 +273,10 @@ export function RoomStage({ room, children }: RoomStageProps) {
     phaseRef.current = 'closed';
     setPhaseState('closed');
     setCover(false);
+    clearLayer();
+    if (warmWanted.current) setWarm(true);
     releaseScroll();
-  }, [releaseScroll]);
+  }, [releaseScroll, clearLayer]);
 
   const close = useCallback(async () => {
     if (phaseRef.current === 'opening') {
@@ -513,6 +547,34 @@ export function RoomStage({ room, children }: RoomStageProps) {
     return () => clearTimeout(id);
   }, [pathname, preload]);
 
+  // Desktop: build the room once the page has loaded (hidden, paused after its first frame), so a
+  // click only has to show it. Phones, Save-Data and browsers without WebGL build it on open.
+  useEffect(() => {
+    if (saveData() || !hasWebGL() || !window.matchMedia(WARM_QUERY).matches) return;
+    let cancelled = false;
+    const start = () => {
+      preload();
+      void loadRoomCode(loadStageRoom).then(() => {
+        if (cancelled) return;
+        warmWanted.current = true;
+        // Mid-zoom the room mounts the usual way; it is kept once the zoom out ends.
+        if (phaseRef.current === 'closed') setWarm(true);
+      });
+    };
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(start, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const id = setTimeout(start, 500);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [preload]);
+
   // Release everything if the stage goes away mid-flight.
   useEffect(
     () => () => {
@@ -523,7 +585,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
   );
 
   const up = phase !== 'closed';
-  const live = phase === 'open' || phase === 'closing';
+  const live = phase === 'open' || phase === 'closing' || warm;
 
   return (
     <RoomStageContext.Provider value={api}>
@@ -536,27 +598,39 @@ export function RoomStage({ room, children }: RoomStageProps) {
       >
         {children}
       </div>
-      {up ? (
+      {up || warm ? (
         <div
           ref={layerRef}
-          data-room-stage=""
-          data-state={phase}
+          // `data-room-stage` only while the room is up: a warm room put away is not on stage.
+          data-room-stage={up ? '' : undefined}
+          data-room-warm={warm ? '' : undefined}
+          data-state={up ? phase : undefined}
           // The room has no dark mode: paper tokens inside, whatever the site's theme.
           data-theme="light"
-          inert={phase === 'closing'}
-          className="fixed inset-0 z-40 overflow-hidden bg-bg text-ink"
+          inert={!up || phase === 'closing'}
+          aria-hidden={up ? undefined : true}
+          className={cn(
+            'fixed inset-0 z-40 overflow-hidden bg-bg text-ink',
+            !up && 'pointer-events-none invisible',
+          )}
         >
           <h1 ref={headingRef} tabIndex={-1} className="sr-only">
             {room.heading}
           </h1>
           {live ? (
-            <div ref={roomRef} className="absolute inset-0">
+            <div
+              ref={roomRef}
+              // Under the photo while it zooms in: not painted, so the zoom moves only the photo.
+              className={cn('absolute inset-0', phase === 'opening' && 'invisible')}
+            >
               <StageRoom
                 room={room}
                 backHref={backHref}
                 onBack={onBack}
                 onStillShown={onStillShown}
                 closing={phase === 'closing'}
+                // Paused until the zoom and the photo's fade are done: they get the whole frame.
+                parked={phase === 'closed' || phase === 'opening' || cover}
               />
             </div>
           ) : null}
