@@ -90,7 +90,7 @@ describe('real content', () => {
     const { roomUi } = loadPages(root);
     expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
     expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/projects' });
-    expect(roomUi.objects.bike.thing).toBe('the bike');
+    expect(roomUi.objects.bike.thing).toBe('the motorcycle');
     expect(roomUi.hotspotLabel).toContain('{label}');
     expect(roomUi.backlink).toContain('{thing}');
   });

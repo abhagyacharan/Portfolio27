@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { NeutralToneMapping } from 'three';
 import { CAMERA } from '@/lib/room/camera';
 import { CameraRig } from './CameraRig';
 import { HotspotProjector } from './HotspotProjector';
@@ -69,7 +70,9 @@ export default function RoomCanvas({ running, onReady, onLost }: RoomCanvasProps
       gl={{ antialias: true, alpha: true }}
       frameloop={frameloop}
       onCreated={({ gl }) => {
-        gl.toneMappingExposure = 1.35;
+        // Neutral keeps the Signal palette's paper, ink and blue true (ACES greys and shifts them).
+        gl.toneMapping = NeutralToneMapping;
+        gl.toneMappingExposure = 1;
         gl.setClearColor(0x000000, 0);
         gl.domElement.addEventListener('webglcontextlost', onLost, { once: true });
       }}

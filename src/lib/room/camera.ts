@@ -1,6 +1,7 @@
 /**
  * Camera framing for the isometric room, as plain math (no three.js) so it can be unit tested
- * and used to place the fallback hotspots over the still. Values match prototype/index.html.
+ * and used to place the fallback hotspots over the still. The angles match prototype/index.html;
+ * the framing fits the room and the road beside it (phase 6).
  */
 
 export type Vec3 = readonly [number, number, number];
@@ -11,10 +12,13 @@ export const CAMERA = {
   /** Angle down from vertical (radians). */
   phi: 1.03,
   distance: 30,
-  /** Where the camera looks when no object is open. */
-  home: [-0.3, 2.1, -0.3] as Vec3,
-  /** World units visible vertically, at least; more on narrow screens so the room stays in frame. */
-  minViewHeight: 12.6,
+  /** Where the camera looks when no object is open: the middle of the room and the road. */
+  home: [-0.3, 1.65, -0.3] as Vec3,
+  /**
+   * World units visible vertically, at least; more on narrow screens so the room stays in frame.
+   * Fits the top of the back corner and the front of the road's plinth with a small margin.
+   */
+  minViewHeight: 15.6,
   /** World units that must fit horizontally. */
   minViewWidth: 16,
   near: 0.1,

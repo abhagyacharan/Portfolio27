@@ -1,24 +1,25 @@
 'use client';
 
-import { Dust } from './Dust';
 import { Interactive } from './Interactive';
 import { Corkboard } from './objects/Corkboard';
 import { GamingDesk } from './objects/GamingDesk';
-import { Helmet } from './objects/Helmet';
-import { MovesCorner } from './objects/MovesCorner';
+import { Motorcycle } from './objects/Motorcycle';
 import { Props } from './objects/Props';
 import { RecordPlayer } from './objects/RecordPlayer';
+import { Road } from './objects/Road';
 import { Shelf } from './objects/Shelf';
+import { WallMap } from './objects/WallMap';
 import { Shell } from './Shell';
 
 /**
- * The room's contents: shell, the clickable objects (each wrapped once in <Interactive>, see the
- * convention in registry.ts), decor and dust.
+ * The room's contents: shell, the road beside it, the clickable objects (each wrapped once in
+ * <Interactive>, see the convention in registry.ts) and decor.
  */
 export function Room() {
   return (
     <>
       <Shell />
+      <Road />
       <Interactive id="shelf">
         <Shelf />
       </Interactive>
@@ -26,7 +27,7 @@ export function Room() {
         <RecordPlayer />
       </Interactive>
       <Interactive id="bike">
-        <MovesCorner />
+        <Motorcycle />
       </Interactive>
       <Interactive id="desk">
         <GamingDesk />
@@ -34,9 +35,8 @@ export function Room() {
       <Interactive id="corkboard">
         <Corkboard />
       </Interactive>
-      <Helmet />
+      <WallMap />
       <Props />
-      <Dust />
     </>
   );
 }

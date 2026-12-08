@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { AdditiveBlending, MeshBasicMaterial, type Mesh } from 'three';
+import { MeshBasicMaterial } from 'three';
 import {
   PRESETS,
   copyLook,
@@ -11,27 +11,37 @@ import {
   resolveLook,
   type LookPreset,
 } from '@/lib/room/time-of-day';
-import { useAmbientFrame } from './ambient';
 import { planeGeometry } from './geometries';
 import { COLORS, mat } from './materials';
-import { Box } from './primitives';
-import { DECOR } from './registry';
+import { Box, RoundedBox } from './primitives';
 import { useRoomStore, type RoomState } from './store';
 import { canvasTexture, lazy, rand, redrawCanvasTexture } from './textures';
 
-/* Textures, drawn once in the browser (as in the prototype). */
+/* Textures, drawn once in the browser. */
 
+/** The floor: pale paper tiles on a one-unit grid, a quiet nod to the site's box grid. */
 const floorTexture = lazy(() =>
-  canvasTexture(512, 512, (x, w, h) => {
-    x.fillStyle = COLORS.floor;
+  canvasTexture(1024, 1024, (x, w, h) => {
+    x.fillStyle = COLORS.paperAlt;
     x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 8; i++) {
-      x.fillStyle = `rgba(255,255,255,${rand(0, 0.025)})`;
-      x.fillRect(i * 64, 0, 64, h);
-      x.fillStyle = 'rgba(0,0,0,.35)';
-      x.fillRect(i * 64, 0, 2, h);
-      x.fillRect(i * 64, rand(0, h), 64, 2);
+    const step = w / 10;
+    x.fillStyle = COLORS.line;
+    for (let i = 0; i <= 10; i++) {
+      x.fillRect(Math.round(i * step) - 1, 0, 2, h);
+      x.fillRect(0, Math.round(i * step) - 1, w, 2);
     }
+  }),
+);
+
+/** The walls: paper, a shade darker towards the floor (soft, baked occlusion). */
+const wallTexture = lazy(() =>
+  canvasTexture(4, 256, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, COLORS.paper);
+    g.addColorStop(0.7, COLORS.paper);
+    g.addColorStop(1, COLORS.paperSunk);
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
   }),
 );
 
@@ -162,105 +172,48 @@ function Sky() {
   );
 }
 
-const NEON_TEXT = 'hello, world';
-const drawNeon = (family: string) => (x: CanvasRenderingContext2D, w: number, h: number) => {
-  x.font = `italic 96px ${family}`;
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  x.shadowColor = COLORS.teal;
-  x.shadowBlur = 28;
-  x.fillStyle = '#9ff8e8';
-  x.fillText(NEON_TEXT, w / 2, h / 2);
-  x.shadowBlur = 8;
-  x.fillText(NEON_TEXT, w / 2, h / 2);
-};
-// The site no longer loads a serif web font (Signal, ADR 0012); the neon uses the system serif.
-const serifFamily = () => 'Georgia, "Times New Roman", serif';
-const neonTexture = lazy(() => canvasTexture(640, 160, drawNeon(serifFamily())));
-
 const skyMaterial = lazy(() => new MeshBasicMaterial({ map: skyTexture(), toneMapped: false }));
 
-/** The "hello, world" neon above the desk. Flickers now and then (not with reduced motion). */
-function Neon() {
-  const mesh = useRef<Mesh>(null);
-  const invalidate = useThree((state) => state.invalidate);
-  // One material per mounted sign: its opacity animates.
-  const material = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        map: neonTexture(),
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-        opacity: 0.92,
-      }),
-    [],
-  );
-
-  useEffect(() => () => material.dispose(), [material]);
-
-  // Redraw once the serif is ready (a no-op for system fonts, kept in case a web font returns).
-  useEffect(() => {
-    let cancelled = false;
-    const family = serifFamily();
-    document.fonts
-      .load(`italic 96px ${family}`)
-      .catch(() => [])
-      .then(() => {
-        if (cancelled) return;
-        redrawCanvasTexture(neonTexture(), drawNeon(family));
-        invalidate();
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [invalidate]);
-
-  useAmbientFrame(({ clock }) => {
-    const m = mesh.current?.material as MeshBasicMaterial | undefined;
-    if (!m) return;
-    m.opacity =
-      0.92 + Math.sin(clock.elapsedTime * 2.1) * 0.04 + (Math.random() < 0.004 ? -0.5 : 0);
-  });
-
-  return (
-    <mesh ref={mesh} geometry={planeGeometry(2.4, 0.6)} material={material} position={DECOR.neon} />
-  );
-}
-
-/** Floor, diorama base, two walls with caps and skirting, the window with its sky, the neon. */
+/**
+ * Floor, the diorama's plinth, two paper walls with ink caps (the cut, as in a section drawing)
+ * and skirting, and the window with its sky.
+ */
 export function Shell() {
-  const floor = mat('#ffffff', { map: floorTexture(), roughness: 0.9 });
-  const base = mat(COLORS.base);
-  const wall = mat(COLORS.wall, { roughness: 0.95 });
-  const cap = mat(COLORS.wallCap);
-  const trim = mat(COLORS.trim);
-  const frame = mat(COLORS.windowFrame);
+  const floor = mat('#ffffff', { map: floorTexture(), roughness: 0.95 });
+  const wall = mat('#ffffff', { map: wallTexture(), roughness: 0.95 });
+  const slab = mat(COLORS.paperSunk, { roughness: 0.9 });
+  const base = mat(COLORS.field, { roughness: 0.8 });
+  const cap = mat(COLORS.ink, { roughness: 0.7 });
+  const skirting = mat(COLORS.paper, { roughness: 0.8 });
+  const frame = mat(COLORS.inkSoft, { roughness: 0.55 });
+  const sill = mat(COLORS.paper, { roughness: 0.7 });
 
   return (
     <group>
-      <Box size={[10, 0.3, 10]} at={[0, -0.3, 0]} material={floor} />
-      <Box size={[10.3, 0.55, 10.3]} at={[-0.15, -0.85, -0.15]} material={base} />
+      <Box
+        size={[10, 0.3, 10]}
+        at={[0, -0.3, 0]}
+        material={[slab, slab, floor, slab, slab, slab]}
+      />
+      <Box size={[10.16, 0.55, 10.16]} at={[-0.08, -0.85, -0.08]} material={base} />
 
-      <Box size={[10.3, 6, 0.3]} at={[-0.15, 0, -5.15]} material={wall} castShadow={false} />
-      <Box size={[0.3, 6, 10]} at={[-5.15, 0, 0]} material={wall} castShadow={false} />
-      <Box size={[10.3, 0.05, 0.3]} at={[-0.15, 6, -5.15]} material={cap} />
-      <Box size={[0.3, 0.05, 10]} at={[-5.15, 6, 0]} material={cap} />
-      <Box size={[10, 0.16, 0.04]} at={[0, 0, -4.98]} material={trim} />
-      <Box size={[0.04, 0.16, 10]} at={[-4.98, 0, 0]} material={trim} />
+      <Box size={[10.16, 6, 0.16]} at={[-0.08, 0, -5.08]} material={wall} castShadow={false} />
+      <Box size={[0.16, 6, 10]} at={[-5.08, 0, 0]} material={wall} castShadow={false} />
+      <Box size={[10.16, 0.04, 0.16]} at={[-0.08, 6, -5.08]} material={cap} castShadow={false} />
+      <Box size={[0.16, 0.04, 10]} at={[-5.08, 6, 0]} material={cap} castShadow={false} />
+      <Box size={[10, 0.14, 0.03]} at={[0, 0, -4.985]} material={skirting} castShadow={false} />
+      <Box size={[0.03, 0.14, 10]} at={[-4.985, 0, 0]} material={skirting} castShadow={false} />
 
-      {/* Window on the left wall: the sky follows the time in Hyderabad. */}
+      {/* Window on the left wall: the sky follows the time in Hyderabad. A slim ink frame with
+          one mullion and one transom, and a paper sill. */}
       <Sky />
-      <Box size={[0.12, 0.1, 2.6]} at={[-4.95, 2.35, -1]} material={frame} />
-      <Box size={[0.12, 0.1, 2.6]} at={[-4.95, 4.45, -1]} material={frame} />
-      <Box size={[0.12, 2.2, 0.1]} at={[-4.95, 2.35, -2.25]} material={frame} />
-      <Box size={[0.12, 2.2, 0.1]} at={[-4.95, 2.35, 0.25]} material={frame} />
-      <Box size={[0.06, 2.1, 0.05]} at={[-4.96, 2.4, -1]} material={frame} />
-      <Box size={[0.06, 0.05, 2.5]} at={[-4.96, 3.42, -1]} material={frame} />
-      <Box size={[0.3, 0.06, 2.7]} at={[-4.85, 2.29, -1]} material={frame} />
-
-      <Neon />
+      <Box size={[0.1, 0.08, 2.56]} at={[-4.96, 2.37, -1]} material={frame} castShadow={false} />
+      <Box size={[0.1, 0.08, 2.56]} at={[-4.96, 4.45, -1]} material={frame} castShadow={false} />
+      <Box size={[0.1, 2.16, 0.08]} at={[-4.96, 2.37, -2.24]} material={frame} castShadow={false} />
+      <Box size={[0.1, 2.16, 0.08]} at={[-4.96, 2.37, 0.24]} material={frame} castShadow={false} />
+      <Box size={[0.05, 2.0, 0.04]} at={[-4.97, 2.45, -1]} material={frame} castShadow={false} />
+      <Box size={[0.05, 0.04, 2.4]} at={[-4.97, 3.42, -1]} material={frame} castShadow={false} />
+      <RoundedBox size={[0.26, 0.06, 2.76]} at={[-4.88, 2.31, -1]} radius={0.02} material={sill} />
     </group>
   );
 }

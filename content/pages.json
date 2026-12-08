@@ -158,8 +158,8 @@
       },
       "bike": {
         "label": "Moves",
-        "thing": "the bike",
-        "where": "The bike",
+        "thing": "the motorcycle",
+        "where": "The motorcycle",
         "href": "/moves"
       },
       "desk": {
