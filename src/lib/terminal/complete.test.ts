@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { argumentsFor, COMMAND_NAMES, openTargets, takesArgument } from './commands';
+import { COMMANDS } from './commands';
 import { commonPrefix, complete } from './complete';
 import { terminalFixture } from './fixture';
+import { HOME } from './path';
 
 const data = terminalFixture();
+const home = HOME;
+const tab = (input: string, cwd: readonly string[] = home) => complete(input, data, cwd);
 
 describe('commonPrefix', () => {
   it('finds the shared start', () => {
-    expect(commonPrefix(['clear', 'contact', 'cat'])).toBe('c');
+    expect(commonPrefix(['clear', 'cat', 'cd'])).toBe('c');
     expect(commonPrefix(['moves', 'mockr'])).toBe('mo');
     expect(commonPrefix(['now'])).toBe('now');
     expect(commonPrefix([])).toBe('');
@@ -15,115 +18,130 @@ describe('commonPrefix', () => {
 });
 
 describe('command table', () => {
-  it('lists every command from the spec, without photos', () => {
-    expect([...COMMAND_NAMES]).toEqual([
-      'help',
+  it('lists every command from the spec', () => {
+    expect([...COMMANDS]).toEqual([
       'ls',
-      'open',
+      'cd',
+      'pwd',
       'cat',
-      'now',
-      'whoami',
-      'git log',
-      'play',
-      'stats',
-      'contact',
+      'open',
+      'xdg-open',
+      'tree',
+      'echo',
       'clear',
+      'history',
+      'whoami',
+      'date',
+      'uname',
+      'git',
+      'play',
+      'man',
+      'help',
       'exit',
     ]);
-  });
-
-  it('knows which commands take an argument and what it can be', () => {
-    expect(COMMAND_NAMES.filter(takesArgument)).toEqual(['ls', 'open', 'cat']);
-    expect(argumentsFor('ls', data)).toEqual(['projects']);
-    expect(argumentsFor('cat', data)).toEqual(['now']);
-    expect(argumentsFor('git', data)).toEqual(['log']);
-    expect(argumentsFor('help', data)).toEqual([]);
-  });
-
-  it('offers sections first, then project slugs, once each', () => {
-    expect(openTargets(data)).toEqual([
-      'projects',
-      'moves',
-      'music',
-      'now',
-      'about',
-      'mockr',
-      'calorease',
-    ]);
-    const clash = terminalFixture({ projects: [{ slug: 'music', oneLiner: 'x' }] });
-    expect(openTargets(clash).filter((name) => name === 'music')).toHaveLength(1);
   });
 });
 
 describe('complete: commands', () => {
-  it('completes a unique command', () => {
-    expect(complete('wh', data)).toEqual({ value: 'whoami', options: [] });
-    expect(complete('he', data)).toEqual({ value: 'help', options: [] });
-    expect(complete('ex', data)).toEqual({ value: 'exit', options: [] });
+  it('fills a single match and adds a space', () => {
+    expect(tab('wh')).toEqual({ value: 'whoami ', options: [] });
+    expect(tab('tr')).toEqual({ value: 'tree ', options: [] });
+    expect(tab('xd')).toEqual({ value: 'xdg-open ', options: [] });
   });
 
-  it('adds a space after commands that take an argument', () => {
-    expect(complete('op', data)).toEqual({ value: 'open ', options: [] });
-    expect(complete('ls', data)).toEqual({ value: 'ls ', options: [] });
-    expect(complete('ca', data)).toEqual({ value: 'cat ', options: [] });
+  it('lists several matches and fills what they share', () => {
+    expect(tab('c')).toEqual({ value: 'c', options: ['cd', 'cat', 'clear'] });
+    expect(tab('h')).toEqual({ value: 'h', options: ['history', 'help'] });
+    expect(tab('hi')).toEqual({ value: 'history ', options: [] });
+    expect(tab('e')).toEqual({ value: 'e', options: ['echo', 'exit'] });
   });
 
-  it('completes both words of git log', () => {
-    expect(complete('g', data)).toEqual({ value: 'git log', options: [] });
-    expect(complete('git', data)).toEqual({ value: 'git log', options: [] });
+  it('leaves the input alone with no match or nothing typed', () => {
+    expect(tab('zz')).toEqual({ value: 'zz', options: [] });
+    expect(tab('')).toEqual({ value: '', options: [] });
   });
 
-  it('lists several matches and completes as far as they agree', () => {
-    expect(complete('c', data)).toEqual({ value: 'c', options: ['cat', 'contact', 'clear'] });
-    expect(complete('s', data)).toEqual({ value: 'stats', options: [] });
-    expect(complete('pl', data)).toEqual({ value: 'play', options: [] });
-  });
-
-  it('is case-insensitive', () => {
-    expect(complete('WH', data)).toEqual({ value: 'whoami', options: [] });
-  });
-
-  it('leaves the input alone without a match', () => {
-    expect(complete('xyz', data)).toEqual({ value: 'xyz', options: [] });
-  });
-
-  it('lists every command for empty input', () => {
-    expect(complete('', data)).toEqual({ value: '', options: [...COMMAND_NAMES] });
+  it('matches ignoring case when nothing matches exactly', () => {
+    expect(tab('WH')).toEqual({ value: 'whoami ', options: [] });
   });
 });
 
-describe('complete: arguments', () => {
-  it('completes sections and project slugs after open', () => {
-    expect(complete('open pr', data)).toEqual({ value: 'open projects', options: [] });
-    expect(complete('open cal', data)).toEqual({ value: 'open calorease', options: [] });
-    expect(complete('open ab', data)).toEqual({ value: 'open about', options: [] });
+describe('complete: paths', () => {
+  it('fills a single file with a space and a folder with a slash', () => {
+    expect(tab('cat ab')).toEqual({ value: 'cat about.md ', options: [] });
+    expect(tab('cd pr')).toEqual({ value: 'cd projects/', options: [] });
+    expect(tab('ls pr')).toEqual({ value: 'ls projects/', options: [] });
   });
 
-  it('lists several argument matches, sections before slugs', () => {
-    expect(complete('open m', data)).toEqual({
-      value: 'open m',
-      options: ['moves', 'music', 'mockr'],
+  it('lists several matches, folders with a slash, and fills what they share', () => {
+    expect(tab('ls m')).toEqual({ value: 'ls m', options: ['moves/', 'music/'] });
+    expect(tab('cat mo')).toEqual({ value: 'cat moves/', options: [] });
+    expect(tab('ls ')).toEqual({
+      value: 'ls ',
+      options: [
+        'about.md',
+        'contact.md',
+        'education.md',
+        'moves/',
+        'music/',
+        'now.md',
+        'projects/',
+        'resume.pdf',
+        'work.md',
+      ],
     });
-    expect(complete('open c', data)).toEqual({ value: 'open calorease', options: [] });
-    expect(complete('open mo', data)).toEqual({ value: 'open mo', options: ['moves', 'mockr'] });
   });
 
-  it('lists every target after "open "', () => {
-    expect(complete('open ', data)).toEqual({ value: 'open ', options: openTargets(data) });
+  it('completes inside folders and relative to the working directory', () => {
+    expect(tab('cat moves/r')).toEqual({ value: 'cat moves/rides/', options: [] });
+    expect(tab('cat moves/rides/s')).toEqual({
+      value: 'cat moves/rides/srisailam.md ',
+      options: [],
+    });
+    expect(tab('cat m', [...HOME, 'projects'])).toEqual({ value: 'cat mockr.md ', options: [] });
+    expect(tab('cat ../no', [...HOME, 'projects'])).toEqual({
+      value: 'cat ../now.md ',
+      options: [],
+    });
+    expect(tab('ls ~/mu', [...HOME, 'projects'])).toEqual({ value: 'ls ~/music/', options: [] });
+    expect(tab('ls /h')).toEqual({ value: 'ls /home/', options: [] });
   });
 
-  it('completes the fixed arguments of ls, cat and git', () => {
-    expect(complete('ls p', data)).toEqual({ value: 'ls projects', options: [] });
-    expect(complete('ls ', data)).toEqual({ value: 'ls projects', options: [] });
-    expect(complete('cat n', data)).toEqual({ value: 'cat now', options: [] });
-    expect(complete('git l', data)).toEqual({ value: 'git log', options: [] });
-    expect(complete('Open PR', data)).toEqual({ value: 'open projects', options: [] });
+  it('cd and tree offer folders only', () => {
+    expect(tab('cd ')).toEqual({ value: 'cd ', options: ['moves/', 'music/', 'projects/'] });
+    expect(tab('cd a')).toEqual({ value: 'cd a', options: [] });
+    expect(tab('tree mo')).toEqual({ value: 'tree moves/', options: [] });
   });
 
-  it('leaves the input alone when nothing fits', () => {
-    expect(complete('open zzz', data)).toEqual({ value: 'open zzz', options: [] });
-    expect(complete('help me', data)).toEqual({ value: 'help me', options: [] });
-    expect(complete('open projects ', data)).toEqual({ value: 'open projects ', options: [] });
-    expect(complete('open projects x', data)).toEqual({ value: 'open projects x', options: [] });
+  it('completes the last of several paths', () => {
+    expect(tab('cat about.md wo')).toEqual({ value: 'cat about.md work.md ', options: [] });
+  });
+
+  it('adds a slash to ~, . and ..', () => {
+    expect(tab('cd ~')).toEqual({ value: 'cd ~/', options: [] });
+    expect(tab('cd ..')).toEqual({ value: 'cd ../', options: [] });
+  });
+
+  it('leaves options, missing folders and other commands alone', () => {
+    expect(tab('ls -l')).toEqual({ value: 'ls -l', options: [] });
+    expect(tab('cat nope/x')).toEqual({ value: 'cat nope/x', options: [] });
+    expect(tab('echo ab')).toEqual({ value: 'echo ab', options: [] });
+    expect(tab('cat zz')).toEqual({ value: 'cat zz', options: [] });
+  });
+
+  it('matches ignoring case when nothing matches exactly', () => {
+    expect(tab('cd PRO')).toEqual({ value: 'cd projects/', options: [] });
+  });
+});
+
+describe('complete: man, help and git', () => {
+  it('completes a command name after man and help', () => {
+    expect(tab('man un')).toEqual({ value: 'man uname', options: [] });
+    expect(tab('help hi')).toEqual({ value: 'help history', options: [] });
+  });
+
+  it('completes log after git', () => {
+    expect(tab('git l')).toEqual({ value: 'git log ', options: [] });
+    expect(tab('git log x')).toEqual({ value: 'git log x', options: [] });
   });
 });

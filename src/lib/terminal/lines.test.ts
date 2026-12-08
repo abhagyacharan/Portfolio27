@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { columns, displayHref, markdownLines, plainText } from './lines';
+import {
+  byteSize,
+  columns,
+  displayHref,
+  humanSize,
+  markdownLines,
+  markdownText,
+  plainText,
+} from './lines';
 
 describe('columns', () => {
   it('pads the first column so the second lines up', () => {
@@ -51,5 +59,58 @@ describe('markdownLines', () => {
 
   it('gives nothing for an empty document', () => {
     expect(markdownLines('')).toEqual([]);
+  });
+});
+
+describe('markdownText', () => {
+  it('keeps headings and list markers, joins paragraphs, strips inline Markdown', () => {
+    const source = [
+      '## The **problem**',
+      'Practice is',
+      'generic.',
+      '',
+      '- one',
+      '* two',
+      '3. three',
+      '',
+      '',
+      'Last [link](https://example.com).',
+    ].join('\n');
+    expect(markdownText(source)).toEqual([
+      '## The problem',
+      '',
+      'Practice is generic.',
+      '',
+      '- one',
+      '- two',
+      '3. three',
+      '',
+      'Last link.',
+    ]);
+  });
+
+  it('prints code fences as they are and drops MDX imports and JSX', () => {
+    const source = "import X from 'x';\n\n<X />\n\n```\n  a  b\n```\nafter";
+    expect(markdownText(source)).toEqual(['  a  b', '', 'after']);
+  });
+
+  it('gives nothing for an empty body', () => {
+    expect(markdownText('')).toEqual([]);
+    expect(markdownText('\r\n\r\n')).toEqual([]);
+  });
+});
+
+describe('byteSize and humanSize', () => {
+  it('counts UTF-8 bytes with a newline per line', () => {
+    expect(byteSize([])).toBe(0);
+    expect(byteSize([{ text: 'ab' }, { text: '' }])).toBe(4);
+    expect(byteSize([{ text: '–' }])).toBe(4);
+  });
+
+  it('prints sizes like ls -lh', () => {
+    expect(humanSize(512)).toBe('512');
+    expect(humanSize(1024)).toBe('1.0K');
+    expect(humanSize(4096)).toBe('4.0K');
+    expect(humanSize(1536 * 1024)).toBe('1.5M');
   });
 });
