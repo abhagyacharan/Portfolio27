@@ -17,15 +17,18 @@ items as you go; the build log records when launch happened.
 Placeholders are marked with "Placeholder" in the files; the site hides placeholder links (`#`).
 
 - [ ] 3–5 projects in `content/projects/*.mdx`: name, one-liner, problem, what you built, stack,
-      links, 1–3 screenshots in `public/projects/<slug>/`. Remove `placeholder: true`.
+      links, 1–3 screenshots in `public/projects/<slug>/`, and a `cover` screenshot (shown in the
+      hover preview on `/projects` and home). Remove `placeholder: true`.
+- [ ] Rides in `content/rides/*.mdx`: title, date, from, to, places, distance, time, photos in
+      `public/rides/<slug>/` and a short write-up. Delete the two sample rides
+      (`placeholder: true`).
 - [ ] `content/now.mdx`: building, learning, reading, looking for (and the "updated" date).
 - [ ] `content/about.mdx`: the short story, education, what you care about.
 - [ ] `content/music.json`: 6–10 albums or tracks, with cover images in `public/music/` if you
       have them.
-- [ ] `content/site.json`: email, GitHub, LinkedIn and X links (the footer link row and the terminal's
-      `contact` appear once they are real).
+- [x] `content/site.json`: email, GitHub, LinkedIn and X links (filled in, phase 6).
 - [ ] `public/resume.pdf`.
-- [ ] The terminal's words in `content/pages.json` → `terminal` (whoami, help, fallbacks): read them
+- [ ] The terminal's words in `content/terminal.json` (help lines, messages, easter eggs): read them
       once in your own voice.
 - [ ] Moves: the "Follow on Strava" link in `content/pages.json` → `moves.empty.cta`.
 
@@ -51,8 +54,10 @@ Put them in `.env.local` to try locally, then in the server's `.env` ([deploy/pr
     want only the day sent.
 - [ ] Strava's brand guidelines and API agreement: check that the text credit "Powered by Strava"
       and the use of your own data on a public page are fine as of today (spec phase 4, D2).
-- [ ] Last.fm (optional): API key and username; a scrobbler (for example Web Scrobbler) on the
-      players you use.
+- [ ] Music from YouTube Music (optional): YT Music has no API for what you play, so scrobble it to
+      Last.fm: make a Last.fm account, install Pano Scrobbler on Android (reads the YT Music app)
+      and/or the Web Scrobbler extension for music.youtube.com on desktop, then set
+      `LASTFM_API_KEY` and `LASTFM_USER`. The record player and `/music` then show your latest track.
 - [ ] Try it locally: `pnpm build && pnpm start`, open `/`, `/moves`, `/music`, then type
       `git log`, `stats` and `play` in the terminal.
 

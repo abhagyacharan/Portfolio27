@@ -74,7 +74,7 @@ visits, nothing needs refreshing. It means one fewer moving part to run and moni
 | Styling | **Tailwind CSS** + CSS variables | Layout and tokens (colours, glass, radii) | Fast to change; tokens keep the look consistent |
 | Fonts | `next/font` with Geist, Geist Mono, Instrument Serif | Self-hosted fonts, no layout shift | Same fonts as the prototype |
 | 3D | **three**, **@react-three/fiber**, **@react-three/drei** | The room as React components; drei gives camera controls, `Html` labels, helpers | The prototype is Three.js already; R3F makes it composable (ADR 0006) |
-| 3D effects | **@react-three/postprocessing** (optional) | Bloom for the neon sign, monitors and RGB strip | Only if it stays within the 60 fps budget |
+| 3D effects | **@react-three/postprocessing** (optional) | Bloom for glowing screens (not used: the light room needs none) | Only if it stays within the 60 fps budget |
 | State | **Zustand** | Room state shared by canvas and HTML: focused object, panel, terminal, time-of-day override | Tiny, works inside and outside the R3F tree |
 | Content | **MDX** (`next-mdx-remote`), JSON, **gray-matter**, **Zod** | Project write-ups, about, now; structured lists; validation at build | Content stays in files; a typo fails the build instead of the page (ADR 0003) |
 | Live data | `fetch` + **SQLite** via Node's built-in `node:sqlite` | Calls GitHub, Strava, Last.fm; caches results and stores the Strava token | One file, no extra server, no native build on ARM (ADR 0004) |
@@ -123,10 +123,10 @@ Portfolio27/
 │  ├─ room/                  EVERYTHING 3D
 │  │  ├─ Room.tsx            canvas, camera, lights; the one entry point
 │  │  ├─ store.ts            Zustand store
-│  │  ├─ objects/            Desk.tsx, Bike.tsx, RecordPlayer.tsx, Corkboard.tsx, Shelf.tsx, Window.tsx, props/
+│  │  ├─ objects/            GamingDesk, Motorcycle, Road, RecordPlayer, Corkboard, Shelf, WallMap, Props
 │  │  ├─ lighting/           time-of-day presets and blending
 │  │  ├─ overlay/            Hotspots.tsx, Panel.tsx, panel contents per object
-│  │  ├─ terminal/           Terminal.tsx, commands.ts (+ tests)
+│  │  ├─ terminal/           Terminal.tsx, data.ts (the virtual file tree); shell logic in src/lib/terminal/
 │  │  └─ fallback/           no-WebGL image with labels
 │  ├─ content/               LOADERS: read content/, validate with Zod, return typed data
 │  ├─ server/                SERVER-ONLY: env.ts, db.ts (SQLite), swr.ts, github.ts, strava.ts, lastfm.ts

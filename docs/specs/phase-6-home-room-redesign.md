@@ -1,6 +1,6 @@
 # Phase 6: Home, rides and the room in Signal
 
-Status: building (owner OK on the plan, 2026-12-08)
+Status: done 2026-12-08 (owner OK on the plan, 2026-12-08)
 Started: 2026-12-08
 PRD: [../prd.md](../prd.md) §3, §4, §5, §6.2, §6.3 (all change; see §7 below) · Design: `DESIGN.md`,
 `docs/design/signal/`
@@ -149,6 +149,10 @@ The owner will name more prop changes later; this phase does only the list above
   `pages.json`).
 - Pure logic (path resolution, the tree, parsing, completion, suggestion) in `src/lib/terminal/`
   with Vitest tests.
+
+### 3.9 Also done
+- `/now` got a little more colour (its status on the blue field, an orange pulse): the owner's
+  review said "Now the page is fine. Gotta add a little bit more color."
 
 ## 4. Out of scope
 - Other prop changes the owner will list later.
