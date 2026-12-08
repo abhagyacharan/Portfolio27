@@ -46,7 +46,7 @@ type SiteFooterProps = {
  * The footer at the end of every page, one block on a grainy blue-and-orange gradient (ink tokens
  * in both themes). Left: a huge "say hello" that is the email link (hello in ten languages
  * first, the first time it is seen; letters swell and turn orange under the cursor). Right: the
- * links in one column. Bottom: © and the way back up.
+ * links in one column, centred on the line's height. Bottom: © and the way back up.
  */
 export function SiteFooter({
   site,
@@ -72,7 +72,10 @@ export function SiteFooter({
           style={lineStyle}
         />
         {links.length > 0 ? (
-          <nav aria-label={navLabel} className="flex flex-col items-start desk:items-end">
+          <nav
+            aria-label={navLabel}
+            className="flex flex-col items-start desk:items-end desk:self-center"
+          >
             {links.map((link) => (
               <a
                 key={link.label}

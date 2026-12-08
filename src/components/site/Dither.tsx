@@ -16,8 +16,8 @@ const MIN_GUTTER = 24;
 const FRAME_MS = 1000 / 30;
 /** The field plays this much faster than the base noise speed. */
 const SPEED = 1.5;
-/** Opacity of a lit dot (0-255): about a third, so the dots stay behind the content. */
-const DOT_ALPHA = 80;
+/** Opacity of a lit dot (0-255): about a fifth, so the dots stay behind the content. */
+const DOT_ALPHA = 55;
 
 type Side = {
   canvas: HTMLCanvasElement;
