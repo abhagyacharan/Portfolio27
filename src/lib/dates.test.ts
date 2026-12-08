@@ -21,6 +21,7 @@ describe('formatRange', () => {
 
   it('says "now" when there is no end', () => {
     expect(formatRange('2025-02')).toBe('Feb 2025 – now');
+    expect(formatRange('2025-02', undefined, 'present')).toBe('Feb 2025 – present');
   });
 
   it('mixes a month and a plain year', () => {

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import {
   bayerThreshold,
+  cellSize,
   fieldAt,
   gutterWidth,
   orangeness,
@@ -11,8 +12,6 @@ import {
   type Rgb,
 } from '@/lib/dither';
 
-/** One dot is 4 CSS px square. */
-const CELL = 4;
 /** Below this a gutter is too thin to bother (phones). */
 const MIN_GUTTER = 24;
 const FRAME_MS = 1000 / 30;
@@ -25,6 +24,10 @@ type Side = {
   /** Added to the cell x so the two gutters show different patterns. */
   offset: number;
   left: number;
+  /** One dot in CSS px (4 up to a 120 px gutter, bigger beyond). */
+  cell: number;
+  /** The pointer in this gutter's cell coordinates; mutated each frame, never reallocated. */
+  local: DitherPointer;
   cols: number;
   rows: number;
   image: ImageData | null;
@@ -59,6 +62,8 @@ export function Dither() {
       canvas,
       offset: index * 913,
       left: 0,
+      cell: 4,
+      local: { x: 0, y: 0, radius: 0, strength: 0 },
       cols: 0,
       rows: 0,
       image: null,
@@ -68,7 +73,7 @@ export function Dither() {
     if (contexts.some((ctx) => !ctx)) return;
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pointer: DitherPointer = { x: 0, y: 0, radius: POINTER_RADIUS / CELL, strength: 0 };
+    const pointer = { x: 0, y: 0, strength: 0 };
     let pointerTarget = 0;
     let blue: number = pack({ r: 11, g: 99, b: 206 });
     let orange: number = pack({ r: 255, g: 74, b: 28 });
@@ -87,55 +92,56 @@ export function Dither() {
       const height = window.innerHeight;
       const gutter = gutterWidth(viewport);
       visible = gutter >= MIN_GUTTER;
-      sides.forEach((side, index) => {
+      const cell = cellSize(gutter);
+      for (let index = 0; index < sides.length; index++) {
+        const side = sides[index];
         const { canvas } = side;
         canvas.style.display = visible ? 'block' : 'none';
-        if (!visible) return;
-        side.cols = Math.ceil(gutter / CELL);
-        side.rows = Math.ceil(height / CELL);
+        if (!visible) continue;
+        side.cell = cell;
+        side.local.radius = POINTER_RADIUS / cell;
+        side.cols = Math.ceil(gutter / cell);
+        side.rows = Math.ceil(height / cell);
         side.left = index === 0 ? 0 : viewport - gutter;
         canvas.width = side.cols;
         canvas.height = side.rows;
-        canvas.style.width = `${side.cols * CELL}px`;
-        canvas.style.height = `${side.rows * CELL}px`;
+        canvas.style.width = `${side.cols * cell}px`;
+        canvas.style.height = `${side.rows * cell}px`;
         const ctx = contexts[index];
         side.image = ctx ? ctx.createImageData(side.cols, side.rows) : null;
         side.pixels = side.image ? new Uint32Array(side.image.data.buffer) : null;
-      });
+      }
     }
 
     function draw(t: number) {
-      sides.forEach((side, index) => {
-        const { pixels, image, cols, rows } = side;
+      for (let index = 0; index < sides.length; index++) {
+        const side = sides[index];
+        const { pixels, image, cols, rows, local, offset } = side;
         const ctx = contexts[index];
-        if (!pixels || !image || !ctx) return;
+        if (!pixels || !image || !ctx) continue;
         pixels.fill(0);
-        const px = (pointer.x - side.left) / CELL;
-        const py = pointer.y / CELL;
-        const local: DitherPointer = {
-          x: px + side.offset,
-          y: py,
-          radius: pointer.radius,
-          strength: pointer.strength,
-        };
+        local.x = (pointer.x - side.left) / side.cell + offset;
+        local.y = pointer.y / side.cell;
+        local.strength = pointer.strength;
         for (let y = 0; y < rows; y++) {
           for (let x = 0; x < cols; x++) {
-            const gx = x + side.offset;
+            const gx = x + offset;
             if (fieldAt(gx, y, t, local) > bayerThreshold(x, y)) {
               pixels[y * cols + x] = orangeness(gx, y, t) > 0.5 ? orange : blue;
             }
           }
         }
         ctx.putImageData(image, 0, 0);
-      });
+      }
     }
 
     function frame(now: number) {
       raf = requestAnimationFrame(frame);
       if (now - last < FRAME_MS) return;
       last = now;
-      // Hidden under the open room: draw nothing, so the room keeps the whole frame budget.
-      if (document.querySelector('[data-room-stage][data-state="open"]')) return;
+      // Any room stage layer (opening, open, closing): draw nothing, so the zoom and the room keep
+      // the whole frame budget.
+      if (document.querySelector('[data-room-stage]')) return;
       // The pointer's glow eases in and out; it fades away if the pointer leaves or rests.
       pointerTarget = now - pointerSeen < 2500 ? 1 : 0;
       pointer.strength += (pointerTarget - pointer.strength) * 0.12;

@@ -12,10 +12,8 @@
     "sections": {
       "albums": "Albums",
       "about": "About",
-      "work": "Work",
       "projects": "Selected projects",
       "offTheClock": "Off the clock",
-      "education": "Education",
       "seeAllProjects": "See all projects",
       "seeAllMoves": "See all rides",
       "seeAllMusic": "See all music"
@@ -65,7 +63,6 @@
       "stravaHeading": "Also on Strava",
       "placeholderLabel": "Sample ride",
       "empty": "Rides are on their way.",
-      "totalsHeading": "This year",
       "distance": "Distance",
       "time": "Time",
       "averageSpeed": "Average speed",

@@ -120,6 +120,16 @@ export function parseColor(value: string): Rgb | null {
   return rgb ? { r: Number(rgb[1]), g: Number(rgb[2]), b: Number(rgb[3]) } : null;
 }
 
+/**
+ * The size of one dot in CSS px for a gutter width: 4 px up to a 120 px gutter, then 6 px, then
+ * 8 px, so the work per frame stays flat on wide screens.
+ */
+export function cellSize(gutter: number): number {
+  if (gutter <= 120) return 4;
+  if (gutter <= 240) return 6;
+  return 8;
+}
+
 /** The width of each side gutter beside the frame, matching the `frame` utility. */
 export function gutterWidth(viewportWidth: number): number {
   const margin = viewportWidth < 900 ? 20 : 40;

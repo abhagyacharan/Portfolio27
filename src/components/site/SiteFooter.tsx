@@ -43,7 +43,7 @@ type SiteFooterProps = {
 /**
  * The footer at the end of every page, one block on a grainy blue-and-orange gradient (ink tokens
  * in both themes). Left: a huge "say hello" line that is the email link, its letters swelling and
- * turning orange under the cursor. Right: the links in one column. Bottom: � and the way back up.
+ * turning orange under the cursor. Right: the links in one column. Bottom: © and the way back up.
  */
 export function SiteFooter({
   site,
@@ -59,7 +59,9 @@ export function SiteFooter({
   // plain space collapses inside the flex row).
   const letters = Array.from(line).map((letter, index) =>
     letter === ' ' ? (
-      <span key={index} className="w-[0.25em]" />
+      <span key={index} className="inline-block w-[0.25em] whitespace-pre" aria-hidden="true">
+        {' '}
+      </span>
     ) : (
       <span key={index}>{letter}</span>
     ),
@@ -74,7 +76,7 @@ export function SiteFooter({
             {letters}
           </a>
         ) : (
-          <p className={lineClass} style={lineStyle}>
+          <p aria-label={line} className={lineClass} style={lineStyle}>
             {letters}
           </p>
         )}
@@ -95,7 +97,7 @@ export function SiteFooter({
       </div>
       <div className="flex items-center justify-between gap-4 px-6 pb-6 desk:px-10">
         <p className="text-[13px] text-ink">
-          � {year} {site.name.accent} {site.name.rest}
+          © {year} {site.name.accent} {site.name.rest}
         </p>
         <BackToTop label={topLabel} />
       </div>

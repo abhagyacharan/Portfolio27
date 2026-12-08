@@ -15,7 +15,12 @@ export default function ProjectsPage() {
   const shipped = projects.filter((project) => !project.placeholder).length;
   return (
     <>
-      <PageHeader title={page.title} intro={page.intro} number={`(01) ${page.name} · ${shipped}`} />
+      <PageHeader
+        title={page.title}
+        intro={page.intro}
+        number={`(01) ${page.name} · ${shipped}`}
+        fill
+      />
       <Partition />
       <ProjectGrid projects={projects} placeholderLabel={page.placeholderLabel} label={page.name} />
     </>

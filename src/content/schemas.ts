@@ -181,10 +181,8 @@ export const pagesSchema = z.object({
     sections: z.object({
       albums: text,
       about: text,
-      work: text,
       projects: text,
       offTheClock: text,
-      education: text,
       seeAllProjects: text,
       seeAllMoves: text,
       seeAllMusic: text,
@@ -214,8 +212,7 @@ export const pagesSchema = z.object({
       places: text,
       photos: text,
       to: text,
-      /** Names of the three stats on a ride page (units go in the values) and the totals' section. */
-      totalsHeading: text,
+      /** Names of the three stats on a ride page (units go in the values). */
       distance: text,
       time: text,
       averageSpeed: text,

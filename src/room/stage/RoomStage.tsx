@@ -165,6 +165,8 @@ export function RoomStage({ room, children }: RoomStageProps) {
   const closeAfterOpen = useRef(false);
   // This document pushed a /room entry (so Back from the room is history.back()).
   const pushed = useRef(false);
+  // The back link already called history.back(); ignore it until the zoom out has run.
+  const leaving = useRef(false);
   const savedRestoration = useRef<ScrollRestoration | null>(null);
   const reopen = useRef<(() => void) | null>(null);
 
@@ -214,6 +216,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
   const finishClose = useCallback(
     (target: HTMLElement | null) => {
       timeline.current = null;
+      leaving.current = false;
       commit('closed', false);
       releaseScroll();
       const focus = target?.isConnected ? target : opener.current;
@@ -230,6 +233,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
     timeline.current?.kill();
     timeline.current = null;
     closeAfterOpen.current = false;
+    leaving.current = false;
     opener.current = null;
     // Called from the pathname effect: a plain update, not commit().
     phaseRef.current = 'closed';
@@ -405,8 +409,11 @@ export function RoomStage({ room, children }: RoomStageProps) {
       if (!isPlainClick(event)) return;
       event.preventDefault();
       if (phaseRef.current !== 'open') return;
+      if (leaving.current) return;
       if (pushed.current && pushedFrom(history.state) && location.pathname === ROOM_PATH) {
-        // Back to the entry we pushed; popstate runs the zoom out.
+        // Back to the entry we pushed; popstate runs the zoom out. Once only (a held Enter or a
+        // double click must not go back twice).
+        leaving.current = true;
         history.back();
         return;
       }
@@ -424,6 +431,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
   // once Next has rendered the restored page.)
   useEffect(() => {
     const onPopState = () => {
+      leaving.current = false;
       if (window.location.pathname === ROOM_PATH) return;
       if (phaseRef.current === 'open' || phaseRef.current === 'opening') void close();
     };

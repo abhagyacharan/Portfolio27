@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Field, Section, SectionHeading } from '@/components/ui';
 import { Mdx } from '@/content/Mdx';
 import type { Site } from '@/content';
+import { isLiveHref } from '@/lib/links';
 import { HomeTimeline } from './HomeTimeline';
 import { HOME_MEASURE, HOME_PAD } from './HomeSection';
 
@@ -57,7 +58,9 @@ export function HomeAbout({
           />
         </div>
         <div className={`${HOME_MEASURE} mt-8 flex flex-wrap items-center gap-x-8`}>
-          <TextLink href={contact.href}>{contact.label}</TextLink>
+          {isLiveHref(contact.href) ? (
+            <TextLink href={contact.href}>{contact.label}</TextLink>
+          ) : null}
           {resume ? <TextLink href={resume.href}>{resume.label}</TextLink> : null}
         </div>
       </Field>

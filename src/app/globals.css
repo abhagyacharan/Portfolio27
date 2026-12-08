@@ -3,7 +3,7 @@
 @import '../styles/tokens.css';
 
 /* Dark mode is the `dark` class on <html> (src/lib/theme.ts), not the system setting alone. */
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *):not(:where([data-theme='light'], [data-theme='light'] *)));
 
 /* `inline` so every utility reads the token where it is used: the same class follows the paper
    or ink theme (data-theme="dark") and the field (data-field) it sits in. */
@@ -431,7 +431,6 @@
    signal under the cursor, its neighbours to 560. Always aria-hidden. */
 @utility wordmark {
   display: flex;
-  user-select: none;
   & > span {
     display: inline-block;
     transition:

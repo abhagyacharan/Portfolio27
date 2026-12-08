@@ -1,7 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import gsap from 'gsap';
+
+type Gsap = typeof import('gsap').default;
+
+/** GSAP is fetched on the first pointer visit to the list, so it is not in the page's first load. */
+let gsapPromise: Promise<Gsap> | null = null;
+function loadGsap(): Promise<Gsap> {
+  gsapPromise ??= import('gsap').then((mod) => mod.default);
+  return gsapPromise;
+}
 
 const BOX_W = 320;
 const BOX_H = 200;
@@ -21,12 +29,19 @@ type Controller = {
  * over 0.4 s and out over 0.3 s, and the cover strip slides one image per row. Everything lives in
  * one gsap context, so destroy() reverts every tween.
  */
-function createController(box: HTMLElement, strip: HTMLElement, count: number): Controller {
+function createController(
+  gsap: Gsap,
+  box: HTMLElement,
+  strip: HTMLElement,
+  count: number,
+): Controller {
   let shown = false;
   let row = -1;
   let moveX: (value: number) => void = () => {};
   let moveY: (value: number) => void = () => {};
 
+  // Only the setup lives in the context. The per-hover tweens below overwrite one another
+  // (`overwrite: 'auto'`) and are killed in destroy(), so nothing accumulates.
   const ctx = gsap.context(() => {
     gsap.set(box, { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: HIDDEN_SCALE, opacity: 0 });
     gsap.set(strip, { yPercent: 0 });
@@ -37,27 +52,25 @@ function createController(box: HTMLElement, strip: HTMLElement, count: number): 
   return {
     move(clientX, clientY, index) {
       if (index >= 0 && index !== row) {
-        ctx.add(() => {
-          if (!shown) {
-            // Appear at the pointer, no fly-in from the corner.
-            gsap.set(box, { x: clientX, y: clientY });
-            gsap.set(strip, { yPercent: (-100 / count) * index });
-            gsap.to(box, {
-              scale: 1,
-              opacity: 1,
-              duration: 0.4,
-              ease: 'power3.out',
-              overwrite: 'auto',
-            });
-          } else {
-            gsap.to(strip, {
-              yPercent: (-100 / count) * index,
-              duration: 0.5,
-              ease: 'power3.inOut',
-              overwrite: 'auto',
-            });
-          }
-        });
+        if (!shown) {
+          // Appear at the pointer, no fly-in from the corner.
+          gsap.set(box, { x: clientX, y: clientY });
+          gsap.set(strip, { yPercent: (-100 / count) * index });
+          gsap.to(box, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          });
+        } else {
+          gsap.to(strip, {
+            yPercent: (-100 / count) * index,
+            duration: 0.5,
+            ease: 'power3.inOut',
+            overwrite: 'auto',
+          });
+        }
         shown = true;
         row = index;
       }
@@ -69,17 +82,16 @@ function createController(box: HTMLElement, strip: HTMLElement, count: number): 
       if (!shown) return;
       shown = false;
       row = -1;
-      ctx.add(() => {
-        gsap.to(box, {
-          scale: HIDDEN_SCALE,
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
+      gsap.to(box, {
+        scale: HIDDEN_SCALE,
+        opacity: 0,
+        duration: 0.3,
+        ease: 'power2.out',
+        overwrite: 'auto',
       });
     },
     destroy() {
+      gsap.killTweensOf([box, strip]);
       ctx.revert();
     },
   };
@@ -101,6 +113,9 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const controller = useRef<Controller | null>(null);
+  const ensure = useRef<(() => void) | null>(null);
+  // The latest pointer over the list, replayed once GSAP has loaded so the first hover still shows.
+  const last = useRef<{ x: number; y: number; row: number } | null>(null);
 
   useEffect(() => {
     const query = window.matchMedia(DISABLED_QUERY);
@@ -111,13 +126,28 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
   }, []);
 
   useEffect(() => {
-    const box = boxRef.current;
-    const strip = stripRef.current;
-    if (!enabled || !box || !strip) return;
-    const created = createController(box, strip, covers.length);
-    controller.current = created;
+    if (!enabled) return;
+    let active = true;
+    const count = covers.length;
+    // Called on pointerenter: loads GSAP once, then builds the controller.
+    ensure.current = () => {
+      if (controller.current) return;
+      void loadGsap().then((gsap) => {
+        const box = boxRef.current;
+        const strip = stripRef.current;
+        if (!active || controller.current || !box || !strip) return;
+        controller.current = createController(gsap, box, strip, count);
+        const pointer = last.current;
+        if (pointer) controller.current.move(pointer.x, pointer.y, pointer.row);
+      });
+    };
+    // Fetch GSAP soon after load, so it is usually ready before the first hover.
+    const idle = window.setTimeout(() => void loadGsap(), 1200);
     return () => {
-      created.destroy();
+      active = false;
+      window.clearTimeout(idle);
+      ensure.current = null;
+      controller.current?.destroy();
       controller.current = null;
     };
   }, [enabled, covers.length]);
@@ -127,11 +157,19 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
     const target = event.target;
     const rowElement = target instanceof Element ? target.closest('[data-preview-row]') : null;
     const index = rowElement ? Number(rowElement.getAttribute('data-preview-row')) : -1;
+    last.current = { x: event.clientX, y: event.clientY, row: index };
     controller.current?.move(event.clientX, event.clientY, index);
   };
 
   return (
-    <div onPointerMove={onMove} onPointerLeave={() => controller.current?.leave()}>
+    <div
+      onPointerEnter={() => ensure.current?.()}
+      onPointerMove={onMove}
+      onPointerLeave={() => {
+        last.current = null;
+        controller.current?.leave();
+      }}
+    >
       {children}
       {enabled ? (
         <div

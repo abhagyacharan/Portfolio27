@@ -13,6 +13,11 @@ export function resolveTheme(stored: unknown, systemDark: boolean): Theme {
   return systemDark ? 'dark' : 'light';
 }
 
+/** True while the visitor has not picked a theme, so system changes should apply live. */
+export function shouldFollowSystem(stored: unknown): boolean {
+  return !isTheme(stored);
+}
+
 export function otherTheme(theme: Theme): Theme {
   return theme === 'dark' ? 'light' : 'dark';
 }

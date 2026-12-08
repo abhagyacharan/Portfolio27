@@ -74,7 +74,7 @@ describe('real content', () => {
     expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
     expect(pages.about.name).toBe('About');
     expect(pages.home.roomPrompt).toBe('Step into the room');
-    expect(pages.home.sections.education).toBe('Education');
+    expect(pages.home.sections.about).toBe('About');
     expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');
     expect(pages.moves.empty.heading).toBe('Live from Strava soon');
     expect(pages.room.imageAlt.length).toBeGreaterThan(0);

@@ -33,7 +33,7 @@ export function HomeProjects({ projects }: { projects: Project[] }) {
       {projects.map((project) => (
         <li
           key={project.slug}
-          className="border-t border-line transition-opacity duration-[350ms] ease-out-soft group-hover/list:opacity-32 first:border-t-0 hover:opacity-100 has-[:focus-visible]:opacity-100"
+          className="transition-opacity duration-[350ms] ease-out-soft not-first:rule-t group-hover/list:opacity-32 hover:opacity-100 has-[:focus-visible]:opacity-100"
         >
           <RowLink
             href={project.placeholder ? null : `/projects/${project.slug}`}

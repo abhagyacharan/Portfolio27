@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bayerThreshold,
+  cellSize,
   fbm,
   fieldAt,
   gutterWidth,
@@ -98,6 +99,16 @@ describe('parseColor', () => {
     expect(parseColor(' #0b6 ')).toEqual({ r: 0, g: 187, b: 102 });
     expect(parseColor('rgb(11, 99, 206)')).toEqual({ r: 11, g: 99, b: 206 });
     expect(parseColor('red')).toBeNull();
+  });
+});
+
+describe('cellSize', () => {
+  it('keeps 4px dots to a 120px gutter, then grows to 6 and 8', () => {
+    expect(cellSize(40)).toBe(4);
+    expect(cellSize(120)).toBe(4);
+    expect(cellSize(121)).toBe(6);
+    expect(cellSize(240)).toBe(6);
+    expect(cellSize(320)).toBe(8);
   });
 });
 
