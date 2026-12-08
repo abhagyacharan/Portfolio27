@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { getMusic } from '@/content';
 import type { Commit, MovesSummary, Track } from '@/lib/live/types';
 import { latestCommits } from './github';
-import { currentTrack, recentTrack } from './lastfm';
+import { currentTrack, recentTrack } from './listenbrainz';
 import { movesSummary, wallMapPaths } from './strava';
 
 /**
@@ -14,7 +14,7 @@ import { movesSummary, wallMapPaths } from './strava';
 export type LiveData = {
   /** Newest first, at most 5; empty without GitHub. */
   commits: Commit[];
-  /** The Last.fm track, or null (not set up, nothing played, failed). */
+  /** The ListenBrainz track, or null (not set up, nothing played, failed). */
   liveTrack: Track | null;
   /** The live track, else the first curated entry: what the record player and `play` show. */
   track: Track | null;

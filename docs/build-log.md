@@ -382,3 +382,5 @@ How to fill it in:
   - Desktop builds the room ahead of time (ADR 0018): live 3D 1.3 s after the click instead of
     2.3 s on the GTX 1650, no 1.1 s freeze. The room stays hidden under the photo during the zoom,
     or the zoom stutters.
+  - Live music moved from Last.fm (API keys now need a paid plan) to ListenBrainz (ADR 0019): public
+    `playing-now` and `listens` by username, no key. Setup guide: `docs/music-setup.md`.

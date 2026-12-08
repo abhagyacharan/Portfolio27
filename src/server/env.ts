@@ -21,8 +21,7 @@ const fields = {
   STRAVA_CLIENT_ID: optional(z.string().regex(/^\d+$/)),
   STRAVA_CLIENT_SECRET: optional(),
   STRAVA_REFRESH_TOKEN: optional(),
-  LASTFM_API_KEY: optional(),
-  LASTFM_USER: optional(),
+  LISTENBRAINZ_USER: optional(),
   DATA_DIR: optional(),
 } as const;
 
@@ -68,7 +67,7 @@ export function resetEnvForTests(): void {
 
 export type GithubConfig = { user: string; token: string | null };
 export type StravaConfig = { clientId: string; clientSecret: string; refreshToken: string };
-export type LastfmConfig = { apiKey: string; user: string };
+export type ListenbrainzConfig = { user: string };
 
 /** GitHub needs only the user; the token just raises the rate limit. */
 export function githubConfig(e: LiveEnv = env()): GithubConfig | null {
@@ -89,9 +88,10 @@ export function stravaConfig(e: LiveEnv = env()): StravaConfig | null {
   };
 }
 
-export function lastfmConfig(e: LiveEnv = env()): LastfmConfig | null {
-  if (!e.LASTFM_API_KEY || !e.LASTFM_USER) return null;
-  return { apiKey: e.LASTFM_API_KEY, user: e.LASTFM_USER };
+/** ListenBrainz needs only the username: listens are public, read without a key. */
+export function listenbrainzConfig(e: LiveEnv = env()): ListenbrainzConfig | null {
+  if (!e.LISTENBRAINZ_USER) return null;
+  return { user: e.LISTENBRAINZ_USER };
 }
 
 /** Where the SQLite file lives (`./data` by default, `/app/data` in Docker). */

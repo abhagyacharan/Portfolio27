@@ -1,6 +1,6 @@
 # 0008. Music: curated list first, Last.fm optional
 
-- Status: accepted
+- Status: accepted; the live source is superseded by 0019 (ListenBrainz)
 - Date: 2026-12-07
 
 ## Context
