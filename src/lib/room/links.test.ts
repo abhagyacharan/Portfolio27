@@ -27,7 +27,7 @@ describe('roomIdForHref', () => {
 
 describe('roomFocusHref', () => {
   it('builds a link parseFocus reads back', () => {
-    expect(roomFocusHref('bike')).toBe('/?focus=bike');
+    expect(roomFocusHref('bike')).toBe('/room?focus=bike');
     expect(parseFocus(new URLSearchParams('?focus=bike').get('focus'))).toBe('bike');
   });
 });

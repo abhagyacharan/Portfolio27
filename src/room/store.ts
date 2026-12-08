@@ -3,7 +3,7 @@ import type { RoomObjectId } from '@/lib/room/ids';
 import { nextLookOverride, type Look } from '@/lib/room/time-of-day';
 
 /**
- * Room state shared by the canvas and the HTML overlay (hotspots, hint, panel).
+ * Room state shared by the canvas and the HTML overlay (hotspots, corner, panel).
  * Frame callbacks read it with `useRoomStore.getState()` so they never re-render.
  */
 export type RoomState = {
@@ -11,8 +11,6 @@ export type RoomState = {
   active: RoomObjectId | null;
   /** The object under the pointer or focused hotspot. */
   hovered: RoomObjectId | null;
-  /** The visitor has interacted with the room (hides the hint). */
-  touched: boolean;
   /** The element to give focus back to when the panel closes. */
   opener: HTMLElement | null;
   open: (id: RoomObjectId, opener?: HTMLElement | null) => void;
@@ -30,9 +28,8 @@ export type RoomState = {
 export const useRoomStore = create<RoomState>()((set) => ({
   active: null,
   hovered: null,
-  touched: false,
   opener: null,
-  open: (id, opener) => set({ active: id, opener: opener ?? null, touched: true }),
+  open: (id, opener) => set({ active: id, opener: opener ?? null }),
   close: () => set((state) => (state.active === null ? state : { active: null })),
   hover: (id) => set((state) => (state.hovered === id ? state : { hovered: id })),
   look: null,

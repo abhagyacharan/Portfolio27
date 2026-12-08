@@ -6,9 +6,13 @@ import { expect, test, type Page } from '@playwright/test';
 test.setTimeout(90_000);
 const SLOW = { timeout: 45_000 };
 
-/** On phones the home page shows the room too, but /room gives it the whole screen. */
+/**
+ * The room lives only at /room (full-screen); home has the prompt that opens it. Takes the page
+ * so the terminal tests below keep their call shape.
+ */
 function roomPath(page: Page): string {
-  return (page.viewportSize()?.width ?? 0) < 900 ? '/room' : '/';
+  void page;
+  return '/room';
 }
 
 function launcher(page: Page) {
