@@ -61,8 +61,8 @@ export function HomeProjects({ projects }: { projects: Project[] }) {
               >
                 {project.title}
               </span>
-              <span className="mt-1 block type-body-s text-muted">{project.oneLiner}</span>
-              <span className="mt-2 block label">
+              <span className="mt-1 block type-body-s text-ink-soft">{project.oneLiner}</span>
+              <span className="mt-2 block label text-ink-soft">
                 {project.stack.length > 0
                   ? project.stack.slice(0, 3).join(' · ')
                   : String(project.year)}

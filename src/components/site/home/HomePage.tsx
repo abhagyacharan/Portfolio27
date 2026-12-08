@@ -1,4 +1,4 @@
-import { HomeAbout } from '@/components/site/home/HomeAbout';
+import { HomeAbout, HomePath } from '@/components/site/home/HomeAbout';
 import { HomeIntro } from '@/components/site/home/HomeIntro';
 import { HomeSplit } from '@/components/site/home/HomeSplit';
 import { Section } from '@/components/ui';
@@ -17,8 +17,8 @@ import {
 
 /**
  * Home (phase 7 spec): the about page as one reading column on the dashed grid. Intro, the story
- * and path on the page's one blue field, the way into the room, then one half-and-half block:
- * selected projects beside off the clock. It renders inside SubpageShell's `main`, so the header
+ * on the page's one blue field, the way into the room right under it, the path as a timeline, then
+ * one half-and-half block: selected projects beside off the clock. It renders inside SubpageShell's `main`, so the header
  * and footer are the layout's.
  */
 export async function HomePage() {
@@ -33,15 +33,18 @@ export async function HomePage() {
       <HomeAbout
         heading={home.sections.about}
         source={getAbout().source}
-        education={site.education}
-        work={site.work}
-        timeline={home.timeline}
         contact={{ href: site.links.email, label: pages.ui.links.contact }}
         resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
       />
       <Section as="div" className="reveal">
         <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
       </Section>
+      <HomePath
+        heading={home.timeline.heading}
+        education={site.education}
+        work={site.work}
+        copy={{ next: home.timeline.next, present: home.timeline.present }}
+      />
       <HomeSplit
         projects={{
           heading: home.sections.projects,

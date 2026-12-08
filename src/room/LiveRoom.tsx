@@ -20,7 +20,7 @@ import type { TerminalData } from '@/lib/terminal/types';
 import { Hotspots } from './Hotspots';
 import { resetRoomLive, useRoomLive } from './live';
 import { PANEL_ELEMENT_ID, Panel } from './panels/Panel';
-import { RoomCorner } from './RoomCorner';
+import { ROOM_SURFACE, RoomCorner } from './RoomCorner';
 import { RoomErrorBoundary } from './RoomErrorBoundary';
 import { roomRuntime } from './runtime';
 import { useRoomStore } from './store';
@@ -210,7 +210,7 @@ export function LiveRoom({
         ref={stillLayer}
         aria-hidden={ready || undefined}
         className={cn(
-          'absolute inset-0 transition-opacity duration-[1200ms] ease-out',
+          'absolute inset-0 transition-opacity duration-[500ms] ease-out',
           ready && 'opacity-0',
         )}
       >
@@ -221,7 +221,7 @@ export function LiveRoom({
         <div
           aria-hidden="true"
           className={cn(
-            'absolute inset-0 opacity-0 transition-opacity duration-[1200ms] ease-out',
+            'absolute inset-0 opacity-0 transition-opacity duration-[500ms] ease-out',
             ready && 'opacity-100',
           )}
         >
@@ -238,6 +238,17 @@ export function LiveRoom({
       <RoomCorner clock={copy.clock} light={copy.light} relight={ready} back={back} onBack={onBack}>
         {terminal ? <TerminalLauncher label={terminal.ui.button} /> : null}
       </RoomCorner>
+
+      {/* The hint, once the room can be clicked; it steps aside while a panel is open. */}
+      <p
+        className={cn(
+          ROOM_SURFACE,
+          'pointer-events-none absolute bottom-4 left-1/2 w-max max-w-[calc(100%-32px)] -translate-x-1/2 px-3.5 py-2 text-center text-sm text-ink transition-opacity duration-500 ease-out desk:bottom-6',
+          interactive && !active ? 'opacity-100' : 'opacity-0',
+        )}
+      >
+        {copy.hint}
+      </p>
 
       <Hotspots copy={copy} mode={fallback ? 'still' : 'projected'} visible={interactive} />
 

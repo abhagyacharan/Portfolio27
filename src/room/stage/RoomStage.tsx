@@ -401,7 +401,25 @@ export function RoomStage({ room, children }: RoomStageProps) {
   }, [openFrom]);
 
   const api = useMemo<RoomStageApi>(
-    () => ({ open: (origin) => void openFrom(origin, true) }),
+    () => ({
+      open: (origin) => {
+        // On home every way in (the card, the nav button) zooms from the card: brought to the
+        // middle of the viewport first, instantly, when it is not fully on screen.
+        const card = pageRef.current?.querySelector<HTMLElement>('[data-room-prompt]');
+        const box = card?.getBoundingClientRect();
+        if (card && box && box.height > 0) {
+          if (box.top < 0 || box.bottom > window.innerHeight) {
+            window.scrollTo({
+              top: centredScrollTop(box, window.scrollY, window.innerHeight),
+              behavior: 'instant',
+            });
+          }
+          void openFrom(card, true);
+          return;
+        }
+        void openFrom(origin, true);
+      },
+    }),
     [openFrom],
   );
 
