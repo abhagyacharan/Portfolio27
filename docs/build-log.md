@@ -203,3 +203,46 @@ How to fill it in:
     feature branch; say in the brief which commit the work must sit on.
   - Put shared copy (content JSON, schema) in before parallel packages start, so no two packages
     edit the same file.
+
+## Phase 5: Launch preparation
+
+- Started: 2026-12-08
+- Finished: 2026-12-08 (the parts that need no owner; launch itself waits on
+  [launch-checklist.md](launch-checklist.md))
+- Time taken: ~3 h (one session plus the reviewer; no work packages)
+- Shipped:
+  - Open Graph images (1200×630, Satori): the site's, and one per project; Open Graph and large
+    Twitter card metadata, each page's own description
+  - `NOINDEX=1` for staging: robots.txt disallows all and the proxy (`src/proxy.ts`) sends
+    `X-Robots-Tag` at runtime; the meta robots tag is baked at build
+  - Security headers in production: same-origin CSP (`frame-ancestors 'none'`), Referrer-Policy,
+    nosniff, Permissions-Policy (camera, microphone, geolocation off)
+  - Tap targets ≥ 44 px on phones: room hotspots, corner pills, close buttons, logo
+  - `deploy/production.md` (Oracle VM: settings, build, tunnel, updates, rollback, SQLite backups)
+    and `docs/launch-checklist.md` (owner tasks, Strava privacy questions)
+  - Proposal, not merged: `proposal/site-url-build-arg` passes `SITE_URL` and `NOINDEX` into the
+    Docker build so share URLs are absolute (deploy change, needs the owner's OK)
+  - Review fixes: per-page `og:description`, proxy matcher escape, OG title full stop on wrap,
+    unknown-slug share image 404, backup command (VACUUM INTO needs an empty target), buildx in the
+    install line, e2e for share images and robots.txt
+  - Checks: 333 unit tests, 75 e2e (desktop + Pixel 7) against the production build with the CSP
+    on, typecheck, lint, format
+- Numbers (production build, `next start`, this laptop, Playwright Chromium):
+  - FCP and LCP, warm: 80–230 ms on every page, desktop and Pixel 7 (the first page in a fresh
+    browser: ~1.1–1.9 s, browser start-up included). Text visible under 1 s: met.
+  - CLS: 0 on subpages, ≤ 0.007 on `/` and `/room`.
+  - First-load JS (gzip): subpages ~203 KB, `/` and `/room` ~221 KB before the room; the room's
+    three.js chunk loads after (~450 KB transferred on `/`). Subpages ship no three.js.
+  - Room frame time over 5 s on `/room` (GTX 1650, ANGLE D3D11): 16.6 ms mean, 16.6 ms median,
+    18.0 ms at p95, 27.4 ms worst: 60 fps.
+  - Phone pass, 375×812 and Pixel 7, all pages and the 404: no horizontal scroll; panel sheet,
+    terminal (with whoami) and menu work.
+- Not checked: real link previews (need a public URL), Safari and Firefox under the CSP, the deploy
+  and backup steps on a real ARM VM, a real phone.
+- Lessons:
+  - Next bakes metadata into prerendered pages: anything read from the environment in
+    `generateMetadata` (SITE_URL, NOINDEX) is fixed at build. Runtime switches belong in the proxy,
+    route handlers or `revalidate` pages.
+  - Run e2e against the production build when a change only exists in production (headers): the
+    dev server sends none, so a dev run proves nothing.
+  - Check escapes in strings that become regexes: `'\.'` in JavaScript is just `.`.
