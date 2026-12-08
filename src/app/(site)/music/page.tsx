@@ -22,7 +22,7 @@ export default async function MusicPage() {
   const { liveTrack } = await liveData();
   return (
     <>
-      <PageHeader title={page.title} intro={page.intro} />
+      <PageHeader title={page.title} intro={page.intro} fill />
       <Partition />
       {liveTrack ? (
         <Section className="reveal">

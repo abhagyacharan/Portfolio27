@@ -3,6 +3,7 @@ import { Cell, Cells, Section } from '@/components/ui';
 import type { AccentTitle as AccentTitleValue } from '@/content';
 import { cn } from '@/lib/cn';
 import { AccentTitle } from './AccentTitle';
+import { FillTitle } from './FillTitle';
 
 type PageHeaderProps = {
   title: AccentTitleValue;
@@ -42,9 +43,15 @@ export function PageHeader({
           </Cell>
         ) : null}
         <Cell pad="none" className="px-6 pt-14 pb-10 desk:px-10 desk:pt-28 desk:pb-12">
-          <h1 className={cn('type-display-xl', fill && 'fill-title')}>
-            <AccentTitle title={title} rise={!fill} />
-          </h1>
+          {fill ? (
+            <FillTitle className="fill-title type-display-xl">
+              <AccentTitle title={title} />
+            </FillTitle>
+          ) : (
+            <h1 className="type-display-xl">
+              <AccentTitle title={title} rise />
+            </h1>
+          )}
         </Cell>
         <Cell pad="lg" className="flex flex-col justify-end gap-4 desk:pb-12">
           <p

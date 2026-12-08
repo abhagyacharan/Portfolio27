@@ -27,6 +27,17 @@ function RowLink({
  * signal orange (it does not move) and its arrow blue, while the other rows dim. Placeholder
  * projects get a muted title and a dashed arrow, and are not links.
  */
+/** Shared by every home list (projects, rides, albums): the row, its dimming list, the arrow. */
+export const ROW_LIST = 'group/list';
+export const ROW_ITEM =
+  'transition-opacity duration-[350ms] ease-out-soft not-first:rule-t group-hover/list:opacity-32 hover:opacity-100 has-[:focus-visible]:opacity-100';
+export const ROW_LINK =
+  'group/row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-4 text-ink no-underline';
+export const ROW_TITLE_HOVER =
+  'transition-colors duration-[250ms] ease-out-soft group-hover/row:text-signal group-focus-visible/row:text-signal';
+export const ROW_ARROW =
+  'grid size-11 place-items-center rounded-pill border border-line-strong transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field';
+
 export function HomeProjects({ projects }: { projects: Project[] }) {
   return (
     <ul className="group/list">

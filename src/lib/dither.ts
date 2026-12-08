@@ -80,7 +80,9 @@ export type DitherPointer = {
 export function fieldAt(x: number, y: number, t: number, pointer?: DitherPointer | null): number {
   const slow = valueNoise(x * 0.035 + t * 0.045, y * 0.035 - t * 0.03);
   const fine = valueNoise(x * 0.09 - t * 0.07 + 31.7, y * 0.09 + t * 0.05 + 7.3);
-  let value = smoothstep(0.42, 0.9, slow * 0.65 + fine * 0.35) * PEAK_DENSITY;
+  // A third, quick and fine layer breaks up the blobs so the pattern reads as more random.
+  const sparkle = valueNoise(x * 0.23 + t * 0.16 + 3.1, y * 0.23 - t * 0.12 + 11.9);
+  let value = smoothstep(0.42, 0.9, slow * 0.5 + fine * 0.3 + sparkle * 0.2) * PEAK_DENSITY;
   if (pointer && pointer.strength > 0) {
     const dx = x - pointer.x;
     const dy = y - pointer.y;
@@ -125,9 +127,9 @@ export function parseColor(value: string): Rgb | null {
  * 8 px, so the work per frame stays flat on wide screens.
  */
 export function cellSize(gutter: number): number {
-  if (gutter <= 120) return 4;
-  if (gutter <= 240) return 6;
-  return 8;
+  if (gutter <= 120) return 3;
+  if (gutter <= 240) return 4;
+  return 5;
 }
 
 /** The width of each side gutter beside the frame, matching the `frame` utility. */
