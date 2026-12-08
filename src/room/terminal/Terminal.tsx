@@ -231,7 +231,9 @@ export function Terminal({ data, inRoom }: TerminalProps) {
     <Dialog.Root open={open} onOpenChange={(next) => (next ? undefined : hide())}>
       <Dialog.Portal>
         {/* The room behind is dimmed and blurred while the terminal is open. */}
+        {/* Light tokens: the room has no dark mode, so the dimming stays ink in either site theme. */}
         <Dialog.Overlay
+          data-theme="light"
           data-terminal-overlay=""
           className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[6px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
         />

@@ -112,3 +112,19 @@
   /* Shadows on ink need to be darker to read; this one keeps the room panel as it was. */
   --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
 }
+
+/* Paper again, inside a dark page: the room (its stage layer) has no dark mode, so it keeps the
+   paper colours whatever the site's theme. Same values as `:root` above. */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f5ef;
+  --surface-alt: #efece4;
+  --surface-sunk: #e5e1d7;
+  --ink: #0f0f0e;
+  --ink-soft: #2e2e2b;
+  --muted: #5e5e5a;
+  --line: rgba(15, 15, 14, 0.14);
+  --line-strong: rgba(15, 15, 14, 0.28);
+  --selection: rgba(255, 74, 28, 0.22);
+  --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);
+}

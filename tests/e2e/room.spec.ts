@@ -26,6 +26,40 @@ function backLink(page: Page) {
   return page.getByRole('link', { name: 'Back to the page' });
 }
 
+/** The room's layer over the page (RoomStage); it exists only while the room is up. */
+function stage(page: Page) {
+  return page.locator('[data-room-stage]');
+}
+
+/** The room as one group, named in pages.json (`roomUi.label`). */
+function roomGroup(page: Page) {
+  return stage(page).getByRole('group').first();
+}
+
+/** The home page's way into the room. */
+function prompt(page: Page) {
+  return page.locator('[data-room-prompt]');
+}
+
+/**
+ * React has hydrated the room: the clock is read in the browser only. Before that a click on the
+ * back link is a plain page load.
+ */
+async function hydrated(page: Page) {
+  await expect(page.locator('time', { hasText: /in Hyderabad$/ })).toBeVisible(SLOW);
+}
+
+/** The zoom has ended: the layer is fully open. */
+async function roomOpen(page: Page) {
+  await expect(stage(page)).toHaveAttribute('data-state', 'open', SLOW);
+  await expect(backLink(page)).toBeVisible(SLOW);
+}
+
+/** The zoom out has ended and the layer is gone. */
+async function roomClosed(page: Page) {
+  await expect(stage(page)).toHaveCount(0, SLOW);
+}
+
 /**
  * The terminal button. Found by its data attribute: while the terminal (a modal) is open, the
  * rest of the page is hidden from the accessibility tree, so a role query would not find it.
@@ -68,21 +102,28 @@ async function disableWebGL(page: Page) {
 }
 
 test.describe('the room, full-screen', () => {
-  test('fills the viewport with no site header or frame; the back link goes home', async ({
+  test('a direct load opens it over the home page; the back link zooms out to the prompt', async ({
     page,
   }) => {
     await page.goto('/room');
+    // Open from the server's first render: no zoom, no flash of the page under it.
+    await expect(stage(page)).toHaveAttribute('data-state', 'open');
+    await expect(stage(page)).toHaveAttribute('data-theme', 'light');
     const viewport = page.viewportSize();
-    const box = await page.locator('main').boundingBox();
+    const box = await stage(page).boundingBox();
     expect(box && viewport).toBeTruthy();
     if (!box || !viewport) return;
     expect(box).toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height });
+    // The page under the room is hidden (and inert) while the room is up.
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-    await expect(page.locator('[data-frame-rules]')).toHaveCount(0);
-    await expect(page.locator('footer')).toHaveCount(0);
+    await expect(page.locator('[data-frame-rules]')).toBeHidden();
+    await expect(page.locator('footer')).toBeHidden();
+    await expect(page.locator('[data-room-page]')).toHaveAttribute('inert', '');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The room');
 
     const back = backLink(page);
     await expect(back).toBeVisible();
+    await hydrated(page);
     const backBox = await back.boundingBox();
     expect(backBox).toBeTruthy();
     if (!backBox) return;
@@ -93,7 +134,11 @@ test.describe('the room, full-screen', () => {
 
     await back.click();
     await expect(page).toHaveURL(/\/$/, SLOW);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await roomClosed(page);
+    await expect(page.locator('[data-room-page]')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('header').first()).toBeVisible();
+    await expect(prompt(page)).toBeInViewport();
+    await expect(prompt(page)).toBeFocused();
   });
 
   test('has no hint line and no dots', async ({ page }) => {
@@ -188,22 +233,16 @@ test.describe('the room, full-screen', () => {
     if (back) expect(back.y + back.height).toBeLessThanOrEqual(box.y);
   });
 
-  test('"See all" in a panel reaches its page', async ({ page }) => {
+  test('"See all" in a panel reaches its page, and the room goes', async ({ page }) => {
     await page.goto('/room?focus=records');
     const panel = page.getByRole('dialog');
     await expect(panel).toBeVisible(SLOW);
+    await hydrated(page);
     await panel.getByRole('link', { name: /See all/ }).click();
     await expect(page).toHaveURL(/\/music$/, SLOW);
+    await roomClosed(page);
+    await expect(page.locator('[data-room-page]')).not.toHaveAttribute('inert', '');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  });
-
-  test('a subpage backlink opens the room panel', async ({ page }) => {
-    await page.goto('/moves');
-    await page.getByRole('link', { name: /In the room/ }).click();
-    await expect(page).toHaveURL(/\/room\?focus=bike$/, SLOW);
-    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Moves' })).toBeVisible(
-      SLOW,
-    );
   });
 
   test('no console errors on /room', async ({ page }) => {
@@ -218,31 +257,160 @@ test.describe('the room, full-screen', () => {
   });
 });
 
+/** React has hydrated `selector` (its props are attached), so a click is handled by the app. */
+async function reactReady(page: Page, selector: string) {
+  await page.waitForFunction(
+    (sel) => {
+      const element = document.querySelector(sel);
+      return element !== null && Object.keys(element).some((key) => key.startsWith('__reactProps'));
+    },
+    selector,
+    SLOW,
+  );
+}
+
+/** Records whether the room's layer was ever moved by the zoom (an inline transform). */
+async function watchZoom(page: Page) {
+  await page.evaluate(() => {
+    const flags = window as unknown as { __roomZoomed: boolean };
+    flags.__roomZoomed = false;
+    new MutationObserver(() => {
+      const layer = document.querySelector<HTMLElement>('[data-room-stage]');
+      if (layer?.style.transform) flags.__roomZoomed = true;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  });
+}
+
+function zoomed(page: Page): Promise<boolean> {
+  return page.evaluate(() => (window as unknown as { __roomZoomed: boolean }).__roomZoomed);
+}
+
 test.describe('the home prompt', () => {
-  test('opens the room at /room; Back returns home', async ({ page }) => {
+  test('zooms the room open in place at /room; the back link zooms it out', async ({ page }) => {
     await page.goto('/');
-    const prompt = page.locator('[data-room-prompt]');
-    await expect(prompt).toHaveAttribute('href', '/room');
-    await prompt.click();
+    await expect(prompt(page)).toHaveAttribute('href', '/room');
+    // The room photo fills the cell.
+    await expect(prompt(page).locator('img[src*="room-preview"]')).toBeVisible();
+    await reactReady(page, '[data-room-prompt]');
+    await prompt(page).scrollIntoViewIfNeeded();
+    await watchZoom(page);
+    await prompt(page).click();
+
     await expect(page).toHaveURL(/\/room$/, SLOW);
-    await expect(backLink(page)).toBeVisible(SLOW);
+    await roomOpen(page);
+    expect(await zoomed(page)).toBe(true);
+    await expect(roomGroup(page)).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(page.locator('[data-room-page]')).toHaveAttribute('inert', '');
+    // Back from here is back to the page it was opened from.
+    await expect(backLink(page)).toHaveAttribute('href', '/');
+
+    await backLink(page).click();
+    await expect(page).toHaveURL(/\/$/, SLOW);
+    await roomClosed(page);
+    await expect(prompt(page)).toBeInViewport();
+    await expect(prompt(page)).toBeFocused();
+    await expect(page.locator('[data-room-page]')).not.toHaveAttribute('inert', '');
+  });
+
+  test('browser Back zooms the room out; Forward opens it again', async ({ page }) => {
+    await page.goto('/');
+    await reactReady(page, '[data-room-prompt]');
+    await prompt(page).scrollIntoViewIfNeeded();
+    await prompt(page).click();
+    await expect(page).toHaveURL(/\/room$/, SLOW);
+    await roomOpen(page);
+
     await page.goBack();
     await expect(page).toHaveURL(/\/$/, SLOW);
-    await expect(page.locator('[data-room-prompt]')).toBeVisible();
+    await roomClosed(page);
+    await expect(prompt(page)).toBeInViewport();
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/room$/, SLOW);
+    await roomOpen(page);
+    await backLink(page).click();
+    await expect(page).toHaveURL(/\/$/, SLOW);
+    await roomClosed(page);
+  });
+
+  test('a modifier click opens /room in a new tab and leaves this page alone', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/');
+    await reactReady(page, '[data-room-prompt]');
+    const [tab] = await Promise.all([
+      context.waitForEvent('page'),
+      prompt(page).click({ modifiers: ['ControlOrMeta'] }),
+    ]);
+    await tab.waitForLoadState();
+    expect(new URL(tab.url()).pathname).toBe('/room');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(stage(page)).toHaveCount(0);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('the room swaps in and out at once', async ({ page }) => {
+      await page.goto('/');
+      await reactReady(page, '[data-room-prompt]');
+      await prompt(page).scrollIntoViewIfNeeded();
+      await watchZoom(page);
+      await prompt(page).click();
+      await expect(page).toHaveURL(/\/room$/, SLOW);
+      await roomOpen(page);
+      await backLink(page).click();
+      await expect(page).toHaveURL(/\/$/, SLOW);
+      await roomClosed(page);
+      await expect(prompt(page)).toBeFocused();
+      expect(await zoomed(page)).toBe(false);
+    });
   });
 
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('is a plain link to the full-screen room', async ({ page }) => {
+    test('is a plain link to the room, open over the home page', async ({ page }) => {
       await page.goto('/');
-      await page.locator('[data-room-prompt]').click();
+      await prompt(page).click();
       await expect(page).toHaveURL(/\/room$/);
-      await expect(page.locator('img[src*="room-preview"]').first()).toBeVisible();
+      await expect(stage(page)).toHaveAttribute('data-state', 'open');
+      await expect(stage(page).locator('img[src*="room-preview"]').first()).toBeVisible();
       await expect(backLink(page)).toHaveAttribute('href', '/');
       await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
     });
+  });
+});
+
+test.describe('the nav button', () => {
+  test('opens the room from any page; the back link returns to that page', async ({ page }) => {
+    await page.goto('/projects');
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toBeVisible();
+    if (isPhone(page)) {
+      await reactReady(page, '[data-room-menu]');
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await page.getByRole('dialog').getByRole('link', { name: 'Step into my room' }).click();
+    } else {
+      await reactReady(page, 'header [data-room-trigger]');
+      await page.getByRole('link', { name: 'Step into my room' }).click();
+    }
+    await expect(page).toHaveURL(/\/room$/, SLOW);
+    await roomOpen(page);
+    await expect(roomGroup(page)).toBeVisible();
+    await expect(backLink(page)).toHaveAttribute('href', '/projects');
+
+    await backLink(page).click();
+    await expect(page).toHaveURL(/\/projects$/, SLOW);
+    await roomClosed(page);
+    await expect(heading).toBeVisible();
+    await expect(heading).not.toHaveText('The room');
+    // Focus goes back to what the room shrank into: the nav button, or the phone's menu button.
+    await expect(
+      page.locator(isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]'),
+    ).toBeFocused();
   });
 });
 
@@ -253,7 +421,7 @@ test.describe('without WebGL', () => {
 
   test('the still fills the screen with named buttons that work', async ({ page }) => {
     await page.goto('/room');
-    const still = page.locator('img[src*="room-preview"]').first();
+    const still = stage(page).locator('img[src*="room-preview"]').first();
     await expect(still).toBeVisible();
     const viewport = page.viewportSize();
     const box = await still.boundingBox();
@@ -321,8 +489,10 @@ test('control: the signature check does see three.js when the room loads', async
   expect(found).toBe(true);
 });
 
+// Home is not here: with the prompt on the page it fetches the room (three.js included) once the
+// browser is idle, so the zoom ends on a ready room (RoomStage).
 test.describe('subpages', () => {
-  for (const path of ['/', ...SUBPAGES]) {
+  for (const path of SUBPAGES) {
     test(`${path} loads no three.js`, async ({ page }) => {
       let count = 0;
       const pending: Promise<void>[] = [];

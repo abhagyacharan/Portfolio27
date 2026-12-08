@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/cn';
+import { useRoomTrigger } from '@/room/stage/context';
 import { ThemeToggle } from './ThemeToggle';
 
 export type NavLink = { href: string; label: string };
@@ -91,6 +92,9 @@ export function SiteHeader({
   const [open, setOpen] = useState(false);
   const current = (href: string) => showActive && isActive(pathname, href);
   const close = () => setOpen(false);
+  // The room opens in place, zooming from the link (or, from the phone menu, the Menu button).
+  const openRoom = useRoomTrigger();
+  const menuRef = useRef<HTMLButtonElement>(null);
 
   const navRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<PillBox>(null);
@@ -174,7 +178,12 @@ export function SiteHeader({
 
         <div className="flex items-center justify-end gap-2">
           <Button asChild variant="ghost" size="sm" className="hidden desk:inline-flex">
-            <Link href={room.href} data-room-trigger="">
+            <Link
+              href={room.href}
+              prefetch={false}
+              data-room-trigger=""
+              onClick={(event) => openRoom(event)}
+            >
               {room.label}
               <ArrowRight aria-hidden="true" data-arrow="" />
             </Link>
@@ -182,7 +191,13 @@ export function SiteHeader({
           <ThemeToggle labels={themeLabels} />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="sm" className="desk:hidden">
+              <Button
+                ref={menuRef}
+                variant="ghost"
+                size="sm"
+                className="desk:hidden"
+                data-room-menu=""
+              >
                 <Menu aria-hidden="true" />
                 {menuLabels.open}
               </Button>
@@ -232,7 +247,15 @@ export function SiteHeader({
                 })}
               </nav>
               <Button asChild className="m-1 mt-3">
-                <Link href={room.href} data-room-trigger="" onClick={close}>
+                <Link
+                  href={room.href}
+                  prefetch={false}
+                  data-room-trigger=""
+                  onClick={(event) => {
+                    openRoom(event, menuRef.current);
+                    close();
+                  }}
+                >
                   {room.label}
                   <ArrowRight aria-hidden="true" data-arrow="" />
                 </Link>

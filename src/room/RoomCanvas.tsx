@@ -67,6 +67,9 @@ export default function RoomCanvas({ running, onReady, onLost }: RoomCanvasProps
       camera={{ manual: true, near: CAMERA.near, far: CAMERA.far }}
       shadows="percentage"
       dpr={[1, 2]}
+      // Size from offsetWidth/Height, which ignore transforms: the room stage scales the whole
+      // room down while it zooms out, and the drawing buffer must not shrink (and reallocate) then.
+      resize={{ offsetSize: true }}
       gl={{ antialias: true, alpha: true }}
       frameloop={frameloop}
       onCreated={({ gl }) => {
