@@ -328,7 +328,7 @@
 @utility field-glow {
   background-color: var(--field);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .45 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(
       70% 90% at 100% 0%,
       color-mix(in srgb, var(--field-hi) 30%, transparent),
@@ -618,21 +618,38 @@ time,
    left, blue falls from the upper right, both capped (~55-70%) so ink text keeps AA contrast on
    the brightest spot; the grain is an SVG noise tile of pale specks (alpha from the noise). */
 @utility footer-art {
-  background-color: var(--bg);
+  /* After a reference gradient, laid out for a wide box: bright blue rising from the lower left, a
+     paler blue in the top-left corner, near-black through the middle and top right, signal orange
+     glowing from the lower right. A faint grain (about 5% at most) keeps it from banding. */
+  background-color: color-mix(in srgb, var(--field) 9%, black);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.7 0 0 0 -.74'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(
-      65% 90% at 6% 110%,
-      color-mix(in srgb, var(--signal) 55%, transparent),
+      60% 115% at 100% 105%,
+      var(--signal) 0%,
+      color-mix(in srgb, var(--signal) 55%, transparent) 30%,
       transparent 72%
     ),
     radial-gradient(
-      60% 85% at 98% -5%,
-      color-mix(in srgb, var(--field) 75%, transparent),
-      transparent 72%
+      55% 120% at -5% 95%,
+      color-mix(in srgb, var(--field) 95%, white 5%) 0%,
+      color-mix(in srgb, var(--field) 55%, transparent) 40%,
+      transparent 75%
+    ),
+    radial-gradient(
+      40% 70% at 0% 0%,
+      color-mix(in srgb, var(--field-hi) 45%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 80% at 100% 0%,
+      color-mix(in srgb, var(--field) 35%, transparent) 0%,
+      transparent 70%
     );
   background-size:
     220px 220px,
+    auto,
+    auto,
     auto,
     auto;
 }
@@ -640,12 +657,22 @@ time,
 /* A page title that starts light grey and fills with ink from left to right on load. The sweep is
    a hard-edged-ish gradient three times the width, slid across the text (background-clip: text).
    Reduced motion, or no support for clipping to text: plain ink. */
+/* One number drives the fill and the accent's underline, so their edges move together. */
+@property --fill-p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 @keyframes fill-sweep {
+  from {
+    --fill-p: 1;
+  }
   to {
-    background-position: 0 0;
+    --fill-p: 0;
   }
 }
 @utility fill-title {
+  position: relative;
   width: fit-content;
   max-width: 100%;
   @media (prefers-reduced-motion: no-preference) {
@@ -653,10 +680,29 @@ time,
       color: transparent;
       background-image: linear-gradient(90deg, var(--ink) 0 33%, var(--line-strong) 40% 100%);
       background-size: 300% 100%;
-      background-position: 100% 0;
+      background-position: calc(var(--fill-p) * 100%) 0;
       -webkit-background-clip: text;
       background-clip: text;
-      animation: fill-sweep 1300ms var(--easing-out) 250ms forwards;
+      animation: fill-sweep 1300ms var(--easing-out) 250ms both;
     }
+  }
+}
+/* The accent word's orange underline (FillTitle measures --fill-w, --ul-l, --ul-w, --ul-t). The
+   same sweep as the text, shifted by the underline's own left edge, so it fills at the text's
+   edge. Reduced motion: drawn in full. */
+@utility fill-underline {
+  position: absolute;
+  left: var(--ul-l, 0);
+  top: calc(var(--ul-t, 0px) - 0.06em);
+  width: var(--ul-w, 0);
+  height: 3px;
+  pointer-events: none;
+  background-color: var(--signal);
+  @media (prefers-reduced-motion: no-preference) {
+    background-color: transparent;
+    background-image: linear-gradient(90deg, var(--signal) 0 33%, transparent 40% 100%);
+    background-repeat: no-repeat;
+    background-size: calc(var(--fill-w, 0px) * 3) 100%;
+    background-position: calc(-2 * var(--fill-p) * var(--fill-w, 0px) - var(--ul-l, 0px)) 0;
   }
 }

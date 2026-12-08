@@ -55,29 +55,27 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
-  // A space is an empty span of word-space width (Bricolage has no no-break space glyph, and a
-  // plain space collapses inside the flex row).
-  const letters = Array.from(line).map((letter, index) =>
-    letter === ' ' ? (
-      <span key={index} className="inline-block w-[0.25em] whitespace-pre" aria-hidden="true">
-        {' '}
-      </span>
-    ) : (
-      <span key={index}>{letter}</span>
-    ),
-  );
-  const lineClass = 'wordmark flex-wrap type-wordmark text-ink no-underline';
-  const lineStyle = { fontSize: 'clamp(52px, 8.6vw, 116px)', lineHeight: 0.95 };
+  // One row per word, each its own letter row (the per-letter hover works within a row), so the
+  // line breaks only between words and fills the footer's height.
+  const words = line.split(' ').map((word, row) => (
+    <span key={row} className="wordmark">
+      {Array.from(word).map((letter, index) => (
+        <span key={index}>{letter}</span>
+      ))}
+    </span>
+  ));
+  const lineClass = 'flex flex-col type-wordmark text-ink no-underline';
+  const lineStyle = { fontSize: 'clamp(76px, 13.5vw, 196px)', lineHeight: 0.86 };
   return (
     <footer data-theme="dark" className="relative isolate footer-art">
-      <div className="grid gap-12 px-6 pt-14 pb-8 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:gap-10 desk:px-10 desk:pt-24 desk:pb-10">
+      <div className="grid gap-12 px-6 pt-14 pb-8 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:gap-10 desk:px-10 desk:pt-20 desk:pb-12">
         {isLiveHref(site.links.email) ? (
           <a href={site.links.email} aria-label={line} className={lineClass} style={lineStyle}>
-            {letters}
+            {words}
           </a>
         ) : (
           <p aria-label={line} className={lineClass} style={lineStyle}>
-            {letters}
+            {words}
           </p>
         )}
         {links.length > 0 ? (

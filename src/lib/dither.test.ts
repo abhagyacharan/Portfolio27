@@ -103,12 +103,12 @@ describe('parseColor', () => {
 });
 
 describe('cellSize', () => {
-  it('keeps 4px dots to a 120px gutter, then grows to 6 and 8', () => {
-    expect(cellSize(40)).toBe(4);
-    expect(cellSize(120)).toBe(4);
-    expect(cellSize(121)).toBe(6);
-    expect(cellSize(240)).toBe(6);
-    expect(cellSize(320)).toBe(8);
+  it('keeps 3px dots to a 120px gutter, then grows to 4 and 5', () => {
+    expect(cellSize(40)).toBe(3);
+    expect(cellSize(120)).toBe(3);
+    expect(cellSize(121)).toBe(4);
+    expect(cellSize(240)).toBe(4);
+    expect(cellSize(320)).toBe(5);
   });
 });
 

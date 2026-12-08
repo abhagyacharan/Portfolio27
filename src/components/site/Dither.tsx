@@ -8,14 +8,14 @@ import {
   gutterWidth,
   orangeness,
   parseColor,
-  type DitherPointer,
   type Rgb,
 } from '@/lib/dither';
 
 /** Below this a gutter is too thin to bother (phones). */
 const MIN_GUTTER = 24;
 const FRAME_MS = 1000 / 30;
-const POINTER_RADIUS = 140;
+/** The field plays this much faster than the base noise speed. */
+const SPEED = 1.15;
 /** Opacity of a lit dot (0-255): light, never loud. */
 const DOT_ALPHA = 150;
 
@@ -24,10 +24,8 @@ type Side = {
   /** Added to the cell x so the two gutters show different patterns. */
   offset: number;
   left: number;
-  /** One dot in CSS px (4 up to a 120 px gutter, bigger beyond). */
+  /** One dot in CSS px (3 up to a 120 px gutter, bigger beyond). */
   cell: number;
-  /** The pointer in this gutter's cell coordinates; mutated each frame, never reallocated. */
-  local: DitherPointer;
   cols: number;
   rows: number;
   image: ImageData | null;
@@ -46,7 +44,7 @@ function readColor(name: string, fallback: Rgb): Rgb {
 
 /**
  * Bayer-dithered square dots in the two gutters outside the dashed frame: a slow noise field in
- * blue and orange, brightened softly around the pointer. Decoration only (aria-hidden, no pointer
+ * blue and orange that drifts on its own (the pointer does not affect it). Decoration only (aria-hidden, no pointer
  * events, behind the page). Absent on phones, one still frame with reduced motion, paused in a
  * hidden tab, 30 fps otherwise. The ImageData buffers are reused every frame.
  */
@@ -62,8 +60,7 @@ export function Dither() {
       canvas,
       offset: index * 913,
       left: 0,
-      cell: 4,
-      local: { x: 0, y: 0, radius: 0, strength: 0 },
+      cell: 3,
       cols: 0,
       rows: 0,
       image: null,
@@ -73,14 +70,11 @@ export function Dither() {
     if (contexts.some((ctx) => !ctx)) return;
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pointer = { x: 0, y: 0, strength: 0 };
-    let pointerTarget = 0;
     let blue: number = pack({ r: 11, g: 99, b: 206 });
     let orange: number = pack({ r: 255, g: 74, b: 28 });
     let visible = false;
     let raf = 0;
     let last = 0;
-    let pointerSeen = 0;
 
     function readColors() {
       blue = pack(readColor('--field', { r: 11, g: 99, b: 206 }));
@@ -99,7 +93,6 @@ export function Dither() {
         canvas.style.display = visible ? 'block' : 'none';
         if (!visible) continue;
         side.cell = cell;
-        side.local.radius = POINTER_RADIUS / cell;
         side.cols = Math.ceil(gutter / cell);
         side.rows = Math.ceil(height / cell);
         side.left = index === 0 ? 0 : viewport - gutter;
@@ -116,17 +109,14 @@ export function Dither() {
     function draw(t: number) {
       for (let index = 0; index < sides.length; index++) {
         const side = sides[index];
-        const { pixels, image, cols, rows, local, offset } = side;
+        const { pixels, image, cols, rows, offset } = side;
         const ctx = contexts[index];
         if (!pixels || !image || !ctx) continue;
         pixels.fill(0);
-        local.x = (pointer.x - side.left) / side.cell + offset;
-        local.y = pointer.y / side.cell;
-        local.strength = pointer.strength;
         for (let y = 0; y < rows; y++) {
           for (let x = 0; x < cols; x++) {
             const gx = x + offset;
-            if (fieldAt(gx, y, t, local) > bayerThreshold(x, y)) {
+            if (fieldAt(gx, y, t) > bayerThreshold(x, y)) {
               pixels[y * cols + x] = orangeness(gx, y, t) > 0.5 ? orange : blue;
             }
           }
@@ -142,10 +132,7 @@ export function Dither() {
       // Any room stage layer (opening, open, closing): draw nothing, so the zoom and the room keep
       // the whole frame budget.
       if (document.querySelector('[data-room-stage]')) return;
-      // The pointer's glow eases in and out; it fades away if the pointer leaves or rests.
-      pointerTarget = now - pointerSeen < 2500 ? 1 : 0;
-      pointer.strength += (pointerTarget - pointer.strength) * 0.12;
-      draw(now / 1000 + 20);
+      draw((now / 1000) * SPEED + 20);
     }
 
     function stop() {
@@ -157,20 +144,12 @@ export function Dither() {
       stop();
       if (!visible) return;
       if (reducedQuery.matches) {
-        pointer.strength = 0;
         draw(20);
         return;
       }
       if (document.hidden) return;
       last = 0;
       raf = requestAnimationFrame(frame);
-    }
-
-    function onPointerMove(event: PointerEvent) {
-      if (event.pointerType === 'touch') return;
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-      pointerSeen = performance.now();
     }
 
     function onResize() {
@@ -183,7 +162,6 @@ export function Dither() {
     start();
 
     window.addEventListener('resize', onResize);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', start);
     reducedQuery.addEventListener('change', start);
     // The theme toggle swaps the class on <html>: read the colours again.
@@ -197,7 +175,6 @@ export function Dither() {
       stop();
       observer.disconnect();
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', start);
       reducedQuery.removeEventListener('change', start);
     };

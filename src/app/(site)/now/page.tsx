@@ -17,7 +17,7 @@ export default function NowPage() {
   const { footnote } = page;
   return (
     <>
-      <PageHeader title={page.title} intro={page.intro} />
+      <PageHeader title={page.title} intro={page.intro} fill />
       <Partition />
       <Section className="reveal">
         <Cells cols="wide">
