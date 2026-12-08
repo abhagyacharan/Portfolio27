@@ -112,7 +112,7 @@
       "accent": "room"
     },
     "intro": "A small 3D room. Every object opens a section: the desk, the motorcycle, the record player, the corkboard and the shelf.",
-    "imageAlt": "A still of the 3D room by day: a desk with two monitors, a record player under the window, a shelf with a brick-built F1 car, a corkboard and a route map; outside on the road, a blue motorcycle with a helmet on its seat."
+    "imageAlt": "A still of the 3D room by day: a desk with two monitors, a record player under the window, a shelf of books with a retro camera and a puzzle cube, a brick-built F1 car and Death Star on top, a corkboard and a route map; outside on the road, a blue motorcycle with a helmet and riding gloves on it."
   },
   "roomUi": {
     "label": "Interactive 3D room. Each object opens a section.",
