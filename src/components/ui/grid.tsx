@@ -133,8 +133,8 @@ export function Cells({ as: Tag = 'div', cols = '2', className, children, ...res
   return (
     <Tag
       className={cn(
-        'grid grid-cols-1 divide-y divide-dashed divide-line',
-        cols !== '1' && 'desk:divide-x desk:divide-y-0',
+        'divide-rule-y grid grid-cols-1',
+        cols !== '1' && 'desk:divide-rule-x',
         COLS[cols],
         className,
       )}

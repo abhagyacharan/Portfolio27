@@ -5,6 +5,8 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected a date like 20
 
 export const siteSchema = z.object({
   name: z.object({ accent: z.string().min(1), rest: z.string().min(1) }),
+  /** The brand in the header: initials, followed by a signal full stop. */
+  short: z.string().min(1),
   role: z.string().min(1),
   location: z.string().min(1),
   about: z.string().min(1),
@@ -175,12 +177,12 @@ export const pagesSchema = z.object({
     roomLink: text,
     roomPrompt: text,
     roomBack: text,
+    timeline: z.object({ heading: text, next: text, present: text }),
     sections: z.object({
+      albums: text,
       about: text,
-      work: text,
       projects: text,
       offTheClock: text,
-      education: text,
       seeAllProjects: text,
       seeAllMoves: text,
       seeAllMusic: text,
@@ -210,8 +212,7 @@ export const pagesSchema = z.object({
       places: text,
       photos: text,
       to: text,
-      /** Names of the three stats on a ride page (units go in the values) and the totals' section. */
-      totalsHeading: text,
+      /** Names of the three stats on a ride page (units go in the values). */
       distance: text,
       time: text,
       averageSpeed: text,
@@ -264,6 +265,8 @@ export const pagesSchema = z.object({
   ui: z.object({
     skipLink: text,
     titleRole: text,
+    theme: z.object({ toDark: text, toLight: text }),
+    footer: z.object({ line: text, top: text }),
     menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
     /** Accessible names of the header's page nav and the footer's links. */
     nav: z.object({ main: text, elsewhere: text }),

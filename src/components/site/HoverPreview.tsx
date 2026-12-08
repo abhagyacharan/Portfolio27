@@ -1,14 +1,22 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { previewEntry } from '@/lib/motion/preview';
-import { createTween, power2Out, power3Out, retarget, snap, step } from '@/lib/motion/tween';
+
+type Gsap = typeof import('gsap').default;
+
+/** GSAP is fetched on the first pointer visit to the list, so it is not in the page's first load. */
+let gsapPromise: Promise<Gsap> | null = null;
+function loadGsap(): Promise<Gsap> {
+  gsapPromise ??= import('gsap').then((mod) => mod.default);
+  return gsapPromise;
+}
 
 const BOX_W = 320;
 const BOX_H = 200;
-/** Off for touch and narrow screens: nothing to hover with, or no room beside the text. */
-const DISABLED_QUERY = '(hover: none), (pointer: coarse), (max-width: 767px)';
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+/** Off for touch, narrow screens (no room beside the text) and reduced motion. */
+const DISABLED_QUERY =
+  '(hover: none), (pointer: coarse), (max-width: 767px), (prefers-reduced-motion: reduce)';
+const HIDDEN_SCALE = 0.7;
 
 type Controller = {
   move(clientX: number, clientY: number, row: number): void;
@@ -17,78 +25,74 @@ type Controller = {
 };
 
 /**
- * One requestAnimationFrame loop for the preview box, running only while a tween is moving. The
- * box follows the pointer like gsap's `quickTo` (0.4 s power3.out, each pointer move restarts the
- * tween from where the box is now), scales in over 0.4 s and out over 0.3 s (power2.out), and the
- * cover strip slides one image per row (0.4 s power2.out). Values go straight to the elements.
+ * The preview box follows the pointer through gsap.quickTo (0.5 s power3.out), scales and fades in
+ * over 0.4 s and out over 0.3 s, and the cover strip slides one image per row. Everything lives in
+ * one gsap context, so destroy() reverts every tween.
  */
-function createController(box: HTMLElement, strip: HTMLElement, count: number): Controller {
-  const x = createTween(0);
-  const y = createTween(0);
-  const scale = createTween(0);
-  const slide = createTween(0);
-  const reduced = window.matchMedia(REDUCED_QUERY);
-  const stripStep = 100 / count;
-  let raf = 0;
+function createController(
+  gsap: Gsap,
+  box: HTMLElement,
+  strip: HTMLElement,
+  count: number,
+): Controller {
   let shown = false;
   let row = -1;
+  let moveX: (value: number) => void = () => {};
+  let moveY: (value: number) => void = () => {};
 
-  function write() {
-    box.style.transform = `translate3d(${x.value}px,${y.value}px,0) translate(-50%,-50%) scale(${scale.value})`;
-    strip.style.transform = `translate3d(0,${-slide.value * stripStep}%,0)`;
-  }
-
-  function frame(now: number) {
-    raf = 0;
-    // Every tween steps each frame (no short-circuit), then the loop continues if any is moving.
-    const a = step(x, now);
-    const b = step(y, now);
-    const c = step(scale, now);
-    const d = step(slide, now);
-    write();
-    if (a || b || c || d) raf = requestAnimationFrame(frame);
-  }
-
-  function kick() {
-    if (!raf) raf = requestAnimationFrame(frame);
-  }
-
-  function to(tween: typeof x, value: number, seconds: number, ease: typeof power2Out) {
-    if (reduced.matches) snap(tween, value);
-    else retarget(tween, value, performance.now(), seconds, ease);
-  }
+  // Only the setup lives in the context. The per-hover tweens below overwrite one another
+  // (`overwrite: 'auto'`) and are killed in destroy(), so nothing accumulates.
+  const ctx = gsap.context(() => {
+    gsap.set(box, { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: HIDDEN_SCALE, opacity: 0 });
+    gsap.set(strip, { yPercent: 0 });
+    moveX = gsap.quickTo(box, 'x', { duration: 0.5, ease: 'power3.out' });
+    moveY = gsap.quickTo(box, 'y', { duration: 0.5, ease: 'power3.out' });
+  }, box);
 
   return {
     move(clientX, clientY, index) {
       if (index >= 0 && index !== row) {
-        // Fully hidden: appear at the pointer at once, no fly-in from the corner. Re-entering a row
-        // while the box is still scaling out keeps its position, so it does not jump.
-        if (previewEntry(scale.value) === 'snap') {
-          snap(x, clientX);
-          snap(y, clientY);
-          snap(slide, index);
+        if (!shown) {
+          // Appear at the pointer, no fly-in from the corner.
+          gsap.set(box, { x: clientX, y: clientY });
+          gsap.set(strip, { yPercent: (-100 / count) * index });
+          gsap.to(box, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          });
         } else {
-          to(slide, index, 0.4, power2Out);
+          gsap.to(strip, {
+            yPercent: (-100 / count) * index,
+            duration: 0.5,
+            ease: 'power3.inOut',
+            overwrite: 'auto',
+          });
         }
-        if (!shown) to(scale, 1, 0.4, power2Out);
         shown = true;
         row = index;
       }
       if (!shown) return;
-      to(x, clientX, 0.4, power3Out);
-      to(y, clientY, 0.4, power3Out);
-      kick();
+      moveX(clientX);
+      moveY(clientY);
     },
     leave() {
       if (!shown) return;
       shown = false;
       row = -1;
-      to(scale, 0, 0.3, power2Out);
-      kick();
+      gsap.to(box, {
+        scale: HIDDEN_SCALE,
+        opacity: 0,
+        duration: 0.3,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
     },
     destroy() {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
+      gsap.killTweensOf([box, strip]);
+      ctx.revert();
     },
   };
 }
@@ -101,14 +105,17 @@ type HoverPreviewProps = {
 
 /**
  * Wraps a list whose rows carry `data-preview-row`: while the pointer is over a row, a small box
- * with that row's cover follows the cursor (desktop with a mouse only; decoration, so it is
- * hidden from assistive tech and keyboard focus never shows it).
+ * with that row's cover follows the cursor (desktop with a mouse and motion only; decoration, so
+ * it is hidden from assistive tech, never takes pointer events, and keyboard focus never shows it).
  */
 export function HoverPreview({ covers, children }: HoverPreviewProps) {
   const [enabled, setEnabled] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const controller = useRef<Controller | null>(null);
+  const ensure = useRef<(() => void) | null>(null);
+  // The latest pointer over the list, replayed once GSAP has loaded so the first hover still shows.
+  const last = useRef<{ x: number; y: number; row: number } | null>(null);
 
   useEffect(() => {
     const query = window.matchMedia(DISABLED_QUERY);
@@ -119,13 +126,28 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
   }, []);
 
   useEffect(() => {
-    const box = boxRef.current;
-    const strip = stripRef.current;
-    if (!enabled || !box || !strip) return;
-    const created = createController(box, strip, covers.length);
-    controller.current = created;
+    if (!enabled) return;
+    let active = true;
+    const count = covers.length;
+    // Called on pointerenter: loads GSAP once, then builds the controller.
+    ensure.current = () => {
+      if (controller.current) return;
+      void loadGsap().then((gsap) => {
+        const box = boxRef.current;
+        const strip = stripRef.current;
+        if (!active || controller.current || !box || !strip) return;
+        controller.current = createController(gsap, box, strip, count);
+        const pointer = last.current;
+        if (pointer) controller.current.move(pointer.x, pointer.y, pointer.row);
+      });
+    };
+    // Fetch GSAP soon after load, so it is usually ready before the first hover.
+    const idle = window.setTimeout(() => void loadGsap(), 1200);
     return () => {
-      created.destroy();
+      active = false;
+      window.clearTimeout(idle);
+      ensure.current = null;
+      controller.current?.destroy();
       controller.current = null;
     };
   }, [enabled, covers.length]);
@@ -135,22 +157,26 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
     const target = event.target;
     const rowElement = target instanceof Element ? target.closest('[data-preview-row]') : null;
     const index = rowElement ? Number(rowElement.getAttribute('data-preview-row')) : -1;
+    last.current = { x: event.clientX, y: event.clientY, row: index };
     controller.current?.move(event.clientX, event.clientY, index);
   };
 
   return (
-    <div onPointerMove={onMove} onPointerLeave={() => controller.current?.leave()}>
+    <div
+      onPointerEnter={() => ensure.current?.()}
+      onPointerMove={onMove}
+      onPointerLeave={() => {
+        last.current = null;
+        controller.current?.leave();
+      }}
+    >
       {children}
       {enabled ? (
         <div
           ref={boxRef}
           aria-hidden="true"
           className="pointer-events-none fixed top-0 left-0 z-50 overflow-hidden rounded-xs border border-line-strong bg-surface-alt will-change-transform"
-          style={{
-            width: BOX_W,
-            height: BOX_H,
-            transform: 'translate3d(0,0,0) translate(-50%,-50%) scale(0)',
-          }}
+          style={{ width: BOX_W, height: BOX_H, opacity: 0 }}
         >
           <div ref={stripRef} className="will-change-transform">
             {covers.map((src, index) => (

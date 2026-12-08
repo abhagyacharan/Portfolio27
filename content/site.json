@@ -1,5 +1,6 @@
 {
   "name": { "accent": "Aela", "rest": "Bhagya Charan" },
+  "short": "ABC",
   "role": "Full-stack developer building AI-first products.",
   "location": "Hyderabad, India",
   "about": "I build AI-first products and scalable web apps, working across React/Next.js, TypeScript, FastAPI and Python, and deploying to Vercel and AWS.",
@@ -17,6 +18,12 @@
       "start": "2025-02",
       "end": "2025-06",
       "summary": "Web development, Python and enterprise platforms (Adobe Campaign Classic). Designed and automated multi-channel communication workflows."
+    },
+    {
+      "role": "Developer",
+      "org": "Accenture",
+      "start": "2025-07",
+      "summary": "Placeholder: a short line about the current role."
     }
   ],
   "education": [

@@ -308,3 +308,56 @@ How to fill it in:
 - Checks: 425 unit tests, 99 e2e on the production build; room 16.6 ms mean frame time.
 - Note: ink gloves on the ink seat read only up close; a lighter accent panel would help if the owner
   wants them more visible.
+
+## Phase 7: Smooth room, dark mode, home and footer
+
+- Started: 2026-12-08
+- Finished: 2026-12-09
+- Time taken: ~3 h (wp1 alone, then wp2–wp5 in parallel in this one checkout, no worktrees: the
+  disk had under 2 GB free)
+- Why: the owner's review after phase 6. "Step into the room" felt like a page load; the nav jumped
+  between home and the other pages; and a list of site changes. Spec:
+  [phase-7-smooth-room.md](specs/phase-7-smooth-room.md).
+- Shipped:
+  - wp1 foundation (Sonnet): home moved into the `(site)` group so one header persists, `ABC.` brand,
+    a sliding nav pill, "Step into my room" and a theme toggle on every page; dark mode (`html.dark`,
+    no-flash inline script, crossfade); eggshell paper; longer, thicker dashed rules drawn as
+    gradients; visible grain on the blue field; gsap added (ADR 0016)
+  - wp2 room stage (Opus): the room as an overlay of the site layout (ADR 0017). A gsap FLIP zooms the
+    room photo from the prompt or the nav button to full screen (0.9 s) and back into the same spot
+    (0.8 s); the canvas mounts after the zoom; `/room` via pushState, Back and Forward animate; a
+    direct `/room` load is home with the room open; the prompt is now a photo of the room
+  - wp3 room scene (Sonnet): a 16% smaller room with furniture moved in, a road from wall to wall that
+    stays behind the front edge, "Back to the page" alone at the top right and the clock, light and
+    terminal at the top left
+  - wp4 home (Sonnet): a career timeline in the About field (college, internship, current role, dashed
+    to "What's next?"), plain "Get in touch" and "Résumé" links, Selected projects and Off the clock
+    (rides, albums) side by side; Work and Education sections removed
+  - wp5 pages (Sonnet): the image footer (static orange and blue glow on black with grain, "Say
+    hello." with the per-letter hover, links in a column, back to top), titles that fill from grey to
+    ink, the gsap hover preview on `/projects` only, orange titles and blue arrows on hover without
+    movement, a Bayer dither in the side gutters, plain partitions instead of "In the room" links,
+    no ride totals on Moves
+  - Review fixes (Opus reviewer, then one Sonnet agent): a broken © glyph, the Projects title fill,
+    one theme-toggle button so focus survives a toggle, the dither paused under the room and given
+    larger cells on wide gutters with no per-frame allocations, a guard against a double
+    `history.back()`, the brand's accessible name starting with "ABC", the timeline's decorative line
+    out of the list, dead code and copy keys removed, the `dark:` variant kept out of the light room,
+    the theme following system changes until chosen, gsap loaded on demand on `/projects` (with the
+    first hover replayed once it loads)
+  - Docs: ADRs 0016 and 0017 (superseding 0014 and 0015), CLAUDE.md, PRD, DESIGN.md, architecture
+- Numbers: zoom frames 16.7 ms p50 and p95 in headless Chrome on the GTX 1650 at 1440, 1920 and
+  2560 px (open and close, dither running); 109 e2e pass (1 skipped), 446 unit tests. The
+  canvas compiles after the zoom while the photo shows (a ~1 s pause on a cold first open, never
+  mid-motion).
+- Not checked: a real phone (iOS scroll lock, notch), Firefox and Safari clip-path interpolation,
+  screen-reader output for the timeline and the room heading focus, a mid-range laptop at 2560 px.
+- Lessons:
+  - With no disk for worktrees, parallel agents can share one checkout if each owns its files, runs
+    only typecheck, lint and unit tests, and the orchestrator commits. Four packages ran this way with
+    no clobbered edits.
+  - Agents that cannot see the browser miss visual bugs: a font without a no-break space glyph, a
+    pill offset twice by Tailwind's `translate` and an inline transform. Look at every package in the
+    browser before the review.
+  - Commit test and asset changes before the review: the reviewer checks the committed branch, and an
+    uncommitted still and spec showed up as a failing branch.

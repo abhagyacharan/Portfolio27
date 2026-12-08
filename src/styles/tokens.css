@@ -1,13 +1,13 @@
 /* Signal design tokens (docs/design/signal/tokens.json, ADR 0012), exposed to Tailwind in
    src/app/globals.css. Two themes share the same names: `:root` is paper (the site) and
-   `[data-theme='dark']` is ink (the room's box, the footer). Inversion is a theme, not a colour:
+   `[data-theme='dark']` (or `html.dark`, the site's dark mode) is ink (the room's box, the footer). Inversion is a theme, not a colour:
    never hand-pick a dark grey for one block, put data-theme="dark" on it instead. */
 
 :root {
   /* Colour: paper. */
-  --bg: #fbfbf9;
-  --surface-alt: #f1f1ee;
-  --surface-sunk: #e6e6e1;
+  --bg: #f7f5ef;
+  --surface-alt: #efece4;
+  --surface-sunk: #e5e1d7;
   --ink: #0f0f0e;
   --ink-soft: #2e2e2b;
   --muted: #5e5e5a;
@@ -18,7 +18,7 @@
   /* The blue background block (one per page) and its soft radial highlight. */
   --field: #0b63ce;
   --field-hi: #3f8ef0;
-  --on-field: #fbfbf9;
+  --on-field: #f7f5ef;
   --selection: rgba(255, 74, 28, 0.22);
   /* Shadow of floating panels (phone menu, sheets). Ink overrides it below. */
   --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);
@@ -42,6 +42,11 @@
      desktop (see the `frame` utility). */
   --frame-max: 1280px;
   --frame-margin: 20px;
+
+  /* Dashed rules: line weight, dash and gap lengths (drawn with gradients in globals.css). */
+  --rule-w: 1.5px;
+  --dash: 7px;
+  --dash-gap: 7px;
 
   /* Radius: 4 room controls and the hover preview, 14 menu items, 20 art tiles, 28 bento tiles and menus, 32 sheets, pill controls. */
   --r-xs: 4px;
@@ -74,20 +79,25 @@
    `signal` (focus ring, dots) becomes the on-field colour too. */
 [data-field] {
   --bg: var(--field);
-  --surface-alt: rgba(251, 251, 249, 0.12);
-  --surface-sunk: rgba(251, 251, 249, 0.2);
+  --surface-alt: rgba(247, 245, 239, 0.12);
+  --surface-sunk: rgba(247, 245, 239, 0.2);
   --ink: var(--on-field);
   --ink-soft: var(--on-field);
   /* Full on-field colour: secondary text on the field is small, and must pass AA over the glow
      too (5.4:1 on the flat colour, 4.6:1 at the glow's brightest corner). */
   --muted: var(--on-field);
-  --line: rgba(251, 251, 249, 0.3);
-  --line-strong: rgba(251, 251, 249, 0.55);
+  --line: rgba(247, 245, 239, 0.3);
+  --line-strong: rgba(247, 245, 239, 0.55);
   --signal: var(--on-field);
   --on-signal: var(--field);
-  --selection: rgba(251, 251, 249, 0.3);
+  --selection: rgba(247, 245, 239, 0.3);
 }
 
+:root.dark {
+  color-scheme: dark;
+}
+
+:root.dark,
 [data-theme='dark'] {
   /* Colour: ink. */
   --bg: #0f0f0e;
@@ -101,4 +111,20 @@
   --selection: rgba(46, 230, 197, 0.28);
   /* Shadows on ink need to be darker to read; this one keeps the room panel as it was. */
   --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
+}
+
+/* Paper again, inside a dark page: the room (its stage layer) has no dark mode, so it keeps the
+   paper colours whatever the site's theme. Same values as `:root` above. */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f5ef;
+  --surface-alt: #efece4;
+  --surface-sunk: #e5e1d7;
+  --ink: #0f0f0e;
+  --ink-soft: #2e2e2b;
+  --muted: #5e5e5a;
+  --line: rgba(15, 15, 14, 0.14);
+  --line-strong: rgba(15, 15, 14, 0.28);
+  --selection: rgba(255, 74, 28, 0.22);
+  --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);
 }

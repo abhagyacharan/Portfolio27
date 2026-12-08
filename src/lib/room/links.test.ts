@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFocus } from './ids';
-import { roomFocusHref, roomIdForHref } from './links';
+import { roomIdForHref } from './links';
 
 const objects = {
   shelf: { href: '/about' },
@@ -22,12 +21,5 @@ describe('roomIdForHref', () => {
   it('gives null for other links', () => {
     expect(roomIdForHref('/room', objects)).toBeNull();
     expect(roomIdForHref('https://example.com', objects)).toBeNull();
-  });
-});
-
-describe('roomFocusHref', () => {
-  it('builds a link parseFocus reads back', () => {
-    expect(roomFocusHref('bike')).toBe('/room?focus=bike');
-    expect(parseFocus(new URLSearchParams('?focus=bike').get('focus'))).toBe('bike');
   });
 });

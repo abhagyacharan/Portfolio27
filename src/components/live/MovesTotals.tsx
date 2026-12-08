@@ -35,7 +35,7 @@ export function MovesTotals({
 }: MovesTotalsProps) {
   if (!summary) return fallback;
   return (
-    <ul className={cn('grid grid-cols-3 divide-x divide-dashed divide-line', className)}>
+    <ul className={cn('divide-rule-x grid grid-cols-3', className)}>
       {ORDER.map((type) => (
         <li key={type} className="flex min-w-0 flex-col gap-3 px-4 py-7 desk:p-10 desk:pb-12">
           <span className="label">{labels.types[type]}</span>

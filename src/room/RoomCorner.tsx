@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clock3, Moon, Sun, Sunrise, Sunset, type LucideIcon } from 'lucide-react';
 import type { RoomUi } from '@/content/schemas';
@@ -67,20 +67,27 @@ export type RoomCornerProps = {
   light: RoomUi['light'];
   /** Show the light toggle (false without WebGL: there is nothing to relight). */
   relight: boolean;
-  /** The way out of the room ("Back to the page", to `/`), first in the group. */
+  /** The way out of the room ("Back to the page", to `/`), alone in the top right. */
   back?: { label: string; href: string };
-  /** Extra buttons after the toggle (the terminal launcher goes here). */
+  /**
+   * Called when the back link is clicked (the caller may prevent the default and close the room
+   * with an animation). Without JS the link still goes to `back.href`.
+   */
+  onBack?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  /** Extra buttons after the toggle, top left (the terminal launcher goes here). */
   children?: ReactNode;
 };
 
 /**
- * The room's corner, top right: the way back to the page, the time in Hyderabad, the light toggle
- * (auto → morning → day → evening → night → auto) and the terminal button, in that order (also
- * the Tab order). One row on desktop; on a phone it wraps into right-aligned rows, clear of the
- * panel's bottom sheet. Kept inside the safe area. It also keeps the room's clock running for the
- * lights and the sky.
+ * The room's corners. Top left: the time in Hyderabad, the light toggle (auto, morning, day,
+ * evening, night, auto) and the terminal button. Top right: only the way back to the page. The DOM
+ * (and so the Tab) order is the visual order, left to right: clock (not focusable), light,
+ * terminal, then the back link. One row each on desktop; on a phone the back link shrinks to its
+ * arrow (its label stays for screen readers) and the left group wraps onto a second row,
+ * left-aligned, clear of the panel's bottom sheet. Kept inside the safe area. It also keeps the
+ * room's clock running for the lights and the sky.
  */
-export function RoomCorner({ clock, light, relight, back, children }: RoomCornerProps) {
+export function RoomCorner({ clock, light, relight, back, onBack, children }: RoomCornerProps) {
   useHyderabadClock();
   const minutes = useRoomStore((state) => state.clock);
   const look = useRoomStore((state) => state.look);
@@ -91,38 +98,47 @@ export function RoomCorner({ clock, light, relight, back, children }: RoomCorner
   const Icon = ICONS[look ?? 'auto'];
 
   return (
-    <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] flex flex-wrap items-center justify-end gap-2 desk:top-[max(1.25rem,env(safe-area-inset-top))] desk:right-[max(1.25rem,env(safe-area-inset-right))]">
+    <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] flex items-start justify-between gap-2 desk:top-[max(1.25rem,env(safe-area-inset-top))] desk:right-[max(1.25rem,env(safe-area-inset-right))] desk:left-[max(1.25rem,env(safe-area-inset-left))]">
+      <div className="flex min-w-0 flex-wrap items-center justify-start gap-2">
+        {minutes !== null ? (
+          // Ambient, not news: no live region.
+          <time
+            dateTime={clockDateTime(minutes)}
+            className={cn(
+              ROOM_SURFACE,
+              'inline-flex min-h-11 items-center px-3 font-mono text-xs text-ink-soft desk:px-3.5',
+            )}
+          >
+            {fillTemplate(clock, { time: clockLabel(minutes) })}
+          </time>
+        ) : null}
+        {relight ? (
+          <button
+            type="button"
+            onClick={cycleLook}
+            aria-label={fillTemplate(light.action, { current, next })}
+            className={cn(ROOM_CONTROL, 'pointer-events-auto')}
+          >
+            <Icon aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
+            {current}
+          </button>
+        ) : null}
+        {/* The terminal launcher, passed in by LiveRoom. */}
+        {children ? <div className="pointer-events-auto flex">{children}</div> : null}
+      </div>
       {back ? (
-        <Link href={back.href} className={cn(ROOM_CONTROL, 'pointer-events-auto')}>
-          <ArrowLeft aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
-          {back.label}
-        </Link>
-      ) : null}
-      {minutes !== null ? (
-        // Ambient, not news: no live region.
-        <time
-          dateTime={clockDateTime(minutes)}
+        <Link
+          href={back.href}
+          onClick={onBack}
           className={cn(
-            ROOM_SURFACE,
-            'inline-flex min-h-11 items-center px-3 font-mono text-xs text-ink-soft desk:px-3.5',
+            ROOM_CONTROL,
+            'pointer-events-auto shrink-0 max-desk:w-11 max-desk:justify-center max-desk:px-0',
           )}
         >
-          {fillTemplate(clock, { time: clockLabel(minutes) })}
-        </time>
+          <ArrowLeft aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
+          <span className="max-desk:sr-only">{back.label}</span>
+        </Link>
       ) : null}
-      {relight ? (
-        <button
-          type="button"
-          onClick={cycleLook}
-          aria-label={fillTemplate(light.action, { current, next })}
-          className={cn(ROOM_CONTROL, 'pointer-events-auto')}
-        >
-          <Icon aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
-          {current}
-        </button>
-      ) : null}
-      {/* The terminal launcher, passed in by LiveRoom. */}
-      {children ? <div className="pointer-events-auto flex">{children}</div> : null}
     </div>
   );
 }

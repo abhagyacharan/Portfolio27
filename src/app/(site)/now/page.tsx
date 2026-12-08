@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/site/PageHeader';
-import { RoomLink } from '@/components/site/RoomLink';
+import { Partition } from '@/components/site/Partition';
 import { Cell, Cells, Field, Section } from '@/components/ui';
 import { getNow, getPages } from '@/content';
 import { Mdx } from '@/content/Mdx';
@@ -18,7 +18,7 @@ export default function NowPage() {
   return (
     <>
       <PageHeader title={page.title} intro={page.intro} />
-      <RoomLink id="corkboard" />
+      <Partition />
       <Section className="reveal">
         <Cells cols="wide">
           <Field pad="lg" className="desk:py-14">

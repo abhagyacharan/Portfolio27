@@ -12,12 +12,12 @@ function parse(value: string): YearMonth {
 /**
  * A short date range for work and education rows.
  * "2025-02" + "2025-06" → "Feb – Jun 2025"; "2021" + "2025" → "2021 – 2025";
- * no end → "Feb 2025 – now".
+ * no end → "Feb 2025 – now" (`openEnd` replaces "now").
  */
-export function formatRange(start: string, end?: string): string {
+export function formatRange(start: string, end?: string, openEnd = 'now'): string {
   const from = parse(start);
   const fromText = from.month ? `${from.month} ${from.year}` : from.year;
-  if (!end) return `${fromText} – now`;
+  if (!end) return `${fromText} – ${openEnd}`;
   const to = parse(end);
   const toText = to.month ? `${to.month} ${to.year}` : to.year;
   if (from.month && to.month && from.year === to.year) {

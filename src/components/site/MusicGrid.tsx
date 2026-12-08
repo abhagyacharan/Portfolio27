@@ -53,7 +53,7 @@ export function MusicGrid({ heading, entries }: { heading: string; entries: Musi
             {entries.map((entry, index) => (
               <li
                 key={`${entry.title}-${index}`}
-                className="flex min-w-0 reveal flex-col gap-4 p-4 rule-b rule-r desk:gap-5 desk:p-10"
+                className="flex min-w-0 reveal flex-col gap-4 rule-b rule-r p-4 desk:gap-5 desk:p-10"
               >
                 {entry.cover ? (
                   <div className="relative aspect-square overflow-hidden rounded-md">

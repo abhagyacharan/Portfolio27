@@ -72,6 +72,16 @@ motorcycle →" link back, which opens `/room` with that object focused (`/room?
 
 ## 4. Home page
 
+> Phase 7 changed this again: intro, then the About field (story, a career timeline from college to
+> the Accenture internship to the current role, dashed on to "What's next?", and plain "Get in
+> touch" and "Résumé" links), then the room prompt as a photo of the room that zooms into the
+> full-screen room in place (and back out into the same spot), then one half-and-half block
+> (Selected projects | Off the clock: rides and albums), then the image footer ("Say hello.", links
+> in a column, back to top). Work and Education are no longer separate sections. Every page shares
+> one nav (`ABC.`, a sliding pill, "Step into my room" and a light/dark toggle). The site has a
+> dark mode; the room keeps its own time-of-day light. The "In the room" links on subpages are
+> gone, and Moves no longer shows ride totals. Spec: `docs/specs/phase-7-smooth-room.md`.
+
 > Phase 6 changed this section: home is one column (intro, about on the blue field, work), then a
 > full-width "Step into the room" prompt that expands into the full-screen room, then short
 > teasers (projects with a cursor-following cover preview, off the clock, education) and the footer

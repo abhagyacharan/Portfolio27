@@ -1,15 +1,19 @@
 {
   "home": {
     "statusPrefix": "Currently:",
-    "roomLink": "Step into the room",
+    "roomLink": "Step into my room",
     "roomPrompt": "Step into the room",
     "roomBack": "Back to the page",
+    "timeline": {
+      "heading": "Path",
+      "next": "What's next?",
+      "present": "Present"
+    },
     "sections": {
+      "albums": "Albums",
       "about": "About",
-      "work": "Work",
       "projects": "Selected projects",
       "offTheClock": "Off the clock",
-      "education": "Education",
       "seeAllProjects": "See all projects",
       "seeAllMoves": "See all rides",
       "seeAllMusic": "See all music"
@@ -59,7 +63,6 @@
       "stravaHeading": "Also on Strava",
       "placeholderLabel": "Sample ride",
       "empty": "Rides are on their way.",
-      "totalsHeading": "This year",
       "distance": "Distance",
       "time": "Time",
       "averageSpeed": "Average speed",
@@ -198,6 +201,14 @@
       "close": "Close",
       "description": "Site pages",
       "homeSuffix": "home"
+    },
+    "theme": {
+      "toDark": "Switch to dark mode",
+      "toLight": "Switch to light mode"
+    },
+    "footer": {
+      "line": "Say hello.",
+      "top": "Back to top"
     },
     "nav": {
       "main": "Main",

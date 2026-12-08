@@ -1,6 +1,6 @@
 # 0014. The hover preview uses an in-house tween, not gsap
 
-- Status: accepted
+- Status: superseded by 0016
 - Date: 2026-12-08
 
 ## Context

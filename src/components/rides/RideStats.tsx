@@ -11,7 +11,7 @@ export function RideStats({ ride, labels }: { ride: Ride; labels: Labels }) {
     { label: labels.averageSpeed, value: `${ride.avgSpeedKmh} ${labels.speedUnit}` },
   ];
   return (
-    <dl className="grid grid-cols-3 divide-x divide-dashed divide-line">
+    <dl className="divide-rule-x grid grid-cols-3">
       {items.map((item) => (
         <div key={item.label} className="flex min-w-0 flex-col gap-2 px-4 py-6 desk:p-8">
           <dt className="label">{item.label}</dt>

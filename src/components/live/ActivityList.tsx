@@ -30,7 +30,7 @@ export function ActivityList({
 }: ActivityListProps) {
   if (!activities || activities.length === 0) return fallback;
   return (
-    <ol className={cn('divide-y divide-dashed divide-line', className)}>
+    <ol className={cn('divide-rule-y', className)}>
       {activities.map((activity) => (
         <li
           key={`${activity.startDate}-${activity.type}-${activity.distanceM}`}

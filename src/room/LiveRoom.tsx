@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 import dynamic from 'next/dynamic';
@@ -56,8 +57,18 @@ export type LiveRoomProps = {
   terminal?: TerminalData;
   /** Live data for the room's objects (`roomLive()`, built on the server). Absent: fallbacks. */
   live?: RoomLive;
-  /** The way out ("Back to the page"), first in the corner group at the top right. */
+  /** The way out ("Back to the page"), alone at the top right. */
   back?: { label: string; href: string };
+  /**
+   * Called when the way out is clicked; the room stage prevents the navigation and zooms the room
+   * back into the page instead. Without it (or without JS) the link goes to `back.href`.
+   */
+  onBack?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  /**
+   * Called once the still has been decoded and painted (two frames after), so a copy of it laid
+   * over the room (the stage's zoom photo) can go without a flash.
+   */
+  onStillShown?: () => void;
   /** Extra content inside the room (FocusFromUrl). */
   children?: ReactNode;
   className?: string;
@@ -76,10 +87,13 @@ export function LiveRoom({
   terminal,
   live,
   back,
+  onBack,
+  onStillShown,
   children,
   className,
 }: LiveRoomProps) {
   const root = useRef<HTMLDivElement>(null);
+  const stillLayer = useRef<HTMLDivElement>(null);
   const webgl = useSyncExternalStore(noSubscribe, getSupport, getServerSupport);
   const pageVisible = useSyncExternalStore(
     subscribeVisibility,
@@ -100,6 +114,28 @@ export function LiveRoom({
 
   // `/` opens the terminal anywhere on the page (not only inside the room box).
   useTerminalHotkey(terminal !== undefined);
+
+  // Tell the stage when the still is on screen (decoded, then two frames for the paint).
+  useEffect(() => {
+    if (!onStillShown) return;
+    let cancelled = false;
+    let frame = 0;
+    const shown = () => {
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (!cancelled) onStillShown();
+        });
+      });
+    };
+    const image = stillLayer.current?.querySelector('img');
+    if (image) image.decode().then(shown, shown);
+    else shown();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [onStillShown]);
 
   useEffect(() => {
     const element = root.current;
@@ -171,6 +207,7 @@ export function LiveRoom({
       className={cn('relative overflow-clip bg-bg', className)}
     >
       <div
+        ref={stillLayer}
         aria-hidden={ready || undefined}
         className={cn(
           'absolute inset-0 transition-opacity duration-[1200ms] ease-out',
@@ -196,9 +233,9 @@ export function LiveRoom({
 
       {children}
 
-      {/* First in the Tab order: the way back, the time in Hyderabad, the light toggle once the
-          canvas is drawn (never in the fallback), the terminal. */}
-      <RoomCorner clock={copy.clock} light={copy.light} relight={ready} back={back}>
+      {/* The time in Hyderabad, the light toggle once the canvas is drawn (never in the fallback)
+          and the terminal at the top left; the way back alone at the top right. */}
+      <RoomCorner clock={copy.clock} light={copy.light} relight={ready} back={back} onBack={onBack}>
         {terminal ? <TerminalLauncher label={terminal.ui.button} /> : null}
       </RoomCorner>
 

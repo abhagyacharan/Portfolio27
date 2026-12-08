@@ -14,19 +14,21 @@ import {
 import { planeGeometry } from './geometries';
 import { COLORS, mat } from './materials';
 import { Box, RoundedBox } from './primitives';
+import { ROOM_HALF } from './registry';
 import { useRoomStore, type RoomState } from './store';
 import { canvasTexture, lazy, rand, redrawCanvasTexture } from './textures';
 
 /* Textures, drawn once in the browser. */
 
-/** The floor: pale paper tiles on a one-unit grid, a quiet nod to the site's box grid. */
+/** The floor: pale paper tiles, eight to a side (a quiet nod to the site's box grid). */
+const TILES = 8;
 const floorTexture = lazy(() =>
   canvasTexture(1024, 1024, (x, w, h) => {
     x.fillStyle = COLORS.paperAlt;
     x.fillRect(0, 0, w, h);
-    const step = w / 10;
+    const step = w / TILES;
     x.fillStyle = COLORS.line;
-    for (let i = 0; i <= 10; i++) {
+    for (let i = 0; i <= TILES; i++) {
       x.fillRect(Math.round(i * step) - 1, 0, 2, h);
       x.fillRect(0, Math.round(i * step) - 1, w, 2);
     }
@@ -47,6 +49,9 @@ const wallTexture = lazy(() =>
 
 /* The window's sky follows the look (see src/lib/room/time-of-day.ts). Its stars and skyline are
    placed once, so a redraw only changes colours, the moon and the sun. */
+
+/** The window's centre along the left wall (z): above the record cabinet. */
+const WINDOW_Z = -1.15;
 
 const SKY_WIDTH = 256;
 const SKY_HEIGHT = 220;
@@ -167,7 +172,7 @@ function Sky() {
       geometry={planeGeometry(2.4, 2.0)}
       material={skyMaterial()}
       rotation={[0, Math.PI / 2, 0]}
-      position={[-4.985, 3.45, -1]}
+      position={[-ROOM_HALF + 0.015, 3.45, WINDOW_Z]}
     />
   );
 }
@@ -188,32 +193,69 @@ export function Shell() {
   const frame = mat(COLORS.inkSoft, { roughness: 0.55 });
   const sill = mat(COLORS.paper, { roughness: 0.7 });
 
+  const H = ROOM_HALF;
+  const W = WINDOW_Z;
   return (
     <group>
       <Box
-        size={[10, 0.3, 10]}
+        size={[2 * H, 0.3, 2 * H]}
         at={[0, -0.3, 0]}
         material={[slab, slab, floor, slab, slab, slab]}
       />
-      <Box size={[10.16, 0.55, 10.16]} at={[-0.08, -0.85, -0.08]} material={base} />
+      <Box size={[2 * H + 0.16, 0.55, 2 * H + 0.16]} at={[-0.08, -0.85, -0.08]} material={base} />
 
-      <Box size={[10.16, 6, 0.16]} at={[-0.08, 0, -5.08]} material={wall} castShadow={false} />
-      <Box size={[0.16, 6, 10]} at={[-5.08, 0, 0]} material={wall} castShadow={false} />
-      <Box size={[10.16, 0.04, 0.16]} at={[-0.08, 6, -5.08]} material={cap} castShadow={false} />
-      <Box size={[0.16, 0.04, 10]} at={[-5.08, 6, 0]} material={cap} castShadow={false} />
-      <Box size={[10, 0.14, 0.03]} at={[0, 0, -4.985]} material={skirting} castShadow={false} />
-      <Box size={[0.03, 0.14, 10]} at={[-4.985, 0, 0]} material={skirting} castShadow={false} />
+      <Box
+        size={[2 * H + 0.16, 6, 0.16]}
+        at={[-0.08, 0, -H - 0.08]}
+        material={wall}
+        castShadow={false}
+      />
+      <Box size={[0.16, 6, 2 * H]} at={[-H - 0.08, 0, 0]} material={wall} castShadow={false} />
+      <Box
+        size={[2 * H + 0.16, 0.04, 0.16]}
+        at={[-0.08, 6, -H - 0.08]}
+        material={cap}
+        castShadow={false}
+      />
+      <Box size={[0.16, 0.04, 2 * H]} at={[-H - 0.08, 6, 0]} material={cap} castShadow={false} />
+      <Box
+        size={[2 * H, 0.14, 0.03]}
+        at={[0, 0, -H + 0.015]}
+        material={skirting}
+        castShadow={false}
+      />
+      <Box
+        size={[0.03, 0.14, 2 * H]}
+        at={[-H + 0.015, 0, 0]}
+        material={skirting}
+        castShadow={false}
+      />
 
       {/* Window on the left wall: the sky follows the time in Hyderabad. A slim ink frame with
           one mullion and one transom, and a paper sill. */}
       <Sky />
-      <Box size={[0.1, 0.08, 2.56]} at={[-4.96, 2.37, -1]} material={frame} castShadow={false} />
-      <Box size={[0.1, 0.08, 2.56]} at={[-4.96, 4.45, -1]} material={frame} castShadow={false} />
-      <Box size={[0.1, 2.16, 0.08]} at={[-4.96, 2.37, -2.24]} material={frame} castShadow={false} />
-      <Box size={[0.1, 2.16, 0.08]} at={[-4.96, 2.37, 0.24]} material={frame} castShadow={false} />
-      <Box size={[0.05, 2.0, 0.04]} at={[-4.97, 2.45, -1]} material={frame} castShadow={false} />
-      <Box size={[0.05, 0.04, 2.4]} at={[-4.97, 3.42, -1]} material={frame} castShadow={false} />
-      <RoundedBox size={[0.26, 0.06, 2.76]} at={[-4.88, 2.31, -1]} radius={0.02} material={sill} />
+      <Box size={[0.1, 0.08, 2.56]} at={[-H + 0.04, 2.37, W]} material={frame} castShadow={false} />
+      <Box size={[0.1, 0.08, 2.56]} at={[-H + 0.04, 4.45, W]} material={frame} castShadow={false} />
+      <Box
+        size={[0.1, 2.16, 0.08]}
+        at={[-H + 0.04, 2.37, W - 1.24]}
+        material={frame}
+        castShadow={false}
+      />
+      <Box
+        size={[0.1, 2.16, 0.08]}
+        at={[-H + 0.04, 2.37, W + 1.24]}
+        material={frame}
+        castShadow={false}
+      />
+      <Box size={[0.05, 2.0, 0.04]} at={[-H + 0.03, 2.45, W]} material={frame} castShadow={false} />
+      <Box size={[0.05, 0.04, 2.4]} at={[-H + 0.03, 3.42, W]} material={frame} castShadow={false} />
+      <RoundedBox
+        size={[0.26, 0.06, 2.76]}
+        at={[-H + 0.12, 2.31, W]}
+        radius={0.02}
+        material={sill}
+      />
     </group>
   );
 }
