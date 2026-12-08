@@ -5,7 +5,7 @@
     "offTheClock": [
       {
         "label": "Moves",
-        "hint": "the bike",
+        "hint": "the motorcycle",
         "href": "/moves"
       },
       {
@@ -53,7 +53,7 @@
       "before": "Out and ",
       "accent": "about"
     },
-    "intro": "Time away from the keyboard, synced from Strava.",
+    "intro": "Rides on the Speed 400, and whatever else gets me away from the keyboard.",
     "empty": {
       "status": "Syncing soon",
       "heading": "Live from Strava soon",
@@ -138,8 +138,8 @@
       "before": "The ",
       "accent": "room"
     },
-    "intro": "A small 3D room. Every object opens a section: the desk, the bike, the record player, the corkboard and the shelf.",
-    "imageAlt": "A still of the 3D room at night: a gaming desk with two monitors, a bike under a route map, a helmet on the wall, a record player, a shelf and a corkboard, lit in teal and blue."
+    "intro": "A small 3D room. Every object opens a section: the desk, the motorcycle, the record player, the corkboard and the shelf.",
+    "imageAlt": "A still of the 3D room by day: a desk with two monitors, a record player under the window, a shelf with a brick-built F1 car, a corkboard and a route map; outside on the road, a blue motorcycle with a helmet on its seat."
   },
   "roomUi": {
     "label": "Interactive 3D room. Each object opens a section.",
