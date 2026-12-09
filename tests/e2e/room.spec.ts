@@ -104,7 +104,7 @@ async function disableWebGL(page: Page) {
 test.describe('the room, full-screen', () => {
   test('a direct load opens it over the home page; the back link zooms out to the prompt', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto('/room');
     // Open from the server's first render: no zoom, no flash of the page under it.
     await expect(stage(page)).toHaveAttribute('data-state', 'open');
@@ -127,10 +127,12 @@ test.describe('the room, full-screen', () => {
     const backBox = await back.boundingBox();
     expect(backBox).toBeTruthy();
     if (!backBox) return;
-    // Top right, inside the screen.
+    // Top right on desktop, top left on phones; inside the screen either way.
     expect(backBox.y).toBeLessThan(viewport.height / 4);
+    expect(backBox.x).toBeGreaterThanOrEqual(0);
     expect(backBox.x + backBox.width).toBeLessThanOrEqual(viewport.width);
-    expect(backBox.x + backBox.width).toBeGreaterThan(viewport.width / 2);
+    if (testInfo.project.name === 'phone') expect(backBox.x).toBeLessThan(viewport.width / 2);
+    else expect(backBox.x + backBox.width).toBeGreaterThan(viewport.width / 2);
 
     await back.click();
     await expect(page).toHaveURL(/\/$/, SLOW);
