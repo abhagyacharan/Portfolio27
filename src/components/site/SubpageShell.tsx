@@ -57,6 +57,7 @@ export function SubpageShell({ site, pages, resumeHref, showActive, children }: 
           line={pages.ui.footer.line}
           greetings={pages.ui.footer.greetings}
           topLabel={pages.ui.footer.top}
+          credit={pages.ui.footer.credit}
         />
       </Frame>
     </>

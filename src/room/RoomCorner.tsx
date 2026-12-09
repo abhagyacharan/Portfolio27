@@ -82,9 +82,9 @@ export type RoomCornerProps = {
  * The room's corners. Top left: the time in Hyderabad, the light toggle (auto, morning, day,
  * evening, night, auto) and the terminal button. Top right: only the way back to the page. The DOM
  * (and so the Tab) order is the visual order, left to right: clock (not focusable), light,
- * terminal, then the back link. One row each on desktop; on a phone the back link shrinks to its
- * arrow (its label stays for screen readers) and the left group wraps onto a second row,
- * left-aligned, clear of the panel's bottom sheet. Kept inside the safe area. It also keeps the
+ * terminal, then the back link. One row each on desktop. On a phone the sides swap: the back link,
+ * shrunk to its arrow (its label stays for screen readers), sits top left, and the clock, light
+ * and terminal stack top right, one under another, clear of the panel's bottom sheet. Kept inside the safe area. It also keeps the
  * room's clock running for the lights and the sky.
  */
 export function RoomCorner({ clock, light, relight, back, onBack, children }: RoomCornerProps) {
@@ -98,8 +98,8 @@ export function RoomCorner({ clock, light, relight, back, onBack, children }: Ro
   const Icon = ICONS[look ?? 'auto'];
 
   return (
-    <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] flex items-start justify-between gap-2 desk:top-[max(1.25rem,env(safe-area-inset-top))] desk:right-[max(1.25rem,env(safe-area-inset-right))] desk:left-[max(1.25rem,env(safe-area-inset-left))]">
-      <div className="flex min-w-0 flex-wrap items-center justify-start gap-2">
+    <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] flex items-start justify-between gap-2 max-desk:flex-row-reverse desk:top-[max(1.25rem,env(safe-area-inset-top))] desk:right-[max(1.25rem,env(safe-area-inset-right))] desk:left-[max(1.25rem,env(safe-area-inset-left))]">
+      <div className="flex min-w-0 flex-col items-end gap-2 desk:flex-row desk:flex-wrap desk:items-center desk:justify-start">
         {minutes !== null ? (
           // Ambient, not news: no live region.
           <time

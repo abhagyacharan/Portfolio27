@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { BackToTop } from './BackToTop';
+import { fillTemplate } from '@/lib/room/template';
 import { HelloLine } from './HelloLine';
 
 type FooterLink = { label: string; href: string; icon: ReactNode };
@@ -39,13 +40,16 @@ type SiteFooterProps = {
   greetings: { text: string; lang: string }[];
   /** Accessible name of the back-to-top button. */
   topLabel: string;
+  /** "Designed and built by {name}". */
+  credit: string;
 };
 
 /**
  * The footer at the end of every page, one block on a grainy blue-and-orange gradient (ink tokens
  * in both themes). Left: a huge "say hello" that is the email link (hello in ten languages
  * first, the first time it is seen; letters swell and turn orange under the cursor). Right: the
- * links in one column, centred on the line's height. Bottom: © and the way back up.
+ * links in one column, centred on the line's height. Bottom: the credit line with ©, and the way
+ * back up.
  */
 export function SiteFooter({
   site,
@@ -55,6 +59,7 @@ export function SiteFooter({
   line,
   greetings,
   topLabel,
+  credit,
 }: SiteFooterProps) {
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
@@ -89,8 +94,9 @@ export function SiteFooter({
         ) : null}
       </div>
       <div className="flex items-center justify-between gap-4 px-6 pb-6 desk:px-10">
-        <p className="text-[13px] text-ink">
-          © {year} {site.name.accent} {site.name.rest}
+        <p className="flex flex-col gap-1 text-[13px] text-ink desk:flex-row desk:gap-3">
+          <span>{fillTemplate(credit, { name: `${site.name.accent} ${site.name.rest}` })}</span>
+          <span className="text-ink-soft">© {year}</span>
         </p>
         <BackToTop label={topLabel} />
       </div>
