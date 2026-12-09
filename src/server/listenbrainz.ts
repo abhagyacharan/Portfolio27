@@ -26,7 +26,8 @@ const PLAYS_MAX_AGE_MS = 10 * 60_000;
 const PLAYS_COUNT = 100;
 /** ListenBrainz recomputes stats about daily; the play ranking changes as you listen. */
 const ALBUMS_MAX_AGE_MS = 60 * 60_000;
-export const ALBUM_COUNT = 6;
+/** Two rows of four on /music. */
+export const ALBUM_COUNT = 8;
 /** A song's album does not change: look each one up once a week at most. */
 const LOOKUP_MAX_AGE_MS = 7 * 24 * 60 * 60_000;
 

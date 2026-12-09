@@ -396,6 +396,9 @@ How to fill it in:
     now-playing block shows the song's cover as a square on the right. Lesson: the archive takes
     ~10 s per image, so covers get a longer timeout and are fetched as soon as the list is known;
     and a failed download must not be remembered as "no cover".
+  - Square corners everywhere (covers, tiles, images, menus, room controls; pills stay round).
+    /music: a shorter now-playing row with the cover filling its right end, albums four a row (up
+    to eight). Tech stack (`stack` in site.json) under About and at the foot of /projects.
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.

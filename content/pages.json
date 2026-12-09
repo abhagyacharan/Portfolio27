@@ -16,7 +16,8 @@
       "offTheClock": "Off the clock",
       "seeAllProjects": "See all projects",
       "seeAllMoves": "See all rides",
-      "seeAllMusic": "See all music"
+      "seeAllMusic": "See all music",
+      "stack": "Tech stack"
     }
   },
   "projects": {
@@ -26,7 +27,8 @@
       "accent": "built"
     },
     "intro": "AI-first products, from the first prompt to the deployed app.",
-    "placeholderLabel": "Next"
+    "placeholderLabel": "Next",
+    "stackHeading": "Tools I build with"
   },
   "moves": {
     "name": "Moves",

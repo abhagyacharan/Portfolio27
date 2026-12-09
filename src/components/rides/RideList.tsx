@@ -21,7 +21,7 @@ export function RideList({ rides, labels }: { rides: Ride[]; labels: Labels }) {
               width={800}
               height={500}
               sizes="(min-width: 1024px) 40vw, 100vw"
-              className="aspect-[16/10] w-full rounded-lg object-cover"
+              className="aspect-[16/10] w-full object-cover"
             />
             <span className="flex min-w-0 flex-col gap-3">
               <span className="type-title transition-colors duration-200 group-hover:text-signal group-focus-visible:text-signal">

@@ -259,7 +259,7 @@ export function Terminal({ data, inRoom }: TerminalProps) {
           }}
           // Esc closes only the terminal, not a room panel open behind it.
           onEscapeKeyDown={(event) => event.stopPropagation()}
-          className="fixed top-3 left-1/2 z-50 flex max-h-[52dvh] w-[min(760px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-xs border border-line bg-bg font-mono text-ink shadow-panel outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 desk:top-[14vh] desk:max-h-[70vh]"
+          className="fixed top-3 left-1/2 z-50 flex max-h-[52dvh] w-[min(760px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden border border-line bg-bg font-mono text-ink shadow-panel outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 desk:top-[14vh] desk:max-h-[70vh]"
         >
           <header className="flex items-center justify-between gap-4 border-b border-line py-1.5 pr-1.5 pl-4">
             <Dialog.Title className="truncate text-xs font-medium tracking-normal text-muted">

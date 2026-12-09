@@ -115,11 +115,11 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
                   {clock.albums.map((album, index) => (
                     <li
                       key={`${album.title}-${index}`}
-                      className="flex min-w-0 items-center gap-3 py-4 not-first:rule-t"
+                      className="flex min-w-0 items-center gap-4 py-4 not-first:rule-t"
                     >
                       <span
                         aria-hidden="true"
-                        className="relative size-12 flex-none overflow-hidden rounded-md border border-line bg-surface-alt"
+                        className="relative size-16 flex-none overflow-hidden border border-line bg-surface-alt"
                       >
                         {album.cover ? (
                           <Image
@@ -127,7 +127,7 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
                             unoptimized={isCoverRoute(album.cover)}
                             alt=""
                             fill
-                            sizes="48px"
+                            sizes="64px"
                             className="object-cover"
                           />
                         ) : null}

@@ -11,6 +11,13 @@
     "email": "mailto:a.bhagyacharan@gmail.com"
   },
   "resume": "/resume.pdf",
+  "stack": [
+    { "group": "Languages", "items": ["TypeScript", "Python", "SQL"] },
+    { "group": "Frontend", "items": ["React", "Next.js", "Tailwind CSS"] },
+    { "group": "Backend", "items": ["FastAPI", "Node.js", "PostgreSQL"] },
+    { "group": "AI", "items": ["LangChain", "OpenAI API"] },
+    { "group": "Cloud and tools", "items": ["AWS", "Vercel", "Docker", "Git"] }
+  ],
   "work": [
     {
       "role": "Developer Intern",

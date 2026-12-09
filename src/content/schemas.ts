@@ -17,6 +17,10 @@ export const siteSchema = z.object({
     email: z.string().regex(/^mailto:\S+@\S+$/, 'must be a mailto: link'),
   }),
   resume: z.string().min(1),
+  /** The tech stack, in groups ("Frontend": React, Next.js…): under About and on /projects. */
+  stack: z
+    .array(z.object({ group: z.string().min(1), items: z.array(z.string().min(1)).min(1) }))
+    .default([]),
   work: z.array(
     z.object({
       role: z.string().min(1),
@@ -188,9 +192,10 @@ export const pagesSchema = z.object({
       seeAllProjects: text,
       seeAllMoves: text,
       seeAllMusic: text,
+      stack: text,
     }),
   }),
-  projects: pageHeaderSchema.extend({ placeholderLabel: text }),
+  projects: pageHeaderSchema.extend({ placeholderLabel: text, stackHeading: text }),
   moves: pageHeaderSchema.extend({
     empty: z.object({
       status: text,

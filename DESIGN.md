@@ -43,8 +43,7 @@ Rules: at most one `[data-field]` per page, two on home (About and Path; an e2e 
 status pulse, focus ring, the brand full stop, a hovered display title (≥ 48px). Never body-size
 text on paper, never on the field (inside `[data-field]` the `signal` token maps to `on-field`). The
 room (phase 6) uses the same tokens: a light Signal palette for the 3D objects in
-`src/room/materials.ts` (each colour commented with its token), paper overlays, and the small 4 px
-radius (`--r-xs`) for every room control, panel and the terminal window. The old teal and glow
+`src/room/materials.ts` (each colour commented with its token) and paper overlays. The old teal and glow
 tokens are gone from the room.
 
 ## Type
@@ -74,6 +73,10 @@ tokens are gone from the room.
   and `PageHeader` (title in the wide cell, intro in the aside).
 
 ## Components
+
+**Square corners.** Images, covers, art tiles, cards, panels, menus, code blocks and the room's
+controls all have square corners, like the dashed grid they sit on. Only pills stay round: the nav
+pills, buttons and the round arrow discs (and status dots).
 
 shadcn/ui on Radix, restyled (ADR 0011): `Button` (pill: `solid`, `ghost`, `signal`, `link`;
 44px tall on touch; `data-arrow` icons rotate −45° on hover), `Badge` (`tag`, `status`, `outline`,

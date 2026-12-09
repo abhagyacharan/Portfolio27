@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Cell, Section } from '@/components/ui';
+import { Section } from '@/components/ui';
+import { CoverArt } from './CoverArt';
 import type { Pages } from '@/content';
 import type { Track } from '@/lib/live';
 import { NowPlaying } from './NowPlaying';
@@ -80,7 +81,7 @@ export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps
   if (variant === 'teaser') {
     // While a song plays it takes the albums' place, as one row like a ride.
     if (!track?.nowPlaying) return <>{children}</>;
-    return <NowPlaying track={track} labels={labels} row cover="small" className="py-4" />;
+    return <NowPlaying track={track} labels={labels} row cover="row" className="py-4" />;
   }
   if (!track) return null;
   if (variant === 'panel') {
@@ -88,16 +89,28 @@ export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps
       <NowPlaying
         track={track}
         labels={labels}
-        cover="small"
+        cover="panel"
         className="mb-4 border-b border-line pb-4"
       />
     );
   }
   return (
     <Section className="reveal">
-      <Cell pad="lg">
-        <NowPlaying track={track} labels={labels} cover="large" />
-      </Cell>
+      {/* A short row: the track on the left, its cover as a square filling the right end, edge to
+          edge (the row is as tall as the cover). */}
+      <div className="flex items-center">
+        <div className="min-w-0 flex-1 px-6 py-5 desk:px-10 desk:py-6">
+          <NowPlaying track={track} labels={labels} />
+        </div>
+        {track.cover ? (
+          <CoverArt
+            key={track.cover}
+            src={track.cover}
+            size={160}
+            className="size-28 self-start desk:size-40"
+          />
+        ) : null}
+      </div>
     </Section>
   );
 }
