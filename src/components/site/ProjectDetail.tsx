@@ -35,7 +35,7 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
             className="flex flex-col px-6 pt-6 pb-10 desk:px-10 desk:pt-8 desk:pb-12"
           >
             <Link
-              href="/projects"
+              href="/#projects"
               className="group inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted no-underline transition-colors duration-200 ease-out-soft hover:text-ink"
             >
               <ArrowLeft

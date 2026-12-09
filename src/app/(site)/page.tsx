@@ -1,8 +1,6 @@
 import { HomePage } from '@/components/site/home/HomePage';
 
-// The record on the teaser can be live (ListenBrainz): rendered again at most once a minute (ADR 0013).
-export const revalidate = 60;
-
+/** Work: the home page (phase 8). All content files, so it is built once, statically. */
 export default function Home() {
   return <HomePage />;
 }
