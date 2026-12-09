@@ -26,7 +26,7 @@ export type NavLink = {
 };
 
 const ROOM_BUTTON =
-  'room-art border-line bg-[color-mix(in_srgb,var(--field)_9%,black)] text-ink hover:border-signal hover:bg-[color-mix(in_srgb,var(--field)_9%,black)] hover:text-ink focus-visible:text-ink';
+  'room-art border-line bg-[color-mix(in_srgb,var(--field)_9%,black)]! text-ink hover:border-signal hover:text-ink focus-visible:text-ink';
 
 type SiteHeaderProps = {
   name: { accent: string; rest: string };

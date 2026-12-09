@@ -17,7 +17,7 @@ export function HobbyList({ hobbies }: { hobbies: Hobby[] }) {
             key={hobby.name}
             className="grid grid-cols-1 gap-1.5 px-6 py-6 desk:grid-cols-[minmax(0,2fr)_minmax(0,7fr)_minmax(0,3fr)] desk:gap-0 desk:px-0 desk:py-0"
           >
-            <span className="type-body font-semibold text-ink desk:rule-r desk:px-10 desk:py-7">
+            <span className="type-body font-semibold text-ink desk:rule-r desk:px-10 desk:py-7 desk:whitespace-nowrap">
               {hobby.name}
             </span>
             <span className="max-w-[60ch] type-body text-muted desk:col-span-2 desk:px-10 desk:py-7">
