@@ -13,7 +13,9 @@
   --muted: #5e5e5a;
   --line: rgba(15, 15, 14, 0.14);
   --line-strong: rgba(15, 15, 14, 0.28);
-  --signal: #ff4a1c;
+  /* Signal orange itself: `--signal` turns white on the blue field; this one never changes. */
+  --signal-hue: #ff4a1c;
+  --signal: var(--signal-hue);
   --on-signal: #0f0f0e;
   /* The blue background block (one per page) and its soft radial highlight. */
   --field: #0b63ce;

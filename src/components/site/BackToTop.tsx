@@ -15,7 +15,7 @@ export function BackToTop({ label }: { label: string }) {
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-pill border border-line-strong bg-transparent text-ink transition-[background-color,border-color,color,transform] duration-300 ease-out-soft hover:border-field hover:bg-field hover:text-on-field focus-visible:border-field focus-visible:bg-field focus-visible:text-on-field motion-safe:hover:-translate-y-0.5"
+      className="grid size-12 shrink-0 cursor-pointer place-items-center border border-line-strong bg-transparent text-ink transition-[background-color,border-color,color,transform] duration-300 ease-out-soft hover:border-field hover:bg-field hover:text-on-field focus-visible:border-field focus-visible:bg-field focus-visible:text-on-field motion-safe:hover:-translate-y-0.5"
     >
       <ArrowUp aria-hidden="true" strokeWidth={1.75} className="size-5" />
     </button>

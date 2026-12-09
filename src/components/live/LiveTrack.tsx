@@ -97,8 +97,8 @@ export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps
   return (
     <Section className="reveal">
       {/* A short row: the track on the left, its cover as a square filling the right end, edge to
-          edge (the row is as tall as the cover). */}
-      <div className="flex items-center">
+          edge and as tall as the row; a row taller than wide crops the cover to fill it. */}
+      <div className="flex items-stretch">
         <div className="min-w-0 flex-1 px-6 py-5 desk:px-10 desk:py-6">
           <NowPlaying track={track} labels={labels} />
         </div>
@@ -107,7 +107,7 @@ export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps
             key={track.cover}
             src={track.cover}
             size={160}
-            className="size-28 self-start desk:size-40"
+            className="min-h-32 w-[36%] max-w-44 shrink-0 self-stretch desk:min-h-40 desk:w-44"
           />
         ) : null}
       </div>

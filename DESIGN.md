@@ -75,10 +75,10 @@ tokens are gone from the room.
 ## Components
 
 **Square corners.** Images, covers, art tiles, cards, panels, menus, code blocks and the room's
-controls all have square corners, like the dashed grid they sit on. Only pills stay round: the nav
-pills, buttons and the round arrow discs (and status dots).
+controls all have square corners, like the dashed grid they sit on. Buttons, the nav highlight
+and the arrow boxes are square too; only status dots and timeline markers are round.
 
-shadcn/ui on Radix, restyled (ADR 0011): `Button` (pill: `solid`, `ghost`, `signal`, `link`;
+shadcn/ui on Radix, restyled (ADR 0011): `Button` (square: `solid`, `ghost`, `signal`, `link`;
 44px tall on touch; `data-arrow` icons rotate −45° on hover), `Badge` (`tag`, `status`, `outline`,
 `signal`), `Sheet` (phone menu: paper, `shadow-panel`). Ported Signal patterns: WorkList rows
 (projects), Prose (MDX), Rows (Now), ArtTile (music covers), stat cells (Moves),
@@ -87,7 +87,7 @@ at stroke 1.75.
 
 ## Motion
 
-Tokens: 200ms (colour), 350ms (arrows), 600ms (titles, sheets); pill buttons only change colour (300ms), they do not lift; `ease-out`
+Tokens: 200ms (colour), 350ms (arrows), 600ms (titles, sheets); buttons only change colour (300ms), they do not lift; `ease-out`
 `cubic-bezier(.2,.8,.2,1)`, `ease-swap` for stepped changes.
 
 - `rise`: title words rise in, 70ms stagger (`--i`), once on load.
@@ -96,7 +96,7 @@ Tokens: 200ms (colour), 350ms (arrows), 600ms (titles, sheets); pill buttons onl
 - `progress-line`: 2px signal line along the header (`scroll(root)`).
 - Work rows: the title turns signal (it does not move), the arrow disc turns field blue, other
   rows dim to 32%.
-- Nav pill: one ink pill slides to the active link (450 ms ease-out); none on first paint.
+- Nav highlight: one ink box slides to the active link (450 ms ease-out); none on first paint.
 - `fill-title`: the Projects and Moves titles start light grey and fill with ink left to right on
   load (1.3 s). `fill-spectrum` (home's name): the same fill, 1.5 s at an even pace that ends at
   full speed, with a band of orange then blue at its leading edge that runs off the right; only

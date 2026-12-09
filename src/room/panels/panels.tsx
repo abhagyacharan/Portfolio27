@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui';
 import { getFeaturedProjects, getMusic, getNow, getPages, getRides, getSite } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear, formatRange } from '@/lib/dates';
-import { formatDistance, formatRideDate } from '@/lib/rides/format';
+import { OutingRoute, outingFacts } from '@/components/rides/outing';
 import type { RoomObjectId } from '@/lib/room/ids';
 import type { LiveData } from '@/server/live';
 import { SeeAll } from './SeeAll';
@@ -94,11 +94,10 @@ function BikePanel({ live }: { live: LiveData | null }) {
                 {ride.title}
               </Link>
               <p className="text-sm text-muted">
-                {ride.from} → {ride.to}
+                <OutingRoute outing={ride} labels={labels} />
               </p>
               <p className="font-mono text-xs text-muted">
-                {formatDistance(ride.distanceKm)} {labels.km} ·{' '}
-                <time dateTime={ride.date}>{formatRideDate(ride.date)}</time>
+                <time dateTime={ride.date}>{outingFacts(ride, labels).join(' · ')}</time>
               </p>
               {ride.placeholder ? (
                 <p className="label text-muted">{labels.placeholderLabel}</p>

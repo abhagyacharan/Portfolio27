@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatDistance, formatDuration, formatRideDate } from '@/lib/rides/format';
-import type { Pages, Ride } from '@/content';
+import type { Outing, Pages } from '@/content';
+import { OutingRoute, outingFacts } from './outing';
 
 type Labels = Pages['moves']['rides'];
 
-/** Rides as rows, newest first; each row links to its page. */
-export function RideList({ rides, labels }: { rides: Ride[]; labels: Labels }) {
+/** Rides, trips and outings as rows, newest first; each row links to its page. */
+export function RideList({ rides, labels }: { rides: Outing[]; labels: Labels }) {
   return (
     <ul className="divide-rule-y flex flex-col">
       {rides.map((ride) => (
@@ -28,17 +28,10 @@ export function RideList({ rides, labels }: { rides: Ride[]; labels: Labels }) {
                 {ride.title}
               </span>
               <span className="type-body text-muted">
-                {ride.from} <span aria-hidden="true">→</span>
-                <span className="sr-only">{labels.to}</span> {ride.to}
+                <OutingRoute outing={ride} labels={labels} />
               </span>
               <span className="tabular type-body-s text-muted">
-                <time dateTime={ride.date}>{formatRideDate(ride.date)}</time>
-                {' · '}
-                {formatDistance(ride.distanceKm)} {labels.km}
-                {' · '}
-                {formatDuration(ride.duration, labels.hr, labels.min)}
-                {' · '}
-                {ride.avgSpeedKmh} {labels.avgSpeed}
+                {outingFacts(ride, labels).join(' · ')}
               </span>
               {ride.placeholder ? (
                 <span className="label text-muted">{labels.placeholderLabel}</span>

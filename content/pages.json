@@ -15,7 +15,7 @@
       "projects": "Selected projects",
       "offTheClock": "Off the clock",
       "seeAllProjects": "See all projects",
-      "seeAllMoves": "See all rides",
+      "seeAllMoves": "See all trips and rides",
       "seeAllMusic": "See all music",
       "stack": "Tools I use"
     }
@@ -51,20 +51,27 @@
       "period": "this year"
     },
     "rides": {
-      "heading": "Rides",
+      "heading": "Trips and rides",
       "km": "km",
       "min": "min",
       "hr": "h",
       "count": "Rides",
-      "back": "All rides",
+      "back": "All trips and rides",
       "avgSpeed": "avg km/h",
       "riddenOn": "Ridden on",
       "places": "Places",
       "photos": "Photos",
       "to": "To",
       "stravaHeading": "Also on Strava",
-      "placeholderLabel": "Sample ride",
-      "empty": "Rides are on their way.",
+      "placeholderLabel": "Sample",
+      "empty": "Trips and rides are on their way.",
+      "kinds": { "ride": "Ride", "trip": "Trip", "outing": "Outing" },
+      "where": "Where",
+      "when": "When",
+      "days": "Days",
+      "dayUnit": "day",
+      "daysUnit": "days",
+      "tripMetaDescription": "{where}, {when}.",
       "distance": "Distance",
       "time": "Time",
       "averageSpeed": "Average speed",
@@ -79,7 +86,9 @@
       "accent": "repeat"
     },
     "intro": "What's been playing while I build.",
-    "gridHeading": "Albums I keep coming back to"
+    "gridHeading": "Albums I keep coming back to",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "now": {
     "name": "Now",

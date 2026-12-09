@@ -3,10 +3,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 import { cn } from '@/lib/cn';
 
-/* shadcn/ui Button, restyled as Signal's pill buttons. Focus uses the global signal outline from
+/* shadcn/ui Button, restyled as Signal's square buttons. Focus uses the global signal outline from
    globals.css. Put `data-arrow` on an arrow icon inside and it turns to point out on hover. */
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-pill border-[1.5px] leading-none font-medium whitespace-nowrap no-underline transition-[color,background-color,border-color] duration-300 ease-out-soft disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_[data-arrow]]:transition-transform [&_[data-arrow]]:duration-[350ms] [&_[data-arrow]]:ease-out-soft hover:[&_[data-arrow]]:translate-x-[3px] hover:[&_[data-arrow]]:-rotate-45",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2.5 border-[1.5px] leading-none font-medium whitespace-nowrap no-underline transition-[color,background-color,border-color] duration-300 ease-out-soft disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_[data-arrow]]:transition-transform [&_[data-arrow]]:duration-[350ms] [&_[data-arrow]]:ease-out-soft hover:[&_[data-arrow]]:translate-x-[3px] hover:[&_[data-arrow]]:-rotate-45",
   {
     variants: {
       variant: {

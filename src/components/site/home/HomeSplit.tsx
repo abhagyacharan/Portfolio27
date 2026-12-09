@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { LiveTrack } from '@/components/live/LiveTrack';
 import { Cell, Cells, Section } from '@/components/ui';
-import type { MusicEntry, Pages, Project, Ride } from '@/content';
+import { OutingRoute, outingWhen } from '@/components/rides/outing';
+import type { MusicEntry, Outing, Pages, Project } from '@/content';
 import type { Track } from '@/lib/live/types';
 import { formatDistance } from '@/lib/rides/format';
 import {
@@ -26,7 +27,7 @@ type HomeSplitProps = {
     seeAllMusic: string;
     rides: Pages['moves']['rides'];
     music: Pages['live']['music'];
-    latestRides: Ride[];
+    latestRides: Outing[];
     albums: MusicEntry[];
     /** The live track (ListenBrainz), or null; shown only while something is playing. */
     track: Track | null;
@@ -90,10 +91,13 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
                           {ride.title}
                         </span>
                         <span className="type-body-s text-muted">
-                          {ride.from} → {ride.to}
+                          <OutingRoute outing={ride} labels={rides} />
                         </span>
                         <span className="label">
-                          {formatDistance(ride.distanceKm)} {rides.km}
+                          {rides.kinds[ride.kind]} ·{' '}
+                          {ride.kind === 'ride'
+                            ? `${formatDistance(ride.distanceKm)} ${rides.km}`
+                            : outingWhen(ride)}
                           {ride.placeholder ? ` · ${rides.placeholderLabel}` : ''}
                         </span>
                       </span>

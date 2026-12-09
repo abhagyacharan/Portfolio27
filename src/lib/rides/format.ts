@@ -21,3 +21,25 @@ export function formatRideDate(iso: string): string {
 export function formatDistance(km: number): string {
   return String(Math.round(km * 10) / 10);
 }
+
+/**
+ * A trip's dates: "15 Nov 2026" for one day, "12–15 Jan 2027" within a month, "30 Jan – 2 Feb
+ * 2027" across months and "30 Dec 2026 – 2 Jan 2027" across years. Non-ISO input comes back as is.
+ */
+export function formatDateRange(start: string, end?: string): string {
+  if (!end || end === start) return formatRideDate(start);
+  const a = /^(\d{4})-(\d{2})-(\d{2})/.exec(start);
+  const b = /^(\d{4})-(\d{2})-(\d{2})/.exec(end);
+  if (!a || !b) return `${formatRideDate(start)} – ${formatRideDate(end)}`;
+  const monthA = MONTHS[Number(a[2]) - 1];
+  if (a[1] !== b[1]) return `${formatRideDate(start)} – ${formatRideDate(end)}`;
+  if (a[2] !== b[2]) return `${Number(a[3])} ${monthA} – ${formatRideDate(end)}`;
+  return `${Number(a[3])}–${formatRideDate(end)}`;
+}
+
+/** Days from `start` to `end`, both counted: one day when there is no end (or it is earlier). */
+export function countDays(start: string, end?: string): number {
+  if (!end) return 1;
+  const days = Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1;
+  return Number.isFinite(days) && days > 0 ? days : 1;
+}

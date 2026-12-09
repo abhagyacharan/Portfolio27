@@ -63,7 +63,7 @@ export function RoomPrompt({ label, note, href = '/room', className }: RoomPromp
         </span>
         <span
           aria-hidden="true"
-          className="grid size-12 place-items-center rounded-pill border border-line-strong transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field"
+          className="grid size-12 place-items-center border border-line-strong transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field"
         >
           <ArrowRight strokeWidth={1.75} className="size-5" />
         </span>

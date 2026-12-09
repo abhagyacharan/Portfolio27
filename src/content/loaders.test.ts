@@ -105,10 +105,16 @@ describe('real content', () => {
 
   it('loads rides newest first with computed average speed and existing images', () => {
     const rides = loadRides(root);
-    expect(rides.map((ride) => ride.slug)).toEqual(['ananthagiri-hills', 'srisailam']);
-    const [first] = rides;
-    expect(first).toMatchObject({ placeholder: true, bike: 'Triumph Speed 400' });
-    expect(first?.avgSpeedKmh).toBe(39.7);
+    expect(rides.map((ride) => ride.slug)).toEqual(['ananthagiri-hills', 'chikmagalur']);
+    const [first, second] = rides;
+    expect(first).toMatchObject({
+      kind: 'ride',
+      placeholder: true,
+      bike: 'Triumph Speed 400',
+      avgSpeedKmh: 39.7,
+    });
+    expect(second).toMatchObject({ kind: 'trip', where: 'Chikmagalur, Karnataka' });
+    expect(second?.photos).toHaveLength(4);
     expect(first?.source).toContain('Placeholder');
     for (const ride of rides) {
       for (const image of [ride.cover, ...ride.photos]) {
@@ -130,7 +136,7 @@ describe('real content', () => {
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
     expect(getRides()).toHaveLength(2);
-    expect(getRide('srisailam')?.title).toBe('Hyderabad to Srisailam');
+    expect(getRide('chikmagalur')?.title).toBe('A weekend in Chikmagalur');
     expect(getRide('nope')).toBeNull();
   });
 });
@@ -206,8 +212,42 @@ describe('rides', () => {
       doc('distanceKm: 100', 'duration: 120', 'avgSpeedKmh: 61.2'),
     );
     const [ride] = loadRides(dir);
-    expect(ride).toMatchObject({ avgSpeedKmh: 61.2, photos: [], placeholder: false });
-    expect(ride?.bike).toBe('Triumph Speed 400');
+    expect(ride).toMatchObject({
+      kind: 'ride',
+      avgSpeedKmh: 61.2,
+      photos: [],
+      placeholder: false,
+      bike: 'Triumph Speed 400',
+    });
+  });
+
+  it('loads a trip with its place and facts, without ride numbers', () => {
+    mkdirSync(path.join(dir, 'rides'), { recursive: true });
+    writeFileSync(
+      path.join(dir, 'rides', 't.mdx'),
+      [
+        '---',
+        'kind: trip',
+        'title: T',
+        'date: 2026-03-01',
+        'endDate: 2026-03-03',
+        'where: Goa',
+        'facts: [{ label: Stayed, value: Hostel }]',
+        'cover: { src: /rides/t/cover.svg, alt: x }',
+        '---',
+        '',
+        'Body',
+      ].join(String.fromCharCode(10)),
+    );
+    const [trip] = loadRides(dir);
+    expect(trip).toMatchObject({
+      kind: 'trip',
+      where: 'Goa',
+      endDate: '2026-03-03',
+      places: [],
+      facts: [{ label: 'Stayed', value: 'Hostel' }],
+    });
+    expect(trip).not.toHaveProperty('avgSpeedKmh');
   });
 
   it('rejects a non-positive distance and names the field', () => {

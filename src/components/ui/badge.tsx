@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
    `status`: a hairline pill for a state like "Syncing soon"; put a `status-pulse` dot first.
    `outline`: a dashed tag for placeholders. `signal`: one live state such as "New". */
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center overflow-hidden rounded-pill border whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex w-fit shrink-0 items-center overflow-hidden border whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
   {
     variants: {
       variant: {
