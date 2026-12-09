@@ -46,7 +46,7 @@ export function StackList({ stack, variant, className }: StackListProps) {
     >
       {stack.map(({ group, items }) => (
         <div key={group} className="flex min-w-0 flex-col gap-3">
-          <dt className="w-fit border-b-2 border-field pb-1.5 label text-ink">{group}</dt>
+          <dt className="w-fit border-b-2 border-signal pb-1.5 label text-ink">{group}</dt>
           <dd>
             <ul className="flex flex-col gap-1.5">
               {items.map((item) => (

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, FileText } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { BackToTop } from './BackToTop';
@@ -15,12 +15,11 @@ export function elsewhereLinks(
   labels: LinkLabels,
   resumeHref: string | null,
 ): FooterLink[] {
-  // lucide has no brand icons: email and the outside profiles share the quiet arrow; the resume is a file.
+  // lucide has no brand icons: every link shares the quiet arrow.
   const arrow = <ArrowUpRight aria-hidden="true" strokeWidth={1.75} className={ICON} />;
-  const file = <FileText aria-hidden="true" strokeWidth={1.75} className={ICON} />;
   const links: { label: string; href: string | null | undefined; icon: ReactNode }[] = [
     { label: labels.email, href: site.links.email, icon: arrow },
-    { label: labels.resume, href: resumeHref, icon: file },
+    { label: labels.resume, href: resumeHref, icon: arrow },
     { label: labels.github, href: site.links.github, icon: arrow },
     { label: labels.linkedin, href: site.links.linkedin, icon: arrow },
     { label: labels.x, href: site.links.x, icon: arrow },

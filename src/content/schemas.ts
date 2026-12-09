@@ -10,6 +10,8 @@ export const siteSchema = z.object({
   role: z.string().min(1),
   location: z.string().min(1),
   about: z.string().min(1),
+  /** Home's description under the role: a few sentences, plain text. */
+  bio: z.string().min(1).optional(),
   links: z.object({
     github: z.string().min(1),
     linkedin: z.string().min(1),

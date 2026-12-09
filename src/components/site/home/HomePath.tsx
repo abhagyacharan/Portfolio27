@@ -1,7 +1,6 @@
 import { Field, Section, SectionHeading } from '@/components/ui';
 import type { Site } from '@/content';
 import { HomeTimeline } from './HomeTimeline';
-import { HOME_PAD } from './HomeSection';
 
 type HomePathProps = {
   heading: string;
@@ -17,8 +16,8 @@ type HomePathProps = {
 export function HomePath({ heading, education, work, copy }: HomePathProps) {
   return (
     <Section aria-labelledby="home-path" className="reveal">
-      <Field pad="none" className={HOME_PAD}>
-        <SectionHeading id="home-path" className="mb-8">
+      <Field pad="none" className="px-6 pt-8 pb-10 desk:px-10 desk:pt-9 desk:pb-11">
+        <SectionHeading id="home-path" className="mb-4">
           {heading}
         </SectionHeading>
         <HomeTimeline education={education} work={work} copy={copy} />

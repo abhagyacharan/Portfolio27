@@ -19,8 +19,9 @@ type HomeHeroProps = {
   className?: string;
 };
 
+// Plain links: a coloured underline and the pointer, nothing that moves on hover.
 const textLink =
-  'inline-flex min-h-11 cursor-pointer items-center text-base text-ink underline decoration-2 underline-offset-[5px] transition-[text-decoration-thickness] duration-[250ms] ease-out-soft hover:decoration-[4px] focus-visible:decoration-[4px]';
+  'inline-flex min-h-11 cursor-pointer items-center text-base text-ink underline decoration-2 underline-offset-[5px]';
 
 function TextLink({
   href,
@@ -57,7 +58,7 @@ export function HomeHero({
 }: HomeHeroProps) {
   return (
     <Section as="header" marks className={className}>
-      <div className="flex flex-1 flex-col gap-y-9 px-6 pt-10 pb-10 desk:justify-center desk:gap-y-10 desk:px-10 desk:pt-12 desk:pb-12">
+      <div className="flex flex-1 flex-col gap-y-8 px-6 pt-10 pb-8 desk:justify-center desk:gap-y-9 desk:px-10 desk:pt-12 desk:pb-9 desk:[@media(max-height:960px)]:gap-y-6 desk:[@media(max-height:960px)]:pt-7 desk:[@media(max-height:960px)]:pb-6">
         <div>
           {/* Fills left to right on load: a band of orange and blue sweeps through, ink is left. */}
           <h1 className="fill-title fill-spectrum type-display-xl">
@@ -65,7 +66,10 @@ export function HomeHero({
               title={{ before: '', accent: site.name.accent, after: ` ${site.name.rest}` }}
             />
           </h1>
-          <p className="mt-6 max-w-[32ch] type-lede text-ink-soft">{site.role}</p>
+          <p className="mt-5 type-lede text-ink-soft">{site.role}</p>
+          {site.bio ? (
+            <p className="mt-3 max-w-[78ch] type-body text-ink-soft">{site.bio}</p>
+          ) : null}
           <p className="mt-4 inline-flex items-center gap-1.5 label">
             <MapPin aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
             {site.location}
