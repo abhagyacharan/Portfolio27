@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Cell, Section } from '@/components/ui';
 import type { Pages } from '@/content';
 import type { Track } from '@/lib/live';
@@ -70,14 +70,19 @@ type LiveTrackProps = {
    * playing), `panel` (the room's record player panel, ruled off from the list under it).
    */
   variant: 'page' | 'teaser' | 'panel';
+  /** `teaser` only: shown instead while nothing is playing (home's albums). */
+  children?: ReactNode;
 };
 
-/** The now-playing line, kept live in the browser. Nothing when there is nothing to show. */
-export function LiveTrack({ initial, labels, variant }: LiveTrackProps) {
+/** The now-playing line, kept live in the browser. Nothing (or `children`) when nothing plays. */
+export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps) {
   const track = useLiveTrack(initial);
+  if (variant === 'teaser') {
+    // While a song plays it takes the albums' place, as one row like a ride.
+    if (!track?.nowPlaying) return <>{children}</>;
+    return <NowPlaying track={track} labels={labels} row className="py-4" />;
+  }
   if (!track) return null;
-  if (variant === 'teaser')
-    return track.nowPlaying ? <NowPlaying track={track} labels={labels} /> : null;
   if (variant === 'panel') {
     return <NowPlaying track={track} labels={labels} className="mb-4 border-b border-line pb-4" />;
   }
