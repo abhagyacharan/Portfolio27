@@ -129,7 +129,7 @@ test.describe('terminal', () => {
     await openTerminal(page);
     await run(page, 'open projects');
     await expect(terminal(page)).toHaveCount(0);
-    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Projects' })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Work' })).toBeVisible();
   });
 
   test('Ctrl+L clears the screen', async ({ page }) => {

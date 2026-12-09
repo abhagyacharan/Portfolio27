@@ -3,8 +3,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const OBJECTS = [
   { id: 'shelf', label: 'About', href: '/' },
   { id: 'records', label: 'Music', href: '/life#music' },
-  { id: 'bike', label: 'Moves', href: '/life#rides' },
-  { id: 'desk', label: 'Projects', href: '/#projects' },
+  { id: 'bike', label: 'Life', href: '/life#rides' },
+  { id: 'desk', label: 'Work', href: '/#projects' },
   { id: 'corkboard', label: 'Now', href: '/now' },
 ] as const;
 
@@ -211,7 +211,7 @@ test.describe('the room, full-screen', () => {
     await page.goto('/room?focus=desk');
     const panel = page
       .getByRole('dialog')
-      .filter({ has: page.getByRole('heading', { name: 'Projects' }) });
+      .filter({ has: page.getByRole('heading', { name: 'Work' }) });
     await expect(panel).toBeVisible(SLOW);
     // The clock renders after hydration, so the launcher's handler is attached by then.
     await expect(page.locator('time', { hasText: /in Hyderabad$/ })).toBeVisible();
@@ -233,9 +233,7 @@ test.describe('the room, full-screen', () => {
 
   test('/room?focus=bike opens Moves on load', async ({ page }) => {
     await page.goto('/room?focus=bike');
-    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Moves' })).toBeVisible(
-      SLOW,
-    );
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Life' })).toBeVisible(SLOW);
   });
 
   test('the panel is a bottom sheet on phones and a side panel on desktop', async ({ page }) => {
@@ -456,17 +454,17 @@ test.describe('without WebGL', () => {
     await expect(backLink(page)).toBeVisible();
     // The still is cover-fitted, so on a narrow phone screen objects outside the crop get no
     // button (records and bike stay in view; the text pages still reach everything).
-    const inView = isPhone(page) ? ['Music', 'Moves'] : OBJECTS.map((object) => object.label);
+    const inView = isPhone(page) ? ['Music', 'Life'] : OBJECTS.map((object) => object.label);
     for (const label of inView) {
       const button = hotspot(page, label);
       await expect(button).toBeVisible();
       await expect(button).toHaveText(label);
       expect(await opacity(button)).toBe('1');
     }
-    await hotspot(page, 'Moves').click();
-    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Moves' })).toBeVisible();
+    await hotspot(page, 'Life').click();
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Life' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(hotspot(page, 'Moves')).toBeFocused();
+    await expect(hotspot(page, 'Life')).toBeFocused();
   });
 
   test('no console errors', async ({ page }) => {
@@ -476,7 +474,7 @@ test.describe('without WebGL', () => {
       if (message.type() === 'error') errors.push(message.text());
     });
     await page.goto('/room');
-    await expect(hotspot(page, 'Moves')).toBeVisible();
+    await expect(hotspot(page, 'Life')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -488,7 +486,7 @@ test.describe('without WebGL', () => {
       }
     });
     await page.goto('/room');
-    await expect(hotspot(page, 'Moves')).toBeVisible();
+    await expect(hotspot(page, 'Life')).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(scripts.some((body) => body.includes('WebGLRenderer'))).toBe(false);
   });

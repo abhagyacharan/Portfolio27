@@ -64,8 +64,8 @@ test.describe('Work without JavaScript', () => {
     // The path: school, internship and the current job in one ordered list.
     const path = page.getByRole('region', { name: 'Path' });
     await expect(path.getByText(/B V Raju Institute/)).toBeVisible();
-    await expect(path.getByText('Developer Intern')).toBeVisible();
-    await expect(path.getByText(/Present/)).toBeVisible();
+    await expect(path.getByText('Developer Intern').first()).toBeVisible();
+    await expect(path.getByText(/2025 – now/i).first()).toBeVisible();
     await expect(path.getByText("What's next?")).toBeVisible();
 
     await expect(page.getByRole('region', { name: 'What I believe' })).toContainText('taste');
