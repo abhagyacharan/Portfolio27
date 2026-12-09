@@ -29,7 +29,7 @@ test.describe('home without JavaScript', () => {
     const about = page.getByRole('region', { name: 'About' });
     expect((await about.innerText()).trim().length).toBeGreaterThan(40);
 
-    // The path, its own block under the first screen: school, internship and the current job in one
+    // The path, on the blue field under the first screen: school, internship and the current job in one
     // ordered list; no separate work or education sections.
     const path = page.getByRole('region', { name: 'Path' }).getByRole('list').first();
     await expect(path.getByText(/B V Raju Institute/)).toBeVisible();
