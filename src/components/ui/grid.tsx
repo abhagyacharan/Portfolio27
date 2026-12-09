@@ -29,7 +29,7 @@ type Polymorphic = Base & {
 } & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'>;
 
 /**
- * The page frame: the centred column (max 1280px, 20px from the edges on phones, 40px on
+ * The page frame: the centred column (max 1440px, 20px from the edges on phones, 40px on
  * desktop) plus its full-height dashed side rules, fixed to the viewport. The rules sit under
  * positioned content (header, room box, field) and over plain backgrounds.
  */
