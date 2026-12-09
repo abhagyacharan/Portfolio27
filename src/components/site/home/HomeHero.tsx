@@ -58,7 +58,7 @@ export function HomeHero({
 }: HomeHeroProps) {
   return (
     <Section as="header" marks className={className}>
-      <div className="flex flex-1 flex-col gap-y-8 px-6 pt-10 pb-8 desk:justify-center desk:gap-y-9 desk:px-10 desk:pt-12 desk:pb-9 desk:[@media(max-height:960px)]:gap-y-6 desk:[@media(max-height:960px)]:pt-7 desk:[@media(max-height:960px)]:pb-6">
+      <div className="flex flex-1 flex-col gap-y-12 px-6 pt-10 pb-4 desk:justify-center desk:gap-y-13 desk:px-10 desk:pt-12 desk:pb-5 desk:[@media(max-height:960px)]:gap-y-10 desk:[@media(max-height:960px)]:pt-7 desk:[@media(max-height:960px)]:pb-2">
         <div>
           {/* Fills left to right on load: a band of orange and blue sweeps through, ink is left. */}
           <h1 className="fill-title fill-spectrum type-display-xl">

@@ -232,7 +232,8 @@
         { "text": "Olá", "lang": "pt" },
         { "text": "ನಮಸ್ಕಾರ", "lang": "kn" }
       ],
-      "top": "Back to top"
+      "top": "Back to top",
+      "credit": "Designed and built by {name}"
     },
     "nav": {
       "main": "Main",

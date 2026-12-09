@@ -6,46 +6,59 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
 type PhoneMoreProps = {
-  /** The part shown only after the button on phones; always shown on desktop. */
-  children: ReactNode;
+  /** The grid's items, in order, each already a `<li>`'s content. */
+  items: { key: string; node: ReactNode; className?: string }[];
+  /** How many phones show before the button. */
+  first: number;
+  /** Classes for the `<ul>` (the grid). */
+  className?: string;
   labels: { more: string; less: string };
 };
 
 /**
- * Phones: hides `children` behind a "show more" button that opens it smoothly (its rows grow from
- * zero height). Desktop: always open, no button. Closed content is invisible, so its links are out
- * of the tab order. Reduced motion: opens at once.
+ * One grid of items. Phones show the first `first` and a "show more" button that brings the rest
+ * in (they fade up into place); desktop shows them all, no button. Hidden items are
+ * `display: none`, so their links are out of the tab order. Reduced motion: no fade.
  */
-export function PhoneMore({ children, labels }: PhoneMoreProps) {
+export function PhoneMore({ items, first, className, labels }: PhoneMoreProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div
-        data-open={open ? '' : undefined}
-        className={cn(
-          'grid transition-[grid-template-rows,visibility] duration-500 ease-out-soft motion-reduce:transition-none desk:visible desk:grid-rows-[1fr]',
-          open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]',
-        )}
-      >
-        <div className="min-h-0 overflow-hidden">{children}</div>
-      </div>
-      <div className="flex justify-center px-6 py-5 desk:hidden">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? labels.less : labels.more}
-          <ChevronDown
-            aria-hidden="true"
+      <ul className={className}>
+        {items.map((item, index) => (
+          <li
+            key={item.key}
             className={cn(
-              'transition-transform duration-300 ease-out-soft motion-reduce:transition-none',
-              open && 'rotate-180',
+              item.className,
+              index >= first &&
+                (open
+                  ? 'motion-reduce:animate-none max-desk:animate-in max-desk:duration-500 max-desk:fade-in-0 max-desk:slide-in-from-bottom-3'
+                  : 'max-desk:hidden'),
             )}
-          />
-        </Button>
-      </div>
+          >
+            {item.node}
+          </li>
+        ))}
+      </ul>
+      {items.length > first ? (
+        <div className="flex justify-center px-6 py-5 desk:hidden">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? labels.less : labels.more}
+            <ChevronDown
+              aria-hidden="true"
+              className={cn(
+                'transition-transform duration-300 ease-out-soft motion-reduce:transition-none',
+                open && 'rotate-180',
+              )}
+            />
+          </Button>
+        </div>
+      ) : null}
     </>
   );
 }

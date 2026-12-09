@@ -344,6 +344,8 @@ export const pagesSchema = z.object({
       /** "Hello" in other languages, shown one after another before the line (in this order). */
       greetings: z.array(z.object({ text, lang: z.string().min(2) })),
       top: text,
+      /** The bottom line: "Designed and built by {name}" (the © year follows it). */
+      credit: text.default('Designed and built by {name}'),
     }),
     menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
     /** Accessible names of the header's page nav and the footer's links. */

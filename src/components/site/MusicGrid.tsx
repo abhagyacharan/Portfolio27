@@ -36,12 +36,14 @@ function ArtTile({ index }: { index: number }) {
   );
 }
 
-/** Phones show this many records, the rest behind a button; a multiple of both column counts. */
+/** Phones show this many records, the rest behind a button. */
 const PHONE_FIRST = 4;
+
+const RECORD = 'flex min-w-0 reveal flex-col gap-3 rule-b rule-r p-4 desk:gap-3 desk:p-5';
 
 function Record({ entry, index }: { entry: MusicEntry; index: number }) {
   return (
-    <li className="flex min-w-0 reveal flex-col gap-3 rule-b rule-r p-4 desk:gap-4 desk:p-6">
+    <>
       {entry.cover ? (
         <div className="relative aspect-square overflow-hidden bg-surface-sunk">
           <Image
@@ -49,7 +51,7 @@ function Record({ entry, index }: { entry: MusicEntry; index: number }) {
             unoptimized={isCoverRoute(entry.cover)}
             alt=""
             fill
-            sizes="(min-width: 900px) 300px, 45vw"
+            sizes="(min-width: 1280px) 180px, (min-width: 900px) 25vw, 45vw"
             className="object-cover"
           />
         </div>
@@ -71,16 +73,17 @@ function Record({ entry, index }: { entry: MusicEntry; index: number }) {
         </span>
         <span className="type-body-s text-muted">{entry.artist}</span>
       </div>
-    </li>
+    </>
   );
 }
 
-const GRID = '-mr-px -mb-px grid grid-cols-2 desk:grid-cols-4';
+/** Two a row on phones, four on small desktops, eight on wide screens (so covers stay small). */
+const GRID = '-mr-px -mb-px grid grid-cols-2 desk:grid-cols-4 xl:grid-cols-8';
 
 /**
- * The music page's grid: four records a row on desktop (two on phones), one cell each divided by
- * dashed rules, a square cover (square corners) and a caption. Phones show the first four and a
- * button for the rest.
+ * The music page's grid: eight records a row on wide screens, four on small desktops, two on
+ * phones, one cell each divided by dashed rules, a square cover (square corners) and a caption.
+ * Phones show the first four and a button for the rest.
  */
 export function MusicGrid({
   heading,
@@ -91,8 +94,6 @@ export function MusicGrid({
   entries: MusicEntry[];
   moreLabels: { more: string; less: string };
 }) {
-  const first = entries.slice(0, PHONE_FIRST);
-  const rest = entries.slice(PHONE_FIRST);
   return (
     <>
       <Section className="reveal">
@@ -106,24 +107,16 @@ export function MusicGrid({
         {/* Each cell draws its right and bottom rules; the clip hides the last column's and last
             row's, which the frame edge and the section rule already draw. */}
         <div className="overflow-hidden">
-          <ul className={GRID}>
-            {first.map((entry, index) => (
-              <Record key={`${entry.title}-${index}`} entry={entry} index={index} />
-            ))}
-          </ul>
-          {rest.length > 0 ? (
-            <PhoneMore labels={moreLabels}>
-              <ul className={GRID}>
-                {rest.map((entry, index) => (
-                  <Record
-                    key={`${entry.title}-${index}`}
-                    entry={entry}
-                    index={index + PHONE_FIRST}
-                  />
-                ))}
-              </ul>
-            </PhoneMore>
-          ) : null}
+          <PhoneMore
+            className={GRID}
+            first={PHONE_FIRST}
+            labels={moreLabels}
+            items={entries.map((entry, index) => ({
+              key: `${entry.title}-${index}`,
+              className: RECORD,
+              node: <Record entry={entry} index={index} />,
+            }))}
+          />
         </div>
       </Section>
     </>
