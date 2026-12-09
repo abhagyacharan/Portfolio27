@@ -131,6 +131,9 @@ status: 'Building the room for my portfolio'
 ## Home
 
 - Name, role and location: `content/site.json` (`name`, `role`, `location`).
+- Description under the role: `bio` in `content/site.json`, a few plain sentences (keep it to
+  about four lines, so the room card still fits the first screen). `about` is the one-line version
+  the room's panel and terminal use.
 - Under the name and role: the tools you use (`stack`, below) and the two links. There is no
   about paragraph on home; `content/about.mdx` is still read by the room's terminal.
 - Tech stack: `stack` in `content/site.json`, in groups. It shows under About (as tags) and at the

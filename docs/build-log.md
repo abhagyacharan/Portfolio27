@@ -404,6 +404,10 @@ How to fill it in:
     accents everywhere; the footer lists Email, Resume, GitHub, LinkedIn, X; the /projects stack
     headings are underlined blue. Lesson: with a 300% sweep, the colour band must start past
     33.3% or it stays on the last letters when the sweep ends.
+  - Home: a written bio under the role (`bio`), plain links with no hover change, a tighter Path
+    block and a more compact room card (it fits the first screen at 1920×1080 and 1440×900);
+    the name sweep keeps its pace to the end so the colours run off the right. Footer resume
+    gets the arrow; /projects stack headings back to orange.
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.
