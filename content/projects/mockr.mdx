@@ -1,30 +1,40 @@
 ---
 title: 'Mockr'
-oneLiner: 'AI mock-interview platform that generates personalised questions from resumes and job descriptions.'
+oneLiner: 'AI mock interviews from my resume or a job description, graded with feedback on what to improve.'
 year: 2025
-stack: [React, FastAPI, PostgreSQL, LangChain]
+stack: [React, FastAPI, PostgreSQL, LangChain, Groq]
 links:
-  github: '#'
-  live: '#'
+  github: 'https://github.com/abhagyacharan/Mockr'
 featured: true
 cover: '/projects/mockr/cover.svg'
-order: 1
+order: 3
 ---
 
-## The problem
+## Why I built it
 
-Interview practice is generic. Mockr reads a resume and a job description and asks questions that fit both.
+I built Mockr after graduating, while I was still interning and preparing for interviews. Generic
+question banks did not fit the roles I was applying for, so I made a tool that asks me questions
+based on what I have actually done and what the job asks for.
 
-Placeholder: why this problem mattered to you.
+## What it does
 
-## What I built
+- **Two sources:** upload a resume (PDF or Word) or paste a job description. Both are parsed into
+  structured data first.
+- **Questions at a level:** easy, medium or hard, either as multiple choice or as open questions
+  I answer in my own words.
+- **Graded answers:** an LLM grades each answer like an interviewer would, with a score and
+  feedback.
+- **Results that point somewhere:** at the end of a session I see where I am strong, where I need
+  work, and what to do to raise my scores. Past sessions and my progress are kept on a dashboard.
 
-- A question generator that combines resume and job description context
-- A FastAPI backend with a `LangChain` pipeline
-- A React front end for running a mock interview
+## How it is built
 
-Placeholder: architecture notes and screenshots.
+A React front end with Tailwind and Radix components, and a FastAPI back end with PostgreSQL
+(SQLAlchemy and Alembic) and JWT sign-in. Question generation and grading run on Llama 3.3 70B
+through Groq and LangChain. An ATS resume scorer is planned.
 
 ## What I learned
 
-Placeholder: the main lessons from building it.
+This was early in the LLM wave, when models were far less reliable. Getting consistent,
+structured output meant strict prompts and parsing that expects the model to slip. It taught me
+to design around what a model gets wrong, not just what it gets right.

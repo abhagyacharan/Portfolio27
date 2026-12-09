@@ -1,0 +1,44 @@
+---
+title: 'Ledge'
+oneLiner: 'My self-hosted life manager: tasks, money, a daily journal and AI-made goal plans in one place.'
+year: 2026
+stack: [Next.js, TypeScript, PostgreSQL, Drizzle, Better Auth, Groq]
+links:
+  github: 'https://github.com/abhagyacharan/Ledge'
+  live: 'https://ledge.abhagyacharan.xyz/welcome'
+featured: true
+cover: '/projects/ledge/cover.svg'
+order: 1
+---
+
+## Why I built it
+
+My life was spread across a to-do app, a spreadsheet for money and a notes app for the rest. I
+wanted one place that fits how I actually live, so I built it for myself. I use it every day.
+
+## What it does
+
+- **Tasks:** today, upcoming, lists, subtasks and repeats, with natural-language quick add, drag to
+  reorder, undo, search, keyboard shortcuts and a command palette.
+- **Plans:** I describe a goal, answer a few questions, and AI suggests the tasks to get there. I
+  review them and add them as a plan.
+- **Money:** income, expenses, investments, EMIs and loans, by month or by year, with metrics on
+  where it all went and PDF reports.
+- **Journal:** one private page per day with the day's facts and my mood, behind an optional PIN.
+- **Voice capture:** hold the + button and speak a task or an expense, in eleven languages. It is
+  always shown to me before it is saved.
+
+It installs to my phone's home screen like an app, and reminders arrive as push notifications.
+
+## How it is built
+
+Next.js 16 with the App Router, TypeScript, Tailwind and shadcn/ui on the front; PostgreSQL with
+Drizzle and Better Auth (email or Google) behind it. Plans and voice use Groq (Whisper to
+transcribe, an open model to parse). It runs on my own server with Docker Compose, reached over
+HTTPS through a Cloudflare Tunnel, with nightly backups.
+
+## What I learned
+
+Building for one person you know well, yourself, makes every decision sharper: I feel each extra
+tap. It also taught me to treat AI as a suggestion I review, never something that writes to my
+data on its own.
