@@ -168,6 +168,7 @@ Ask before you:
 - Parked ideas: `docs/ideas.md`
 - Launch checklist (owner tasks): `docs/launch-checklist.md`
 - Live music setup (YouTube Music → ListenBrainz): `docs/music-setup.md`
+- Where content lives (projects, rides, albums, now): `docs/content-guide.md`
 - Deploy guides: `deploy/deploy.md` (staging), `deploy/production.md` (Oracle VM)
 - Reusable agent kit (for other projects): `docs/templates/claude-kit/`
 

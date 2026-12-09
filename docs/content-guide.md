@@ -1,0 +1,137 @@
+# Where the site's words and pictures live
+
+Everything the site says is in `content/`, and its pictures are in `public/`. You never need to
+touch code to change them. Every file is checked when the site builds: if a field is missing or
+wrong, `pnpm build` (and `pnpm test`) stops and names the file and the field.
+
+After editing, restart `pnpm dev` (or rebuild) and look at the page.
+
+| What | File | Pictures |
+|---|---|---|
+| Name, role, location, links, work, education (the Path) | `content/site.json` | – |
+| About text (home) | `content/about.mdx` | – |
+| Projects | `content/projects/<slug>.mdx`, one file per project | `public/projects/<slug>/` |
+| Rides (Moves) | `content/rides/<slug>.mdx`, one file per ride | `public/rides/<slug>/` |
+| Albums (Music) | `content/music.json` | `public/music/` |
+| Now | `content/now.mdx` | – |
+| Every label, heading and button text | `content/pages.json` | – |
+| Résumé | `public/resume.pdf` (the link shows once the file exists) | – |
+
+## Projects
+
+One file per project in `content/projects/`. The file name is the address: `mockr.mdx` is
+`/projects/mockr`.
+
+```mdx
+---
+title: 'Mockr'
+oneLiner: 'AI mock-interview platform that generates personalised questions.'
+year: 2025
+stack: [React, FastAPI, PostgreSQL, LangChain]   # the first three show on home
+links:
+  github: 'https://github.com/you/mockr'          # leave out a link you don't have
+  live: 'https://mockr.example.com'
+featured: true      # true: shown under Selected projects on home
+order: 1            # sort order, 1 first
+cover: '/projects/mockr/cover.png'
+---
+
+## The problem
+...the write-up, in Markdown: headings, lists, links, `code`...
+```
+
+- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, about 1600×1000).
+- To add a screenshot inside the write-up: put it in the same folder and write
+  `![What it shows](/projects/mockr/screen-1.png)`.
+- Remove `placeholder: true` (the "Your newest project" card has it) once a project is real.
+- A link of `'#'` is treated as missing and not shown.
+
+## Rides (Moves)
+
+One file per ride in `content/rides/`. The file name is the address: `srisailam.mdx` is
+`/moves/srisailam`.
+
+```mdx
+---
+title: 'Hyderabad to Srisailam'
+date: 2026-10-04
+from: Hyderabad
+to: Srisailam
+places: [Achampet, Mannanur, Srisailam]
+distanceKm: 232
+duration: 330            # riding time in minutes; average speed is worked out from it
+bike: Triumph Speed 400
+cover:
+  src: /rides/srisailam/cover.jpg
+  alt: 'The ghat road down to the Krishna at sunrise'
+photos:
+  - src: /rides/srisailam/photo-1.jpg
+    alt: 'Tea stop at Mannanur'
+  - src: /rides/srisailam/photo-2.jpg
+    alt: 'The bike at the viewpoint'
+---
+
+The story of the ride, in Markdown.
+```
+
+- Photos go in `public/rides/srisailam/`. Every photo needs `alt`: one line saying what is in it
+  (screen readers read it out).
+- Make photos about 2000 px wide; the site resizes them for each screen.
+- Check photos for location data you don't want public: the site does not strip EXIF from files in
+  `public/`. Exporting from your phone's "share" or "save for web" usually drops it.
+- Remove `placeholder: true` from the two sample rides once they are real.
+- Rides synced from Strava (once Strava is set up) appear on Moves by themselves; these files are
+  the ones you write up by hand with photos.
+
+## Albums (Music)
+
+`content/music.json` holds the albums you keep coming back to. They show on `/music`, in the room's
+record player panel, and on home while nothing is playing.
+
+```json
+{
+  "onRepeat": [
+    {
+      "title": "Currents",
+      "artist": "Tame Impala",
+      "kind": "album",
+      "cover": "/music/currents.jpg",
+      "link": "https://music.youtube.com/playlist?list=..."
+    }
+  ]
+}
+```
+
+- `kind` is `album`, `playlist` or `track`. `cover` and `link` are optional.
+- Covers go in `public/music/` (square, about 600×600). Paths start with `/music/`.
+- **Can they come from YouTube Music automatically?** Not from YouTube Music: it has no API. They
+  could come from ListenBrainz instead, which now has your plays: its stats can give your most
+  played albums of the month, with covers from the Cover Art Archive. That is a separate feature
+  (it needs your OK for the cover image host); until then this list is written by hand.
+
+## Now
+
+`content/now.mdx`:
+
+```mdx
+---
+updated: 2026-12-09
+status: 'Building the room for my portfolio'
+---
+
+- **Building:** ...
+- **Learning:** ...
+- **Reading:** ...
+- **Looking for:** ...
+```
+
+- Change `updated` each time you edit; the page shows it.
+- The list is Markdown: add, remove or rename lines freely.
+
+## Home
+
+- Name, role and location: `content/site.json` (`name`, `role`, `location`).
+- About: `content/about.mdx`, one or two short paragraphs.
+- Path: `work` and `education` in `content/site.json` (dates as `YYYY-MM`; leave `end` out for
+  the current job).
+- The room card's text: `home.roomPrompt` and `home.roomNote` in `content/pages.json`.
