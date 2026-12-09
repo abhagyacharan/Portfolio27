@@ -20,9 +20,9 @@ How the text site looks and moves, as shipped in phase 2.5. The source of truth 
 
 | Token | Paper | Ink (`data-theme="dark"`) | Use |
 |---|---|---|---|
-| `bg` | `#f7f5ef` (eggshell) | `#0f0f0e` | page ground |
-| `surface-alt` | `#efece4` | `#1d1d1b` | grey bands, quiet tiles |
-| `surface-sunk` | `#e5e1d7` | `#262624` | placeholders, inline code |
+| `bg` | `#f7f5ef` (eggshell) | `#1b1b19` (charcoal) | page ground |
+| `surface-alt` | `#efece4` | `#262624` | grey bands, quiet tiles |
+| `surface-sunk` | `#e5e1d7` | `#30302d` | placeholders, inline code |
 | `ink` / `ink-soft` | `#0f0f0e` / `#2e2e2b` | `#f1f1ee` / `#d6d6d0` | text |
 | `muted` | `#5e5e5a` | `#a3a39c` | secondary text, mono labels |
 | `line` / `line-strong` | 14% / 28% ink | 16% / 30% paper | hairlines, dashed grid, hover borders |
