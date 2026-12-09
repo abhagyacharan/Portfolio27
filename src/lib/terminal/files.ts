@@ -26,7 +26,7 @@ export type FsContent = {
   work: { role: string; org: string; start: string; end?: string; summary: string }[];
   education: { degree: string; school: string; place: string; start: string; end: string }[];
   contact: FsLink[];
-  /** The résumé's URL, or null while there is none (then there is no resume.pdf). */
+  /** The resume's URL, or null while there is none (then there is no resume.pdf). */
   resume: string | null;
   projects: {
     slug: string;

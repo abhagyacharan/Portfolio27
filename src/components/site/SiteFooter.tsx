@@ -9,21 +9,21 @@ type FooterLink = { label: string; href: string; icon: ReactNode };
 const ICON = 'size-4 shrink-0';
 type LinkLabels = Pages['ui']['links'];
 
-/** Links shown in the footer, in order. Placeholders ("#") and a missing résumé are left out. */
+/** Links shown in the footer, in order. Placeholders ("#") and a missing resume are left out. */
 export function elsewhereLinks(
   site: Site,
   labels: LinkLabels,
   resumeHref: string | null,
 ): FooterLink[] {
-  // lucide has no brand icons: email and the outside profiles share the quiet arrow; the résumé is a file.
+  // lucide has no brand icons: email and the outside profiles share the quiet arrow; the resume is a file.
   const arrow = <ArrowUpRight aria-hidden="true" strokeWidth={1.75} className={ICON} />;
   const file = <FileText aria-hidden="true" strokeWidth={1.75} className={ICON} />;
   const links: { label: string; href: string | null | undefined; icon: ReactNode }[] = [
     { label: labels.email, href: site.links.email, icon: arrow },
+    { label: labels.resume, href: resumeHref, icon: file },
     { label: labels.github, href: site.links.github, icon: arrow },
     { label: labels.linkedin, href: site.links.linkedin, icon: arrow },
     { label: labels.x, href: site.links.x, icon: arrow },
-    { label: labels.resume, href: resumeHref, icon: file },
   ];
   return links.filter((link): link is FooterLink => isLiveHref(link.href));
 }

@@ -55,7 +55,7 @@ each decision has an ADR in [adr/](adr/).
 
 | Route | What it is |
 |---|---|
-| `/` | Home and about page: intro, about (with contact and résumé links), a "Step into my room" card right under it, the path as a timeline on a second blue field, then projects beside off the clock. Every way into the room on home zooms from the card. The room is not embedded. |
+| `/` | Home and about page: intro, about (with contact and resume links), a "Step into my room" card right under it, the path as a timeline on a second blue field, then projects beside off the clock. Every way into the room on home zooms from the card. The room is not embedded. |
 | `/projects` | All projects |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
 | `/moves` | Motorcycle rides first (written up by hand, with photos), Strava below when it has data (§6.3) |
@@ -74,7 +74,7 @@ motorcycle →" link back, which opens `/room` with that object focused (`/room?
 
 > Phase 7 changed this again: intro, then the About field (story, a career timeline from college to
 > the Accenture internship to the current role, dashed on to "What's next?", and plain "Get in
-> touch" and "Résumé" links), then the room prompt as a photo of the room that zooms into the
+> touch" and "Resume" links), then the room prompt as a photo of the room that zooms into the
 > full-screen room in place (and back out into the same spot), then one half-and-half block
 > (Selected projects | Off the clock: rides and albums), then the image footer ("Say hello.", links
 > in a column, back to top). Work and Education are no longer separate sections. Every page shares
@@ -99,7 +99,7 @@ Carried over from the prototype, in this order:
 5. Selected projects: 3 rows, each linking to its project page
 6. Off the clock: buttons for Moves, Music, Photos, Now. Each opens its room panel.
 7. Education
-8. Links: Get in touch (mailto), Résumé (PDF), GitHub, LinkedIn, X
+8. Links: Get in touch (mailto), Resume (PDF), GitHub, LinkedIn, X
 
 It renders as plain server HTML before any 3D code loads.
 
@@ -302,7 +302,7 @@ ink box. Details: `docs/specs/phase-2.5-design-refresh.md` and `DESIGN.md`.
 | Project cover screenshots | `public/projects/<slug>/` | Project hover preview |
 | Music on repeat: 6–10 albums or tracks | `content/music.json` | Record player, `/music` |
 | Photos (if Q2 is yes) | `public/photos/` + `content/photos.json` | `/photos` |
-| Links: email, GitHub, LinkedIn, X, résumé PDF | `content/site.json`, `public/resume.pdf` | Everywhere |
+| Links: email, GitHub, LinkedIn, X, resume PDF | `content/site.json`, `public/resume.pdf` | Everywhere |
 | Accounts set up: GitHub token, Strava API app + refresh token, optional ListenBrainz account + Web Scrobbler or Pano Scrobbler | `.env.local` / server env file | Live data |
 
 ---

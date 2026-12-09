@@ -33,7 +33,7 @@ readable, with no clutter.
 
 **Shared chrome on every subpage:** a slim top bar with my name on the left (links home), page links
 (Projects, Moves, Music, Now, About), and "Step into the room ↗" on the right. A quiet footer with
-links (GitHub, LinkedIn, X, Email, Résumé) and "© 2026". Content sits in a readable column (about
+links (GitHub, LinkedIn, X, Email, Resume) and "© 2026". Content sits in a readable column (about
 680px; wider for grids). On phones, the nav collapses to a simple menu.
 
 **Pages to design (desktop 1440px and phone 390px for each):**
@@ -54,7 +54,7 @@ links (GitHub, LinkedIn, X, Email, Résumé) and "© 2026". Content sits in a re
 5. **Now:** a dated /now page: four labelled rows (Building, Learning, Reading, Looking for) and
    "Updated Dec 2026".
 6. **About:** a longer personal story in a single column, an education row, a work row (Developer
-   Intern, Accenture, Feb–Jun 2025), and a résumé button.
+   Intern, Accenture, Feb–Jun 2025), and a resume button.
 7. **404:** small, on-brand, with a link home. A touch of humour is fine.
 
 **Avoid:** light backgrounds, bright saturated blocks, heavy borders, stock illustrations, emoji,

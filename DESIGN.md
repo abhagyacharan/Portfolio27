@@ -98,7 +98,8 @@ Tokens: 200ms (colour), 350ms (arrows, lifts), 600ms (titles, sheets); `ease-out
   rows dim to 32%.
 - Nav pill: one ink pill slides to the active link (450 ms ease-out); none on first paint.
 - `fill-title`: the Projects and Moves titles start light grey and fill with ink left to right on
-  load (1.3 s).
+  load (1.3 s). `fill-spectrum` (home's name): the same fill, 1.9 s, with a band of orange then
+  blue at its leading edge; only ink is left when it ends.
 - `status-pulse`: the live dot.
 - Hover preview (gsap, ADR 0016): `quickTo` cursor follow (0.5 s, power3.out), scale and fade in
   0.4 s and out 0.3 s, the cover strip slides 0.5 s; off on touch, narrow screens and with reduced

@@ -16,7 +16,7 @@ a client-side island loaded only on `/` and `/room`.
 - **Static HTML/JS files**: no place for secrets; every subpage repeats the header and styles; content
   is mixed into code. Fine for the prototype, painful to maintain.
 - **Astro**: a strong fit for content sites with islands. Not chosen because Next.js is my working and
-  résumé stack, and the agent workflow is already tuned for it.
+  resume stack, and the agent workflow is already tuned for it.
 - **Vite + React SPA**: would still need a separate server for the live data, and loses server
   rendering for the text that recruiters read first.
 

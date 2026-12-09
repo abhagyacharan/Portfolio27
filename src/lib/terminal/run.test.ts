@@ -265,7 +265,7 @@ describe('run: open and xdg-open', () => {
     });
   });
 
-  it('opens the résumé and known links in a new tab', () => {
+  it('opens the resume and known links in a new tab', () => {
     expect(sh('open resume.pdf').effect).toEqual({ type: 'external', href: '/resume.pdf' });
     expect(sh('open github.com/ada').effect).toEqual({
       type: 'external',

@@ -59,7 +59,7 @@ src/components/ shared UI (site chrome, glass cards)
 src/content/  loads and validates content/ files
 src/server/   anything with secrets or network calls (live data, SQLite); server-only
 src/lib/      pure helpers with unit tests
-public/       images, résumé, room fallback image
+public/       images, resume, room fallback image
 tests/e2e/    Playwright tests
 deploy/       compose file, tunnel config notes, deploy steps
 docs/         PRD, architecture, ADRs, specs, build log, ideas

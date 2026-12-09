@@ -60,7 +60,7 @@ and field. Unit tests cover valid files, a missing field, and an unknown slug.
 | `/moves` | Intro ("Runs, walks and rides") and a placeholder state: "Live from Strava soon". No data yet. |
 | `/music` | The curated on-repeat grid from `music.json` (cover or a gradient tile). |
 | `/now` | The now list with its "updated" date. |
-| `/about` | The about story, education, résumé link. |
+| `/about` | The about story, education, resume link. |
 | `/room` | Full-height room preview image with "The room is being built" and a link home. |
 | `/api/health` | `GET` → `200 { "status": "ok" }`, no caching. |
 | 404 | On-brand not-found page with a link home. |

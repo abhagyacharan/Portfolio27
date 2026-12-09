@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { MapPin } from 'lucide-react';
 import { Section } from '@/components/ui';
 import type { Site } from '@/content';
-import { Mdx } from '@/content/Mdx';
 import { cn } from '@/lib/cn';
 import { isLiveHref } from '@/lib/links';
 import { AccentTitle } from '../AccentTitle';
@@ -12,12 +11,10 @@ type HomeHeroProps = {
   site: Site;
   /** sr-only name of the about region ("About"). */
   aboutHeading: string;
-  /** sr-only name of the stack list ("Tech stack"). */
+  /** The stack list's label ("Tools I use"). */
   stackHeading: string;
-  /** content/about.mdx. */
-  aboutSource: string;
   contact: { href: string; label: string };
-  /** The résumé link, or null when there is none. */
+  /** The resume link, or null when there is none. */
   resume: { href: string; label: string } | null;
   className?: string;
 };
@@ -46,28 +43,26 @@ function TextLink({
 }
 
 /**
- * Home's first block, on paper: who I am and the story, as one piece. The name, role and place
- * on top, the about text with its two links under them (centred in the first screen on desktop).
- * Under the about text, the tech stack in groups. The contact link is underlined blue, the résumé
- * orange.
+ * Home's first block, on paper: who I am (name, role, place), then the tools I use in groups and
+ * the two links. The name fills left to right on load through a band of orange and blue. The
+ * contact link is underlined blue, the resume orange.
  */
 export function HomeHero({
   site,
   aboutHeading,
   stackHeading,
-  aboutSource,
   contact,
   resume,
   className,
 }: HomeHeroProps) {
   return (
     <Section as="header" marks className={className}>
-      <div className="flex flex-1 flex-col gap-y-10 px-6 pt-12 pb-12 desk:justify-center desk:gap-y-12 desk:px-10 desk:pt-16 desk:pb-16">
+      <div className="flex flex-1 flex-col gap-y-9 px-6 pt-10 pb-10 desk:justify-center desk:gap-y-10 desk:px-10 desk:pt-12 desk:pb-12">
         <div>
-          <h1 className="type-display-xl">
+          {/* Fills left to right on load: a band of orange and blue sweeps through, ink is left. */}
+          <h1 className="fill-title fill-spectrum type-display-xl">
             <AccentTitle
               title={{ before: '', accent: site.name.accent, after: ` ${site.name.rest}` }}
-              rise
             />
           </h1>
           <p className="mt-6 max-w-[32ch] type-lede text-ink-soft">{site.role}</p>
@@ -81,16 +76,13 @@ export function HomeHero({
           <h2 id="home-about" className="sr-only">
             {aboutHeading}
           </h2>
-          <div className="max-w-[46ch] text-ink-soft [&_p:last-child]:mb-0">
-            <Mdx source={aboutSource} />
-          </div>
           {site.stack.length > 0 ? (
             <>
-              <h3 className="sr-only">{stackHeading}</h3>
-              <StackList stack={site.stack} variant="rows" className="mt-8 max-w-[640px]" />
+              <h3 className="mb-4 label text-ink">{stackHeading}</h3>
+              <StackList stack={site.stack} variant="rows" className="max-w-[640px]" />
             </>
           ) : null}
-          <div className="mt-8 flex flex-wrap items-center gap-x-8">
+          <div className="mt-6 flex flex-wrap items-center gap-x-8">
             {isLiveHref(contact.href) ? (
               <TextLink href={contact.href} tone="field">
                 {contact.label}

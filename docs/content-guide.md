@@ -9,13 +9,13 @@ After editing, restart `pnpm dev` (or rebuild) and look at the page.
 | What | File | Pictures |
 |---|---|---|
 | Name, role, location, links, tech stack, work, education (the Path) | `content/site.json` | – |
-| About text (home) | `content/about.mdx` | – |
+| About text (the terminal's `about` file; not shown on home) | `content/about.mdx` | – |
 | Projects | `content/projects/<slug>.mdx`, one file per project | `public/projects/<slug>/` |
 | Rides (Moves) | `content/rides/<slug>.mdx`, one file per ride | `public/rides/<slug>/` |
 | Albums (Music) | `content/music.json` | `public/music/` |
 | Now | `content/now.mdx` | – |
 | Every label, heading and button text | `content/pages.json` | – |
-| Résumé | `public/resume.pdf` (the link shows once the file exists) | – |
+| Resume | `public/resume.pdf` (the link shows once the file exists) | – |
 
 ## Projects
 
@@ -131,7 +131,8 @@ status: 'Building the room for my portfolio'
 ## Home
 
 - Name, role and location: `content/site.json` (`name`, `role`, `location`).
-- About: `content/about.mdx`, one or two short paragraphs.
+- Under the name and role: the tools you use (`stack`, below) and the two links. There is no
+  about paragraph on home; `content/about.mdx` is still read by the room's terminal.
 - Tech stack: `stack` in `content/site.json`, in groups. It shows under About (as tags) and at the
   bottom of `/projects` (as columns). Rename, add or remove groups and tools freely; an empty list
   hides it:
