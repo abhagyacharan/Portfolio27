@@ -117,11 +117,6 @@ export function isOnScreen(rect: Box, viewport: Size): boolean {
   );
 }
 
-/** The scroll position that puts `rect` (measured now) in the middle of the viewport. */
-export function centredScrollTop(rect: Box, scrollY: number, viewportHeight: number): number {
-  return Math.max(0, Math.round(scrollY + rect.y - (viewportHeight - rect.height) / 2));
-}
-
 /**
  * A click the room should take over: the main button, no modifier keys (those open the link in a
  * new tab or window, which the browser does), and nobody else handled it.

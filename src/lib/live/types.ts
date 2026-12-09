@@ -39,7 +39,7 @@ export type TypeTotals = { count: number; distanceM: number; movingS: number };
 /** Totals per activity type for one period. */
 export type MovesTotals = Record<ActivityType, TypeTotals>;
 
-/** Everything `/moves`, the bike panel and the room need from Strava. */
+/** Everything Life's rides section, the bike panel and the room need from Strava. */
 export type MovesSummary = {
   thisYear: MovesTotals;
   allTime: MovesTotals;
@@ -71,7 +71,7 @@ export type RoomLive = {
   track?: Track | null;
 };
 
-/** The box a single route is projected into (`/moves`, the bike panel): an SVG viewBox. */
+/** The box a single route is projected into (Life's Strava outings, the bike panel): an SVG viewBox. */
 export const ROUTE_BOX = { width: 100, height: 100, padding: 8 } as const;
 
 /** The box the wall map's routes are projected into: the map canvas in MovesCorner, in px. */

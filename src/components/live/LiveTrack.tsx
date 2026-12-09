@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Section } from '@/components/ui';
 import { CoverArt } from './CoverArt';
 import type { Pages } from '@/content';
@@ -67,22 +67,15 @@ type LiveTrackProps = {
   initial: Track | null;
   labels: Pages['live']['music'];
   /**
-   * Where it sits: `page` (its own row on /music), `teaser` (home: only while something is
-   * playing), `panel` (the room's record player panel, ruled off from the list under it).
+   * Where it sits: `page` (its own row in Life's Music section), `panel` (the room's record
+   * player panel, ruled off from the list under it).
    */
-  variant: 'page' | 'teaser' | 'panel';
-  /** `teaser` only: shown instead while nothing is playing (home's albums). */
-  children?: ReactNode;
+  variant: 'page' | 'panel';
 };
 
-/** The now-playing line, kept live in the browser. Nothing (or `children`) when nothing plays. */
-export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps) {
+/** The now-playing line, kept live in the browser. Nothing when there is no track. */
+export function LiveTrack({ initial, labels, variant }: LiveTrackProps) {
   const track = useLiveTrack(initial);
-  if (variant === 'teaser') {
-    // While a song plays it takes the albums' place, as one row like a ride.
-    if (!track?.nowPlaying) return <>{children}</>;
-    return <NowPlaying track={track} labels={labels} row cover="row" className="py-4" />;
-  }
   if (!track) return null;
   if (variant === 'panel') {
     return (
