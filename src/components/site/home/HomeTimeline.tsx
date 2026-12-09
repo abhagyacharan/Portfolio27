@@ -69,9 +69,11 @@ export function HomeTimeline({ education, work, copy }: HomeTimelineProps) {
             className={cn('absolute inset-y-0 left-0 origin-left bg-ink', draw)}
             style={{ width: `${SOLID_END}%` }}
           />
+          {/* Stops short of the "?" ring (24px, centred on the right edge) instead of running
+              through it. */}
           <span
-            className={cn('absolute inset-y-0 right-0', DASH_X)}
-            style={{ width: `${100 - SOLID_END}%` }}
+            className={cn('absolute inset-y-0 right-[18px]', DASH_X)}
+            style={{ width: `calc(${100 - SOLID_END}% - 18px)` }}
           />
         </div>
 

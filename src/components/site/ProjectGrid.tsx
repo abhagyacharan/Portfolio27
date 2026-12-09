@@ -75,7 +75,7 @@ function WorkRow({ project, index }: { project: Project; index: number }) {
           {number(index)}
         </span>
         <span className={MAIN}>
-          <h3 className="type-display-l transition-colors duration-300 ease-out-soft group-hover:text-signal group-focus-visible:text-signal">
+          <h3 className="type-headline transition-colors duration-300 ease-out-soft group-hover:text-signal group-focus-visible:text-signal">
             {project.title}
           </h3>
           <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">
@@ -105,7 +105,7 @@ function NextRow({ project, index, label }: { project: Project; index: number; l
           {number(index)}
         </span>
         <span className={MAIN}>
-          <h3 className="type-display-l text-transparent [-webkit-text-stroke:1px_var(--muted)]">
+          <h3 className="type-headline text-transparent [-webkit-text-stroke:1px_var(--muted)]">
             {project.title}
           </h3>
           <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">

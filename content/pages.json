@@ -267,10 +267,10 @@
   "work": {
     "name": "Work",
     "sections": {
-      "projects": "Things I've built",
+      "projects": { "before": "Things I've ", "accent": "built" },
       "path": "Path",
       "stack": "Tools I build with",
-      "belief": "What I believe",
+      "belief": { "before": "What I ", "accent": "believe" },
       "currently": "Currently"
     },
     "belief": "Anyone can build software with AI now, so taste decides what is worth using: in the interface, in the system design, in knowing when a thing is ready to ship. I hold my own work to that, sometimes too far. I would rather keep fixing details than ship something I don't like.",
@@ -293,8 +293,9 @@
   "life": {
     "name": "Life",
     "title": {
-      "before": "",
-      "accent": "Life"
+      "before": "What I do when I'm not at a ",
+      "accent": "screen",
+      "after": "."
     },
     "intro": "What I do when I'm not at a screen.",
     "sections": {

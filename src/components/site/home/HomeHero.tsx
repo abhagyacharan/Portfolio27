@@ -4,6 +4,7 @@ import type { Site } from '@/content';
 import { cn } from '@/lib/cn';
 import { isLiveHref } from '@/lib/links';
 import { AccentTitle } from '../AccentTitle';
+import { SocialIcon, type SocialName } from '../SocialIcon';
 
 export type HeroLink = {
   href: string;
@@ -12,10 +13,14 @@ export type HeroLink = {
   tone: 'field' | 'signal' | 'quiet';
 };
 
+export type HeroSocial = { href: string; label: string; icon: SocialName };
+
 type HomeHeroProps = {
   site: Site;
-  /** Email me · Résumé · GitHub · LinkedIn, in that order; placeholder hrefs are left out. */
+  /** Email me · Resume, as underlined words; placeholder hrefs are left out. */
   links: HeroLink[];
+  /** GitHub, LinkedIn, X as their marks, no underline; the name is the accessible label. */
+  socials: HeroSocial[];
   className?: string;
 };
 
@@ -49,8 +54,11 @@ function TextLink({
  * Work's first block, on paper: who I am (name, role, the intro paragraph) and the links. The name
  * fills left to right on load through a band of orange and blue (ink under reduced motion).
  */
-export function HomeHero({ site, links, className }: HomeHeroProps) {
+export function HomeHero({ site, links, socials, className }: HomeHeroProps) {
   const live = links.filter((link) => isLiveHref(link.href));
+  const liveSocials = socials.filter((social) => isLiveHref(social.href));
+  // The intro is a few short paragraphs, split on blank lines in site.json.
+  const paragraphs = site.about.split(/\n\s*\n/);
   return (
     <Section as="header" marks className={className}>
       <div className="flex flex-1 flex-col px-6 pt-10 pb-12 desk:justify-center desk:px-10 desk:pt-12 desk:pb-16">
@@ -61,8 +69,12 @@ export function HomeHero({ site, links, className }: HomeHeroProps) {
           />
         </h1>
         <p className="mt-6 max-w-[46ch] type-lede text-ink">{site.role}</p>
-        <p className="mt-4 max-w-[58ch] type-body text-ink-soft">{site.about}</p>
-        {live.length > 0 ? (
+        <div className="mt-6 flex max-w-[60ch] flex-col gap-4 type-body text-ink-soft desk:text-[19px] desk:leading-[1.55]">
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          ))}
+        </div>
+        {live.length + liveSocials.length > 0 ? (
           <ul className="mt-8 flex flex-wrap items-center gap-x-8">
             {live.map((link) => (
               <li key={link.label}>
@@ -71,6 +83,21 @@ export function HomeHero({ site, links, className }: HomeHeroProps) {
                 </TextLink>
               </li>
             ))}
+            {liveSocials.length > 0 ? (
+              <li className="flex items-center gap-1">
+                {liveSocials.map((social) => (
+                  <a
+                    key={social.icon}
+                    href={social.href}
+                    aria-label={social.label}
+                    title={social.label}
+                    className="grid size-11 place-items-center text-ink transition-colors duration-200 hover:text-signal focus-visible:text-signal"
+                  >
+                    <SocialIcon name={social.icon} className="size-5" />
+                  </a>
+                ))}
+              </li>
+            ) : null}
           </ul>
         ) : null}
       </div>

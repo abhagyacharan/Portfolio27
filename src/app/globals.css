@@ -749,6 +749,12 @@ time,
   }
 }
 
+/* A section title below the first screen holds its sweep at the start (grey, underline hidden)
+   until FillTitle sees it on screen and removes the attribute. */
+[data-fill-wait] {
+  animation-play-state: paused;
+}
+
 /* The accent word's orange underline (FillTitle measures --fill-w, --ul-l, --ul-w, --ul-t). The
    same sweep as the text, shifted by the underline's own left edge, so it fills at the text's
    edge. Reduced motion: drawn in full. */

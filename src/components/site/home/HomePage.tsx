@@ -2,7 +2,8 @@ import { HomeBelief } from '@/components/site/home/HomeBelief';
 import { HomeCurrently } from '@/components/site/home/HomeCurrently';
 import { HomeHero } from '@/components/site/home/HomeHero';
 import { HomePath } from '@/components/site/home/HomePath';
-import { HOME_HEADING, HOME_PAD, HomeSection } from '@/components/site/home/HomeSection';
+import { HOME_PAD, HomeSection } from '@/components/site/home/HomeSection';
+import { WorkTitle } from '@/components/site/home/WorkTitle';
 import { ProjectGrid } from '@/components/site/ProjectGrid';
 import { StackList } from '@/components/site/StackList';
 import { Cell, Section } from '@/components/ui';
@@ -29,8 +30,11 @@ export function HomePage() {
           ...(resumeHref
             ? [{ href: resumeHref, label: ui.links.resume, tone: 'signal' as const }]
             : []),
-          { href: site.links.github, label: ui.links.github, tone: 'quiet' },
-          { href: site.links.linkedin, label: ui.links.linkedin, tone: 'quiet' },
+        ]}
+        socials={[
+          { href: site.links.github, label: ui.links.github, icon: 'github' },
+          { href: site.links.linkedin, label: ui.links.linkedin, icon: 'linkedin' },
+          { href: site.links.x, label: ui.links.x, icon: 'x' },
         ]}
         className="desk:flex desk:min-h-[calc(100svh-64px)] desk:flex-col"
       />
@@ -40,9 +44,7 @@ export function HomePage() {
       <section aria-labelledby="work-projects">
         <Section as="div" id="projects" className="reveal scroll-mt-16">
           <Cell pad="none" className={HOME_PAD}>
-            <h2 id="work-projects" className={HOME_HEADING}>
-              {work.sections.projects}
-            </h2>
+            <WorkTitle id="work-projects" title={work.sections.projects} />
           </Cell>
         </Section>
         <ProjectGrid projects={getProjects()} placeholderLabel={pages.projects.placeholderLabel} />

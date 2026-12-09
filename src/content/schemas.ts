@@ -298,11 +298,12 @@ export const pagesSchema = z.object({
   /** Work (`/`): section headings, the belief paragraph and the Currently rows. */
   work: z.object({
     name: text,
+    /** Things I've built and What I believe are set large with a light word, like page titles. */
     sections: z.object({
-      projects: text,
+      projects: accentTitleSchema,
       path: text,
       stack: text,
-      belief: text,
+      belief: accentTitleSchema,
       currently: text,
     }),
     belief: text,

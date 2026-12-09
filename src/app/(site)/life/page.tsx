@@ -31,7 +31,8 @@ export default async function LifePage() {
   const hasStrava = Boolean(moves && moves.recent.length > 0);
   return (
     <>
-      <PageHeader title={page.title} intro={page.intro} fill />
+      {/* The title is the sentence; `intro` stays the page's description for search and sharing. */}
+      <PageHeader title={page.title} fill />
       <Partition />
 
       <LifeSection id="rides" heading={page.sections.rides} lead={page.ridesLead}>
@@ -55,6 +56,8 @@ export default async function LifePage() {
           </>
         ) : null}
       </LifeSection>
+
+      <Partition />
 
       <LifeSection id="music" heading={page.sections.music} lead={page.musicLead}>
         <LiveTrack initial={liveTrack} labels={pages.live.music} variant="page" />

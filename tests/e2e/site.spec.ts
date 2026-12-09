@@ -115,7 +115,9 @@ test.describe('Life without JavaScript', () => {
     page,
   }) => {
     await page.goto('/life');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Life');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      "What I do when I'm not at a screen.",
+    );
     for (const name of ['Rides and trips', 'Music', 'Off the clock']) {
       await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
     }

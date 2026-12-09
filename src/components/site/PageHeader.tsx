@@ -7,7 +7,8 @@ import { FillTitle } from './FillTitle';
 
 type PageHeaderProps = {
   title: AccentTitleValue;
-  intro: string;
+  /** The line beside the title. Left out, the title is the whole header, one wide block. */
+  intro?: string;
   /** Facts about the page (an updated date), shown as a mono label under the intro. */
   meta?: ReactNode;
   /** A section number with a count, in its own column, only where it carries data:
@@ -22,6 +23,8 @@ type PageHeaderProps = {
 
 /** Phones: a bigger title than the shared display size, so it carries the page on its own. */
 const PHONE_TITLE = 'max-desk:text-[clamp(60px,19vw,84px)] max-desk:leading-[0.88]';
+/** A sentence for a title (no intro): the shared display size on phones, so it stays a few lines. */
+const PHONE_SENTENCE = 'max-desk:text-[clamp(40px,11vw,56px)] max-desk:leading-[0.95]';
 
 /**
  * A page's opening row on the grid (Signal's SectionHeader): the title in the wide cell, the
@@ -40,7 +43,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <Section as="header" marks data-page-header="" className={className}>
-      <Cells cols={number ? 'index' : 'wide'}>
+      <Cells cols={number ? 'index' : intro ? 'wide' : '1'}>
         {number ? (
           // Phones: hidden, so the number never becomes a kicker stacked above the heading.
           <Cell pad="lg" className="hidden desk:block desk:pt-28 desk:pb-12">
@@ -49,7 +52,12 @@ export function PageHeader({
         ) : null}
         <Cell pad="none" className="px-6 pt-16 pb-9 desk:px-10 desk:pt-28 desk:pb-12">
           {fill ? (
-            <FillTitle className={cn('fill-title fill-spectrum type-display-xl', PHONE_TITLE)}>
+            <FillTitle
+              className={cn(
+                'fill-title fill-spectrum type-display-xl',
+                intro ? PHONE_TITLE : cn(PHONE_SENTENCE, 'max-w-[18ch] text-balance'),
+              )}
+            >
               <AccentTitle title={title} />
             </FillTitle>
           ) : (
@@ -57,19 +65,25 @@ export function PageHeader({
               <AccentTitle title={title} rise />
             </h1>
           )}
-          <div className="mt-8 flex flex-col gap-3 desk:hidden">
-            <p className="max-w-[36ch] text-[16px] leading-relaxed text-muted">{intro}</p>
+          {intro ? (
+            <div className="mt-8 flex flex-col gap-3 desk:hidden">
+              <p className="max-w-[36ch] text-[16px] leading-relaxed text-muted">{intro}</p>
+              {meta ? <p className="label">{meta}</p> : null}
+            </div>
+          ) : null}
+        </Cell>
+        {intro ? (
+          <Cell pad="lg" className="hidden flex-col justify-end gap-4 desk:flex desk:pb-12">
+            <p
+              className={cn(
+                introStyle === 'muted' ? 'text-[17px] text-muted' : 'type-lede text-ink',
+              )}
+            >
+              {intro}
+            </p>
             {meta ? <p className="label">{meta}</p> : null}
-          </div>
-        </Cell>
-        <Cell pad="lg" className="hidden flex-col justify-end gap-4 desk:flex desk:pb-12">
-          <p
-            className={cn(introStyle === 'muted' ? 'text-[17px] text-muted' : 'type-lede text-ink')}
-          >
-            {intro}
-          </p>
-          {meta ? <p className="label">{meta}</p> : null}
-        </Cell>
+          </Cell>
+        ) : null}
       </Cells>
     </Section>
   );

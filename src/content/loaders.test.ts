@@ -78,7 +78,7 @@ describe('real content', () => {
       'Also building',
       'Looking for',
     ]);
-    expect(pages.life.title.accent).toBe('Life');
+    expect(pages.life.title.accent).toBe('screen');
     expect(pages.life.hobbies).toHaveLength(7);
     expect(pages.ui.footer.pages.work).toBe('Work');
   });
