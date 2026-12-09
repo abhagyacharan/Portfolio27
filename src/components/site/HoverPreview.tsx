@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 type Gsap = typeof import('gsap').default;
 
@@ -143,8 +144,16 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
     };
     // Fetch GSAP soon after load, so it is usually ready before the first hover.
     const idle = window.setTimeout(() => void loadGsap(), 1200);
+    // A wheel scroll moves the rows under a still pointer without a pointer event: hide the box
+    // until the pointer moves again, so it never sits over the next section.
+    const onScroll = () => {
+      last.current = null;
+      controller.current?.leave();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       active = false;
+      window.removeEventListener('scroll', onScroll);
       window.clearTimeout(idle);
       ensure.current = null;
       controller.current?.destroy();
@@ -171,31 +180,36 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
       }}
     >
       {children}
-      {enabled ? (
-        <div
-          ref={boxRef}
-          aria-hidden="true"
-          className="pointer-events-none fixed top-0 left-0 z-50 overflow-hidden border border-line-strong bg-surface-alt will-change-transform"
-          style={{ width: BOX_W, height: BOX_H, opacity: 0 }}
-        >
-          <div ref={stripRef} className="will-change-transform">
-            {covers.map((src, index) => (
-              // eslint-disable-next-line @next/next/no-img-element -- fixed-size decoration; covers are small local SVGs/images that next/image would not improve
-              <img
-                key={index}
-                src={src}
-                alt=""
-                width={BOX_W}
-                height={BOX_H}
-                loading="eager"
-                decoding="async"
-                className="block object-cover"
-                style={{ width: BOX_W, height: BOX_H }}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
+      {/* In the body, not in the list: a scroll-reveal ancestor animates transform, which would
+          make a fixed box position against that ancestor and land off the cursor. */}
+      {enabled
+        ? createPortal(
+            <div
+              ref={boxRef}
+              aria-hidden="true"
+              className="pointer-events-none fixed top-0 left-0 z-50 overflow-hidden border border-line-strong bg-surface-alt will-change-transform"
+              style={{ width: BOX_W, height: BOX_H, opacity: 0 }}
+            >
+              <div ref={stripRef} className="will-change-transform">
+                {covers.map((src, index) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- fixed-size decoration; covers are small local SVGs/images that next/image would not improve
+                  <img
+                    key={index}
+                    src={src}
+                    alt=""
+                    width={BOX_W}
+                    height={BOX_H}
+                    loading="eager"
+                    decoding="async"
+                    className="block object-cover"
+                    style={{ width: BOX_W, height: BOX_H }}
+                  />
+                ))}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
