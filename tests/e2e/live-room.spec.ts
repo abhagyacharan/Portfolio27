@@ -99,16 +99,17 @@ test.describe('live data fallbacks', () => {
 
   test('/music picks up a new song by itself, without a reload', async ({ page }) => {
     await page.clock.install();
+    let title = 'A Brand New Song';
     await page.route('**/api/track', (route) =>
-      route.fulfill({
-        json: { track: { title: 'A Brand New Song', artist: 'Someone', nowPlaying: true } },
-      }),
+      route.fulfill({ json: { track: { title, artist: 'Someone', nowPlaying: true } } }),
     );
+    // Asked once on load (the page itself may be a minute old)...
     await page.goto('/music');
-    await expect(page.getByText('A Brand New Song')).toHaveCount(0);
-    // The line asks again every 15 s.
-    await page.clock.runFor(16_000);
     await expect(page.getByText('A Brand New Song')).toBeVisible();
     await expect(page.getByText('Now playing')).toBeVisible();
+    // ...then every 15 s.
+    title = 'The Next Song';
+    await page.clock.runFor(16_000);
+    await expect(page.getByText('The Next Song')).toBeVisible();
   });
 });
