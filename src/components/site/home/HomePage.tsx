@@ -1,4 +1,5 @@
 import { HomeHero } from '@/components/site/home/HomeHero';
+import { RoomPrompt } from '@/room/RoomPrompt';
 import { HomePath } from '@/components/site/home/HomePath';
 import { HomeSplit } from '@/components/site/home/HomeSplit';
 import { liveData } from '@/server/live';
@@ -13,8 +14,8 @@ import {
 } from '@/content';
 
 /**
- * Home (phase 7 spec): the about page on the dashed grid. The first screen is two halves of one
- * idea (who I am, and the room to step into), then the path as a quiet timeline, then one
+ * Home (phase 7 spec): the about page on the dashed grid. The first screen is who I am (name, about,
+ * links) with the room card at its foot, then the path on the blue field, then one
  * half-and-half block: selected projects beside off the clock. It renders inside SubpageShell's
  * `main`, so the header and footer are the layout's.
  */
@@ -26,14 +27,18 @@ export async function HomePage() {
   const live = await liveData();
   return (
     <>
-      <HomeHero
-        site={site}
-        aboutHeading={home.sections.about}
-        aboutSource={getAbout().source}
-        contact={{ href: site.links.email, label: pages.ui.links.contact }}
-        resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
-        room={{ label: home.roomPrompt, note: home.roomNote }}
-      />
+      {/* The first screen on desktop: who I am fills it, the room card sits at its foot. */}
+      <div className="desk:flex desk:min-h-[calc(100svh-64px)] desk:flex-col">
+        <HomeHero
+          site={site}
+          aboutHeading={home.sections.about}
+          aboutSource={getAbout().source}
+          contact={{ href: site.links.email, label: pages.ui.links.contact }}
+          resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
+          className="desk:flex desk:flex-1 desk:flex-col"
+        />
+        <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
+      </div>
       <HomePath
         heading={home.timeline.heading}
         education={site.education}

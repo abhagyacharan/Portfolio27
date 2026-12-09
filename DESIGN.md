@@ -32,9 +32,10 @@ How the text site looks and moves, as shipped in phase 2.5. The source of truth 
 Dark mode (phase 7): the `dark` class on `<html>` applies the ink column to the whole site, set
 before first paint from localStorage or the system setting; the toggle crossfades (300 ms view
 transition). The room overlay forces paper tokens (`data-theme="light"`): it has no dark mode.
-The blue field carries a visible film grain (an SVG noise layer that only darkens). Dashed rules are
+The blue field (home's Path) carries a soft film grain (an SVG noise layer that only darkens). Dashed rules are
 drawn as repeating gradients: `--rule-w` 1.5px, `--dash` 7px, `--dash-gap` 7px. The footer sits on
-a static "image": near-black with soft orange and blue glows and grain (`footer-art`). The side
+a static "image": near-black with soft orange and blue glows and grain (`footer-art`); home's
+room card uses the same gradient rearranged for a short row (`room-art`). The side
 gutters on desktop play a quiet Bayer dither of blue and orange dots at about a fifth opacity
 (`Dither.tsx`; static with reduced motion, absent on phones, paused while the room is up).
 

@@ -1,4 +1,4 @@
-import { Cell, Section } from '@/components/ui';
+import { Field, Section, SectionHeading } from '@/components/ui';
 import type { Site } from '@/content';
 import { HomeTimeline } from './HomeTimeline';
 import { HOME_PAD } from './HomeSection';
@@ -11,18 +11,18 @@ type HomePathProps = {
 };
 
 /**
- * The path so far, on paper: the timeline across the full width (it stacks on phones), under the
- * same underlined label as the projects and off-the-clock headings.
+ * The path so far on the blue field (softly grained): the timeline across the full width (it
+ * stacks on phones).
  */
 export function HomePath({ heading, education, work, copy }: HomePathProps) {
   return (
     <Section aria-labelledby="home-path" className="reveal">
-      <Cell pad="none" className={HOME_PAD}>
-        <h2 id="home-path" className="mb-10 w-fit border-b-2 border-signal pb-1.5 label text-ink">
+      <Field pad="none" className={HOME_PAD}>
+        <SectionHeading id="home-path" className="mb-8">
           {heading}
-        </h2>
+        </SectionHeading>
         <HomeTimeline education={education} work={work} copy={copy} />
-      </Cell>
+      </Field>
     </Section>
   );
 }

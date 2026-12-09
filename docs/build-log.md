@@ -388,6 +388,9 @@ How to fill it in:
     still large on the right (it zooms from that picture). Path moved off the blue field onto
     paper. The frame widened from 1280 to 1440 px. Off the clock: "Music" shows what is playing,
     else the albums.
+  - Then back to rows: name, role, place and about as one paper block (contact underlined blue,
+    résumé orange), the room as a small card on the footer's grainy gradient (it should invite,
+    not outshine the content), and Path back on the blue field with a softer grain.
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.
