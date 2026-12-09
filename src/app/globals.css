@@ -362,6 +362,19 @@
   --wdth: 75;
 }
 
+/* The light word flipped: the heading's words thin and narrow, its accent word heavy and full
+   width ("Things I've" light, "built" bold). For the Work and Life section titles. */
+@utility title-inverted {
+  font-weight: 200;
+  --wdth: 75;
+  letter-spacing: -0.03em;
+  & em.light-word {
+    font-weight: 640;
+    --wdth: 100;
+    letter-spacing: -0.05em;
+  }
+}
+
 /* The type scale (docs/design/signal/tokens.json), display sizes clamped for the site. */
 @utility type-wordmark {
   font-size: clamp(112px, 30vw, 420px);

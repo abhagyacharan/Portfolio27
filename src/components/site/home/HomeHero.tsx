@@ -75,7 +75,9 @@ export function HomeHero({ site, links, socials, className }: HomeHeroProps) {
           ))}
         </div>
         {live.length + liveSocials.length > 0 ? (
-          <ul className="mt-8 flex flex-wrap items-center gap-x-8">
+          // One even gap between every item. Each icon keeps a 44px tap target, pulled in by 12px
+          // on each side (-mx-3) so the gap is measured from the mark itself, like the words.
+          <ul className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
             {live.map((link) => (
               <li key={link.label}>
                 <TextLink href={link.href} tone={link.tone}>
@@ -83,21 +85,18 @@ export function HomeHero({ site, links, socials, className }: HomeHeroProps) {
                 </TextLink>
               </li>
             ))}
-            {liveSocials.length > 0 ? (
-              <li className="flex items-center gap-1">
-                {liveSocials.map((social) => (
-                  <a
-                    key={social.icon}
-                    href={social.href}
-                    aria-label={social.label}
-                    title={social.label}
-                    className="grid size-11 place-items-center text-ink transition-colors duration-200 hover:text-signal focus-visible:text-signal"
-                  >
-                    <SocialIcon name={social.icon} className="size-5" />
-                  </a>
-                ))}
+            {liveSocials.map((social) => (
+              <li key={social.icon} className="flex">
+                <a
+                  href={social.href}
+                  aria-label={social.label}
+                  title={social.label}
+                  className="-mx-3 grid size-11 place-items-center text-ink transition-colors duration-200 hover:text-signal focus-visible:text-signal"
+                >
+                  <SocialIcon name={social.icon} className="size-5" />
+                </a>
               </li>
-            ) : null}
+            ))}
           </ul>
         ) : null}
       </div>

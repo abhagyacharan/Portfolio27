@@ -22,7 +22,10 @@ export function WorkTitle({
       as="h2"
       id={id}
       onView
-      className={cn('fill-title fill-spectrum type-display-l text-balance', className)}
+      className={cn(
+        'fill-title fill-spectrum type-display-l title-inverted text-balance',
+        className,
+      )}
     >
       <AccentTitle title={title} />
     </FillTitle>

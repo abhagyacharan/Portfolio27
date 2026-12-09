@@ -32,7 +32,7 @@ export default async function LifePage() {
   return (
     <>
       {/* The title is the sentence; `intro` stays the page's description for search and sharing. */}
-      <PageHeader title={page.title} fill />
+      <PageHeader title={page.title} fill inverted />
       <Partition />
 
       <LifeSection id="rides" heading={page.sections.rides} lead={page.ridesLead}>

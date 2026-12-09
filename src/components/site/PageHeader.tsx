@@ -18,6 +18,8 @@ type PageHeaderProps = {
   introStyle?: 'muted' | 'lede';
   /** The title starts light grey and fills with ink from left to right on load (no word rise). */
   fill?: boolean;
+  /** Thin words, heavy accent word (`title-inverted`): the Work and Life section titles. */
+  inverted?: boolean;
   className?: string;
 };
 
@@ -39,6 +41,7 @@ export function PageHeader({
   number,
   introStyle = 'muted',
   fill = false,
+  inverted = false,
   className,
 }: PageHeaderProps) {
   return (
@@ -55,6 +58,7 @@ export function PageHeader({
             <FillTitle
               className={cn(
                 'fill-title fill-spectrum type-display-xl',
+                inverted && 'title-inverted',
                 intro ? PHONE_TITLE : cn(PHONE_SENTENCE, 'max-w-[18ch] text-balance'),
               )}
             >
