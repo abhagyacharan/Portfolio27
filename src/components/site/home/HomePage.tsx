@@ -1,4 +1,5 @@
 import { HomeHero } from '@/components/site/home/HomeHero';
+import { Section } from '@/components/ui';
 import { RoomPrompt } from '@/room/RoomPrompt';
 import { HomePath } from '@/components/site/home/HomePath';
 import { HomeSplit } from '@/components/site/home/HomeSplit';
@@ -39,6 +40,8 @@ export async function HomePage() {
         />
         <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
       </div>
+      {/* Breathing room between the room card and the path. */}
+      <Section as="div" aria-hidden="true" className="h-16 desk:h-24" />
       <HomePath
         heading={home.timeline.heading}
         education={site.education}

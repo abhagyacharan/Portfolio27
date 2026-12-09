@@ -43,10 +43,9 @@ function TextLink({
 }
 
 /**
- * Home's first block, on paper: who I am and the story, as one piece. On desktop the name, role
- * and place sit on the left and the about text with its two links on the right, bottom-aligned
- * and centred in the first screen; on phones they stack. The contact link is underlined blue, the
- * résumé orange.
+ * Home's first block, on paper: who I am and the story, as one piece. The name, role and place
+ * on top, the about text with its two links under them (centred in the first screen on desktop).
+ * The contact link is underlined blue, the résumé orange.
  */
 export function HomeHero({
   site,
@@ -58,7 +57,7 @@ export function HomeHero({
 }: HomeHeroProps) {
   return (
     <Section as="header" marks className={className}>
-      <div className="grid flex-1 grid-cols-1 gap-y-10 px-6 pt-12 pb-12 desk:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] desk:content-center desk:items-end desk:gap-x-16 desk:px-10 desk:pt-20 desk:pb-16">
+      <div className="flex flex-1 flex-col gap-y-10 px-6 pt-12 pb-12 desk:justify-center desk:gap-y-12 desk:px-10 desk:pt-16 desk:pb-16">
         <div>
           <h1 className="type-display-xl">
             <AccentTitle
