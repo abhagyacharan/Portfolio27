@@ -4,6 +4,8 @@ import type { Site } from '@/content';
 import { cn } from '@/lib/cn';
 import { isLiveHref } from '@/lib/links';
 import { AccentTitle } from '../AccentTitle';
+import { MarkedText } from '../MarkedText';
+import { countMarks } from '@/lib/marks';
 import { SocialIcon, type SocialName } from '../SocialIcon';
 
 export type HeroLink = {
@@ -57,8 +59,13 @@ function TextLink({
 export function HomeHero({ site, links, socials, className }: HomeHeroProps) {
   const live = links.filter((link) => isLiveHref(link.href));
   const liveSocials = socials.filter((social) => isLiveHref(social.href));
-  // The intro is a few short paragraphs, split on blank lines in site.json.
+  // The intro is a few short paragraphs, split on blank lines in site.json. `*word*` and `_word_`
+  // in it are underlined by hand (MarkedText); `before` numbers the marks so they draw one after
+  // another down the intro.
   const paragraphs = site.about.split(/\n\s*\n/);
+  const before = paragraphs.map((_, i) =>
+    paragraphs.slice(0, i).reduce((sum, text) => sum + countMarks(text), 0),
+  );
   return (
     <Section as="header" marks className={className}>
       <div className="flex flex-1 flex-col px-6 pt-10 pb-12 desk:justify-center desk:px-10 desk:pt-12 desk:pb-16">
@@ -70,8 +77,10 @@ export function HomeHero({ site, links, socials, className }: HomeHeroProps) {
         </h1>
         <p className="mt-6 max-w-[46ch] type-lede text-ink">{site.role}</p>
         <div className="mt-6 flex max-w-[60ch] flex-col gap-4 type-body text-ink-soft desk:text-[19px] desk:leading-[1.55]">
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          {paragraphs.map((paragraph, i) => (
+            <p key={paragraph.slice(0, 24)}>
+              <MarkedText text={paragraph} first={before[i]} />
+            </p>
           ))}
         </div>
         {live.length + liveSocials.length > 0 ? (

@@ -1,4 +1,5 @@
 import 'server-only';
+import { stripMarks } from '@/lib/marks';
 import {
   getAbout,
   getMusic,
@@ -84,7 +85,7 @@ export function terminalData(live: LiveData | null = null): TerminalData {
       name: `${site.name.accent} ${site.name.rest}`,
       role: site.role,
       location: site.location,
-      summary: site.about,
+      summary: stripMarks(site.about),
       story: getAbout().source,
     },
     work: site.work,

@@ -11,6 +11,7 @@ import { getFeaturedProjects, getMusic, getNow, getPages, getRides, getSite } fr
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear, formatRange } from '@/lib/dates';
 import { OutingRoute, outingFacts } from '@/components/rides/outing';
+import { stripMarks } from '@/lib/marks';
 import type { RoomObjectId } from '@/lib/room/ids';
 import type { LiveData } from '@/server/live';
 import { SeeAll } from './SeeAll';
@@ -178,7 +179,7 @@ function ShelfPanel() {
   const site = getSite();
   return (
     <>
-      <p className="text-[15px] leading-relaxed">{site.about}</p>
+      <p className="text-[15px] leading-relaxed">{stripMarks(site.about)}</p>
       <div className="mt-5 flex flex-col">
         {site.education.map((school) => (
           <Entry

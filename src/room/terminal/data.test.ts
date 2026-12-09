@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { getMusic, getProjects, getRides, getSite, getTerminalCopy } from '@/content';
+import { stripMarks } from '@/lib/marks';
 import { COMMANDS } from '@/lib/terminal/commands';
 import { HOME, lookup } from '@/lib/terminal/path';
 import { run } from '@/lib/terminal/run';
@@ -91,7 +92,8 @@ describe('terminalData', () => {
     const site = getSite();
     const lines = texts(node(data, 'about.md'));
     expect(lines[0]).toBe(`# ${site.name.accent} ${site.name.rest}`);
-    expect(lines).toContain(site.about);
+    // The pen-underline markers (*word*, _word_) are for the text site, not the terminal.
+    expect(lines).toContain(stripMarks(site.about));
     expect(lines.some((line) => line.includes('**'))).toBe(false);
   });
 
