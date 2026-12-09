@@ -23,8 +23,8 @@ export function StackTags({ stack, className }: { stack: string[]; className?: s
 }
 
 /**
- * The round arrow at the end of a work row. In a `group` link it fills with field blue and turns -45°
- * to point out on hover and keyboard focus (desktop; no turn with reduced motion). `quiet`: the
+ * The square arrow box at the end of a work row. In a `group` link it fills with field blue and its
+ * arrow (only the arrow, not the box) turns -45° to point out on hover and keyboard focus (desktop; no turn with reduced motion). `quiet`: the
  * dashed, still version for placeholder rows.
  */
 export function ArrowDisc({ quiet = false, className }: { quiet?: boolean; className?: string }) {
@@ -35,11 +35,18 @@ export function ArrowDisc({ quiet = false, className }: { quiet?: boolean; class
         'grid size-12 shrink-0 place-items-center border desk:size-14',
         quiet
           ? 'border-dashed border-line-strong text-muted'
-          : 'border-line text-ink transition-[background-color,border-color,color,transform] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45 max-desk:border-field max-desk:bg-field max-desk:text-on-field',
+          : 'border-line text-ink transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field max-desk:border-field max-desk:bg-field max-desk:text-on-field',
         className,
       )}
     >
-      <ArrowRight strokeWidth={1.75} className="size-5" />
+      <ArrowRight
+        strokeWidth={1.75}
+        className={cn(
+          'size-5',
+          !quiet &&
+            'transition-transform duration-[350ms] ease-out-soft motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45',
+        )}
+      />
     </span>
   );
 }

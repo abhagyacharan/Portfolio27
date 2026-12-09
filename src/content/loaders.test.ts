@@ -114,7 +114,7 @@ describe('real content', () => {
       avgSpeedKmh: 39.7,
     });
     expect(second).toMatchObject({ kind: 'trip', where: 'Chikmagalur, Karnataka' });
-    expect(second?.photos).toHaveLength(4);
+    expect(second?.photos).toHaveLength(8);
     expect(first?.source).toContain('Placeholder');
     for (const ride of rides) {
       for (const image of [ride.cover, ...ride.photos]) {
@@ -221,7 +221,7 @@ describe('rides', () => {
     });
   });
 
-  it('loads a trip with its place and facts, without ride numbers', () => {
+  it('loads a trip with its place and dates, without ride numbers', () => {
     mkdirSync(path.join(dir, 'rides'), { recursive: true });
     writeFileSync(
       path.join(dir, 'rides', 't.mdx'),
@@ -232,7 +232,6 @@ describe('rides', () => {
         'date: 2026-03-01',
         'endDate: 2026-03-03',
         'where: Goa',
-        'facts: [{ label: Stayed, value: Hostel }]',
         'cover: { src: /rides/t/cover.svg, alt: x }',
         '---',
         '',
@@ -245,7 +244,6 @@ describe('rides', () => {
       where: 'Goa',
       endDate: '2026-03-03',
       places: [],
-      facts: [{ label: 'Stayed', value: 'Hostel' }],
     });
     expect(trip).not.toHaveProperty('avgSpeedKmh');
   });

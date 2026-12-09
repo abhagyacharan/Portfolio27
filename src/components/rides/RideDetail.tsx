@@ -5,11 +5,10 @@ import type { Outing, Pages } from '@/content';
 import { Mdx } from '@/content/Mdx';
 import { OutingRoute, outingWhen } from './outing';
 import { PhotoGallery } from './PhotoGallery';
-import { RideStats } from './RideStats';
 
 /**
- * An entry's page on the grid (a ride, trip or outing): title and meta, the numbers on the blue
- * field, places, write-up, then the photos, which open in a viewer.
+ * An entry's page on the grid (a ride, trip or outing), the same for every kind: title and meta,
+ * the write-up and places on the blue field, then the photos, which open in a viewer.
  */
 export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['moves']['rides'] }) {
   const isRide = ride.kind === 'ride';
@@ -48,20 +47,14 @@ export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['move
         </Cells>
       </Section>
 
-      <Section aria-label={labels.heading} className="reveal">
-        <Field pad="none">
-          <RideStats ride={ride} labels={labels} />
-        </Field>
-      </Section>
-
       <Section className="reveal">
         <Cells cols="wide">
-          <Cell pad="lg" className="desk:py-14">
+          <Field pad="lg" className="desk:py-14">
             <article>
               <Mdx source={ride.source} />
             </article>
-          </Cell>
-          <Cell pad="lg" className="flex flex-col gap-4 desk:py-14">
+          </Field>
+          <Field pad="lg" className="flex flex-col gap-4 desk:py-14">
             {places.length > 0 ? (
               <>
                 <h2 className="label">{labels.places}</h2>
@@ -72,7 +65,7 @@ export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['move
                 </ol>
               </>
             ) : null}
-          </Cell>
+          </Field>
         </Cells>
       </Section>
 
@@ -91,6 +84,7 @@ export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['move
                 next: labels.photoNext,
                 close: labels.photoClose,
                 count: labels.photoCount,
+                more: labels.photoMore,
               }}
             />
           </Cell>

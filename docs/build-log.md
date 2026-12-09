@@ -404,6 +404,10 @@ How to fill it in:
     accents everywhere; the footer lists Email, Resume, GitHub, LinkedIn, X; the /projects stack
     headings are underlined blue. Lesson: with a 300% sweep, the colour band must start past
     33.3% or it stays on the last letters when the sweep ends.
+  - Entry pages are one layout for every kind: no numbers band, the write-up and places on the
+    blue field; trips lost their facts. The photo grid shows six on desktop and four on phones,
+    the last blurred under "+N more". Projects take an optional `screenshot` for their page; the
+    arrow box stays still and only its arrow turns.
   - Out and about holds trips and outings as well as rides (`kind` in each file; a trip has a
     place, dates and its own facts). The Srisailam sample became a Chikmagalur trip. Photos open
     in a viewer: a dark panel about 60% wide over the blurred page, scroll-snapping between
