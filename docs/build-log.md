@@ -432,3 +432,41 @@ How to fill it in:
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.
+
+## Phase 8: Work and Life
+
+- Started: 2026-12-09
+- Finished: 2026-12-10
+- Time taken: ~4 h (interview and copy ~1 h, plan, build, review and fixes ~3 h)
+- Why: the owner worried that five tabs mixing work and personal pages read as casual to a
+  recruiter, and that the copy (placeholders, generic lines) let the design down. Spec:
+  [phase-8-work-and-life.md](specs/phase-8-work-and-life.md); copy:
+  [phase-8-copy.md](specs/phase-8-copy.md); decision: ADR 0021.
+- Shipped:
+  - A content interview with the owner first; every line on Work and Life comes from it, linted with
+    the taste skill's `copy-lint.mjs` (0 FAIL, 0 WARN). The client is "a US health insurer".
+  - wp1 content and routing (Sonnet): new `pages.work` and `pages.life`, rewritten site, projects,
+    now and rides; placeholder trips (Singur Dam, Goa, Pondicherry); redirects from `/projects`,
+    `/moves`, `/moves/:slug` and `/music`; sitemap, room object links and terminal links.
+  - wp2 Work page (Opus): intro, things I've built (ProjectGrid moved whole, hover preview kept,
+    a "Next" row for the RAG app), path, tools, what I believe, currently. The room card is gone.
+  - wp3 Life page (Opus): ride and trip rows in the project-row pattern with the hover preview,
+    live music, off-the-clock rows; ride pages at `/life/<slug>`.
+  - wp4 header and footer (Sonnet): Work and Life tabs (active also on `/room`, `/projects/*`,
+    `/life/*`), the room button carries the old card's gradient, footer page links Work · Life · Now.
+  - wp5 e2e (Sonnet): Work, Life, nav states, redirects, the room from the header button.
+  - Review fixes (Opus implementer): job descriptions under the timeline, project titles as h3,
+    one labelled region per section, one heading size across both tabs, dead room-prompt code and
+    unused content keys removed, a ride's duration optional, placeholder projects not built.
+- Lessons:
+  - Interview before writing copy. The owner's answers gave facts (daily use, the first cloud
+    server, Razorpay) that no copy rule can invent; the draft only needed one round of edits.
+  - Check a draft against the owner's past decisions in this log: "Résumé" crept into the draft
+    after the owner had chosen "Resume" without accents in phase 7.
+  - Parallel worktree agents may start from an older commit; the brief should say which commit to
+    check for and how to catch up (two of three agents had to merge first).
+  - Give each content key one owner package. The reviewer caught copy that landed in content but
+    no component rendered (the job summaries), because the Work package was told not to edit
+    content and the content package did not own the layout.
+  - A stale `next start` on port 3000 makes `pnpm test:e2e` test the old build; run the suite on
+    its own port with `reuseExistingServer: false` when the structure changes.

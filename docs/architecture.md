@@ -115,7 +115,7 @@ Portfolio27/
 ├─ src/
 │  ├─ app/                   ROUTES ONLY
 │  │  ├─ layout.tsx  page.tsx  globals.css (imports styles/)
-│  │  ├─ projects/  projects/[slug]/  moves/  music/  photos/  now/  about/  room/
+│  │  ├─ (site)/: page.tsx (Work)  projects/[slug]/  life/  life/[slug]/  now/  room/
 │  │  └─ api/            health, track (the live now-playing line), cover/[release] (album covers)
 │  ├─ proxy.ts               per-request headers (X-Robots-Tag when NOINDEX=1)
 │  ├─ components/            SHARED UI

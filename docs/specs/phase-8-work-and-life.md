@@ -38,7 +38,7 @@ The design system does not change. Every package keeps:
 In order, each a `Section`:
 
 1. **Intro** (fills the first screen at desktop): name with the colour sweep, the role line, the
-   intro paragraph, links Email me · Résumé · GitHub · LinkedIn (square buttons/links as today).
+   intro paragraph, links Email me · Resume · GitHub · LinkedIn (square buttons/links as today).
 2. **Things I've built** (`id="projects"`): today's `ProjectGrid` from `/projects`, moved whole, with
    its scroll reveal and `HoverPreview`. Rows open `/projects/<slug>`. A placeholder "Next" row for
    the RAG app (the grid already supports placeholder entries).

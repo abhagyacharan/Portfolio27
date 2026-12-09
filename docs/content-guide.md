@@ -53,10 +53,10 @@ screenshot:                           # optional: the big picture on the project
 - Remove `placeholder: true` (the "Your newest project" card has it) once a project is real.
 - A link of `'#'` is treated as missing and not shown.
 
-## Trips and rides (Moves, "Out and about")
+## Trips and rides (Life)
 
 One file per entry in `content/rides/`: a motorcycle ride, a trip, or any other outing (a game of
-badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/moves/chikmagalur`. The
+badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/life/chikmagalur`. The
 first line of the front matter, `kind`, says which: `ride` (the default when it is missing),
 `trip` or `outing`.
 
@@ -122,7 +122,7 @@ The story of the ride, in Markdown.
 ## Albums (Music)
 
 `content/music.json` holds the albums you keep coming back to: the fallback for the albums on
-`/music`, in the room's record player panel, and on home while nothing is playing.
+`/life`, in the room's record player panel, and on Life while nothing is playing.
 
 ```json
 {
@@ -173,7 +173,7 @@ status: 'Building the room for my portfolio'
 - Under the name and role: the tools you use (`stack`, below) and the two links. There is no
   about paragraph on home; `content/about.mdx` is still read by the room's terminal.
 - Tech stack: `stack` in `content/site.json`, in groups. It shows under About (as tags) and at the
-  bottom of `/projects` (as columns). Rename, add or remove groups and tools freely; an empty list
+  Work page (as columns). Rename, add or remove groups and tools freely; an empty list
   hides it:
 
   ```json

@@ -266,6 +266,15 @@
         ],
         "createdAt": "2026-12-07T12:49:51.308Z",
         "reason": "Claude: Signal design system reference copied from Claude Design into docs/; not shipped code"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-12-09T18:49:45.114Z",
+        "reason": "owner asked to keep the left-to-right text highlight sweeps (name and page titles); the gradient is a one-time fill animation that settles to solid ink and is off under reduced motion"
       }
     ]
   }

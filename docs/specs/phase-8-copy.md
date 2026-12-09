@@ -10,7 +10,7 @@ Developer in Hyderabad, building AI products.
 
 I studied data science, and I build AI products I use every day. I'm looking for an applied AI role on a team building things people rely on.
 
-Email me · Résumé · GitHub · LinkedIn
+Email me · Resume · GitHub · LinkedIn
 
 ## Work: Experience
 
