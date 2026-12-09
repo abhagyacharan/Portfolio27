@@ -12,17 +12,34 @@ import type { Pages } from '@/content';
 export function NowPlaying({
   track,
   labels,
+  row = false,
   className,
 }: {
   track: Track | null;
   labels: Pages['live']['music'];
+  /** One row: the track on the left, the Listen link on the right (home's Off the clock). */
+  row?: boolean;
   className?: string;
 }) {
   if (!track) return null;
   const playedAt = !track.nowPlaying && track.playedAt ? track.playedAt : null;
+  const listen = track.url ? (
+    <a
+      href={track.url}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        'inline-flex w-fit items-center gap-1 type-body-s underline underline-offset-4',
+        row ? 'min-h-11 shrink-0' : 'mt-1',
+      )}
+    >
+      {labels.listen}
+      <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+    </a>
+  ) : null;
 
-  return (
-    <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
+  const details = (
+    <>
       {track.nowPlaying || playedAt ? (
         <p className="flex items-center gap-2 label">
           {track.nowPlaying ? (
@@ -43,17 +60,16 @@ export function NowPlaying({
       ) : null}
       <p className="type-title text-balance">{track.title}</p>
       <p className="type-body-s text-muted">{track.artist}</p>
-      {track.url ? (
-        <a
-          href={track.url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-1 inline-flex w-fit items-center gap-1 type-body-s underline underline-offset-4"
-        >
-          {labels.listen}
-          <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        </a>
-      ) : null}
-    </div>
+      {!row ? listen : null}
+    </>
   );
+  if (row) {
+    return (
+      <div className={cn('flex min-w-0 items-center justify-between gap-4', className)}>
+        <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
+        {listen}
+      </div>
+    );
+  }
+  return <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>{details}</div>;
 }

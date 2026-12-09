@@ -63,7 +63,7 @@ test.describe('home without JavaScript', () => {
     );
 
     const clock = page.getByRole('region', { name: 'Off the clock' });
-    await expect(clock.getByRole('heading', { name: 'Albums' })).toBeVisible();
+    await expect(clock.getByRole('heading', { name: 'Music' })).toBeVisible();
     await expect(clock.getByRole('link', { name: 'See all rides' })).toHaveAttribute(
       'href',
       '/moves',

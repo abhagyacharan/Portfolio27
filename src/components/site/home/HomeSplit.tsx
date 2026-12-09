@@ -35,6 +35,8 @@ type HomeSplitProps = {
 const seeAllClass =
   'group inline-flex min-h-11 w-fit items-center gap-1.5 text-[15px] text-ink no-underline decoration-signal decoration-2 underline-offset-4 hover:underline focus-visible:underline';
 const heading = 'mb-5 w-fit border-b-2 border-signal pb-1.5 label text-ink';
+/** One group of Off the clock: its label, its rows, its see-all link. */
+const GROUP = 'flex min-w-0 flex-col gap-1';
 
 function SeeAll({ href, children }: { href: string; children: string }) {
   return (
@@ -50,7 +52,7 @@ function SeeAll({ href, children }: { href: string; children: string }) {
 
 /**
  * One block, half and half: selected projects on the left (a signal underline under the heading,
- * titles turn orange on hover), off the clock on the right (the latest rides and a few albums).
+ * titles turn orange on hover), off the clock on the right (the latest rides, and what is playing or a few albums).
  * Each half is its own labelled region.
  */
 export function HomeSplit({ projects, clock }: HomeSplitProps) {
@@ -74,8 +76,9 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
             {clock.heading}
           </h2>
 
+          {/* Two groups built the same way (label, rows, see all), so they space the same. */}
           <div className="flex flex-col gap-8">
-            <div className="flex min-w-0 flex-col gap-3">
+            <div className={GROUP}>
               <h3 className="label text-muted">{clock.ridesHeading}</h3>
               <ul className={ROW_LIST}>
                 {clock.latestRides.map((ride) => (
@@ -103,38 +106,42 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
               <SeeAll href="/moves">{clock.seeAllMoves}</SeeAll>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-3">
+            <div className={GROUP}>
               <h3 className="label text-muted">{clock.albumsHeading}</h3>
-              <LiveTrack initial={clock.track} labels={music} variant="teaser" />
-              <ul>
-                {clock.albums.map((album, index) => (
-                  <li
-                    key={`${album.title}-${index}`}
-                    className="flex min-w-0 items-center gap-3 py-4 not-first:rule-t"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="relative size-12 flex-none overflow-hidden rounded-md border border-line bg-surface-alt"
+              {/* What is playing now, live; the albums while nothing is. */}
+              <LiveTrack initial={clock.track} labels={music} variant="teaser">
+                <ul>
+                  {clock.albums.map((album, index) => (
+                    <li
+                      key={`${album.title}-${index}`}
+                      className="flex min-w-0 items-center gap-3 py-4 not-first:rule-t"
                     >
-                      {album.cover ? (
-                        <Image
-                          src={album.cover}
-                          alt=""
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      ) : null}
-                    </span>
-                    <span className="min-w-0">
-                      <b className="block truncate text-base leading-snug font-semibold">
-                        {album.title}
-                      </b>
-                      <span className="block truncate type-body-s text-muted">{album.artist}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                      <span
+                        aria-hidden="true"
+                        className="relative size-12 flex-none overflow-hidden rounded-md border border-line bg-surface-alt"
+                      >
+                        {album.cover ? (
+                          <Image
+                            src={album.cover}
+                            alt=""
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        ) : null}
+                      </span>
+                      <span className="min-w-0">
+                        <b className="block truncate text-base leading-snug font-semibold">
+                          {album.title}
+                        </b>
+                        <span className="block truncate type-body-s text-muted">
+                          {album.artist}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </LiveTrack>
               <SeeAll href="/music">{clock.seeAllMusic}</SeeAll>
             </div>
           </div>
