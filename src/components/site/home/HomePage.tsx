@@ -61,7 +61,7 @@ export async function HomePage() {
           music: pages.live.music,
           latestRides: getRides().slice(0, 2),
           albums: getMusic().slice(0, 3),
-          track: live.track,
+          track: live.liveTrack,
         }}
       />
     </>

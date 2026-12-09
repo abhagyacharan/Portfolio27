@@ -12,7 +12,8 @@ import { cached, HttpStatusError, FETCH_TIMEOUT_MS } from './swr';
  */
 
 const API = 'https://api.listenbrainz.org/1/user';
-const MAX_AGE_MS = 60_000;
+// Short: the now-playing line polls every 15 s (LiveTrack), and a song lasts a few minutes.
+const MAX_AGE_MS = 10_000;
 
 const listenSchema = z.object({
   listened_at: z.number().optional(),

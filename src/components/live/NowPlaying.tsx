@@ -5,8 +5,9 @@ import { fillTemplate } from '@/lib/room/template';
 import type { Pages } from '@/content';
 
 /**
- * The current or last played track (ListenBrainz, or the first curated entry). Server component, so
- * "3h ago" is worked out when the page renders. Nothing when there is no track.
+ * The current or last played track (ListenBrainz, or the first curated entry). Rendered on the
+ * server and again in the browser by LiveTrack, which keeps it live. Nothing when there is no
+ * track.
  */
 export function NowPlaying({
   track,
@@ -30,7 +31,11 @@ export function NowPlaying({
               {labels.nowPlaying}
             </>
           ) : playedAt ? (
-            <time dateTime={playedAt}>
+            <time
+              dateTime={playedAt}
+              // "3h ago" may tick over between the server render and hydration.
+              suppressHydrationWarning
+            >
               {fillTemplate(labels.lastPlayed, { time: timeAgo(playedAt) })}
             </time>
           ) : null}
