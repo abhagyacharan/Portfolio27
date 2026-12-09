@@ -15,9 +15,18 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/cn';
 import { useRoomTrigger } from '@/room/stage/context';
+import { isActive } from './nav-active';
 import { ThemeToggle } from './ThemeToggle';
 
-export type NavLink = { href: string; label: string };
+export type NavLink = {
+  href: string;
+  label: string;
+  /** Extra path prefixes the link also counts as active on (Work covers /room and /projects). */
+  also?: string[];
+};
+
+const ROOM_BUTTON =
+  'room-art border-line bg-[color-mix(in_srgb,var(--field)_9%,black)] text-ink hover:border-signal hover:bg-[color-mix(in_srgb,var(--field)_9%,black)] hover:text-ink focus-visible:text-ink';
 
 type SiteHeaderProps = {
   name: { accent: string; rest: string };
@@ -35,11 +44,6 @@ type SiteHeaderProps = {
   /** Turn off the active link (the 404 page). */
   showActive?: boolean;
 };
-
-function isActive(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 /** The brand: the initials with a signal full stop, `ABC.`, linking home. */
 function Brand({
@@ -92,7 +96,7 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const current = (href: string) => showActive && isActive(pathname, href);
+  const current = (link: NavLink) => showActive && isActive(pathname, link);
   const close = () => setOpen(false);
   // The room opens in place, zooming from the link (or, from the phone menu, the Menu button).
   const openRoom = useRoomTrigger();
@@ -161,7 +165,7 @@ export function SiteHeader({
             }}
           />
           {links.map((link) => {
-            const on = current(link.href);
+            const on = current(link);
             return (
               <Link
                 key={link.href}
@@ -179,9 +183,15 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center justify-end gap-2">
-          <Button asChild variant="ghost" size="sm" className="hidden desk:inline-flex">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className={cn(ROOM_BUTTON, 'hidden desk:inline-flex')}
+          >
             <Link
               href={room.href}
+              data-theme="dark"
               prefetch={false}
               data-room-trigger=""
               onClick={(event) => openRoom(event)}
@@ -227,7 +237,7 @@ export function SiteHeader({
               </div>
               <nav aria-label={navLabel} className="mt-2 flex flex-col">
                 {links.map((link) => {
-                  const on = current(link.href);
+                  const on = current(link);
                   return (
                     <Link
                       key={link.href}
@@ -248,9 +258,10 @@ export function SiteHeader({
                   );
                 })}
               </nav>
-              <Button asChild className="m-1 mt-3">
+              <Button asChild variant="ghost" className={cn(ROOM_BUTTON, 'm-1 mt-3')}>
                 <Link
                   href={room.href}
+                  data-theme="dark"
                   prefetch={false}
                   data-room-trigger=""
                   onClick={(event) => {
