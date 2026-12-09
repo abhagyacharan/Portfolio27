@@ -25,7 +25,8 @@ const PHONE_TITLE = 'max-desk:text-[clamp(60px,19vw,84px)] max-desk:leading-[0.8
 
 /**
  * A page's opening row on the grid (Signal's SectionHeader): the title in the wide cell, the
- * intro in the aside cell, a full-bleed dashed rule under it. On phones the title cell holds both,
+ * intro in the aside cell, a full-bleed dashed rule under it. With `fill` the title gets the same
+ * orange and blue sweep as home's name, its accent underline filling in step. On phones the title cell holds both,
  * a large title with the intro under it, and the aside is hidden. The title's words rise in once, or with `fill` it fills with ink.
  */
 export function PageHeader({
@@ -48,7 +49,7 @@ export function PageHeader({
         ) : null}
         <Cell pad="none" className="px-6 pt-16 pb-9 desk:px-10 desk:pt-28 desk:pb-12">
           {fill ? (
-            <FillTitle className={cn('fill-title type-display-xl', PHONE_TITLE)}>
+            <FillTitle className={cn('fill-title fill-spectrum type-display-xl', PHONE_TITLE)}>
               <AccentTitle title={title} />
             </FillTitle>
           ) : (

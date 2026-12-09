@@ -404,6 +404,9 @@ How to fill it in:
     accents everywhere; the footer lists Email, Resume, GitHub, LinkedIn, X; the /projects stack
     headings are underlined blue. Lesson: with a 300% sweep, the colour band must start past
     33.3% or it stays on the last letters when the sweep ends.
+  - Page titles (Projects, Out and about, Music, Now) get the name's orange and blue sweep; the
+    accent underline still fills in step. Lesson: tailwind-merge read `fill-title` and
+    `fill-spectrum` as one SVG `fill` group and dropped the first, so `cn` now knows them.
   - Entry pages are one layout for every kind: no numbers band, the write-up and places on the
     blue field; trips lost their facts. The photo grid shows six on desktop and four on phones,
     the last blurred under "+N more". Projects take an optional `screenshot` for their page; the

@@ -20,4 +20,11 @@ describe('cn', () => {
     expect(cn('text-sm text-ink', 'text-signal')).toBe('text-sm text-signal');
     expect(cn('bg-bg', 'bg-field')).toBe('bg-field');
   });
+
+  it('keeps the title sweep utilities together and apart from SVG fill', () => {
+    expect(cn('fill-title fill-spectrum type-display-xl')).toBe(
+      'fill-title fill-spectrum type-display-xl',
+    );
+    expect(cn('fill-title', 'fill-ink')).toBe('fill-title fill-ink');
+  });
 });

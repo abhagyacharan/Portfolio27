@@ -98,7 +98,7 @@ Tokens: 200ms (colour), 350ms (arrows), 600ms (titles, sheets); buttons only cha
   rows dim to 32%.
 - Nav highlight: one ink box slides to the active link (450 ms ease-out); none on first paint.
 - `fill-title`: the Projects and Moves titles start light grey and fill with ink left to right on
-  load (1.3 s). `fill-spectrum` (home's name): the same fill, 1.5 s at an even pace that ends at
+  load (1.3 s). `fill-spectrum` (home's name and the page titles): the same fill, 1.5 s at an even pace that ends at
   full speed, with a band of orange then blue at its leading edge that runs off the right; only
   ink is left.
 - `status-pulse`: the live dot.
