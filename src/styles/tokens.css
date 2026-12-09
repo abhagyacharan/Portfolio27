@@ -16,6 +16,8 @@
   /* The dashed grid lines only (borders use --line). Was 0.14; 0.21 is a step darker. */
   --rule: rgba(15, 15, 14, 0.21);
   /* Signal orange itself: `--signal` turns white on the blue field; this one never changes. */
+  /* Black that stays black in every theme (the header's room button). */
+  --night: #0f0f0e;
   --signal-hue: #ff4a1c;
   --signal: var(--signal-hue);
   --on-signal: #0f0f0e;

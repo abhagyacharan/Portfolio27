@@ -45,7 +45,6 @@ function RideRow({ ride, index, labels }: { ride: Outing; index: number; labels:
           {/* Phones: the date and size here, as the meta column is hidden. */}
           <span className="tabular label desk:hidden">
             {when} · {size}
-            {ride.placeholder ? ` · ${labels.placeholderLabel}` : null}
           </span>
         </span>
         <span className={META}>
@@ -54,7 +53,6 @@ function RideRow({ ride, index, labels }: { ride: Outing; index: number; labels:
               {when}
             </time>
             <span className="tabular label">{size}</span>
-            {ride.placeholder ? <span className="label">{labels.placeholderLabel}</span> : null}
           </span>
           <ArrowDisc />
         </span>

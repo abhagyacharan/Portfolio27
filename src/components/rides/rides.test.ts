@@ -53,8 +53,4 @@ describe('RideList', () => {
   it('marks each row for the hover preview, in order', () => {
     rides.forEach((_, index) => expect(html).toContain(`data-preview-row="${index}"`));
   });
-
-  it('labels sample entries', () => {
-    if (rides.some((ride) => ride.placeholder)) expect(html).toContain(labels.placeholderLabel);
-  });
 });

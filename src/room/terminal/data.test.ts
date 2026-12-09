@@ -67,12 +67,12 @@ describe('terminalData', () => {
     for (const name of ['projects', 'moves', 'music']) expect(home).toContain(name);
   });
 
-  it('has one file per real project and per real ride (sample rides are left out)', () => {
+  it('has one file per real project and per real ride (samples, trips and outings are left out)', () => {
     const real = getProjects().filter((p) => !p.placeholder);
     expect(names(node(data, 'projects')).sort()).toEqual(real.map((p) => `${p.slug}.md`).sort());
     expect(names(node(data, 'moves/rides')).sort()).toEqual(
       getRides()
-        .filter((r) => !r.placeholder)
+        .filter((r) => r.kind === 'ride' && !r.placeholder)
         .map((r) => `${r.slug}.md`)
         .sort(),
     );

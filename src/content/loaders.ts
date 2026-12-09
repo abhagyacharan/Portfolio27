@@ -144,25 +144,33 @@ export function loadProjects(root: string): Project[] {
 export function loadRides(root: string): Outing[] {
   const dir = path.join(root, 'rides');
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => name.endsWith('.mdx'))
-    .sort()
-    .map((name) => {
-      const file = path.join(dir, name);
-      const { data, source } = readMdx(file);
-      const entry = validate(rideFrontmatterSchema, data, file);
-      const slug = name.replace(/\.mdx$/, '');
-      if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
-      return {
-        ...entry,
-        avgSpeedKmh:
-          entry.avgSpeedKmh ??
-          (entry.duration ? avgSpeedKmh(entry.distanceKm, entry.duration) : undefined),
-        slug,
-        source,
-      } satisfies Ride;
-    })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  return (
+    readdirSync(dir)
+      .filter((name) => name.endsWith('.mdx'))
+      .sort()
+      .map((name) => {
+        const file = path.join(dir, name);
+        const { data, source } = readMdx(file);
+        const entry = validate(rideFrontmatterSchema, data, file);
+        const slug = name.replace(/\.mdx$/, '');
+        if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
+        return {
+          ...entry,
+          avgSpeedKmh:
+            entry.avgSpeedKmh ??
+            (entry.duration ? avgSpeedKmh(entry.distanceKm, entry.duration) : undefined),
+          slug,
+          source,
+        } satisfies Ride;
+      })
+      // `order` first (1, 2, 3...), then the rest newest first.
+      .sort(
+        (a, b) =>
+          (a.order ?? Infinity) - (b.order ?? Infinity) ||
+          b.date.localeCompare(a.date) ||
+          a.slug.localeCompare(b.slug),
+      )
+  );
 }
 
 export function loadTerminalCopy(root: string): TerminalCopy {

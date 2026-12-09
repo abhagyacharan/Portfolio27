@@ -21,7 +21,7 @@ export function generateMetadata(): Metadata {
   return { title: page.name, description: page.intro };
 }
 
-/** Life (phase 8 spec §5): rides and trips, music, off the clock. */
+/** Life (phase 8 spec §5): rides and trips, music, Strava (when on), off the clock. */
 export default async function LifePage() {
   const pages = getPages();
   const page = pages.life;
@@ -41,19 +41,8 @@ export default async function LifePage() {
             <RideList rides={rides} labels={rideLabels} />
           </Section>
         ) : null}
-        {moves && hasStrava ? (
-          <MovesLive
-            summary={moves}
-            copy={pages.moves.empty}
-            strava={pages.live.strava}
-            heading={rideLabels.stravaHeading}
-          />
-        ) : null}
-        {rides.length === 0 && !hasStrava ? (
-          <>
-            <MovesEmpty copy={pages.moves.empty} />
-            <p className="px-6 py-6 type-body text-muted desk:px-10">{rideLabels.empty}</p>
-          </>
+        {rides.length === 0 ? (
+          <p className="px-6 py-6 type-body text-muted desk:px-10">{rideLabels.empty}</p>
         ) : null}
       </LifeSection>
 
@@ -67,6 +56,22 @@ export default async function LifePage() {
           moreLabels={{ more: pages.music.showMore, less: pages.music.showLess }}
         />
       </LifeSection>
+
+      {/* Strava: off until `life.showStrava` is true in content/pages.json. Then the year's
+          totals, the latest outing and recent routes once the sync is on; until the sync, the
+          "syncing soon" note and empty totals (never an error). */}
+      {page.showStrava ? (
+        <>
+          <Partition />
+          <LifeSection id="strava" heading={page.sections.strava} lead={page.stravaLead}>
+            {moves && hasStrava ? (
+              <MovesLive summary={moves} copy={pages.moves.empty} strava={pages.live.strava} />
+            ) : (
+              <MovesEmpty copy={pages.moves.empty} />
+            )}
+          </LifeSection>
+        </>
+      ) : null}
 
       <LifeSection id="off-the-clock" heading={page.sections.clock}>
         <HobbyList hobbies={page.hobbies} />

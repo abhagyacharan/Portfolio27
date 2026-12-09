@@ -4,9 +4,9 @@
     "rest": "Bhagya Charan"
   },
   "short": "ABC",
-  "role": "Developer in Hyderabad, building AI products.",
+  "role": "Developer in Hyderabad, India",
   "location": "Hyderabad, India",
-  "about": "I studied data science, and training models was the part I loved: cleaning the data, fine-tuning, then retraining and refining until the accuracy climbed.\n\nNow I build AI products on top of those models, and I use them every day. I care as much about how a product looks and feels as about how it works.\n\nI'm looking for an applied AI role on a team building things people rely on.",
+  "about": "I studied data science, and training models was the part I loved: cleaning the data, fine-tuning, then retraining and refining until the *accuracy* climbed.\n\nNow I build AI products on top of today's _SOTA_ models, and I use them every day. I care as much about how a product looks and feels as about how it works.\n\nI'm looking for an applied AI role on a team building things *people* rely on.",
   "links": {
     "github": "https://github.com/abhagyacharan",
     "linkedin": "https://www.linkedin.com/in/abhagyacharan/",
@@ -47,8 +47,8 @@
     {
       "role": "Associate App Developer",
       "org": "Accenture",
-      "start": "2025-07",
-      "summary": "I build healthcare communication campaigns in Adobe Campaign Classic for a US health insurer: I read the client's requirements, build the campaign, test it with proofs and send it through review. Between requests I rework the team's shared workflows so builds take fewer steps for everyone."
+      "start": "2025-10",
+      "summary": "I build healthcare communication campaigns in Adobe Campaign Classic for a US Health Insurer. I review the client's requirements, build campaigns, test it with proofs and send it through review. Between requests I rework & optimize the team's shared workflows so builds take fewer steps for everyone."
     }
   ],
   "education": [

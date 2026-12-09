@@ -100,9 +100,6 @@ function BikePanel({ live }: { live: LiveData | null }) {
               <p className="font-mono text-xs text-muted">
                 <time dateTime={ride.date}>{outingFacts(ride, labels).join(' · ')}</time>
               </p>
-              {ride.placeholder ? (
-                <p className="label text-muted">{labels.placeholderLabel}</p>
-              ) : null}
             </li>
           ))}
         </ul>

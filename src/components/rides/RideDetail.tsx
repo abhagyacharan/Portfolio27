@@ -40,9 +40,6 @@ export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['move
               <time dateTime={ride.date}>{outingWhen(ride)}</time>
             </p>
             <p className="type-body text-muted">{isRide ? ride.bike : labels.kinds[ride.kind]}</p>
-            {ride.placeholder ? (
-              <p className="label text-muted">{labels.placeholderLabel}</p>
-            ) : null}
           </Cell>
         </Cells>
       </Section>

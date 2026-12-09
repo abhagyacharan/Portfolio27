@@ -110,6 +110,8 @@ const outingBase = {
   cover: rideImageSchema,
   photos: z.array(rideImageSchema).default([]),
   placeholder: z.boolean().default(false),
+  /** Optional position on Life, 1 first. Entries without one follow, newest first. */
+  order: z.number().int().positive().optional(),
 };
 
 /** A motorcycle ride: the route and its numbers. */
@@ -253,7 +255,6 @@ export const pagesSchema = z.object({
       /** A ride page's description: "{from} to {to}, {distance} {km} on the {bike}." */
       metaDescription: text,
       stravaHeading: text,
-      placeholderLabel: text,
       empty: text,
       /** The kind's name, shown on each entry. */
       kinds: z.object({ ride: text, trip: text, outing: text }).default({
@@ -313,8 +314,11 @@ export const pagesSchema = z.object({
   }),
   /** Life (`/life`): header, section headings, lead lines and the Off the clock rows. */
   life: pageHeaderSchema.extend({
-    sections: z.object({ rides: text, music: text, clock: text }),
+    sections: z.object({ rides: text, strava: text, music: text, clock: text }),
     ridesLead: text,
+    stravaLead: text,
+    /** Show the Strava section on Life. Off by default; set true once the sync is set up. */
+    showStrava: z.boolean().default(false),
     musicLead: text,
     hobbies: z.array(z.object({ name: text, line: text })).min(1),
   }),

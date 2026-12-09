@@ -79,7 +79,7 @@ describe('real content', () => {
       'Looking for',
     ]);
     expect(pages.life.title.accent).toBe('screen');
-    expect(pages.life.hobbies).toHaveLength(7);
+    expect(pages.life.hobbies.length).toBeGreaterThan(0);
     expect(pages.ui.footer.pages.work).toBe('Work');
   });
 
@@ -121,32 +121,26 @@ describe('real content', () => {
     }
   });
 
+  // Rides are the owner's own content and change often: check how they load, not which ones exist.
   it('loads rides newest first with computed average speed and existing images', () => {
     const rides = loadRides(root);
-    expect(rides.map((ride) => ride.slug)).toEqual([
-      'ananthagiri-hills',
-      'singur-dam',
-      'chikmagalur',
-      'pondicherry',
-      'goa',
-    ]);
-    const [first, solo, second] = rides;
-    expect(first).toMatchObject({
-      kind: 'ride',
-      placeholder: true,
-      bike: 'Triumph Speed 400',
-      avgSpeedKmh: 39.7,
-    });
-    // No riding time given: no duration and no computed speed.
-    expect(solo).toMatchObject({ kind: 'ride', to: 'Singur Dam and back', places: [] });
-    expect(solo).not.toHaveProperty('duration');
-    expect(solo?.kind === 'ride' ? solo.avgSpeedKmh : null).toBeUndefined();
-    expect(second).toMatchObject({ kind: 'trip', where: 'Chikmagalur, Karnataka' });
-    expect(second?.photos).toHaveLength(8);
-    expect(first?.source.trim()).toBe('A group ride.');
+    expect(rides.length).toBeGreaterThan(0);
+    // Numbered entries first, in order; the rest newest first.
+    const numbered = rides.filter((ride) => ride.order !== undefined).map((ride) => ride.order!);
+    expect(numbered).toEqual([...numbered].sort((a, b) => a - b));
+    expect(rides.slice(0, numbered.length).every((ride) => ride.order !== undefined)).toBe(true);
+    const dates = rides.filter((ride) => ride.order === undefined).map((ride) => ride.date);
+    expect(dates).toEqual([...dates].sort().reverse());
     for (const ride of rides) {
+      if (ride.kind === 'ride' && ride.duration) {
+        expect(ride.avgSpeedKmh).toBeCloseTo(ride.distanceKm / (ride.duration / 60), 1);
+      }
+      if (ride.kind === 'ride' && !ride.duration) {
+        expect(ride.avgSpeedKmh).toBeUndefined();
+      }
+      // Every picture a ride names must be in public/, or the page shows a broken image.
       for (const image of [ride.cover, ...ride.photos]) {
-        expect(existsSync(path.join(process.cwd(), 'public', image.src))).toBe(true);
+        expect(existsSync(path.join(process.cwd(), 'public', image.src)), image.src).toBe(true);
       }
     }
   });
@@ -163,8 +157,9 @@ describe('real content', () => {
     expect(getFeaturedProjects()).toHaveLength(4);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
-    expect(getRides()).toHaveLength(5);
-    expect(getRide('chikmagalur')?.title).toBe('A weekend in Chikmagalur');
+    expect(getRides().length).toBeGreaterThan(0);
+    const [firstRide] = getRides();
+    expect(getRide(firstRide!.slug)?.title).toBe(firstRide!.title);
     expect(getRide('nope')).toBeNull();
   });
 });

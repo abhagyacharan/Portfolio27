@@ -25,7 +25,7 @@
       "period": "this year"
     },
     "rides": {
-      "heading": "Trips and rides",
+      "heading": "Trips and Rides",
       "km": "km",
       "min": "min",
       "hr": "h",
@@ -37,7 +37,6 @@
       "photos": "Photos",
       "to": "To",
       "stravaHeading": "Also on Strava",
-      "placeholderLabel": "Sample",
       "empty": "Trips and rides are on their way.",
       "kinds": {
         "ride": "Ride",
@@ -267,13 +266,19 @@
   "work": {
     "name": "Work",
     "sections": {
-      "projects": { "before": "Things I've ", "accent": "built" },
+      "projects": {
+        "before": "Things I've ",
+        "accent": "built"
+      },
       "path": "Path",
       "stack": "Tools I build with",
-      "belief": { "before": "What I ", "accent": "believe" },
+      "belief": {
+        "before": "What I ",
+        "accent": "believe"
+      },
       "currently": "Currently"
     },
-    "belief": "Anyone can build software with AI now, which makes *taste* matter more than ever. It shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the small details most people skip. It also means keeping up with the *field*: the tools, the stack and the frontier models. I hold my own work to that, sometimes too far. I would rather keep fixing details than ship something I don't like.",
+    "belief": "Anyone can build software with AI now, which makes *taste* matter more than ever. It shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the _small details_ most people skip. It also means keeping up with the *field*: the tools, the stack and the frontier models. I hold my own work to that, sometimes too far. I would rather keep _fixing_ details than ship something I don't like.",
     "currently": [
       {
         "label": "Building",
@@ -295,44 +300,43 @@
     "title": {
       "before": "What I do when I'm not at a ",
       "accent": "screen",
-      "after": "."
+      "after": ""
     },
     "intro": "What I do when I'm not at a screen.",
     "sections": {
-      "rides": "Rides and trips",
+      "strava": "On Strava",
+      "rides": "Rides and Trips",
       "music": "Music",
       "clock": "Off the clock"
     },
     "ridesLead": "A highway, my bike and music in my helmet is where I feel most at peace.",
-    "musicLead": "What I'm playing now, and what I've played most lately, live from ListenBrainz.",
+    "showStrava": false,
+    "stravaLead": "Every public run, walk and ride, synced here by itself.",
+    "musicLead": "What I'm playing now, and what I've played most lately.",
     "hobbies": [
       {
         "name": "Badminton",
-        "line": "Three times a week with friends. I keep buying new rackets and shoes."
+        "line": "Should spend more time in skills than researching rackets."
       },
       {
         "name": "Valorant",
-        "line": "I had never played a shooter, put in a year of hours, and reached Immortal. Peak: Immortal 3, in 2022."
+        "line": "Should've studied harder for JEE instead of putting 12hrs into this, but hey, immortal 3 atleast."
       },
       {
         "name": "Formula 1",
-        "line": "Six years of every practice, qualifying and race, and all the drama on Twitter."
+        "line": "istg if max isn't world champion in 27."
       },
       {
-        "name": "PC hardware",
-        "line": "Graphics cards, RAM, motherboards, phones. Next: a gaming PC that runs GTA 6."
-      },
-      {
-        "name": "Lego",
-        "line": "Star Wars sets, and one day the Death Star."
+        "name": "Gaming",
+        "line": "Please someone buy me a PS5. I need to see what's up with Jason and Lucia."
       },
       {
         "name": "Watches",
-        "line": "Bought one, researching the next."
+        "line": "Casio down, coming for you next Seiko SSK003K1."
       },
       {
         "name": "Snooker and 8-ball",
-        "line": "A newer habit; I've gotten good at it."
+        "line": "Why are these tables so expensive to buy, it's just wood!"
       }
     ]
   }
