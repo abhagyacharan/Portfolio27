@@ -75,9 +75,9 @@ function WorkRow({ project, index }: { project: Project; index: number }) {
           {number(index)}
         </span>
         <span className={MAIN}>
-          <h2 className="type-display-l transition-colors duration-300 ease-out-soft group-hover:text-signal group-focus-visible:text-signal">
+          <h3 className="type-display-l transition-colors duration-300 ease-out-soft group-hover:text-signal group-focus-visible:text-signal">
             {project.title}
-          </h2>
+          </h3>
           <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">
             {project.oneLiner}
           </span>
@@ -105,9 +105,9 @@ function NextRow({ project, index, label }: { project: Project; index: number; l
           {number(index)}
         </span>
         <span className={MAIN}>
-          <h2 className="type-display-l text-transparent [-webkit-text-stroke:1px_var(--muted)]">
+          <h3 className="type-display-l text-transparent [-webkit-text-stroke:1px_var(--muted)]">
             {project.title}
-          </h2>
+          </h3>
           <span className="max-w-[560px] text-[17px] leading-[1.4] text-muted">
             {project.oneLiner}
           </span>
@@ -125,20 +125,18 @@ function NextRow({ project, index, label }: { project: Project; index: number; l
 
 /**
  * Projects as Signal's WorkList: large rows divided by dashed rules. Hovering a row turns its
- * title signal (it does not move), fills its arrow blue, and dims the other rows to 32%.
+ * title signal (it does not move), fills its arrow blue, and dims the other rows to 32%. Row titles
+ * are h3s: the list sits in a region under its own h2 (Work's "Things I've built").
  */
 export function ProjectGrid({
   projects,
   placeholderLabel,
-  label,
 }: {
   projects: Project[];
   placeholderLabel: string;
-  /** Accessible name of the list's section. */
-  label: string;
 }) {
   return (
-    <Section aria-label={label}>
+    <Section as="div">
       <HoverPreview covers={projects.map((project) => project.cover)}>
         <ul className="divide-rule-y [@media(hover:hover)]:[&:hover>li:not(:hover)]:opacity-32">
           {projects.map((project, index) =>

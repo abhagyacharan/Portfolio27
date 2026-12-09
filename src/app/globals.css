@@ -654,11 +654,12 @@ time,
     auto;
 }
 
-/* Home's room card: the footer's grainy gradient, rearranged for a short wide row. Orange from
-   the upper right, blue rising from the lower left, near-black between; caps as in footer-art so
-   ink-theme text keeps AA contrast. Hover warms the orange a little. */
+/* The header's room button: the footer's grainy gradient, rearranged for a short wide box. Orange
+   from the upper right, blue rising from the lower left, near-black between; caps as in footer-art
+   so ink-theme text keeps AA contrast. Hover warms the orange a little. The base colour is
+   important so a button variant's own background (ghost's hover fill) never replaces it. */
 @utility room-art {
-  background-color: color-mix(in srgb, var(--field) 9%, black);
+  background-color: color-mix(in srgb, var(--field) 9%, black) !important;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(

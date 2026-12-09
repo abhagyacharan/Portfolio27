@@ -1,5 +1,6 @@
 import { Field, Section } from '@/components/ui';
 import type { Site } from '@/content';
+import { formatRange } from '@/lib/dates';
 import { cn } from '@/lib/cn';
 import { HOME_HEADING } from './HomeSection';
 import { HomeTimeline } from './HomeTimeline';
@@ -13,7 +14,8 @@ type HomePathProps = {
 
 /**
  * The path so far on the blue field (softly grained): the timeline across the full width (it
- * stacks on phones). Its heading matches the other Work sections.
+ * stacks on phones), then each job with what I do there, side by side on desktop. Its heading
+ * matches the other Work sections.
  */
 export function HomePath({ heading, education, work, copy }: HomePathProps) {
   return (
@@ -23,6 +25,21 @@ export function HomePath({ heading, education, work, copy }: HomePathProps) {
           {heading}
         </h2>
         <HomeTimeline education={education} work={work} copy={copy} />
+        {work.length > 0 ? (
+          // Newest first, like a CV: what I do now leads.
+          <ul className="mt-4 grid list-none grid-cols-1 gap-8 rule-t pt-8 desk:mt-10 desk:grid-cols-2 desk:gap-10 desk:pt-10">
+            {[...work].reverse().map((job) => (
+              <li key={`${job.org}-${job.start}`} className="flex max-w-[60ch] flex-col gap-2">
+                <h3 className="text-lg leading-snug font-semibold tracking-[-0.02em]">
+                  {job.role}
+                  <span className="font-normal">, {job.org}</span>
+                </h3>
+                <span className="label">{formatRange(job.start, job.end, copy.present)}</span>
+                <p className="mt-1 type-body">{job.summary}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </Field>
     </Section>
   );

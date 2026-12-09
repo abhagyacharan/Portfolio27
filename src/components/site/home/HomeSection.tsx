@@ -8,8 +8,8 @@ export const HOME_PAD = 'px-6 py-10 desk:px-10 desk:py-14';
 /** The reading measure: text blocks share it, so their right edges line up. */
 export const HOME_MEASURE = 'max-w-[760px]';
 
-/** A Work section's name: the same size everywhere, so every block opens the same way. */
-export const HOME_HEADING = 'type-title text-balance';
+/** A section's name: the same size on every block of Work and Life, so each opens the same way. */
+export const HOME_HEADING = 'type-headline text-balance';
 
 type HomeSectionProps = {
   /** Id of the heading (the region is named by it). */

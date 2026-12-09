@@ -14,7 +14,9 @@ export const dynamicParams = false;
 export const alt = `A project by ${site.name.accent} ${site.name.rest}`;
 
 export function generateStaticParams() {
-  return getProjects().map((project) => ({ slug: project.slug }));
+  return getProjects()
+    .filter((project) => !project.placeholder)
+    .map((project) => ({ slug: project.slug }));
 }
 
 /** A project's share image: the same frame with the project's title and one-liner. */

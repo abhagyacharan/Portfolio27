@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { BackToTop } from './BackToTop';
+import { FooterPageLink } from './FooterPageLink';
 import { fillTemplate } from '@/lib/room/template';
 import { HelloLine } from './HelloLine';
 
@@ -108,13 +108,13 @@ export function SiteFooter({
             ['/now', pages.now],
           ] as const
         ).map(([href, label]) => (
-          <Link
+          <FooterPageLink
             key={href}
             href={href}
             className="inline-flex min-h-11 items-center text-[15px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal focus-visible:text-signal"
           >
             {label}
-          </Link>
+          </FooterPageLink>
         ))}
       </nav>
       <div className="flex items-center justify-between gap-4 px-6 pb-6 desk:px-10">

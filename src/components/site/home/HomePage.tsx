@@ -35,19 +35,18 @@ export function HomePage() {
         className="desk:flex desk:min-h-[calc(100svh-64px)] desk:flex-col"
       />
 
-      {/* Lands under the sticky header (60px on phones, 64px on desktop) from /#projects. */}
-      <div id="projects" className="scroll-mt-16">
-        <Section as="div" className="reveal">
+      {/* One region, the heading and the list. The heading block carries the anchor and lands
+          under the sticky header (60px on phones, 64px on desktop) from /#projects. */}
+      <section aria-labelledby="work-projects">
+        <Section as="div" id="projects" className="reveal scroll-mt-16">
           <Cell pad="none" className={HOME_PAD}>
-            <h2 className={HOME_HEADING}>{work.sections.projects}</h2>
+            <h2 id="work-projects" className={HOME_HEADING}>
+              {work.sections.projects}
+            </h2>
           </Cell>
         </Section>
-        <ProjectGrid
-          projects={getProjects()}
-          placeholderLabel={pages.projects.placeholderLabel}
-          label={work.sections.projects}
-        />
-      </div>
+        <ProjectGrid projects={getProjects()} placeholderLabel={pages.projects.placeholderLabel} />
+      </section>
 
       <HomePath
         heading={work.sections.path}

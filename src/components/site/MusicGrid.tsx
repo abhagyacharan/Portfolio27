@@ -81,7 +81,7 @@ function Record({ entry, index }: { entry: MusicEntry; index: number }) {
 const GRID = '-mr-px -mb-px grid grid-cols-2 desk:grid-cols-4 xl:grid-cols-8';
 
 /**
- * The music page's grid: eight records a row on wide screens, four on small desktops, two on
+ * Life's albums grid (under the Music h2, so its own heading is an h3): eight records a row on wide screens, four on small desktops, two on
  * phones, one cell each divided by dashed rules, a square cover (square corners) and a caption.
  * Phones show the first four and a button for the rest.
  */
@@ -95,15 +95,16 @@ export function MusicGrid({
   moreLabels: { more: string; less: string };
 }) {
   return (
-    <>
-      <Section className="reveal">
+    // A region inside Life's Music section: its h3 and the records.
+    <section aria-labelledby="on-repeat-heading">
+      <Section as="div" className="reveal">
         <Cell pad="none" className="px-6 py-6 desk:px-10 desk:py-8">
-          <h2 id="on-repeat-heading" className="type-title">
+          <h3 id="on-repeat-heading" className="type-title">
             {heading}
-          </h2>
+          </h3>
         </Cell>
       </Section>
-      <Section aria-labelledby="on-repeat-heading">
+      <Section as="div">
         {/* Each cell draws its right and bottom rules; the clip hides the last column's and last
             row's, which the frame edge and the section rule already draw. `clip`, not `hidden`:
             a hidden box is a scroll container, which the records' scroll-driven fade-in would
@@ -121,6 +122,6 @@ export function MusicGrid({
           />
         </div>
       </Section>
-    </>
+    </section>
   );
 }
