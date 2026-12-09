@@ -273,7 +273,7 @@
       "belief": { "before": "What I ", "accent": "believe" },
       "currently": "Currently"
     },
-    "belief": "Anyone can build software with AI now, which makes taste matter more than ever. It shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the small details most people skip. It also means keeping up with the field: the tools, the stack and the frontier models. I hold my own work to that, sometimes too far. I would rather keep fixing details than ship something I don't like.",
+    "belief": "Anyone can build software with AI now, which makes *taste* matter more than ever. It shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the small details most people skip. It also means keeping up with the *field*: the tools, the stack and the frontier models. I hold my own work to that, sometimes too far. I would rather keep fixing details than ship something I don't like.",
     "currently": [
       {
         "label": "Building",
