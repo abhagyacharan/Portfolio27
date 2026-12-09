@@ -31,9 +31,10 @@ export default function NowPage() {
           <Field pad="lg" className="desk:py-14">
             <p className="type-headline text-balance">{now.status}</p>
             {/* Phones: the date sits in the blue block instead of a cell of its own. */}
+            {/* The dot stays orange on blue here (the field turns `signal` white). */}
             <div className="mt-8 flex items-center gap-3 desk:hidden">
-              <span aria-hidden="true" className="status-pulse" />
-              {updated}
+              <span aria-hidden="true" className="status-pulse [--signal:var(--signal-hue)]" />
+              <span className="leading-none">{updated}</span>
             </div>
           </Field>
           <Cell pad="lg" className="hidden flex-col justify-end gap-4 desk:flex desk:py-14">

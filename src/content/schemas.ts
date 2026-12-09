@@ -93,22 +93,55 @@ const rideImageSchema = z.object({
   alt: z.string().min(1),
 });
 
-export const rideFrontmatterSchema = z.object({
+/** What every entry on Out and about has, whatever kind it is. */
+const outingBase = {
   title: z.string().min(1),
+  /** The day it happened (a trip: the first day). */
   date: isoDate,
+  places: z.array(z.string().min(1)).default([]),
+  cover: rideImageSchema,
+  photos: z.array(rideImageSchema).default([]),
+  placeholder: z.boolean().default(false),
+};
+
+/** A motorcycle ride: the route and its numbers. */
+const rideSchema = z.object({
+  kind: z.literal('ride'),
+  ...outingBase,
   from: z.string().min(1),
   to: z.string().min(1),
-  places: z.array(z.string().min(1)),
   distanceKm: z.number().positive(),
   /** Riding time in minutes. */
   duration: z.number().int().positive(),
   /** When missing, the loader computes it from distance and duration. */
   avgSpeedKmh: z.number().positive().optional(),
   bike: z.string().min(1).default('Triumph Speed 400'),
-  cover: rideImageSchema,
-  photos: z.array(rideImageSchema).default([]),
-  placeholder: z.boolean().default(false),
 });
+
+/**
+ * Anything else away from the keyboard: a trip, or an outing (a game of badminton, a gig). It has a
+ * place, optional last day, and its own facts as label / value pairs instead of ride numbers.
+ */
+const tripSchema = z.object({
+  kind: z.enum(['trip', 'outing']),
+  ...outingBase,
+  /** Where it was: "Chikmagalur, Karnataka". */
+  where: z.string().min(1),
+  /** The last day of a trip that ran over several days. */
+  endDate: isoDate.optional(),
+  /** Up to three facts shown as stats: { label: 'Stayed', value: 'Homestay' }. */
+  facts: z
+    .array(z.object({ label: z.string().min(1), value: z.string().min(1) }))
+    .max(3)
+    .default([]),
+});
+
+/** An entry in content/rides/: `kind` is ride (the default, for older files), trip or outing. */
+export const rideFrontmatterSchema = z.preprocess(
+  (data) =>
+    data && typeof data === 'object' && !('kind' in data) ? { ...data, kind: 'ride' } : data,
+  z.discriminatedUnion('kind', [rideSchema, tripSchema]),
+);
 
 /** A heading where one word renders as the light word: before + <em>accent</em> + after. */
 const accentTitleSchema = z.object({
@@ -231,9 +264,34 @@ export const pagesSchema = z.object({
       stravaHeading: text,
       placeholderLabel: text,
       empty: text,
+      /** The kind's name, shown on each entry. */
+      kinds: z.object({ ride: text, trip: text, outing: text }).default({
+        ride: 'Ride',
+        trip: 'Trip',
+        outing: 'Outing',
+      }),
+      /** A trip or outing page's stats and header. */
+      where: text.default('Where'),
+      when: text.default('When'),
+      days: text.default('Days'),
+      dayUnit: text.default('day'),
+      daysUnit: text.default('days'),
+      /** A trip page's description: "{where}, {when}." */
+      tripMetaDescription: text.default('{where}, {when}.'),
+      /** The photo viewer: "Open photo: {alt}", "{n} of {total}". */
+      photoOpen: text.default('Open photo: {alt}'),
+      photoPrevious: text.default('Previous photo'),
+      photoNext: text.default('Next photo'),
+      photoClose: text.default('Close photos'),
+      photoCount: text.default('{n} of {total}'),
     }),
   }),
-  music: pageHeaderSchema.extend({ gridHeading: text }),
+  music: pageHeaderSchema.extend({
+    gridHeading: text,
+    /** The phone button under the first four albums, closed and open. */
+    showMore: text.default('Show more'),
+    showLess: text.default('Show less'),
+  }),
   now: pageHeaderSchema.extend({
     updatedLabel: text,
     footnote: z
@@ -320,9 +378,12 @@ export type Project = z.infer<typeof projectFrontmatterSchema> & {
   slug: string;
   source: string;
 };
-export type Ride = z.infer<typeof rideFrontmatterSchema> & {
+export type Ride = z.infer<typeof rideSchema> & {
   slug: string;
   /** The given average speed, or distance over duration, one decimal. */
   avgSpeedKmh: number;
   source: string;
 };
+export type Trip = z.infer<typeof tripSchema> & { slug: string; source: string };
+/** One entry on Out and about: a ride, a trip or an outing. */
+export type Outing = Ride | Trip;

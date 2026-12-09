@@ -19,12 +19,26 @@ import {
   type Now,
   type Pages,
   type Project,
+  type Outing,
   type Ride,
+  type Trip,
   type Site,
 } from './schemas';
 import { terminalSchema, type TerminalCopy } from './terminal-schema';
 
-export type { About, AccentTitle, MusicEntry, Now, Pages, Project, Ride, Site, TerminalCopy };
+export type {
+  About,
+  AccentTitle,
+  MusicEntry,
+  Now,
+  Outing,
+  Pages,
+  Project,
+  Ride,
+  Site,
+  TerminalCopy,
+  Trip,
+};
 
 export function defaultRoot(): string {
   return path.join(process.cwd(), 'content');
@@ -126,7 +140,8 @@ export function loadProjects(root: string): Project[] {
     .sort((a, b) => a.order - b.order);
 }
 
-export function loadRides(root: string): Ride[] {
+/** Everything in content/rides/ (rides, trips, outings), newest first. */
+export function loadRides(root: string): Outing[] {
   const dir = path.join(root, 'rides');
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -135,13 +150,15 @@ export function loadRides(root: string): Ride[] {
     .map((name) => {
       const file = path.join(dir, name);
       const { data, source } = readMdx(file);
-      const ride = validate(rideFrontmatterSchema, data, file);
+      const entry = validate(rideFrontmatterSchema, data, file);
+      const slug = name.replace(/\.mdx$/, '');
+      if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
       return {
-        ...ride,
-        avgSpeedKmh: ride.avgSpeedKmh ?? avgSpeedKmh(ride.distanceKm, ride.duration),
-        slug: name.replace(/\.mdx$/, ''),
+        ...entry,
+        avgSpeedKmh: entry.avgSpeedKmh ?? avgSpeedKmh(entry.distanceKm, entry.duration),
+        slug,
         source,
-      };
+      } satisfies Ride;
     })
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
@@ -183,12 +200,12 @@ export function getTerminalCopy(): TerminalCopy {
   return cached('terminal', loadTerminalCopy);
 }
 
-/** Rides, newest first. */
-export function getRides(): Ride[] {
+/** Out and about entries (rides, trips, outings), newest first. */
+export function getRides(): Outing[] {
   return cached('rides', loadRides);
 }
 
-export function getRide(slug: string): Ride | null {
+export function getRide(slug: string): Outing | null {
   return getRides().find((ride) => ride.slug === slug) ?? null;
 }
 

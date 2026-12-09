@@ -11,7 +11,7 @@ After editing, restart `pnpm dev` (or rebuild) and look at the page.
 | Name, role, location, links, tech stack, work, education (the Path) | `content/site.json` | – |
 | About text (the terminal's `about` file; not shown on home) | `content/about.mdx` | – |
 | Projects | `content/projects/<slug>.mdx`, one file per project | `public/projects/<slug>/` |
-| Rides (Moves) | `content/rides/<slug>.mdx`, one file per ride | `public/rides/<slug>/` |
+| Trips and rides (Moves) | `content/rides/<slug>.mdx`, one file per entry | `public/rides/<slug>/` |
 | Albums (Music) | `content/music.json` | `public/music/` |
 | Now | `content/now.mdx` | – |
 | Every label, heading and button text | `content/pages.json` | – |
@@ -46,10 +46,38 @@ cover: '/projects/mockr/cover.png'
 - Remove `placeholder: true` (the "Your newest project" card has it) once a project is real.
 - A link of `'#'` is treated as missing and not shown.
 
-## Rides (Moves)
+## Trips and rides (Moves, "Out and about")
 
-One file per ride in `content/rides/`. The file name is the address: `srisailam.mdx` is
-`/moves/srisailam`.
+One file per entry in `content/rides/`: a motorcycle ride, a trip, or any other outing (a game of
+badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/moves/chikmagalur`. The
+first line of the front matter, `kind`, says which: `ride` (the default when it is missing),
+`trip` or `outing`.
+
+A trip or outing has a place, dates and its own facts instead of ride numbers:
+
+```mdx
+---
+kind: trip                # or outing
+title: 'A weekend in Chikmagalur'
+date: 2026-08-14          # the first day
+endDate: 2026-08-16       # optional: the last day (the page then shows "3 days")
+where: 'Chikmagalur, Karnataka'
+places: [Mullayanagiri, Baba Budangiri, Hebbe Falls]   # optional
+facts:                    # optional, up to three, shown in the blue band
+  - label: Stayed
+    value: A coffee estate homestay
+cover:
+  src: /rides/chikmagalur/cover.jpg
+  alt: 'Mist over the hills at Mullayanagiri'
+photos:                   # as many as you like; clicking one opens the photo viewer
+  - src: /rides/chikmagalur/photo-1.jpg
+    alt: 'The road up to the peak'
+---
+
+The story, in Markdown.
+```
+
+A ride has the route and its numbers:
 
 ```mdx
 ---
@@ -74,12 +102,13 @@ photos:
 The story of the ride, in Markdown.
 ```
 
-- Photos go in `public/rides/srisailam/`. Every photo needs `alt`: one line saying what is in it
+- Photos go in `public/rides/<slug>/`. Every photo needs `alt`: one line saying what is in it
   (screen readers read it out).
 - Make photos about 2000 px wide; the site resizes them for each screen.
 - Check photos for location data you don't want public: the site does not strip EXIF from files in
   `public/`. Exporting from your phone's "share" or "save for web" usually drops it.
-- Remove `placeholder: true` from the two sample rides once they are real.
+- Remove `placeholder: true` from the two samples (a ride and the Chikmagalur trip) once they are
+  real, or delete them.
 - Rides synced from Strava (once Strava is set up) appear on Moves by themselves; these files are
   the ones you write up by hand with photos.
 

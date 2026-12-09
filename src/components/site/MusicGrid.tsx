@@ -3,6 +3,7 @@ import { isCoverRoute } from '@/lib/live/cover';
 import { Cell, Section } from '@/components/ui';
 import type { MusicEntry } from '@/content';
 import { cn } from '@/lib/cn';
+import { PhoneMore } from './PhoneMore';
 
 /*
  * Signal's ArtTile for covers that haven't arrived: a flat fill with one oversized numeral cropped
@@ -35,11 +36,63 @@ function ArtTile({ index }: { index: number }) {
   );
 }
 
+/** Phones show this many records, the rest behind a button; a multiple of both column counts. */
+const PHONE_FIRST = 4;
+
+function Record({ entry, index }: { entry: MusicEntry; index: number }) {
+  return (
+    <li className="flex min-w-0 reveal flex-col gap-3 rule-b rule-r p-4 desk:gap-4 desk:p-6">
+      {entry.cover ? (
+        <div className="relative aspect-square overflow-hidden bg-surface-sunk">
+          <Image
+            src={entry.cover}
+            unoptimized={isCoverRoute(entry.cover)}
+            alt=""
+            fill
+            sizes="(min-width: 900px) 300px, 45vw"
+            className="object-cover"
+          />
+        </div>
+      ) : (
+        <ArtTile index={index} />
+      )}
+      <div className="flex flex-col gap-0.5">
+        <span className="type-body leading-[1.3] font-medium">
+          {entry.link ? (
+            <a
+              href={entry.link}
+              className="text-ink underline decoration-transparent underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink"
+            >
+              {entry.title}
+            </a>
+          ) : (
+            entry.title
+          )}
+        </span>
+        <span className="type-body-s text-muted">{entry.artist}</span>
+      </div>
+    </li>
+  );
+}
+
+const GRID = '-mr-px -mb-px grid grid-cols-2 desk:grid-cols-4';
+
 /**
  * The music page's grid: four records a row on desktop (two on phones), one cell each divided by
- * dashed rules, a square cover (square corners) and a caption.
+ * dashed rules, a square cover (square corners) and a caption. Phones show the first four and a
+ * button for the rest.
  */
-export function MusicGrid({ heading, entries }: { heading: string; entries: MusicEntry[] }) {
+export function MusicGrid({
+  heading,
+  entries,
+  moreLabels,
+}: {
+  heading: string;
+  entries: MusicEntry[];
+  moreLabels: { more: string; less: string };
+}) {
+  const first = entries.slice(0, PHONE_FIRST);
+  const rest = entries.slice(PHONE_FIRST);
   return (
     <>
       <Section className="reveal">
@@ -53,44 +106,24 @@ export function MusicGrid({ heading, entries }: { heading: string; entries: Musi
         {/* Each cell draws its right and bottom rules; the clip hides the last column's and last
             row's, which the frame edge and the section rule already draw. */}
         <div className="overflow-hidden">
-          <ul className="-mr-px -mb-px grid grid-cols-2 desk:grid-cols-4">
-            {entries.map((entry, index) => (
-              <li
-                key={`${entry.title}-${index}`}
-                className="flex min-w-0 reveal flex-col gap-3 rule-b rule-r p-4 desk:gap-4 desk:p-6"
-              >
-                {entry.cover ? (
-                  <div className="relative aspect-square overflow-hidden bg-surface-sunk">
-                    <Image
-                      src={entry.cover}
-                      unoptimized={isCoverRoute(entry.cover)}
-                      alt=""
-                      fill
-                      sizes="(min-width: 900px) 300px, 45vw"
-                      className="object-cover"
-                    />
-                  </div>
-                ) : (
-                  <ArtTile index={index} />
-                )}
-                <div className="flex flex-col gap-0.5">
-                  <span className="type-body leading-[1.3] font-medium">
-                    {entry.link ? (
-                      <a
-                        href={entry.link}
-                        className="text-ink underline decoration-transparent underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink"
-                      >
-                        {entry.title}
-                      </a>
-                    ) : (
-                      entry.title
-                    )}
-                  </span>
-                  <span className="type-body-s text-muted">{entry.artist}</span>
-                </div>
-              </li>
+          <ul className={GRID}>
+            {first.map((entry, index) => (
+              <Record key={`${entry.title}-${index}`} entry={entry} index={index} />
             ))}
           </ul>
+          {rest.length > 0 ? (
+            <PhoneMore labels={moreLabels}>
+              <ul className={GRID}>
+                {rest.map((entry, index) => (
+                  <Record
+                    key={`${entry.title}-${index}`}
+                    entry={entry}
+                    index={index + PHONE_FIRST}
+                  />
+                ))}
+              </ul>
+            </PhoneMore>
+          ) : null}
         </div>
       </Section>
     </>

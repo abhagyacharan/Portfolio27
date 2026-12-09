@@ -58,8 +58,8 @@ each decision has an ADR in [adr/](adr/).
 | `/` | Home and about page: intro, about (with contact and resume links), a "Step into my room" card right under it, the path as a timeline on a second blue field, then projects beside off the clock. Every way into the room on home zooms from the card. The room is not embedded. |
 | `/projects` | All projects |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
-| `/moves` | Motorcycle rides first (written up by hand, with photos), Strava below when it has data (§6.3) |
-| `/moves/[slug]` | One ride: the write-up, distance, time, average speed, places, photos |
+| `/moves` | Out and about: rides, trips and other outings (written up by hand, with photos), Strava below when it has data (§6.3) |
+| `/moves/[slug]` | One entry: the write-up, places and photos (which open in a viewer); a ride adds distance, time and average speed, a trip its dates, length and own facts |
 | `/music` | What's playing and what's on repeat (§6.2) |
 | `/photos` | Photo grid, if there are photos (open question Q2) |
 | `/now` | What I'm building, learning, reading, looking for. Dated. |

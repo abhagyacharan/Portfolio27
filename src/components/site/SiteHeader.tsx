@@ -150,7 +150,7 @@ export function SiteHeader({
             aria-hidden="true"
             data-nav-pill=""
             className={cn(
-              'pointer-events-none absolute top-1/2 left-0 h-[38px] rounded-pill bg-ink',
+              'pointer-events-none absolute top-1/2 left-0 h-[38px] bg-ink',
               animate &&
                 'transition-[transform,width,opacity] duration-[450ms] ease-out-soft motion-reduce:transition-none',
             )}
@@ -168,7 +168,7 @@ export function SiteHeader({
                 href={link.href}
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex h-[38px] items-center rounded-pill px-[13px] text-[15px] no-underline transition-colors duration-200 ease-out-soft',
+                  'relative inline-flex h-[38px] items-center px-[13px] text-[15px] no-underline transition-colors duration-200 ease-out-soft',
                   on ? cn('text-bg', !pill && 'bg-ink') : 'text-ink hover:bg-surface-alt',
                 )}
               >

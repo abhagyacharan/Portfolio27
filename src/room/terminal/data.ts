@@ -9,6 +9,7 @@ import {
   getRides,
   getSite,
   getTerminalCopy,
+  type Ride,
 } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { timeAgo } from '@/lib/live/format';
@@ -105,9 +106,10 @@ export function terminalData(live: LiveData | null = null): TerminalData {
         ].filter((link): link is FsLink => isLiveHref(link.href)),
         body: project.source,
       })),
-    // Sample rides are labelled on the pages; the terminal lists only the real ones.
+    // Sample rides are labelled on the pages; the terminal lists only the real rides (trips and
+    // outings stay on the site, which has their photos).
     rides: getRides()
-      .filter((ride) => !ride.placeholder)
+      .filter((ride): ride is Ride => ride.kind === 'ride' && !ride.placeholder)
       .map((ride) => ({
         slug: ride.slug,
         title: ride.title,

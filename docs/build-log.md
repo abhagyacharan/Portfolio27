@@ -404,6 +404,11 @@ How to fill it in:
     accents everywhere; the footer lists Email, Resume, GitHub, LinkedIn, X; the /projects stack
     headings are underlined blue. Lesson: with a 300% sweep, the colour band must start past
     33.3% or it stays on the last letters when the sweep ends.
+  - Out and about holds trips and outings as well as rides (`kind` in each file; a trip has a
+    place, dates and its own facts). The Srisailam sample became a Chikmagalur trip. Photos open
+    in a viewer: a dark panel about 60% wide over the blurred page, scroll-snapping between
+    photos, with arrow keys and buttons. Every button is square now; the music page cover fills
+    its row; phones show four albums and a Show more; the Now dot is orange and aligned.
   - Phone polish: page headers are one block (a bigger title with the intro under it), the
     dither shows in the narrow phone gutters, Tools I use is one plain line per group, arrows are
     blue (no hover on phones), the Now date sits in the blue block, a bigger "Say hello".

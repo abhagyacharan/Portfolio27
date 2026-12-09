@@ -37,7 +37,7 @@ export const ROW_TITLE_HOVER =
   'transition-colors duration-[250ms] ease-out-soft group-hover/row:text-signal group-focus-visible/row:text-signal';
 // Phones have no hover, so the arrow is blue there from the start.
 export const ROW_ARROW =
-  'grid size-11 place-items-center rounded-pill border border-line-strong max-desk:border-field max-desk:bg-field max-desk:text-on-field transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field';
+  'grid size-11 place-items-center border border-line-strong max-desk:border-field max-desk:bg-field max-desk:text-on-field transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field';
 
 export function HomeProjects({ projects }: { projects: Project[] }) {
   return (
@@ -72,7 +72,7 @@ export function HomeProjects({ projects }: { projects: Project[] }) {
             <span
               aria-hidden="true"
               className={cn(
-                'grid size-11 place-items-center rounded-pill border transition-[background-color,border-color,color] duration-[350ms] ease-out-soft',
+                'grid size-11 place-items-center border transition-[background-color,border-color,color] duration-[350ms] ease-out-soft',
                 project.placeholder
                   ? 'border-dashed border-line-strong'
                   : 'border-line-strong group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field max-desk:border-field max-desk:bg-field max-desk:text-on-field',

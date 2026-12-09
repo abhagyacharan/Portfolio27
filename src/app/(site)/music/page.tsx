@@ -26,7 +26,11 @@ export default async function MusicPage() {
       <Partition />
       {/* Kept live in the browser: a new song shows within seconds. */}
       <LiveTrack initial={liveTrack} labels={pages.live.music} variant="page" />
-      <MusicGrid heading={page.gridHeading} entries={albums} />
+      <MusicGrid
+        heading={page.gridHeading}
+        entries={albums}
+        moreLabels={{ more: page.showMore, less: page.showLess }}
+      />
     </>
   );
 }

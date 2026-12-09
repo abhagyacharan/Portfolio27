@@ -21,7 +21,9 @@ export type {
   Now,
   Pages,
   Project,
+  Outing,
   Ride,
+  Trip,
   Site,
   TerminalCopy,
 } from './loaders';
