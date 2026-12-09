@@ -664,7 +664,7 @@ time,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(
       45% 140% at 100% -10%,
-      color-mix(in srgb, var(--signal) var(--room-art-orange, 70%), transparent) 0%,
+      color-mix(in srgb, var(--signal) 70%, transparent) 0%,
       color-mix(in srgb, var(--signal) 30%, transparent) 35%,
       transparent 75%
     ),
@@ -678,16 +678,7 @@ time,
     220px 220px,
     auto,
     auto;
-  transition: --room-art-orange 400ms ease;
-  &:hover,
-  &:focus-visible {
-    --room-art-orange: 85%;
-  }
-}
-@property --room-art-orange {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 70%;
+  /* No hover change: the gradient stays as it is (the owner asked for no orange glow). */
 }
 
 /* A page title that starts light grey and fills with ink from left to right on load. The sweep is
