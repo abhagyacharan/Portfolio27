@@ -82,7 +82,7 @@ If nothing appears, see Troubleshooting before going on.
    ```
 
 3. Restart the site (stop `pnpm dev` or `pnpm start` and start it again).
-4. Play a song, wait up to two minutes, and reload `/music` or open the room: the record player
+4. Play a song and open `/music` or the room: the record player
    shows **Now playing**. Type `play` in the room's terminal to see it there too.
 
 ### On the Oracle server (production)
@@ -95,9 +95,10 @@ This is a server change, so do it yourself (or ask Claude, which will check with
 
 ## How fresh it is
 
-- The site asks ListenBrainz at most once a minute and keeps the answer in its cache
-  (`src/server/listenbrainz.ts`), and pages are rebuilt at most once a minute, so a new song shows
-  within about two minutes.
+- An open page asks the site for the track every 15 seconds (`/api/track`, `LiveTrack`), and the
+  site asks ListenBrainz at most every 10 seconds (`src/server/listenbrainz.ts`), so a new song
+  shows within about 15 to 25 seconds, without a reload. (The rest of the page still refreshes at
+  most once a minute.)
 - ListenBrainz clears "Playing now" by itself when the song ends; the site then shows "Last
   played" with the time.
 - If ListenBrainz is down or slow, the site quietly shows the curated album instead. It never shows

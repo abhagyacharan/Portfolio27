@@ -89,7 +89,26 @@ test.describe('live data fallbacks', () => {
     await page.goto('/moves');
     await expect(page.getByRole('heading', { name: 'Also on Strava' })).toHaveCount(0);
     await expect(page.getByText('Powered by Strava')).toHaveCount(0);
+    // Only when the server has no live track (no LISTENBRAINZ_USER, or nothing played).
+    const live = (await (await page.request.get('/api/track')).json()) as { track: unknown };
+    if (live.track === null) {
+      await page.goto('/music');
+      await expect(page.getByText('Now playing')).toHaveCount(0);
+    }
+  });
+
+  test('/music picks up a new song by itself, without a reload', async ({ page }) => {
+    await page.clock.install();
+    await page.route('**/api/track', (route) =>
+      route.fulfill({
+        json: { track: { title: 'A Brand New Song', artist: 'Someone', nowPlaying: true } },
+      }),
+    );
     await page.goto('/music');
-    await expect(page.getByText('Now playing')).toHaveCount(0);
+    await expect(page.getByText('A Brand New Song')).toHaveCount(0);
+    // The line asks again every 15 s.
+    await page.clock.runFor(16_000);
+    await expect(page.getByText('A Brand New Song')).toBeVisible();
+    await expect(page.getByText('Now playing')).toBeVisible();
   });
 });

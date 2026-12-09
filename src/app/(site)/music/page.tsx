@@ -2,12 +2,11 @@ import type { Metadata } from 'next';
 import { MusicGrid } from '@/components/site/MusicGrid';
 import { PageHeader } from '@/components/site/PageHeader';
 import { Partition } from '@/components/site/Partition';
-import { NowPlaying } from '@/components/live/NowPlaying';
-import { Cell, Section } from '@/components/ui';
+import { LiveTrack } from '@/components/live/LiveTrack';
 import { getMusic, getPages } from '@/content';
 import { liveData } from '@/server/live';
 
-// The ListenBrainz track: rendered again at most once a minute (ADR 0013).
+// Rendered again at most once a minute (ADR 0013); the now-playing line updates itself.
 export const revalidate = 60;
 
 export function generateMetadata(): Metadata {
@@ -24,13 +23,8 @@ export default async function MusicPage() {
     <>
       <PageHeader title={page.title} intro={page.intro} fill />
       <Partition />
-      {liveTrack ? (
-        <Section className="reveal">
-          <Cell pad="lg">
-            <NowPlaying track={liveTrack} labels={pages.live.music} />
-          </Cell>
-        </Section>
-      ) : null}
+      {/* Kept live in the browser: a new song shows within seconds. */}
+      <LiveTrack initial={liveTrack} labels={pages.live.music} variant="page" />
       <MusicGrid heading={page.gridHeading} entries={getMusic()} />
     </>
   );

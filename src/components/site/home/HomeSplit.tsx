@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { NowPlaying } from '@/components/live/NowPlaying';
+import { LiveTrack } from '@/components/live/LiveTrack';
 import { Cell, Cells, Section } from '@/components/ui';
 import type { MusicEntry, Pages, Project, Ride } from '@/content';
 import type { Track } from '@/lib/live/types';
@@ -27,6 +27,7 @@ type HomeSplitProps = {
     music: Pages['live']['music'];
     latestRides: Ride[];
     albums: MusicEntry[];
+    /** The live track (ListenBrainz), or null; shown only while something is playing. */
     track: Track | null;
   };
 };
@@ -104,7 +105,7 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
 
             <div className="flex min-w-0 flex-col gap-3">
               <h3 className="label text-muted">{clock.albumsHeading}</h3>
-              {clock.track?.nowPlaying ? <NowPlaying track={clock.track} labels={music} /> : null}
+              <LiveTrack initial={clock.track} labels={music} variant="teaser" />
               <ul>
                 {clock.albums.map((album, index) => (
                   <li

@@ -1,0 +1,90 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Cell, Section } from '@/components/ui';
+import type { Pages } from '@/content';
+import type { Track } from '@/lib/live';
+import { NowPlaying } from './NowPlaying';
+
+/** How often an open page asks for the track again (the server caches ListenBrainz for 10 s). */
+const POLL_MS = 15_000;
+
+function isTrack(value: unknown): value is Track {
+  if (typeof value !== 'object' || value === null) return false;
+  const track = value as Record<string, unknown>;
+  return (
+    typeof track.title === 'string' &&
+    typeof track.artist === 'string' &&
+    typeof track.nowPlaying === 'boolean'
+  );
+}
+
+/**
+ * The live track, starting from what the page rendered with and asked again every 15 s while the
+ * tab is visible (and at once when it comes back), so a new song shows within seconds instead of
+ * waiting for the page's one-minute refresh. A failed request keeps what is shown.
+ */
+function useLiveTrack(initial: Track | null): Track | null {
+  const [track, setTrack] = useState(initial);
+  useEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    const load = async () => {
+      try {
+        const response = await fetch('/api/track', { cache: 'no-store' });
+        if (!response.ok) return;
+        const body = (await response.json()) as { track?: unknown };
+        if (cancelled) return;
+        const next = body.track === null ? null : isTrack(body.track) ? body.track : undefined;
+        if (next === undefined) return;
+        setTrack((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+      } catch {
+        // Offline or the server is busy: keep the current line.
+      }
+    };
+    const start = () => {
+      window.clearInterval(timer);
+      if (document.visibilityState !== 'visible') return;
+      void load();
+      timer = window.setInterval(() => void load(), POLL_MS);
+    };
+    // The first poll waits a full interval: the page was just rendered with a fresh enough track.
+    timer = window.setInterval(() => void load(), POLL_MS);
+    document.addEventListener('visibilitychange', start);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', start);
+    };
+  }, []);
+  return track;
+}
+
+type LiveTrackProps = {
+  /** The live track the page rendered with (null: none yet). */
+  initial: Track | null;
+  labels: Pages['live']['music'];
+  /**
+   * Where it sits: `page` (its own row on /music), `teaser` (home: only while something is
+   * playing), `panel` (the room's record player panel, ruled off from the list under it).
+   */
+  variant: 'page' | 'teaser' | 'panel';
+};
+
+/** The now-playing line, kept live in the browser. Nothing when there is nothing to show. */
+export function LiveTrack({ initial, labels, variant }: LiveTrackProps) {
+  const track = useLiveTrack(initial);
+  if (!track) return null;
+  if (variant === 'teaser')
+    return track.nowPlaying ? <NowPlaying track={track} labels={labels} /> : null;
+  if (variant === 'panel') {
+    return <NowPlaying track={track} labels={labels} className="mb-4 border-b border-line pb-4" />;
+  }
+  return (
+    <Section className="reveal">
+      <Cell pad="lg">
+        <NowPlaying track={track} labels={labels} />
+      </Cell>
+    </Section>
+  );
+}

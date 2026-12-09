@@ -4,7 +4,7 @@ import { ActivityList } from '@/components/live/ActivityList';
 import { LatestActivity } from '@/components/live/LatestActivity';
 import { LatestCommit } from '@/components/live/LatestCommit';
 import { StravaCredit } from '@/components/live/StravaCredit';
-import { NowPlaying } from '@/components/live/NowPlaying';
+import { LiveTrack } from '@/components/live/LiveTrack';
 import { StackTags } from '@/components/site/ProjectGrid';
 import { Badge } from '@/components/ui';
 import { getFeaturedProjects, getMusic, getNow, getPages, getRides, getSite } from '@/content';
@@ -133,13 +133,7 @@ function RecordsPanel({ live }: { live: LiveData | null }) {
   const track = live?.liveTrack ?? null;
   return (
     <>
-      {track ? (
-        <NowPlaying
-          track={track}
-          labels={getPages().live.music}
-          className="mb-4 border-b border-line pb-4"
-        />
-      ) : null}
+      <LiveTrack initial={track} labels={getPages().live.music} variant="panel" />
       <ul className="flex flex-col">
         {entries.map((entry, index) => (
           <li
