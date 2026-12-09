@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { getPages, getRides, type Outing } from '@/content';
+import { outingFacts } from './outing';
 import { RideList, outingSize } from './RideList';
 
 const labels = getPages().moves.rides;
@@ -28,6 +29,16 @@ describe('outingSize', () => {
     expect(outingSize(trip, labels)).toBe(`3 ${labels.daysUnit}`);
     const dayOut = { ...trip, endDate: undefined } as Outing;
     expect(outingSize(dayOut, labels)).toBe(labels.kinds.trip);
+  });
+});
+
+describe('outingFacts', () => {
+  const base = rides[0]!;
+  it("lists a ride's riding time when it has one, and leaves it out otherwise", () => {
+    const ride = { ...base, kind: 'ride', distanceKm: 180, duration: 300 } as Outing;
+    expect(outingFacts(ride, labels)).toHaveLength(4);
+    const untimed = { ...ride, duration: undefined } as Outing;
+    expect(outingFacts(untimed, labels)).toEqual(outingFacts(ride, labels).slice(0, 3));
   });
 });
 

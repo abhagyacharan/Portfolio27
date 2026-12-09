@@ -10,8 +10,6 @@ export const siteSchema = z.object({
   role: z.string().min(1),
   location: z.string().min(1),
   about: z.string().min(1),
-  /** Home's line after the role, in the same sentence block: one short, plain sentence. */
-  bio: z.string().min(1).optional(),
   links: z.object({
     github: z.string().min(1),
     linkedin: z.string().min(1),
@@ -121,9 +119,9 @@ const rideSchema = z.object({
   from: z.string().min(1),
   to: z.string().min(1),
   distanceKm: z.number().positive(),
-  /** Riding time in minutes. */
-  duration: z.number().int().positive(),
-  /** When missing, the loader computes it from distance and duration. */
+  /** Riding time in minutes, if known. */
+  duration: z.number().int().positive().optional(),
+  /** When missing, the loader computes it from distance and duration (none without a duration). */
   avgSpeedKmh: z.number().positive().optional(),
   bike: z.string().min(1).default('Triumph Speed 400'),
 });
@@ -220,23 +218,11 @@ const roomUiSchema = z.object({
 export const pagesSchema = z.object({
   home: z.object({
     roomLink: text,
-    roomPrompt: text,
-    roomNote: text,
     roomBack: text,
-    timeline: z.object({ heading: text, next: text, present: text }),
-    sections: z.object({
-      albums: text,
-      about: text,
-      projects: text,
-      offTheClock: text,
-      seeAllProjects: text,
-      seeAllMoves: text,
-      seeAllMusic: text,
-      stack: text,
-    }),
+    timeline: z.object({ next: text, present: text }),
   }),
-  projects: pageHeaderSchema.extend({ placeholderLabel: text, stackHeading: text }),
-  moves: pageHeaderSchema.extend({
+  projects: z.object({ placeholderLabel: text }),
+  moves: z.object({
     empty: z.object({
       status: text,
       heading: text,
@@ -292,7 +278,7 @@ export const pagesSchema = z.object({
       photoMore: text.default('+{n} more'),
     }),
   }),
-  music: pageHeaderSchema.extend({
+  music: z.object({
     gridHeading: text,
     /** The phone button under the first four albums, closed and open. */
     showMore: text.default('Show more'),
@@ -309,7 +295,6 @@ export const pagesSchema = z.object({
       })
       .optional(),
   }),
-  about: z.object({ name: text }),
   /** Work (`/`): section headings, the belief paragraph and the Currently rows. */
   work: z.object({
     name: text,
@@ -414,8 +399,8 @@ export type Project = z.infer<typeof projectFrontmatterSchema> & {
 };
 export type Ride = z.infer<typeof rideSchema> & {
   slug: string;
-  /** The given average speed, or distance over duration, one decimal. */
-  avgSpeedKmh: number;
+  /** The given average speed, or distance over duration, one decimal; none without either. */
+  avgSpeedKmh?: number;
   source: string;
 };
 export type Trip = z.infer<typeof tripSchema> & { slug: string; source: string };

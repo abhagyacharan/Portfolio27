@@ -1,42 +1,16 @@
 {
   "home": {
     "roomLink": "Step into my room",
-    "roomPrompt": "Step into my room",
-    "roomNote": "A little space for the things I make and care about.",
     "roomBack": "Back to the page",
     "timeline": {
-      "heading": "Path",
       "next": "What's next?",
-      "present": "Present"
-    },
-    "sections": {
-      "albums": "Music",
-      "about": "About",
-      "projects": "Selected projects",
-      "offTheClock": "Off the clock",
-      "seeAllProjects": "See all projects",
-      "seeAllMoves": "See all trips and rides",
-      "seeAllMusic": "See all music",
-      "stack": "Tools I use"
+      "present": "now"
     }
   },
   "projects": {
-    "name": "Projects",
-    "title": {
-      "before": "Things I've ",
-      "accent": "built"
-    },
-    "intro": "AI-first products, from the first prompt to the deployed app.",
-    "placeholderLabel": "Next",
-    "stackHeading": "Tools I build with"
+    "placeholderLabel": "Next"
   },
   "moves": {
-    "name": "Moves",
-    "title": {
-      "before": "Out and ",
-      "accent": "about"
-    },
-    "intro": "Trips, rides, the odd game of badminton: whatever gets me away from the keyboard.",
     "empty": {
       "status": "Syncing soon",
       "heading": "Live from Strava soon",
@@ -84,12 +58,6 @@
     }
   },
   "music": {
-    "name": "Music",
-    "title": {
-      "before": "On ",
-      "accent": "repeat"
-    },
-    "intro": "What's been playing while I build.",
     "gridHeading": "Albums I keep coming back to",
     "showMore": "Show more",
     "showLess": "Show less"
@@ -108,9 +76,6 @@
       "href": "https://nownownow.com/about",
       "after": "."
     }
-  },
-  "about": {
-    "name": "About"
   },
   "notFound": {
     "name": "Page not found",
@@ -149,13 +114,13 @@
         "href": "/life#music"
       },
       "bike": {
-        "label": "Moves",
+        "label": "Life",
         "thing": "the motorcycle",
         "where": "The motorcycle",
         "href": "/life#rides"
       },
       "desk": {
-        "label": "Projects",
+        "label": "Work",
         "thing": "the desk",
         "where": "The desk",
         "href": "/#projects"

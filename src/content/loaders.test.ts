@@ -85,10 +85,8 @@ describe('real content', () => {
 
   it('loads pages.json with accent titles and defaults', () => {
     const pages = loadPages(root);
-    expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
-    expect(pages.about.name).toBe('About');
-    expect(pages.home.roomPrompt).toBe('Step into my room');
-    expect(pages.home.sections.about).toBe('About');
+    expect(pages.now.title).toEqual({ before: "What I'm doing ", accent: 'now', after: '' });
+    expect(pages.home.timeline.present).toBe('now');
     expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');
     expect(pages.moves.empty.heading).toBe('Live from Strava soon');
     expect(pages.room.imageAlt.length).toBeGreaterThan(0);
@@ -98,7 +96,7 @@ describe('real content', () => {
     const { ROOM_OBJECT_IDS } = await import('@/lib/room/ids');
     const { roomUi } = loadPages(root);
     expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
-    expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/#projects' });
+    expect(roomUi.objects.desk).toMatchObject({ label: 'Work', href: '/#projects' });
     expect(roomUi.objects.bike.thing).toBe('the motorcycle');
     expect(roomUi.hotspotLabel).toContain('{label}');
     expect(roomUi.backlink).toContain('{thing}');
@@ -132,16 +130,20 @@ describe('real content', () => {
       'pondicherry',
       'goa',
     ]);
-    const [first, , second] = rides;
+    const [first, solo, second] = rides;
     expect(first).toMatchObject({
       kind: 'ride',
       placeholder: true,
       bike: 'Triumph Speed 400',
       avgSpeedKmh: 39.7,
     });
+    // No riding time given: no duration and no computed speed.
+    expect(solo).toMatchObject({ kind: 'ride', to: 'Singur Dam and back', places: [] });
+    expect(solo).not.toHaveProperty('duration');
+    expect(solo?.kind === 'ride' ? solo.avgSpeedKmh : null).toBeUndefined();
     expect(second).toMatchObject({ kind: 'trip', where: 'Chikmagalur, Karnataka' });
     expect(second?.photos).toHaveLength(8);
-    expect(first?.source).toContain('Placeholder');
+    expect(first?.source.trim()).toBe('A group ride.');
     for (const ride of rides) {
       for (const image of [ride.cover, ...ride.photos]) {
         expect(existsSync(path.join(process.cwd(), 'public', image.src))).toBe(true);
@@ -187,9 +189,9 @@ describe('invalid content', () => {
 
   it('names the page and field when pages.json is incomplete', () => {
     const valid = loadPages(root);
-    const broken = { ...valid, music: { ...valid.music, title: { before: 'On ' } } };
+    const broken = { ...valid, now: { ...valid.now, title: { before: 'On ' } } };
     writeFileSync(path.join(tmp, 'pages.json'), JSON.stringify(broken));
-    expect(() => loadPages(tmp)).toThrow(/pages\.json.*music\.title\.accent/);
+    expect(() => loadPages(tmp)).toThrow(/pages\.json.*now\.title\.accent/);
   });
 
   it('rejects a malformed date', () => {

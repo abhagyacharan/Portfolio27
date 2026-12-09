@@ -162,6 +162,27 @@ describe('buildFs: file contents', () => {
     ]);
   });
 
+  it('a ride without a riding time leaves out the time and speed line', () => {
+    const content = fixtureContent();
+    const tree = buildFs({
+      ...content,
+      copy: { ...content.copy, ride: ['{from} to {to}', '{distance} km · {duration} · {speed}'] },
+      rides: content.rides.map((ride) => ({
+        ...ride,
+        duration: undefined,
+        avgSpeedKmh: undefined,
+      })),
+    });
+    const ride = lookup(tree, [...HOME, 'moves', 'rides', 'srisailam.md']);
+    expect(ride.ok && (ride.node as FsFile).lines.map((l) => l.text)).toEqual([
+      '# Hyderabad to Srisailam',
+      '',
+      'Hyderabad to Srisailam',
+      '',
+      'The long one.',
+    ]);
+  });
+
   it('music and now', () => {
     expect(file('music/on-repeat.md').lines).toEqual([
       { text: '# On repeat' },

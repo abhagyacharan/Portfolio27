@@ -155,7 +155,9 @@ export function loadRides(root: string): Outing[] {
       if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
       return {
         ...entry,
-        avgSpeedKmh: entry.avgSpeedKmh ?? avgSpeedKmh(entry.distanceKm, entry.duration),
+        avgSpeedKmh:
+          entry.avgSpeedKmh ??
+          (entry.duration ? avgSpeedKmh(entry.distanceKm, entry.duration) : undefined),
         slug,
         source,
       } satisfies Ride;
