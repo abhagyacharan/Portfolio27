@@ -7,15 +7,30 @@ const STROKES = [
   'M2 8.2 C 18 5.8, 36 9.4, 56 6.6 C 72 4.8, 86 8.4, 98 5.8',
 ] as const;
 
+/** The two pen colours: the blue field and the orange signal (tokens.css). */
+const TONES = { blue: 'var(--field)', orange: 'var(--signal)' } as const;
+export type PenTone = keyof typeof TONES;
+
 /**
- * A word underlined as if with a pen: one uneven blue stroke (`--field`) that draws from left to
+ * A word underlined as if with a pen: one uneven stroke, blue or orange, that draws from left to
  * right (`pen-draw` in globals.css). The stroke keeps its width however wide the word is.
+ * `variant` picks the stroke shape and how long it waits, so marks draw one after another.
  */
-export function PenUnderline({ variant = 0, children }: { variant?: number; children: ReactNode }) {
+export function PenUnderline({
+  variant = 0,
+  tone = 'blue',
+  children,
+}: {
+  variant?: number;
+  tone?: PenTone;
+  children: ReactNode;
+}) {
   return (
     <span
       className="pen-underline"
-      style={{ '--pen-delay': `${variant * 350}ms` } as React.CSSProperties}
+      style={
+        { '--pen-delay': `${variant * 350}ms`, '--pen-color': TONES[tone] } as React.CSSProperties
+      }
     >
       {children}
       <svg aria-hidden="true" focusable="false" viewBox="0 0 100 12" preserveAspectRatio="none">

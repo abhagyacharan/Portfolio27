@@ -5,8 +5,8 @@ import { PenUnderline } from '../PenUnderline';
 
 /**
  * What I believe: the paragraph set large on the paper with nothing around it. Regular weight and
- * open leading, so a long paragraph at this size stays easy to read. Words wrapped in `*stars*` in
- * the content get a hand-drawn blue underline, drawn once the paragraph is on screen.
+ * open leading, so a long paragraph at this size stays easy to read. In the content, `*word*` gets a
+ * hand-drawn blue underline and `_word_` an orange one, drawn once the paragraph is on screen.
  */
 export function HomeBelief({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -32,22 +32,23 @@ export function HomeBelief({ text }: { text: string }) {
     return () => view.disconnect();
   }, []);
 
-  // Odd pieces are the starred words.
-  const pieces = text.split(/\*([^*]+)\*/);
+  // Split out the marked words, keeping them: `*blue*` and `_orange_`.
+  const pieces = text.split(/(\*[^*]+\*|_[^_]+_)/);
+  let mark = 0;
   return (
     <p
       ref={ref}
       className="max-w-[36ch] text-[clamp(22px,2.5vw,34px)] leading-[1.32] font-normal tracking-[-0.018em] text-pretty text-ink"
     >
-      {pieces.map((piece, i) =>
-        i % 2 === 1 ? (
-          <PenUnderline key={i} variant={(i - 1) / 2}>
-            {piece}
+      {pieces.map((piece, i) => {
+        const marked = /^([*_])(.+)\1$/.exec(piece);
+        if (!marked) return <Fragment key={i}>{piece}</Fragment>;
+        return (
+          <PenUnderline key={i} variant={mark++} tone={marked[1] === '_' ? 'orange' : 'blue'}>
+            {marked[2]}
           </PenUnderline>
-        ) : (
-          <Fragment key={i}>{piece}</Fragment>
-        ),
-      )}
+        );
+      })}
     </p>
   );
 }

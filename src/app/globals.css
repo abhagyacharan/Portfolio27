@@ -518,7 +518,7 @@
   }
   & > svg path {
     fill: none;
-    stroke: var(--field);
+    stroke: var(--pen-color, var(--field));
     stroke-width: 3px;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
