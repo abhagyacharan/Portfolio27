@@ -89,7 +89,9 @@ export function HomeTimeline({ education, work, copy }: HomeTimelineProps) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute top-3 -bottom-3 left-[5px] w-[var(--rule-w)] @3xl:hidden',
+                    // The last one stops at the "?" ring instead of running through it.
+                    'absolute top-3 left-[5px] w-[var(--rule-w)] @3xl:hidden',
+                    index === lastIndex ? 'bottom-0' : '-bottom-3',
                     connector,
                   )}
                 />

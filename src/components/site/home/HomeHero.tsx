@@ -66,10 +66,10 @@ export function HomeHero({
               title={{ before: '', accent: site.name.accent, after: ` ${site.name.rest}` }}
             />
           </h1>
-          <p className="mt-5 type-lede text-ink-soft">{site.role}</p>
-          {site.bio ? (
-            <p className="mt-3 max-w-[78ch] type-body text-ink-soft">{site.bio}</p>
-          ) : null}
+          <p className="mt-5 max-w-[46ch] type-lede text-ink-soft">
+            {site.role}
+            {site.bio ? ` ${site.bio}` : null}
+          </p>
           <p className="mt-4 inline-flex items-center gap-1.5 label">
             <MapPin aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
             {site.location}
@@ -82,7 +82,9 @@ export function HomeHero({
           </h2>
           {site.stack.length > 0 ? (
             <>
-              <h3 className="mb-4 label text-ink">{stackHeading}</h3>
+              <h3 className="mb-4 w-fit border-b-2 border-signal pb-1.5 label text-ink">
+                {stackHeading}
+              </h3>
               <StackList stack={site.stack} variant="rows" className="max-w-[640px]" />
             </>
           ) : null}

@@ -35,7 +35,7 @@ export function ArrowDisc({ quiet = false, className }: { quiet?: boolean; class
         'grid size-12 shrink-0 place-items-center rounded-pill border desk:size-14',
         quiet
           ? 'border-dashed border-line-strong text-muted'
-          : 'border-line text-ink transition-[background-color,border-color,color,transform] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45',
+          : 'border-line text-ink transition-[background-color,border-color,color,transform] duration-[350ms] ease-out-soft group-hover:border-field group-hover:bg-field group-hover:text-on-field group-focus-visible:border-field group-focus-visible:bg-field group-focus-visible:text-on-field motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45 max-desk:border-field max-desk:bg-field max-desk:text-on-field',
         className,
       )}
     >

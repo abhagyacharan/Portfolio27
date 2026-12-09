@@ -138,13 +138,13 @@ export function SiteHeader({
   return (
     <header className="rule-bleed-b sticky top-0 z-20 bleed">
       {/* The header covers the frame's fixed side rules, so its row draws them again. */}
-      <div className="relative grid h-15 grid-cols-[1fr_auto] items-center gap-6 rule-x px-6 desk:h-16 desk:grid-cols-[1fr_auto_1fr] desk:px-10">
+      <div className="relative grid h-15 grid-cols-[1fr_auto] items-center gap-6 rule-x pr-2 pl-6 desk:h-16 desk:grid-cols-[1fr_auto_1fr] desk:px-10">
         <Brand name={name} short={short} homeSuffix={menuLabels.homeSuffix} />
 
         <nav
           ref={navRef}
           aria-label={navLabel}
-          className="relative hidden items-center gap-0.5 desk:flex"
+          className="relative hidden items-center gap-2 desk:flex"
         >
           <span
             aria-hidden="true"

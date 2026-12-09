@@ -4,8 +4,8 @@ import { cn } from '@/lib/cn';
 type StackListProps = {
   stack: Site['stack'];
   /**
-   * `rows`: one line per group, its name in the label column and square tags beside it (home,
-   * under the about text). `columns`: a column per group with its tools listed under it (/projects).
+   * `rows`: one line per group, its name in the label column and square tags beside it (home).
+   * Phones get the group name above one plain line of tools, so the list stays short. `columns`: a column per group with its tools listed under it (/projects).
    */
   variant: 'rows' | 'columns';
   className?: string;
@@ -18,22 +18,25 @@ export function StackList({ stack, variant, className }: StackListProps) {
     return (
       <dl
         className={cn(
-          'grid grid-cols-1 gap-y-3 desk:grid-cols-[minmax(0,140px)_minmax(0,1fr)] desk:gap-x-6',
+          'grid grid-cols-1 gap-y-1 desk:grid-cols-[minmax(0,140px)_minmax(0,1fr)] desk:gap-x-6 desk:gap-y-3',
           className,
         )}
       >
         {stack.map(({ group, items }) => (
           <div key={group} className="contents">
-            <dt className="pt-1.5 label text-muted">{group}</dt>
-            <dd className="-mt-1 flex flex-wrap gap-1.5 desk:mt-0">
-              {items.map((item) => (
-                <span
-                  key={item}
-                  className="border border-line-strong px-2 py-1 font-mono text-[12px] leading-none text-ink"
-                >
-                  {item}
-                </span>
-              ))}
+            <dt className="label text-muted desk:pt-1.5">{group}</dt>
+            <dd className="mb-3 desk:mb-0">
+              <span className="type-body-s text-ink desk:hidden">{items.join(' · ')}</span>
+              <span className="hidden flex-wrap gap-1.5 desk:flex">
+                {items.map((item) => (
+                  <span
+                    key={item}
+                    className="border border-line-strong px-2 py-1 font-mono text-[12px] leading-none text-ink"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </span>
             </dd>
           </div>
         ))}
