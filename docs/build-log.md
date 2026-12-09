@@ -128,7 +128,7 @@ How to fill it in:
   - Docs: `DESIGN.md`, `PRODUCT.md` brand commitments, PRD §7, the Signal reference copy in
     `docs/design/signal/`
   - Checks: 80 unit tests, 50 e2e (desktop + Pixel 7), typecheck, lint, format
-- Known gaps: placeholder content (links, email, résumé) leaves the footer link row empty; the ink
+- Known gaps: placeholder content (links, email, resume) leaves the footer link row empty; the ink
   theme's greys are warm while the room's glass is cool, which reads fine but was not tuned.
 - Lessons:
   - Contrast on a gradient has to be checked at the brightest point of the gradient, not on the flat
@@ -331,7 +331,7 @@ How to fill it in:
     stays behind the front edge, "Back to the page" alone at the top right and the clock, light and
     terminal at the top left
   - wp4 home (Sonnet): a career timeline in the About field (college, internship, current role, dashed
-    to "What's next?"), plain "Get in touch" and "Résumé" links, Selected projects and Off the clock
+    to "What's next?"), plain "Get in touch" and "Resume" links, Selected projects and Off the clock
     (rides, albums) side by side; Work and Education sections removed
   - wp5 pages (Sonnet): the image footer (static orange and blue glow on black with grain, "Say
     hello." with the per-letter hover, links in a column, back to top), titles that fill from grey to
@@ -389,7 +389,7 @@ How to fill it in:
     paper. The frame widened from 1280 to 1440 px. Off the clock: "Music" shows what is playing,
     else the albums.
   - Then back to rows: name, role, place and about as one paper block (contact underlined blue,
-    résumé orange), the room as a small card on the footer's grainy gradient (it should invite,
+    resume orange), the room as a small card on the footer's grainy gradient (it should invite,
     not outshine the content), and Path back on the blue field with a softer grain.
   - Album covers (ADR 0020): the albums on /music are the most played from ListenBrainz with
     covers from the Cover Art Archive (served from `/api/cover`, saved on disk), and the
@@ -399,6 +399,11 @@ How to fill it in:
   - Square corners everywhere (covers, tiles, images, menus, room controls; pills stay round).
     /music: a shorter now-playing row with the cover filling its right end, albums four a row (up
     to eight). Tech stack (`stack` in site.json) under About and at the foot of /projects.
+  - Home's name fills left to right through a band of orange and blue (`fill-spectrum`) instead
+    of rising in. The about paragraph is gone: Tools I use sits under the role. "Resume" without
+    accents everywhere; the footer lists Email, Resume, GitHub, LinkedIn, X; the /projects stack
+    headings are underlined blue. Lesson: with a 300% sweep, the colour band must start past
+    33.3% or it stays on the last letters when the sweep ends.
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.

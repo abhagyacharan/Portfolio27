@@ -39,7 +39,7 @@ describe('buildFs: the tree', () => {
     expect(names(node('music'))).toEqual(['on-repeat.md', 'now-playing.txt']);
   });
 
-  it('leaves out the résumé, strava.txt and now-playing.txt without them', () => {
+  it('leaves out the resume, strava.txt and now-playing.txt without them', () => {
     const bare = buildFs(fixtureContent({ resume: null, strava: null, nowPlaying: null }));
     const home = lookup(bare, [...HOME]);
     expect(home.ok && names(home.node)).not.toContain('resume.pdf');

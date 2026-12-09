@@ -4,14 +4,7 @@ import { RoomPrompt } from '@/room/RoomPrompt';
 import { HomePath } from '@/components/site/home/HomePath';
 import { HomeSplit } from '@/components/site/home/HomeSplit';
 import { liveData } from '@/server/live';
-import {
-  getAbout,
-  getFeaturedProjects,
-  getPages,
-  getResumeHref,
-  getRides,
-  getSite,
-} from '@/content';
+import { getFeaturedProjects, getPages, getResumeHref, getRides, getSite } from '@/content';
 
 /**
  * Home (phase 7 spec): the about page on the dashed grid. The first screen is who I am (name, about,
@@ -33,7 +26,6 @@ export async function HomePage() {
           site={site}
           aboutHeading={home.sections.about}
           stackHeading={home.sections.stack}
-          aboutSource={getAbout().source}
           contact={{ href: site.links.email, label: pages.ui.links.contact }}
           resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
           className="desk:flex desk:flex-1 desk:flex-col"

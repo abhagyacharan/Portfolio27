@@ -70,7 +70,7 @@ visits, nothing needs refreshing. It means one fewer moving part to run and moni
 
 | Layer | Library | What it does here | Why this one |
 |---|---|---|---|
-| Framework | **Next.js** (App Router) | Pages, server rendering, route handlers, image optimisation | Server-side fetching with caching, subpages, my résumé stack (ADR 0001) |
+| Framework | **Next.js** (App Router) | Pages, server rendering, route handlers, image optimisation | Server-side fetching with caching, subpages, my resume stack (ADR 0001) |
 | UI | **React**, **TypeScript** (strict) | Components, types | Standard; types catch content and API mistakes |
 | Styling | **Tailwind CSS** + CSS variables | Layout and tokens (colours, glass, radii) | Fast to change; tokens keep the look consistent |
 | Fonts | `next/font` with Geist, Geist Mono, Instrument Serif | Self-hosted fonts, no layout shift | Same fonts as the prototype |
@@ -101,7 +101,7 @@ Portfolio27/
 ├─ .env.example              every env variable, with a comment
 │
 ├─ content/                  WHAT THE SITE SAYS
-│  ├─ site.json              name, role, links, email, résumé path
+│  ├─ site.json              name, role, links, email, resume path
 │  ├─ now.mdx                now lines (also the status line and corkboard)
 │  ├─ about.mdx
 │  ├─ music.json             curated "on repeat" list
@@ -196,7 +196,7 @@ closed (closing them is safer). The domain's DNS must be on Cloudflare.
 | Data | Where | Changes how |
 |---|---|---|
 | Site text, projects, now, about, music list | `content/` files, in git | Edit and push |
-| Images, résumé | `public/`, in git | Edit and push |
+| Images, resume | `public/`, in git | Edit and push |
 | Live-data cache (commit, track, Moves totals and routes) | SQLite `data/portfolio.db`, in a Docker volume | Refreshed by the app |
 | Strava refresh token | Same SQLite file | Rotated by the app when Strava issues a new one |
 | Secrets (GitHub token, Strava client id and secret; the ListenBrainz username is not secret) | `.env.local` / server env file | By hand |

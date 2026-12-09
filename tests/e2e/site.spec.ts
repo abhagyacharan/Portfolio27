@@ -26,8 +26,10 @@ test.describe('home without JavaScript', () => {
     await expect(h1).toContainText('Bhagya Charan');
     await expect(page.getByText('Full-stack developer building AI-first products.')).toBeVisible();
 
+    // The about block: the tools I use (no paragraph) and the two links.
     const about = page.getByRole('region', { name: 'About' });
-    expect((await about.innerText()).trim().length).toBeGreaterThan(40);
+    await expect(about.getByRole('heading', { name: 'Tools I use' })).toBeVisible();
+    await expect(about.getByText('TypeScript')).toBeVisible();
 
     // The path, on the blue field under the first screen: school, internship and the current job in one
     // ordered list; no separate work or education sections.
@@ -40,13 +42,13 @@ test.describe('home without JavaScript', () => {
     await expect(page.getByRole('region', { name: 'Education' })).toHaveCount(0);
     await expect(page.getByText('Outside work')).toHaveCount(0);
 
-    // Plain contact and résumé links under the about text.
+    // Plain contact and resume links under the tools.
     await expect(about.getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
       'href',
       /^mailto:/,
     );
-    // The résumé link shows only once public/resume.pdf exists.
-    await expect(about.getByRole('link', { name: 'Résumé' })).toHaveCount(
+    // The resume link shows only once public/resume.pdf exists.
+    await expect(about.getByRole('link', { name: 'Resume' })).toHaveCount(
       existsSync('public/resume.pdf') ? 1 : 0,
     );
 

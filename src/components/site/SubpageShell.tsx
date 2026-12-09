@@ -19,7 +19,7 @@ export function navLinks(pages: Pages): NavLink[] {
 type SubpageShellProps = {
   site: Site;
   pages: Pages;
-  /** The résumé link, or null while there is no file yet. */
+  /** The resume link, or null while there is no file yet. */
   resumeHref: string | null;
   /** Turn off the active nav link (404). */
   showActive?: boolean;

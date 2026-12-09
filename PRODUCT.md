@@ -62,7 +62,7 @@ walks and rides. The text is always enough on its own; the room is the extra.
 
 - Real: name, role, location, Accenture work, projects Mockr and Calorease (`content/projects/`),
   this portfolio as a project, links in `content/site.json`.
-- Placeholder until phase 5: Now lines, About story, music list, a third project, résumé PDF,
+- Placeholder until phase 5: Now lines, About story, music list, a third project, resume PDF,
   screenshots. Strava, GitHub and ListenBrainz data arrive in phase 4. Do not invent metrics, testimonials,
   clients or numbers.
 

@@ -46,7 +46,7 @@ secrets, the deploy itself).
 - `deploy/production.md`: the Oracle ARM VM steps (Docker, compose, the tunnel, the env file, the
   data volume, updates, backups of `portfolio.db`, rollback), mirroring the staging guide.
 - `docs/launch-checklist.md`: owner tasks in order: real content (PRD §10 table), email and profile
-  links, résumé PDF, project screenshots, secrets (GitHub token, Strava app and first refresh token,
+  links, resume PDF, project screenshots, secrets (GitHub token, Strava app and first refresh token,
   Last.fm key), Strava brand and API agreement check, domain (PRD Q1), production deploy, a real phone
   test, removing `NOINDEX`.
 

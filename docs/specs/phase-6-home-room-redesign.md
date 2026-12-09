@@ -38,7 +38,7 @@ high-contrast orange). Four things change:
 ### 3.2 Home (top to bottom, one column on the dashed grid)
 1. **Intro**: name (accent title), role, location, current status line.
 2. **About**: the story from `about.mdx`, on the page's one blue field.
-3. **Work**: the work rows (role, org, dates, summary), résumé link.
+3. **Work**: the work rows (role, org, dates, summary), resume link.
 4. **Room prompt**: a full-width cell, edge to edge inside the frame. One line ("Step into the
    room") and an arrow. Clicking it **opens the box**: the cell expands to fill the viewport
    (View Transitions API, CSS only; instant swap without it or with reduced motion), and the
@@ -68,7 +68,7 @@ the old two-column split left ragged edges). Phone: the same order, one column.
   until the owner adds screenshots.
 
 ### 3.4 Footer contact links
-- Links: Email, GitHub, LinkedIn, X, résumé (no Instagram: owner, 2026-12-08). Each shows only when real
+- Links: Email, GitHub, LinkedIn, X, resume (no Instagram: owner, 2026-12-08). Each shows only when real
   (not `#`), as today. Icons from lucide where it has them; text labels always.
 - `content/site.json` `links` gains `email`; the owner's URLs are filled in (GitHub, LinkedIn, X,
   email).
@@ -130,7 +130,7 @@ The owner will name more prop changes later; this phase does only the list above
   ├─ work.md             the work rows
   ├─ education.md
   ├─ contact.md          the real links
-  ├─ resume.pdf          (open → the résumé)
+  ├─ resume.pdf          (open → the resume)
   ├─ projects/<slug>.md  one per project
   ├─ moves/rides/<slug>.md, moves/strava.txt (when Strava has data)
   ├─ music/now-playing.txt (when live), music/on-repeat.md

@@ -15,7 +15,7 @@ The rest is a list of site changes.
 3. **Dark mode for the site.** Paper becomes an eggshell off-white, and ink is the dark theme. Theme
    changes crossfade. The room keeps its own time-of-day lighting and has no dark mode.
 4. **Home:**
-   - The About field gets a career timeline and two plain links (Get in touch, Résumé).
+   - The About field gets a career timeline and two plain links (Get in touch, Resume).
    - The room prompt shows the room photo.
    - Selected projects and Off the clock share one block, half and half.
 5. **Footer:** an image background (a static grainy blue and orange gradient on black). The left
@@ -67,7 +67,7 @@ The rest is a list of site changes.
   Accenture role at about 80%. The line is solid up to that point, then dashed out to "What's
   next?". The current role's title and start date are placeholders for the owner to confirm.
 - **Home drops the separate Work and Education sections.** The timeline in the About field covers
-  them. The résumé moves next to "Get in touch".
+  them. The resume moves next to "Get in touch".
 
 ## 3. Open for the owner (built with a default)
 

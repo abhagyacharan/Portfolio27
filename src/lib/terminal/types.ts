@@ -5,7 +5,7 @@ export type TerminalLine = { text: string; href?: string; tone?: 'muted' | 'erro
 
 /**
  * What `open` does with a file or folder: open the room panel `room` when the room is on the page,
- * otherwise go to `href`. `newTab` opens `href` in a new tab instead (the résumé).
+ * otherwise go to `href`. `newTab` opens `href` in a new tab instead (the resume).
  */
 export type OpenTarget = { room: RoomObjectId | null; href: string; newTab?: boolean };
 
@@ -15,7 +15,7 @@ export type FsFile = {
   name: string;
   lines: TerminalLine[];
   open?: OpenTarget;
-  /** Not text (the résumé PDF): `cat` refuses it, `open` opens it. */
+  /** Not text (the resume PDF): `cat` refuses it, `open` opens it. */
   binary?: boolean;
 };
 

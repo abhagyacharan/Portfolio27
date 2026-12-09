@@ -17,7 +17,7 @@
       "seeAllProjects": "See all projects",
       "seeAllMoves": "See all rides",
       "seeAllMusic": "See all music",
-      "stack": "Tech stack"
+      "stack": "Tools I use"
     }
   },
   "projects": {
@@ -235,7 +235,7 @@
       "linkedin": "LinkedIn",
       "x": "X",
       "email": "Email",
-      "resume": "Résumé"
+      "resume": "Resume"
     },
     "project": {
       "back": "All projects",
