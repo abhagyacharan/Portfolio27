@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
- * A square album cover served by this site (`/api/cover/...`, ADR 0020). Decorative (the title
+ * A square album cover (square corners, like every image on the site) served by this site (`/api/cover/...`, ADR 0020). Decorative (the title
  * and artist are beside it). If the image fails it leaves a plain tile, never a broken image.
  */
 export function CoverArt({
@@ -22,10 +22,7 @@ export function CoverArt({
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        'relative block shrink-0 overflow-hidden rounded-md border border-line bg-surface-sunk',
-        className,
-      )}
+      className={cn('relative block shrink-0 overflow-hidden bg-surface-sunk', className)}
     >
       {failed ? null : (
         <Image

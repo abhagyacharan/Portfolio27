@@ -84,7 +84,7 @@ export function RideDetail({ ride, labels }: { ride: Ride; labels: Pages['moves'
                     height={600}
                     loading="lazy"
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="aspect-[4/3] w-full rounded-lg object-cover"
+                    className="aspect-[4/3] w-full object-cover"
                   />
                 </li>
               ))}

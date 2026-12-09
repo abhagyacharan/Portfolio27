@@ -6,11 +6,14 @@ import { Mdx } from '@/content/Mdx';
 import { cn } from '@/lib/cn';
 import { isLiveHref } from '@/lib/links';
 import { AccentTitle } from '../AccentTitle';
+import { StackList } from '../StackList';
 
 type HomeHeroProps = {
   site: Site;
   /** sr-only name of the about region ("About"). */
   aboutHeading: string;
+  /** sr-only name of the stack list ("Tech stack"). */
+  stackHeading: string;
   /** content/about.mdx. */
   aboutSource: string;
   contact: { href: string; label: string };
@@ -45,11 +48,13 @@ function TextLink({
 /**
  * Home's first block, on paper: who I am and the story, as one piece. The name, role and place
  * on top, the about text with its two links under them (centred in the first screen on desktop).
- * The contact link is underlined blue, the résumé orange.
+ * Under the about text, the tech stack in groups. The contact link is underlined blue, the résumé
+ * orange.
  */
 export function HomeHero({
   site,
   aboutHeading,
+  stackHeading,
   aboutSource,
   contact,
   resume,
@@ -79,7 +84,13 @@ export function HomeHero({
           <div className="max-w-[46ch] text-ink-soft [&_p:last-child]:mb-0">
             <Mdx source={aboutSource} />
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-8">
+          {site.stack.length > 0 ? (
+            <>
+              <h3 className="sr-only">{stackHeading}</h3>
+              <StackList stack={site.stack} variant="rows" className="mt-8 max-w-[640px]" />
+            </>
+          ) : null}
+          <div className="mt-8 flex flex-wrap items-center gap-x-8">
             {isLiveHref(contact.href) ? (
               <TextLink href={contact.href} tone="field">
                 {contact.label}

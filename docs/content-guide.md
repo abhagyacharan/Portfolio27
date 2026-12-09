@@ -8,7 +8,7 @@ After editing, restart `pnpm dev` (or rebuild) and look at the page.
 
 | What | File | Pictures |
 |---|---|---|
-| Name, role, location, links, work, education (the Path) | `content/site.json` | – |
+| Name, role, location, links, tech stack, work, education (the Path) | `content/site.json` | – |
 | About text (home) | `content/about.mdx` | – |
 | Projects | `content/projects/<slug>.mdx`, one file per project | `public/projects/<slug>/` |
 | Rides (Moves) | `content/rides/<slug>.mdx`, one file per ride | `public/rides/<slug>/` |
@@ -132,6 +132,16 @@ status: 'Building the room for my portfolio'
 
 - Name, role and location: `content/site.json` (`name`, `role`, `location`).
 - About: `content/about.mdx`, one or two short paragraphs.
+- Tech stack: `stack` in `content/site.json`, in groups. It shows under About (as tags) and at the
+  bottom of `/projects` (as columns). Rename, add or remove groups and tools freely; an empty list
+  hides it:
+
+  ```json
+  "stack": [
+    { "group": "Frontend", "items": ["React", "Next.js", "Tailwind CSS"] },
+    { "group": "Backend", "items": ["FastAPI", "PostgreSQL"] }
+  ]
+  ```
 - Path: `work` and `education` in `content/site.json` (dates as `YYYY-MM`; leave `end` out for
   the current job).
 - The room card's text: `home.roomPrompt` and `home.roomNote` in `content/pages.json`.

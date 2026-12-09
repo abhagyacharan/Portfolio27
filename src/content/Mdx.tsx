@@ -47,17 +47,14 @@ const prose = {
   ),
   code: ({ className, ...props }: Tag<'code'>) => (
     <code
-      className={cn(
-        'rounded-[6px] bg-surface-alt px-[7px] py-0.5 font-mono text-[0.78em] text-ink',
-        className,
-      )}
+      className={cn('bg-surface-alt px-[7px] py-0.5 font-mono text-[0.78em] text-ink', className)}
       {...props}
     />
   ),
   pre: ({ className, ...props }: Tag<'pre'>) => (
     <pre
       className={cn(
-        'my-8 overflow-x-auto rounded-md bg-surface-alt p-5 font-mono text-sm leading-relaxed text-ink [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]',
+        'my-8 overflow-x-auto bg-surface-alt p-5 font-mono text-sm leading-relaxed text-ink [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]',
         className,
       )}
       {...props}
@@ -75,7 +72,7 @@ const prose = {
   img: ({ className, alt = '', ...props }: Tag<'img'>) => (
     // eslint-disable-next-line @next/next/no-img-element -- MDX images have unknown dimensions
     <img
-      className={cn('my-12 h-auto max-w-full rounded-lg border border-line', className)}
+      className={cn('my-12 h-auto max-w-full border border-line', className)}
       alt={alt}
       {...props}
     />

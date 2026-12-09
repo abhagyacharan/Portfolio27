@@ -32,6 +32,7 @@ export async function HomePage() {
         <HomeHero
           site={site}
           aboutHeading={home.sections.about}
+          stackHeading={home.sections.stack}
           aboutSource={getAbout().source}
           contact={{ href: site.links.email, label: pages.ui.links.contact }}
           resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}

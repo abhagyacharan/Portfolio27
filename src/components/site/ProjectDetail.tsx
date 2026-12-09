@@ -94,7 +94,7 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
           <div
             role="img"
             aria-label={`${project.title}: ${labels.screenshotSoon}`}
-            className="relative isolate flex aspect-[4/3] items-end overflow-hidden rounded-lg bg-surface-alt p-5 desk:aspect-[21/9]"
+            className="relative isolate flex aspect-[4/3] items-end overflow-hidden bg-surface-alt p-5 desk:aspect-[21/9]"
           >
             <span
               aria-hidden="true"

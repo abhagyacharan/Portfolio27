@@ -22,10 +22,10 @@ export function NowPlaying({
   /** One row: the track on the left, the Listen link on the right (home's Off the clock). */
   row?: boolean;
   /**
-   * The album cover, when the track has one: `large` a square on the right (the /music block),
-   * `small` a 48px tile on the left, like the album rows (home, the room panel).
+   * The album cover on the left, when the track has one: `row` 64px (home's Off the clock),
+   * `panel` 48px (the room panel). The /music block draws its own, edge to edge (LiveTrack).
    */
-  cover?: 'large' | 'small';
+  cover?: 'row' | 'panel';
   className?: string;
 }) {
   if (!track) return null;
@@ -71,14 +71,15 @@ export function NowPlaying({
     </>
   );
   // Keyed by the image, so a failed cover does not hide the next song's.
-  const art = track.cover ? (
-    <CoverArt
-      key={track.cover}
-      src={track.cover}
-      size={cover === 'large' ? 160 : 48}
-      className={cover === 'large' ? 'size-24 desk:size-40' : 'size-12'}
-    />
-  ) : null;
+  const art =
+    track.cover && cover ? (
+      <CoverArt
+        key={track.cover}
+        src={track.cover}
+        size={cover === 'row' ? 64 : 48}
+        className={cn('border border-line', cover === 'row' ? 'size-16' : 'size-12')}
+      />
+    ) : null;
   const text = row ? (
     <div className="flex min-w-0 items-center justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
@@ -88,17 +89,9 @@ export function NowPlaying({
     <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
   );
 
-  if (art && cover === 'large') {
+  if (art) {
     return (
-      <div className={cn('flex min-w-0 items-center justify-between gap-6', className)}>
-        {text}
-        {art}
-      </div>
-    );
-  }
-  if (art && cover === 'small') {
-    return (
-      <div className={cn('flex min-w-0 items-center gap-3', className)}>
+      <div className={cn('flex min-w-0 items-center gap-4', className)}>
         {art}
         <div className="min-w-0 flex-1">{text}</div>
       </div>

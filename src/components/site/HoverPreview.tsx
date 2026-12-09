@@ -175,7 +175,7 @@ export function HoverPreview({ covers, children }: HoverPreviewProps) {
         <div
           ref={boxRef}
           aria-hidden="true"
-          className="pointer-events-none fixed top-0 left-0 z-50 overflow-hidden rounded-xs border border-line-strong bg-surface-alt will-change-transform"
+          className="pointer-events-none fixed top-0 left-0 z-50 overflow-hidden border border-line-strong bg-surface-alt will-change-transform"
           style={{ width: BOX_W, height: BOX_H, opacity: 0 }}
         >
           <div ref={stripRef} className="will-change-transform">

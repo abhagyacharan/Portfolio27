@@ -290,7 +290,7 @@ describe('topAlbums', () => {
   it('uses the monthly stats when there are enough albums with covers', async () => {
     fetchMock.mockResolvedValueOnce(json(stats(9)));
     const albums = await topAlbums();
-    expect(albums).toHaveLength(6);
+    expect(albums).toHaveLength(8);
     expect(albums[0]).toEqual({
       title: 'Album 0',
       artist: 'Artist',

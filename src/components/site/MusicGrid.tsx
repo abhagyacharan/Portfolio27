@@ -24,18 +24,21 @@ function ArtTile({ index }: { index: number }) {
     <div
       aria-hidden="true"
       className={cn(
-        'relative aspect-square overflow-hidden rounded-md [--opsz:96]',
+        'relative aspect-square overflow-hidden [--opsz:96]',
         FILLS[index % FILLS.length],
       )}
     >
-      <b className="absolute right-[-0.06em] bottom-[-0.2em] text-[clamp(96px,14vw,200px)] leading-none font-extrabold tracking-[-0.07em]">
+      <b className="absolute right-[-0.06em] bottom-[-0.2em] text-[clamp(72px,9vw,128px)] leading-none font-extrabold tracking-[-0.07em]">
         {String(index + 1).padStart(2, '0')}
       </b>
     </div>
   );
 }
 
-/** The music page's grid: one cell per record, divided by dashed rules, art tile and caption. */
+/**
+ * The music page's grid: four records a row on desktop (two on phones), one cell each divided by
+ * dashed rules, a square cover (square corners) and a caption.
+ */
 export function MusicGrid({ heading, entries }: { heading: string; entries: MusicEntry[] }) {
   return (
     <>
@@ -50,20 +53,20 @@ export function MusicGrid({ heading, entries }: { heading: string; entries: Musi
         {/* Each cell draws its right and bottom rules; the clip hides the last column's and last
             row's, which the frame edge and the section rule already draw. */}
         <div className="overflow-hidden">
-          <ul className="-mr-px -mb-px grid grid-cols-2 desk:grid-cols-3">
+          <ul className="-mr-px -mb-px grid grid-cols-2 desk:grid-cols-4">
             {entries.map((entry, index) => (
               <li
                 key={`${entry.title}-${index}`}
-                className="flex min-w-0 reveal flex-col gap-4 rule-b rule-r p-4 desk:gap-5 desk:p-10"
+                className="flex min-w-0 reveal flex-col gap-3 rule-b rule-r p-4 desk:gap-4 desk:p-6"
               >
                 {entry.cover ? (
-                  <div className="relative aspect-square overflow-hidden rounded-md">
+                  <div className="relative aspect-square overflow-hidden bg-surface-sunk">
                     <Image
                       src={entry.cover}
                       unoptimized={isCoverRoute(entry.cover)}
                       alt=""
                       fill
-                      sizes="(min-width: 900px) 360px, 45vw"
+                      sizes="(min-width: 900px) 300px, 45vw"
                       className="object-cover"
                     />
                   </div>

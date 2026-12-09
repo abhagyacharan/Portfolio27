@@ -207,7 +207,7 @@ export function SiteHeader({
             <SheetContent
               side="top"
               showCloseButton={false}
-              className="inset-x-3 top-3 gap-0 rounded-lg border p-2 desk:hidden"
+              className="inset-x-3 top-3 gap-0 border p-2 desk:hidden"
             >
               <SheetTitle className="sr-only">{menuLabels.open}</SheetTitle>
               <SheetDescription className="sr-only">{menuLabels.description}</SheetDescription>
@@ -235,7 +235,7 @@ export function SiteHeader({
                       aria-current={on ? 'page' : undefined}
                       onClick={close}
                       className={cn(
-                        'flex min-h-14 items-center justify-between rounded-sm px-4 text-xl font-medium tracking-[-0.02em] no-underline transition-colors duration-200 ease-out-soft',
+                        'flex min-h-14 items-center justify-between px-4 text-xl font-medium tracking-[-0.02em] no-underline transition-colors duration-200 ease-out-soft',
                         on ? 'bg-ink text-bg' : 'text-ink hover:bg-ink hover:text-bg',
                       )}
                     >
