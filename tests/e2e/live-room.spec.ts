@@ -83,28 +83,26 @@ test.describe('without WebGL', () => {
 
 // Phase 4: with no credentials (as in CI and this checkout), every live source shows its fallback.
 test.describe('live data fallbacks', () => {
-  test('/moves has no Strava section without data and /music no now-playing line', async ({
-    page,
-  }) => {
-    await page.goto('/moves');
+  test('/life has no Strava section without data and no now-playing line', async ({ page }) => {
+    await page.goto('/life');
     await expect(page.getByRole('heading', { name: 'Also on Strava' })).toHaveCount(0);
     await expect(page.getByText('Powered by Strava')).toHaveCount(0);
     // Only when the server has no live track (no LISTENBRAINZ_USER, or nothing played).
     const live = (await (await page.request.get('/api/track')).json()) as { track: unknown };
     if (live.track === null) {
-      await page.goto('/music');
+      await page.goto('/life');
       await expect(page.getByText('Now playing')).toHaveCount(0);
     }
   });
 
-  test('/music picks up a new song by itself, without a reload', async ({ page }) => {
+  test('/life picks up a new song by itself, without a reload', async ({ page }) => {
     await page.clock.install();
     let title = 'A Brand New Song';
     await page.route('**/api/track', (route) =>
       route.fulfill({ json: { track: { title, artist: 'Someone', nowPlaying: true } } }),
     );
     // Asked once on load (the page itself may be a minute old)...
-    await page.goto('/music');
+    await page.goto('/life');
     await expect(page.getByText('A Brand New Song')).toBeVisible();
     await expect(page.getByText('Now playing')).toBeVisible();
     // ...then every 15 s.

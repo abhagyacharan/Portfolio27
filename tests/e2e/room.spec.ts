@@ -2,13 +2,13 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const OBJECTS = [
   { id: 'shelf', label: 'About', href: '/' },
-  { id: 'records', label: 'Music', href: '/music' },
-  { id: 'bike', label: 'Moves', href: '/moves' },
-  { id: 'desk', label: 'Projects', href: '/projects' },
+  { id: 'records', label: 'Music', href: '/life#music' },
+  { id: 'bike', label: 'Moves', href: '/life#rides' },
+  { id: 'desk', label: 'Projects', href: '/#projects' },
   { id: 'corkboard', label: 'Now', href: '/now' },
 ] as const;
 
-const SUBPAGES = ['/projects', '/moves', '/music', '/now'];
+const SUBPAGES = ['/projects/mockr', '/life', '/life/chikmagalur', '/now'];
 
 // Headless Chromium draws with software GL, so the room is slow to start.
 test.setTimeout(90_000);
@@ -36,9 +36,20 @@ function roomGroup(page: Page) {
   return stage(page).getByRole('group').first();
 }
 
-/** The home page's way into the room. */
-function prompt(page: Page) {
-  return page.locator('[data-room-prompt]');
+/** What the room zooms out of and back into: the header button, or the phone's Menu button. */
+function roomOrigin(page: Page) {
+  return page.locator(isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
+}
+
+/** Clicks the way into the room from the header (on phones, through the menu). */
+async function clickRoomTrigger(page: Page, options: { modifiers?: 'ControlOrMeta'[] } = {}) {
+  await reactReady(page, isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
+  if (isPhone(page)) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Step into my room' }).click(options);
+  } else {
+    await page.getByRole('link', { name: 'Step into my room' }).click(options);
+  }
 }
 
 /**
@@ -102,7 +113,7 @@ async function disableWebGL(page: Page) {
 }
 
 test.describe('the room, full-screen', () => {
-  test('a direct load opens it over the home page; the back link zooms out to the prompt', async ({
+  test('a direct load opens it over the Work page; the back link zooms out to the header button', async ({
     page,
   }, testInfo) => {
     await page.goto('/room');
@@ -139,8 +150,8 @@ test.describe('the room, full-screen', () => {
     await roomClosed(page);
     await expect(page.locator('[data-room-page]')).not.toHaveAttribute('inert', '');
     await expect(page.locator('header').first()).toBeVisible();
-    await expect(prompt(page)).toBeInViewport();
-    await expect(prompt(page)).toBeFocused();
+    await expect(roomOrigin(page)).toBeInViewport();
+    await expect(roomOrigin(page)).toBeFocused();
   });
 
   test('has no hint line and no dots', async ({ page }) => {
@@ -178,6 +189,21 @@ test.describe('the room, full-screen', () => {
       await expect(page.getByRole('dialog').getByRole('heading', { name: label })).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
+    }
+  });
+
+  test('the "See all" link of each panel points at the new page', async ({ page }) => {
+    await roomDrawn(page);
+    for (const { label, href } of OBJECTS) {
+      const button = hotspot(page, label);
+      if (!(await button.isVisible())) continue;
+      await button.focus();
+      await page.keyboard.press('Enter');
+      const panel = page.getByRole('dialog');
+      await expect(panel.getByRole('heading', { name: label })).toBeVisible();
+      await expect(panel.getByRole('link', { name: /See all/ })).toHaveAttribute('href', href);
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
     }
   });
 
@@ -241,7 +267,7 @@ test.describe('the room, full-screen', () => {
     await expect(panel).toBeVisible(SLOW);
     await hydrated(page);
     await panel.getByRole('link', { name: /See all/ }).click();
-    await expect(page).toHaveURL(/\/music$/, SLOW);
+    await expect(page).toHaveURL(/\/life#music$/, SLOW);
     await roomClosed(page);
     await expect(page.locator('[data-room-page]')).not.toHaveAttribute('inert', '');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -287,16 +313,14 @@ function zoomed(page: Page): Promise<boolean> {
   return page.evaluate(() => (window as unknown as { __roomZoomed: boolean }).__roomZoomed);
 }
 
-test.describe('the home prompt', () => {
+test.describe('the header button on Work', () => {
   test('zooms the room open in place at /room; the back link zooms it out', async ({ page }) => {
     await page.goto('/');
-    await expect(prompt(page)).toHaveAttribute('href', '/room');
-    // The room photo fills the cell.
-    await expect(prompt(page).locator('img[src*="room-preview"]')).toBeVisible();
-    await reactReady(page, '[data-room-prompt]');
-    await prompt(page).scrollIntoViewIfNeeded();
+    // The home room card is gone; the header button is the way in.
+    await expect(page.locator('[data-room-prompt]')).toHaveCount(0);
+    await reactReady(page, isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
     await watchZoom(page);
-    await prompt(page).click();
+    await clickRoomTrigger(page);
 
     await expect(page).toHaveURL(/\/room$/, SLOW);
     await roomOpen(page);
@@ -310,23 +334,21 @@ test.describe('the home prompt', () => {
     await backLink(page).click();
     await expect(page).toHaveURL(/\/$/, SLOW);
     await roomClosed(page);
-    await expect(prompt(page)).toBeInViewport();
-    await expect(prompt(page)).toBeFocused();
+    await expect(roomOrigin(page)).toBeInViewport();
+    await expect(roomOrigin(page)).toBeFocused();
     await expect(page.locator('[data-room-page]')).not.toHaveAttribute('inert', '');
   });
 
   test('browser Back zooms the room out; Forward opens it again', async ({ page }) => {
     await page.goto('/');
-    await reactReady(page, '[data-room-prompt]');
-    await prompt(page).scrollIntoViewIfNeeded();
-    await prompt(page).click();
+    await clickRoomTrigger(page);
     await expect(page).toHaveURL(/\/room$/, SLOW);
     await roomOpen(page);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/$/, SLOW);
     await roomClosed(page);
-    await expect(prompt(page)).toBeInViewport();
+    await expect(roomOrigin(page)).toBeInViewport();
 
     await page.goForward();
     await expect(page).toHaveURL(/\/room$/, SLOW);
@@ -341,10 +363,9 @@ test.describe('the home prompt', () => {
     context,
   }) => {
     await page.goto('/');
-    await reactReady(page, '[data-room-prompt]');
     const [tab] = await Promise.all([
       context.waitForEvent('page'),
-      prompt(page).click({ modifiers: ['ControlOrMeta'] }),
+      clickRoomTrigger(page, { modifiers: ['ControlOrMeta'] }),
     ]);
     await tab.waitForLoadState();
     expect(new URL(tab.url()).pathname).toBe('/room');
@@ -357,16 +378,15 @@ test.describe('the home prompt', () => {
 
     test('the room swaps in and out at once', async ({ page }) => {
       await page.goto('/');
-      await reactReady(page, '[data-room-prompt]');
-      await prompt(page).scrollIntoViewIfNeeded();
+      await reactReady(page, isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
       await watchZoom(page);
-      await prompt(page).click();
+      await clickRoomTrigger(page);
       await expect(page).toHaveURL(/\/room$/, SLOW);
       await roomOpen(page);
       await backLink(page).click();
       await expect(page).toHaveURL(/\/$/, SLOW);
       await roomClosed(page);
-      await expect(prompt(page)).toBeFocused();
+      await expect(roomOrigin(page)).toBeFocused();
       expect(await zoomed(page)).toBe(false);
     });
   });
@@ -374,9 +394,11 @@ test.describe('the home prompt', () => {
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('is a plain link to the room, open over the home page', async ({ page }) => {
+    test('is a plain link to the room, open over the Work page', async ({ page }) => {
+      // The phone menu needs JavaScript to open; the header button is a plain link on desktop.
+      test.skip(isPhone(page), 'the phone menu needs JavaScript');
       await page.goto('/');
-      await prompt(page).click();
+      await page.getByRole('link', { name: 'Step into my room' }).click();
       await expect(page).toHaveURL(/\/room$/);
       await expect(stage(page)).toHaveAttribute('data-state', 'open');
       await expect(stage(page).locator('img[src*="room-preview"]').first()).toBeVisible();
@@ -388,7 +410,7 @@ test.describe('the home prompt', () => {
 
 test.describe('the nav button', () => {
   test('opens the room from any page; the back link returns to that page', async ({ page }) => {
-    await page.goto('/projects');
+    await page.goto('/life');
     const heading = page.getByRole('heading', { level: 1 });
     await expect(heading).toBeVisible();
     if (isPhone(page)) {
@@ -402,10 +424,10 @@ test.describe('the nav button', () => {
     await expect(page).toHaveURL(/\/room$/, SLOW);
     await roomOpen(page);
     await expect(roomGroup(page)).toBeVisible();
-    await expect(backLink(page)).toHaveAttribute('href', '/projects');
+    await expect(backLink(page)).toHaveAttribute('href', '/life');
 
     await backLink(page).click();
-    await expect(page).toHaveURL(/\/projects$/, SLOW);
+    await expect(page).toHaveURL(/\/life$/, SLOW);
     await roomClosed(page);
     await expect(heading).toBeVisible();
     await expect(heading).not.toHaveText('The room');
@@ -492,7 +514,7 @@ test('control: the signature check does see three.js when the room loads', async
 });
 
 // Phones only: a desktop builds the room on every page once it has loaded (RoomStage), so
-// three.js is expected there. Home is not here either: it fetches the room on idle.
+// three.js is expected there. Work is not here either: it fetches the room on idle.
 test.describe('subpages on a phone', () => {
   for (const path of SUBPAGES) {
     test(`${path} loads no three.js`, async ({ page }) => {

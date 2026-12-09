@@ -1,85 +1,88 @@
 import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/projects', '/projects/mockr', '/moves', '/music', '/now', '/room'];
+const PAGES = ['/', '/projects/mockr', '/life', '/life/chikmagalur', '/now', '/room'];
 const NAV = [
-  { label: 'About', path: '/' },
-  { label: 'Projects', path: '/projects' },
-  { label: 'Moves', path: '/moves' },
-  { label: 'Music', path: '/music' },
-  { label: 'Now', path: '/now' },
+  { label: 'Work', path: '/' },
+  { label: 'Life', path: '/life' },
 ];
 
 function isPhone(page: Page): boolean {
   return (page.viewportSize()?.width ?? 0) < 900;
 }
 
-test.describe('home without JavaScript', () => {
+test.describe('Work without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows name, role, about, path, room prompt, the half-and-half block and footer links', async ({
-    page,
-  }) => {
+  test('shows the intro, then its sections in order, and the footer links', async ({ page }) => {
     await page.goto('/');
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toContainText('Aela');
     await expect(h1).toContainText('Bhagya Charan');
-    await expect(page.getByText('Full-stack developer building AI-first products.')).toBeVisible();
+    await expect(page.getByText('Developer in Hyderabad, building AI products.')).toBeVisible();
 
-    // The about block: the tools I use (no paragraph) and the two links.
-    const about = page.getByRole('region', { name: 'About' });
-    await expect(about.getByRole('heading', { name: 'Tools I use' })).toBeVisible();
-    // Tags on desktop, one plain line per group on phones: whichever is shown.
-    await expect(
-      about
-        .getByText(/TypeScript/)
-        .locator('visible=true')
-        .first(),
-    ).toBeVisible();
-
-    // The path, on the blue field under the first screen: school, internship and the current job in one
-    // ordered list; no separate work or education sections.
-    const path = page.getByRole('region', { name: 'Path' }).getByRole('list').first();
-    await expect(path.getByText(/B V Raju Institute/)).toBeVisible();
-    await expect(path.getByText('Developer Intern')).toBeVisible();
-    await expect(path.getByText(/Present/)).toBeVisible();
-    await expect(path.getByText("What's next?")).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Work' })).toHaveCount(0);
-    await expect(page.getByRole('region', { name: 'Education' })).toHaveCount(0);
-    await expect(page.getByText('Outside work')).toHaveCount(0);
-
-    // Plain contact and resume links under the tools.
-    await expect(about.getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
+    // The intro links: email, resume (only once public/resume.pdf exists), GitHub, LinkedIn.
+    const header = page.locator('main header').first();
+    await expect(header.getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
       /^mailto:/,
     );
-    // The resume link shows only once public/resume.pdf exists.
-    await expect(about.getByRole('link', { name: 'Resume' })).toHaveCount(
+    await expect(header.getByRole('link', { name: 'Resume' })).toHaveCount(
       existsSync('public/resume.pdf') ? 1 : 0,
     );
+    await expect(header.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      /^https:\/\/github\.com\//,
+    );
+    await expect(header.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.linkedin\.com\//,
+    );
 
-    await expect(page.locator('[data-room-prompt]')).toHaveAttribute('href', '/room');
+    // The sections, in order.
+    // (The project rows are headings too, so keep only the section titles.)
+    const sections = [
+      "Things I've built",
+      'Path',
+      'Tools I build with',
+      'What I believe',
+      'Currently',
+    ];
+    const headings = await page.getByRole('heading', { level: 2 }).allTextContents();
+    expect(headings.filter((text) => sections.includes(text))).toEqual(sections);
+    await expect(page.locator('#projects')).toBeAttached();
 
-    const projects = page.getByRole('region', { name: 'Selected projects' });
+    const projects = page.getByRole('region', { name: "Things I've built" });
     await expect(projects.getByRole('link', { name: /Mockr/ })).toHaveAttribute(
       'href',
       '/projects/mockr',
     );
-    await expect(projects.getByRole('link', { name: 'See all projects' })).toHaveAttribute(
+    // A placeholder row for the project in progress: no link.
+    await expect(projects.getByText('Health insurance RAG')).toBeVisible();
+    await expect(projects.getByRole('link', { name: /Health insurance RAG/ })).toHaveCount(0);
+
+    // The path: school, internship and the current job in one ordered list.
+    const path = page.getByRole('region', { name: 'Path' });
+    await expect(path.getByText(/B V Raju Institute/)).toBeVisible();
+    await expect(path.getByText('Developer Intern')).toBeVisible();
+    await expect(path.getByText(/Present/)).toBeVisible();
+    await expect(path.getByText("What's next?")).toBeVisible();
+
+    await expect(page.getByRole('region', { name: 'What I believe' })).toContainText('taste');
+    const currently = page.getByRole('region', { name: 'Currently' });
+    await expect(currently.getByRole('link', { name: /More on the Now page/ })).toHaveAttribute(
       'href',
-      '/projects',
+      '/now',
     );
 
-    const clock = page.getByRole('region', { name: 'Off the clock' });
-    await expect(clock.getByRole('heading', { name: 'Music' })).toBeVisible();
-    await expect(clock.getByRole('link', { name: 'See all trips and rides' })).toHaveAttribute(
-      'href',
-      '/moves',
-    );
-    await expect(clock.getByRole('link', { name: 'See all music' })).toHaveAttribute(
-      'href',
-      '/music',
-    );
+    // The home room card is gone: the room opens from the header button.
+    await expect(page.locator('[data-room-prompt]')).toHaveCount(0);
+
+    const pages = page.getByRole('navigation', { name: 'Pages' });
+    await expect(pages.getByRole('link')).toHaveText(['Work', 'Life', 'Now']);
+    await expect(pages.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/');
+    await expect(pages.getByRole('link', { name: 'Life' })).toHaveAttribute('href', '/life');
+    await expect(pages.getByRole('link', { name: 'Now' })).toHaveAttribute('href', '/now');
 
     const footer = page.getByRole('navigation', { name: 'Elsewhere' });
     await expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
@@ -98,11 +101,105 @@ test.describe('home without JavaScript', () => {
   });
 
   test('renders no placeholder links', async ({ page }) => {
-    for (const path of ['/', '/projects/mockr', '/moves']) {
+    for (const path of ['/', '/projects/mockr', '/life']) {
       await page.goto(path);
       await expect(page.locator('a[href="#"]')).toHaveCount(0);
     }
   });
+});
+
+test.describe('Life without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows its header and the rides, music and off-the-clock sections in order', async ({
+    page,
+  }) => {
+    await page.goto('/life');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Life');
+    for (const name of ['Rides and trips', 'Music', 'Off the clock']) {
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    }
+    const order = await page.evaluate(() =>
+      ['rides', 'music', 'off-the-clock'].map(
+        (id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1,
+      ),
+    );
+    expect(order.every((top) => top >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    await expect(page.getByText('Badminton', { exact: true })).toBeVisible();
+    await expect(page.locator('main a[href^="/life/"]').first()).toBeVisible();
+  });
+});
+
+test.describe('the nav', () => {
+  test('has Work and Life, not Now, with the active one marked', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header').first();
+    if (isPhone(page)) {
+      await page.getByRole('button', { name: 'Menu' }).click();
+    }
+    const nav = isPhone(page)
+      ? page.getByRole('dialog').getByRole('navigation', { name: 'Main' })
+      : header.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link')).toHaveText(['Work', 'Life']);
+    await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/');
+    await expect(nav.getByRole('link', { name: 'Life' })).toHaveAttribute('href', '/life');
+    await expect(nav.getByRole('link', { name: 'Now' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Life' })).not.toHaveAttribute('aria-current');
+  });
+
+  test('marks Work on a project page and Life on a ride page', async ({ page }) => {
+    const cases = [
+      { path: '/projects/mockr', on: 'Work', off: 'Life' },
+      { path: '/life', on: 'Life', off: 'Work' },
+      { path: '/life/chikmagalur', on: 'Life', off: 'Work' },
+    ];
+    for (const { path, on, off } of cases) {
+      await page.goto(path);
+      if (isPhone(page)) await page.getByRole('button', { name: 'Menu' }).click();
+      const nav = isPhone(page)
+        ? page.getByRole('dialog').getByRole('navigation', { name: 'Main' })
+        : page.locator('header').first().getByRole('navigation', { name: 'Main' });
+      await expect(nav.getByRole('link', { name: on, exact: true }), path).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect(nav.getByRole('link', { name: off, exact: true }), path).not.toHaveAttribute(
+        'aria-current',
+      );
+      if (isPhone(page)) await page.keyboard.press('Escape');
+    }
+  });
+
+  test('stays on Work while the room is open', async ({ page }) => {
+    await page.goto('/room');
+    // The nav is hidden under the room; the page beneath still marks Work (checked without the
+    // room's inert layer by reading the attribute).
+    await expect(page.locator('header a[href="/"][aria-current="page"]')).toHaveCount(1);
+  });
+});
+
+test.describe('redirects from the old pages', () => {
+  const cases = [
+    { from: '/projects', to: '/#projects' },
+    { from: '/moves', to: '/life' },
+    { from: '/moves/chikmagalur', to: '/life/chikmagalur' },
+    { from: '/music', to: '/life#music' },
+    { from: '/about', to: '/' },
+  ];
+  for (const { from, to } of cases) {
+    test(`${from} goes to ${to} for good`, async ({ request, page }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers()['location']).toBe(to);
+      // A browser ends up on the target page.
+      await page.goto(from);
+      const target = new URL(to, 'http://localhost');
+      await expect(page).toHaveURL((url) => url.pathname === target.pathname);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    });
+  }
 });
 
 test('the room is built ahead of time on desktop only, hidden and out of reach', async ({
@@ -129,30 +226,8 @@ test('the room is built ahead of time on desktop only, hidden and out of reach',
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('home has no hover preview on its projects, and the two halves share one block', async ({
-  page,
-}) => {
+test('the projects on Work show a hover preview with a mouse on desktop only', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('[data-preview-row]')).toHaveCount(0);
-  const projects = page.getByRole('region', { name: 'Selected projects' });
-  const clock = page.getByRole('region', { name: 'Off the clock' });
-  const a = await projects.boundingBox();
-  const b = await clock.boundingBox();
-  expect(a && b).toBeTruthy();
-  if (!isPhone(page)) {
-    // Side by side, each about half the width.
-    expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
-    expect(Math.abs(a!.width - b!.width)).toBeLessThan(4);
-  }
-  await page.locator('a[href^="/projects/"]').first().hover();
-  await page.mouse.move(5, 5);
-  await expect(page.locator('div[aria-hidden="true"].pointer-events-none.fixed.z-50')).toHaveCount(
-    0,
-  );
-});
-
-test('the projects list shows a hover preview with a mouse on desktop only', async ({ page }) => {
-  await page.goto('/projects');
   const row = page.locator('[data-preview-row="0"]');
   await row.scrollIntoViewIfNeeded();
   await row.hover();
@@ -176,7 +251,7 @@ test('the projects list shows a hover preview with a mouse on desktop only', asy
 test('the footer line is the email link and the arrow scrolls back to the top', async ({
   page,
 }) => {
-  await page.goto('/projects');
+  await page.goto('/life');
   const footer = page.locator('footer');
   await expect(footer.getByRole('link', { name: 'Say hello.' })).toHaveAttribute(
     'href',
@@ -188,14 +263,14 @@ test('the footer line is the email link and the arrow scrolls back to the top', 
 });
 
 test('subpages have no room links under the header', async ({ page }) => {
-  for (const path of ['/projects', '/moves', '/music', '/now']) {
+  for (const path of ['/life', '/now']) {
     await page.goto(path);
     await expect(page.getByRole('link', { name: /In the room/ })).toHaveCount(0);
   }
 });
 
 test('each nav link reaches its page', async ({ page }) => {
-  await page.goto('/projects');
+  await page.goto('/now');
   for (const { label, path } of NAV) {
     if (isPhone(page)) {
       await page.getByRole('button', { name: 'Menu' }).click();
@@ -214,7 +289,7 @@ test('each nav link reaches its page', async ({ page }) => {
 
 test('phone menu closes on Escape and returns focus', async ({ page }) => {
   test.skip(!isPhone(page), 'phone menu only');
-  await page.goto('/projects');
+  await page.goto('/life');
   const button = page.getByRole('button', { name: 'Menu' });
   await button.click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -267,9 +342,9 @@ test('every page sits in the dashed frame with at most one blue field', async ({
     // Dashes are drawn as a repeating gradient (longer than the browser's own dashes).
     const image = await rules.evaluate((element) => getComputedStyle(element).backgroundImage);
     expect(image, path).toContain('repeating-linear-gradient');
-    // One blue field per page; home has two (About and Path).
+    // One blue field per page; Work has one (Path); a ride page has two (its dates and distance).
     const fields = await page.locator('[data-field]').count();
-    expect(fields, path).toBeLessThanOrEqual(path === '/' ? 2 : 1);
+    expect(fields, path).toBeLessThanOrEqual(path.startsWith('/life/') ? 2 : 1);
   }
 });
 
@@ -277,7 +352,7 @@ test('share images: the site and a project serve a PNG named in their own metada
   page,
   request,
 }) => {
-  for (const path of ['/', '/projects/mockr']) {
+  for (const path of ['/', '/life', '/projects/mockr']) {
     await page.goto(path);
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(image).toBeTruthy();
