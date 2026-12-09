@@ -88,7 +88,7 @@ function BikePanel({ live }: { live: LiveData | null }) {
               className="flex flex-col gap-1 border-t border-line py-4 first:border-t-0 first:pt-0"
             >
               <Link
-                href={`/moves/${ride.slug}`}
+                href={`/life/${ride.slug}`}
                 className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-field"
               >
                 {ride.title}

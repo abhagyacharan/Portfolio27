@@ -39,7 +39,7 @@ export function NotFoundContent({ page }: { page: Pages['notFound'] }) {
             <PillLink href="/" variant="solid" size="md">
               {page.homeLabel}
             </PillLink>
-            <PillLink href="/projects" size="md">
+            <PillLink href="/#projects" size="md">
               {page.projectsLabel}
             </PillLink>
           </div>
