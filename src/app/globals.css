@@ -122,7 +122,7 @@
 @utility rule-t {
   --rule-t: repeating-linear-gradient(
     90deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -141,7 +141,7 @@
 @utility rule-b {
   --rule-b: repeating-linear-gradient(
     90deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -160,7 +160,7 @@
 @utility rule-l {
   --rule-l: repeating-linear-gradient(
     180deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -179,7 +179,7 @@
 @utility rule-r {
   --rule-r: repeating-linear-gradient(
     180deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -198,7 +198,7 @@
 @utility rule-x {
   --rule-l: repeating-linear-gradient(
     180deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   --rule-r: var(--rule-l);
@@ -218,7 +218,7 @@
 @utility rule-y {
   --rule-t: repeating-linear-gradient(
     90deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   --rule-b: var(--rule-t);
@@ -252,7 +252,7 @@
     height: var(--rule-w);
     background-image: repeating-linear-gradient(
       90deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -270,7 +270,7 @@
     height: auto;
     background-image: repeating-linear-gradient(
       180deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -298,7 +298,7 @@
     height: var(--rule-w);
     background-image: repeating-linear-gradient(
       90deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -314,7 +314,7 @@
     height: var(--rule-w);
     background-image: repeating-linear-gradient(
       90deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
