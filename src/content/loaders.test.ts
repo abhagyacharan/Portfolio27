@@ -57,16 +57,10 @@ describe('real content', () => {
 
   it('sorts projects by order and derives slugs from file names', () => {
     const projects = loadProjects(root);
-    expect(projects.map((p) => p.slug)).toEqual([
-      'mockr',
-      'calorease',
-      'this-portfolio',
-      'next-project',
-    ]);
+    expect(projects.map((p) => p.slug)).toEqual(['ledge', 'this-portfolio', 'mockr', 'calorease']);
     expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4]);
-    expect(projects[3]?.placeholder).toBe(true);
-    expect(projects[0]?.placeholder).toBe(false);
-    expect(projects[2]?.featured).toBe(false);
+    expect(projects.every((p) => !p.placeholder)).toBe(true);
+    expect(projects.every((p) => p.featured)).toBe(true);
   });
 
   it('loads pages.json with accent titles and defaults', () => {
@@ -132,7 +126,7 @@ describe('real content', () => {
 
   it('exported loaders read the default root', () => {
     expect(getProjects()).toHaveLength(4);
-    expect(getFeaturedProjects()).toHaveLength(3);
+    expect(getFeaturedProjects()).toHaveLength(4);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
     expect(getRides()).toHaveLength(2);

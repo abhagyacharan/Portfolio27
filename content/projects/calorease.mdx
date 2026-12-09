@@ -1,29 +1,35 @@
 ---
 title: 'CalorEase'
-oneLiner: 'Recognises food from a photo and gives instant nutrition insights and burn-time estimates.'
+oneLiner: 'My final-year project: a fine-tuned image model that recognises food and tells you its calories.'
 year: 2024
-stack: [Django, TensorFlow, Groq]
+stack: [TensorFlow, InceptionV3, Django, LangChain, Groq]
 links:
-  github: '#'
+  github: 'https://github.com/abhagyacharan/CalorEase'
 featured: true
 cover: '/projects/calorease/cover.svg'
-order: 2
+order: 4
 ---
 
-## The problem
+## Why I built it
 
-Logging meals by hand is tedious. CalorEase turns a photo of food into nutrition facts and an estimate of how long it takes to burn off.
+CalorEase was my final-year project as a data science student. Tracking what you eat is tedious,
+and most apps make you search and guess. I wanted to point a camera at a plate and get an answer.
 
-Placeholder: why this problem mattered to you.
+## What it does
 
-## What I built
+- **Classify a photo:** upload a picture of a dish and the model identifies it.
+- **Or search by name:** type any dish and get its nutrition from an LLM.
+- **Nutrition per 100 g:** calories and macronutrients for the dish.
+- **Burn time:** how long it takes to burn those calories cycling, swimming, jogging or at the gym.
 
-- A food recognition model served from Django
-- Nutrition insights generated with Groq
-- A `burn_time` estimate based on activity
+## How it is built
 
-Placeholder: architecture notes and screenshots.
+I fine-tuned an InceptionV3 model with TensorFlow on a dataset of Indian food images, 20 dishes,
+and trained it until it recognised them reliably. A Django app serves the model; nutrition
+details come from Llama 3.1 70B through Groq and LangChain.
 
 ## What I learned
 
-Placeholder: the main lessons from building it.
+It was built by hand, line by line, and it is the project I spent the most time on. Preparing the
+data, training and fine-tuning the model, and watching the accuracy climb is where I fell in love
+with deep learning. It is why I want to go deeper into machine learning and AI engineering.

@@ -1,29 +1,40 @@
 ---
 title: 'This portfolio'
-oneLiner: "A dark 3D room where every object opens a page. You're standing in it."
+oneLiner: 'A full redesign of my site, built to show how I think about design and taste.'
 year: 2026
-stack: [Next.js, React Three Fiber, TypeScript]
-links:
-  github: '#'
-featured: false
+stack: [Next.js, React Three Fiber, TypeScript, Tailwind CSS, GSAP]
+links: {}
+featured: true
 cover: '/projects/this-portfolio/cover.svg'
-order: 3
+order: 2
 ---
 
-## The problem
+## Why I rebuilt it
 
-A list of links says what I have built, but not how I build. This site is both: plain pages that load fast and read well, and a small 3D room that reflects real data.
-
-[Add why you wanted a room instead of a regular portfolio.]
+My last site was a single static page on a gradient background with glass cards. It worked, but
+it said nothing about how I build. The more apps I make, the clearer it gets that I care about
+design and taste as much as code. Now that AI can build a product in an afternoon, a lot of what
+ships looks the same. I wanted my own site to be the opposite of that.
 
 ## What I built
 
-- Server-rendered pages in Next.js, with all the words kept in content files
-- A 3D room in React Three Fiber, where each object opens a page
-- Live data from GitHub, Strava and music, each with a fallback
+- **A design system, not a theme:** a dashed box grid, square corners, two colours with a job
+  each (orange for what is alive, blue for what you can click) and one display typeface.
+- **A small 3D room:** step in from the home page and it zooms out of its own picture. Every
+  object opens a section, and the room shows real data: the time in Hyderabad, my latest commit,
+  what I am listening to and my rides.
+- **Live data with fallbacks:** music from ListenBrainz with album covers, GitHub and Strava, all
+  cached on the server so the site never shows an error when a service is down.
+- **Details:** the name that fills in orange and blue, a footer that says hello in ten
+  languages, dark mode on a soft charcoal.
 
-[Describe the trickiest part once the room is built.]
+## How I work on design
+
+I study sites and components I admire, take the ideas that hold up, and rebuild them to fit this
+system rather than copying them. A few sites inspired the room and the footer; everything here
+was rebuilt from scratch.
 
 ## What I learned
 
-[Two or three honest lessons, once it ships.]
+Restraint is the hard part. Most of the work was removing things: rounded corners, extra
+colours, animations that did not earn their place. I will keep refining it.
