@@ -11,8 +11,8 @@ import {
   type Rgb,
 } from '@/lib/dither';
 
-/** Below this a gutter is too thin to bother (phones). */
-const MIN_GUTTER = 24;
+/** Below this a gutter is too thin to bother. Phones have 20 px gutters, which still show it. */
+const MIN_GUTTER = 16;
 const FRAME_MS = 1000 / 30;
 /** The field plays this much faster than the base noise speed. */
 const SPEED = 1.5;
@@ -45,7 +45,7 @@ function readColor(name: string, fallback: Rgb): Rgb {
 /**
  * Bayer-dithered square dots in the two gutters outside the dashed frame: a slow noise field in
  * blue and orange that drifts on its own (the pointer does not affect it). Decoration only (aria-hidden, no pointer
- * events, behind the page). Absent on phones, one still frame with reduced motion, paused in a
+ * events, behind the page). Narrow on phones, one still frame with reduced motion, paused in a
  * hidden tab, 30 fps otherwise. The ImageData buffers are reused every frame.
  */
 export function Dither() {

@@ -29,7 +29,13 @@ test.describe('home without JavaScript', () => {
     // The about block: the tools I use (no paragraph) and the two links.
     const about = page.getByRole('region', { name: 'About' });
     await expect(about.getByRole('heading', { name: 'Tools I use' })).toBeVisible();
-    await expect(about.getByText('TypeScript')).toBeVisible();
+    // Tags on desktop, one plain line per group on phones: whichever is shown.
+    await expect(
+      about
+        .getByText(/TypeScript/)
+        .locator('visible=true')
+        .first(),
+    ).toBeVisible();
 
     // The path, on the blue field under the first screen: school, internship and the current job in one
     // ordered list; no separate work or education sections.

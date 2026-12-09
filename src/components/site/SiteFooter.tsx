@@ -59,7 +59,7 @@ export function SiteFooter({
   const links = elsewhereLinks(site, labels, resumeHref);
   const year = new Date().getFullYear();
   const lineClass = 'type-wordmark text-ink no-underline';
-  const lineStyle = { fontSize: 'clamp(84px, 15.5vw, 236px)', lineHeight: 0.86 };
+  const lineStyle = { fontSize: 'clamp(100px, 15.5vw, 236px)', lineHeight: 0.86 };
   return (
     <footer data-theme="dark" className="relative isolate footer-art">
       <div className="grid gap-12 px-6 pt-14 pb-8 desk:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] desk:gap-10 desk:px-10 desk:pt-20 desk:pb-12">

@@ -87,7 +87,7 @@ at stroke 1.75.
 
 ## Motion
 
-Tokens: 200ms (colour), 350ms (arrows, lifts), 600ms (titles, sheets); `ease-out`
+Tokens: 200ms (colour), 350ms (arrows), 600ms (titles, sheets); pill buttons only change colour (300ms), they do not lift; `ease-out`
 `cubic-bezier(.2,.8,.2,1)`, `ease-swap` for stepped changes.
 
 - `rise`: title words rise in, 70ms stagger (`--i`), once on load.

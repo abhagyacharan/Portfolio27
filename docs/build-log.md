@@ -404,6 +404,13 @@ How to fill it in:
     accents everywhere; the footer lists Email, Resume, GitHub, LinkedIn, X; the /projects stack
     headings are underlined blue. Lesson: with a 300% sweep, the colour band must start past
     33.3% or it stays on the last letters when the sweep ends.
+  - Phone polish: page headers are one block (a bigger title with the intro under it), the
+    dither shows in the narrow phone gutters, Tools I use is one plain line per group, arrows are
+    blue (no hover on phones), the Now date sits in the blue block, a bigger "Say hello".
+  - The name's sweep starts at once: the desktop room used to build during it, which blocked the
+    main thread and froze the animation (custom properties animate there). The room now waits
+    until the intro is over. Pill buttons no longer lift on hover; the bio is one sentence after
+    the role. Lesson: anything heavy at load stalls CSS animations of custom properties.
   - Projects: real write-ups for Ledge, this portfolio, Mockr and CalorEase (in that order, all
     featured on home); the placeholder project is gone.
   - Home: a written bio under the role (`bio`), plain links with no hover change, a tighter Path

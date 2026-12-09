@@ -20,9 +20,13 @@ type PageHeaderProps = {
   className?: string;
 };
 
+/** Phones: a bigger title than the shared display size, so it carries the page on its own. */
+const PHONE_TITLE = 'max-desk:text-[clamp(60px,19vw,84px)] max-desk:leading-[0.88]';
+
 /**
  * A page's opening row on the grid (Signal's SectionHeader): the title in the wide cell, the
- * intro in the aside cell, a full-bleed dashed rule under it. The title's words rise in once, or with `fill` it fills with ink.
+ * intro in the aside cell, a full-bleed dashed rule under it. On phones the title cell holds both,
+ * a large title with the intro under it, and the aside is hidden. The title's words rise in once, or with `fill` it fills with ink.
  */
 export function PageHeader({
   title,
@@ -42,18 +46,22 @@ export function PageHeader({
             <p className="label">{number}</p>
           </Cell>
         ) : null}
-        <Cell pad="none" className="px-6 pt-14 pb-10 desk:px-10 desk:pt-28 desk:pb-12">
+        <Cell pad="none" className="px-6 pt-16 pb-9 desk:px-10 desk:pt-28 desk:pb-12">
           {fill ? (
-            <FillTitle className="fill-title type-display-xl">
+            <FillTitle className={cn('fill-title type-display-xl', PHONE_TITLE)}>
               <AccentTitle title={title} />
             </FillTitle>
           ) : (
-            <h1 className="type-display-xl">
+            <h1 className={cn('type-display-xl', PHONE_TITLE)}>
               <AccentTitle title={title} rise />
             </h1>
           )}
+          <div className="mt-8 flex flex-col gap-3 desk:hidden">
+            <p className="max-w-[36ch] text-[16px] leading-relaxed text-muted">{intro}</p>
+            {meta ? <p className="label">{meta}</p> : null}
+          </div>
         </Cell>
-        <Cell pad="lg" className="flex flex-col justify-end gap-4 desk:pb-12">
+        <Cell pad="lg" className="hidden flex-col justify-end gap-4 desk:flex desk:pb-12">
           <p
             className={cn(introStyle === 'muted' ? 'text-[17px] text-muted' : 'type-lede text-ink')}
           >

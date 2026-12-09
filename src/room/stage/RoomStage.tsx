@@ -148,6 +148,26 @@ type RoomStageProps = {
  * - Reduced motion: no zoom, the room swaps in and out at once.
  * While the room is up the page under it is inert and does not scroll.
  */
+/** How long the page's opening animations run (home's name sweep is 1.5 s). Loading and building
+ *  the room blocks the main thread, which freezes them (their custom properties animate there),
+ *  so the room waits until they are over. */
+const INTRO_MS = 1700;
+
+/** Runs `task` once the intro is over and the browser is idle (or after `timeout`). Returns a cancel. */
+function afterIntro(task: () => void, timeout: number): () => void {
+  let idle: number | undefined;
+  let fallback: ReturnType<typeof setTimeout> | undefined;
+  const wait = setTimeout(() => {
+    if ('requestIdleCallback' in window) idle = window.requestIdleCallback(task, { timeout });
+    else fallback = setTimeout(task, 300);
+  }, INTRO_MS);
+  return () => {
+    clearTimeout(wait);
+    if (idle !== undefined) window.cancelIdleCallback(idle);
+    if (fallback !== undefined) clearTimeout(fallback);
+  };
+}
+
 export function RoomStage({ room, children }: RoomStageProps) {
   const pathname = usePathname();
   const [phase, setPhaseState] = useState<Phase>(() =>
@@ -539,12 +559,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
   // On home the prompt is right there: fetch the room when the browser is idle.
   useEffect(() => {
     if (pathname !== '/' || saveData()) return;
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(preload, { timeout: 4000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(preload, 2000);
-    return () => clearTimeout(id);
+    return afterIntro(preload, 4000);
   }, [pathname, preload]);
 
   // Desktop: build the room once the page has loaded (hidden, paused after its first frame), so a
@@ -561,17 +576,10 @@ export function RoomStage({ room, children }: RoomStageProps) {
         if (phaseRef.current === 'closed') setWarm(true);
       });
     };
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(start, { timeout: 1500 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(id);
-      };
-    }
-    const id = setTimeout(start, 500);
+    const cancel = afterIntro(start, 1500);
     return () => {
       cancelled = true;
-      clearTimeout(id);
+      cancel();
     };
   }, [preload]);
 

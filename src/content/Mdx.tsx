@@ -141,7 +141,7 @@ const rowsList = {
         )}
         {...props}
       >
-        <span className="label">{label}</span>
+        <span className="w-fit border-b-2 border-signal pb-1.5 label text-ink">{label}</span>
         <span className="max-w-[40ch] type-lede text-ink">{rest}</span>
       </li>
     );

@@ -15,6 +15,13 @@ export default function NowPage() {
   const page = getPages().now;
   const now = getNow();
   const { footnote } = page;
+  const updated = (
+    <p className="label">
+      <time dateTime={now.updated}>
+        {page.updatedLabel} {formatMonthYear(now.updated)}
+      </time>
+    </p>
+  );
   return (
     <>
       <PageHeader title={page.title} intro={page.intro} fill />
@@ -23,14 +30,15 @@ export default function NowPage() {
         <Cells cols="wide">
           <Field pad="lg" className="desk:py-14">
             <p className="type-headline text-balance">{now.status}</p>
+            {/* Phones: the date sits in the blue block instead of a cell of its own. */}
+            <div className="mt-8 flex items-center gap-3 desk:hidden">
+              <span aria-hidden="true" className="status-pulse" />
+              {updated}
+            </div>
           </Field>
-          <Cell pad="lg" className="flex flex-col justify-end gap-4 desk:py-14">
+          <Cell pad="lg" className="hidden flex-col justify-end gap-4 desk:flex desk:py-14">
             <span aria-hidden="true" className="status-pulse" />
-            <p className="label">
-              <time dateTime={now.updated}>
-                {page.updatedLabel} {formatMonthYear(now.updated)}
-              </time>
-            </p>
+            {updated}
           </Cell>
         </Cells>
       </Section>

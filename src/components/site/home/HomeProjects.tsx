@@ -35,8 +35,9 @@ export const ROW_LINK =
   'group/row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-4 text-ink no-underline';
 export const ROW_TITLE_HOVER =
   'transition-colors duration-[250ms] ease-out-soft group-hover/row:text-signal group-focus-visible/row:text-signal';
+// Phones have no hover, so the arrow is blue there from the start.
 export const ROW_ARROW =
-  'grid size-11 place-items-center rounded-pill border border-line-strong transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field';
+  'grid size-11 place-items-center rounded-pill border border-line-strong max-desk:border-field max-desk:bg-field max-desk:text-on-field transition-[background-color,border-color,color] duration-[350ms] ease-out-soft group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field';
 
 export function HomeProjects({ projects }: { projects: Project[] }) {
   return (
@@ -74,7 +75,7 @@ export function HomeProjects({ projects }: { projects: Project[] }) {
                 'grid size-11 place-items-center rounded-pill border transition-[background-color,border-color,color] duration-[350ms] ease-out-soft',
                 project.placeholder
                   ? 'border-dashed border-line-strong'
-                  : 'border-line-strong group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field',
+                  : 'border-line-strong group-hover/row:border-field group-hover/row:bg-field group-hover/row:text-on-field group-focus-visible/row:border-field group-focus-visible/row:bg-field group-focus-visible/row:text-on-field max-desk:border-field max-desk:bg-field max-desk:text-on-field',
               )}
             >
               <ArrowRight strokeWidth={1.75} className="size-4" />
