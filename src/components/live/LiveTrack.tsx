@@ -48,8 +48,9 @@ function useLiveTrack(initial: Track | null): Track | null {
       void load();
       timer = window.setInterval(() => void load(), POLL_MS);
     };
-    // The first poll waits a full interval: the page was just rendered with a fresh enough track.
-    timer = window.setInterval(() => void load(), POLL_MS);
+    // Ask at once too: the page may be up to a minute old (it is regenerated in the background),
+    // so its track can be a song or two behind.
+    start();
     document.addEventListener('visibilitychange', start);
     return () => {
       cancelled = true;
