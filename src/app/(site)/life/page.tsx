@@ -1,0 +1,70 @@
+import type { Metadata } from 'next';
+import { LiveTrack } from '@/components/live/LiveTrack';
+import { RideList } from '@/components/rides/RideList';
+import { HobbyList } from '@/components/site/life/HobbyList';
+import { LifeSectionHead } from '@/components/site/life/LifeSectionHead';
+import { MovesEmpty } from '@/components/site/MovesEmpty';
+import { MovesLive } from '@/components/site/MovesLive';
+import { MusicGrid } from '@/components/site/MusicGrid';
+import { PageHeader } from '@/components/site/PageHeader';
+import { Partition } from '@/components/site/Partition';
+import { Section } from '@/components/ui';
+import { getPages, getRides } from '@/content';
+import { liveData } from '@/server/live';
+
+// Strava and the music are rendered again at most once a minute (ADR 0013); the now-playing line
+// updates itself in the browser.
+export const revalidate = 60;
+
+export function generateMetadata(): Metadata {
+  const page = getPages().life;
+  return { title: page.name, description: page.intro };
+}
+
+/** Life (phase 8 spec §5): rides and trips, music, off the clock. */
+export default async function LifePage() {
+  const pages = getPages();
+  const page = pages.life;
+  const rideLabels = pages.moves.rides;
+  const rides = getRides();
+  const { moves, liveTrack, albums } = await liveData();
+  const hasStrava = Boolean(moves && moves.recent.length > 0);
+  return (
+    <>
+      <PageHeader title={page.title} intro={page.intro} fill />
+      <Partition />
+
+      <LifeSectionHead id="rides" heading={page.sections.rides} lead={page.ridesLead} />
+      {rides.length > 0 ? (
+        <Section className="reveal">
+          <RideList rides={rides} labels={rideLabels} />
+        </Section>
+      ) : null}
+      {moves && hasStrava ? (
+        <MovesLive
+          summary={moves}
+          copy={pages.moves.empty}
+          strava={pages.live.strava}
+          heading={rideLabels.stravaHeading}
+        />
+      ) : null}
+      {rides.length === 0 && !hasStrava ? (
+        <>
+          <MovesEmpty copy={pages.moves.empty} />
+          <p className="px-6 py-6 type-body text-muted desk:px-10">{rideLabels.empty}</p>
+        </>
+      ) : null}
+
+      <LifeSectionHead id="music" heading={page.sections.music} lead={page.musicLead} />
+      <LiveTrack initial={liveTrack} labels={pages.live.music} variant="page" />
+      <MusicGrid
+        heading={pages.music.gridHeading}
+        entries={albums}
+        moreLabels={{ more: pages.music.showMore, less: pages.music.showLess }}
+      />
+
+      <LifeSectionHead id="off-the-clock" heading={page.sections.clock} />
+      <HobbyList hobbies={page.hobbies} />
+    </>
+  );
+}
