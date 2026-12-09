@@ -1,10 +1,12 @@
 {
-  "name": { "accent": "Aela", "rest": "Bhagya Charan" },
+  "name": {
+    "accent": "Aela",
+    "rest": "Bhagya Charan"
+  },
   "short": "ABC",
-  "role": "Full-stack developer building AI-first products.",
+  "role": "Developer in Hyderabad, building AI products.",
   "location": "Hyderabad, India",
-  "about": "A developer hooked on what AI can do. I turn frontier models into tools I actually use, and I care about taste as much as code: every product gets an aesthetic that fits it.",
-  "bio": "I read AI release notes for fun, build the tools I actually use, and make sure none of them look like an AI made them.",
+  "about": "I studied data science, and I build AI products I use every day. I'm looking for an applied AI role on a team building things people rely on.",
   "links": {
     "github": "https://github.com/abhagyacharan",
     "linkedin": "https://www.linkedin.com/in/abhagyacharan/",
@@ -13,11 +15,26 @@
   },
   "resume": "/resume.pdf",
   "stack": [
-    { "group": "Languages", "items": ["TypeScript", "Python", "SQL"] },
-    { "group": "Frontend", "items": ["React", "Next.js", "Tailwind CSS"] },
-    { "group": "Backend", "items": ["FastAPI", "Node.js", "PostgreSQL"] },
-    { "group": "AI", "items": ["LangChain", "OpenAI API"] },
-    { "group": "Cloud and tools", "items": ["AWS", "Vercel", "Docker", "Git"] }
+    {
+      "group": "Languages",
+      "items": ["TypeScript", "Python", "SQL"]
+    },
+    {
+      "group": "Frontend",
+      "items": ["React", "Next.js", "Tailwind CSS"]
+    },
+    {
+      "group": "Backend",
+      "items": ["FastAPI", "Node.js", "PostgreSQL"]
+    },
+    {
+      "group": "AI",
+      "items": ["LangChain", "OpenAI API"]
+    },
+    {
+      "group": "Cloud and tools",
+      "items": ["AWS", "Vercel", "Docker", "Git"]
+    }
   ],
   "work": [
     {
@@ -25,13 +42,13 @@
       "org": "Accenture",
       "start": "2025-02",
       "end": "2025-06",
-      "summary": "Web development, Python and enterprise platforms (Adobe Campaign Classic). Designed and automated multi-channel communication workflows."
+      "summary": "Web development, Python and Adobe Campaign Classic. I designed and automated multi-channel communication workflows."
     },
     {
-      "role": "Developer",
+      "role": "Associate App Developer",
       "org": "Accenture",
       "start": "2025-07",
-      "summary": "Placeholder: a short line about the current role."
+      "summary": "I build healthcare communication campaigns in Adobe Campaign Classic for a US health insurer: I read the client's requirements, build the campaign, test it with proofs and send it through review. Between requests I rework the team's shared workflows so builds take fewer steps for everyone."
     }
   ],
   "education": [

@@ -1,6 +1,6 @@
 ---
 title: 'Mockr'
-oneLiner: 'AI mock interviews from my resume or a job description, graded with feedback on what to improve.'
+oneLiner: 'AI mock interviews from a resume or a job description, graded with feedback on what to improve.'
 year: 2025
 stack: [React, FastAPI, PostgreSQL, LangChain, Groq]
 links:
@@ -12,7 +12,8 @@ order: 3
 
 ## Why I built it
 
-I built Mockr after graduating, while I was still interning and preparing for interviews. Generic
+I built Mockr in early 2025, before coding agents, and used it to prepare for my Accenture
+interview. Generic
 question banks did not fit the roles I was applying for, so I made a tool that asks me questions
 based on what I have actually done and what the job asks for.
 
@@ -35,6 +36,6 @@ through Groq and LangChain. An ATS resume scorer is planned.
 
 ## What I learned
 
-This was early in the LLM wave, when models were far less reliable. Getting consistent,
-structured output meant strict prompts and parsing that expects the model to slip. It taught me
-to design around what a model gets wrong, not just what it gets right.
+This was early in the LLM wave, when models were far less reliable. The LLM parsing worked well
+from the start; wiring the FastAPI backend to the React frontend is where most of the bugs were.
+It taught me to design around what a model gets wrong, not just what it gets right.

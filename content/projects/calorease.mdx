@@ -1,6 +1,6 @@
 ---
 title: 'CalorEase'
-oneLiner: 'My final-year project: a fine-tuned image model that recognises food and tells you its calories.'
+oneLiner: 'My final-year project: a fine-tuned image model that recognises 20 Indian dishes from a photo.'
 year: 2024
 stack: [TensorFlow, InceptionV3, Django, LangChain, Groq]
 links:
@@ -25,11 +25,11 @@ and most apps make you search and guess. I wanted to point a camera at a plate a
 ## How it is built
 
 I fine-tuned an InceptionV3 model with TensorFlow on a dataset of Indian food images, 20 dishes,
-and trained it until it recognised them reliably. A Django app serves the model; nutrition
-details come from Llama 3.1 70B through Groq and LangChain.
+and trained it until it recognised them with over 90% accuracy. A Django app serves the model; nutrition
+details come from Llama 3.1 70B through Groq and LangChain: calories and macros per 100 g.
 
 ## What I learned
 
-It was built by hand, line by line, and it is the project I spent the most time on. Preparing the
-data, training and fine-tuning the model, and watching the accuracy climb is where I fell in love
+It was built by hand, line by line, and it is the project I spent the most time on. Cleaning the
+dataset, training, retraining and watching the accuracy climb is where I fell in love
 with deep learning. It is why I want to go deeper into machine learning and AI engineering.

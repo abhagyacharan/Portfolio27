@@ -65,7 +65,11 @@
       "stravaHeading": "Also on Strava",
       "placeholderLabel": "Sample",
       "empty": "Trips and rides are on their way.",
-      "kinds": { "ride": "Ride", "trip": "Trip", "outing": "Outing" },
+      "kinds": {
+        "ride": "Ride",
+        "trip": "Trip",
+        "outing": "Outing"
+      },
       "where": "Where",
       "when": "When",
       "days": "Days",
@@ -142,19 +146,19 @@
         "label": "Music",
         "thing": "the record player",
         "where": "The record player",
-        "href": "/music"
+        "href": "/life#music"
       },
       "bike": {
         "label": "Moves",
         "thing": "the motorcycle",
         "where": "The motorcycle",
-        "href": "/moves"
+        "href": "/life#rides"
       },
       "desk": {
         "label": "Projects",
         "thing": "the desk",
         "where": "The desk",
-        "href": "/projects"
+        "href": "/#projects"
       },
       "corkboard": {
         "label": "Now",
@@ -221,19 +225,55 @@
     "footer": {
       "line": "Say hello.",
       "greetings": [
-        { "text": "Hola", "lang": "es" },
-        { "text": "नमस्ते", "lang": "hi" },
-        { "text": "你好", "lang": "zh" },
-        { "text": "నమస్కారం", "lang": "te" },
-        { "text": "Bonjour", "lang": "fr" },
-        { "text": "வணக்கம்", "lang": "ta" },
-        { "text": "مرحبا", "lang": "ar" },
-        { "text": "নমস্কার", "lang": "bn" },
-        { "text": "Olá", "lang": "pt" },
-        { "text": "ನಮಸ್ಕಾರ", "lang": "kn" }
+        {
+          "text": "Hola",
+          "lang": "es"
+        },
+        {
+          "text": "नमस्ते",
+          "lang": "hi"
+        },
+        {
+          "text": "你好",
+          "lang": "zh"
+        },
+        {
+          "text": "నమస్కారం",
+          "lang": "te"
+        },
+        {
+          "text": "Bonjour",
+          "lang": "fr"
+        },
+        {
+          "text": "வணக்கம்",
+          "lang": "ta"
+        },
+        {
+          "text": "مرحبا",
+          "lang": "ar"
+        },
+        {
+          "text": "নমস্কার",
+          "lang": "bn"
+        },
+        {
+          "text": "Olá",
+          "lang": "pt"
+        },
+        {
+          "text": "ನಮಸ್ಕಾರ",
+          "lang": "kn"
+        }
       ],
       "top": "Back to top",
-      "credit": "Designed and built by {name}"
+      "credit": "Designed and built by {name}",
+      "pages": {
+        "label": "Pages",
+        "work": "Work",
+        "life": "Life",
+        "now": "Now"
+      }
     },
     "nav": {
       "main": "Main",
@@ -258,5 +298,76 @@
       "links": "Links",
       "more": "More projects"
     }
+  },
+  "work": {
+    "name": "Work",
+    "sections": {
+      "projects": "Things I've built",
+      "path": "Path",
+      "stack": "Tools I build with",
+      "belief": "What I believe",
+      "currently": "Currently"
+    },
+    "belief": "Anyone can build software with AI now, so taste decides what is worth using: in the interface, in the system design, in knowing when a thing is ready to ship. I hold my own work to that, sometimes too far. I would rather keep fixing details than ship something I don't like.",
+    "currently": [
+      {
+        "label": "Building",
+        "text": "a RAG app for health insurance policies. Upload the policy and ask in plain words: is my knee surgery covered, is this plan right for my parents. Evals check every answer against the document."
+      },
+      {
+        "label": "Also building",
+        "text": "a Claude skill that takes a project idea and returns a system design, a design system and the UI."
+      },
+      {
+        "label": "Looking for",
+        "text": "applied AI, forward-deployed or AI evals roles, at startups, product companies or big tech. Open to freelance websites with payments too."
+      }
+    ],
+    "nowLink": "More on the Now page"
+  },
+  "life": {
+    "name": "Life",
+    "title": {
+      "before": "",
+      "accent": "Life"
+    },
+    "intro": "What I do when I'm not at a screen.",
+    "sections": {
+      "rides": "Rides and trips",
+      "music": "Music",
+      "clock": "Off the clock"
+    },
+    "ridesLead": "A highway, my bike and music in my helmet is where I feel most at peace.",
+    "musicLead": "What I'm playing now, and what I've played most lately, live from ListenBrainz.",
+    "hobbies": [
+      {
+        "name": "Badminton",
+        "line": "Three times a week with friends. I keep buying new rackets and shoes."
+      },
+      {
+        "name": "Valorant",
+        "line": "I had never played a shooter, put in a year of hours, and reached Immortal. Peak: Immortal 3, in 2022."
+      },
+      {
+        "name": "Formula 1",
+        "line": "Six years of every practice, qualifying and race, and all the drama on Twitter."
+      },
+      {
+        "name": "PC hardware",
+        "line": "Graphics cards, RAM, motherboards, phones. Next: a gaming PC that runs GTA 6."
+      },
+      {
+        "name": "Lego",
+        "line": "Star Wars sets, and one day the Death Star."
+      },
+      {
+        "name": "Watches",
+        "line": "Bought one, researching the next."
+      },
+      {
+        "name": "Snooker and 8-ball",
+        "line": "A newer habit; I've gotten good at it."
+      }
+    ]
   }
 }

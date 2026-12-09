@@ -1,6 +1,6 @@
 ---
 title: 'Ledge'
-oneLiner: 'My self-hosted life manager: tasks, money, a daily journal and AI-made goal plans in one place.'
+oneLiner: 'My self-hosted life manager: money, tasks, a journal and AI-made goal plans.'
 year: 2026
 stack: [Next.js, TypeScript, PostgreSQL, Drizzle, Better Auth, Groq]
 links:
@@ -14,7 +14,7 @@ order: 1
 ## Why I built it
 
 My life was spread across a to-do app, a spreadsheet for money and a notes app for the rest. I
-wanted one place that fits how I actually live, so I built it for myself. I use it every day.
+wanted one place that fits how I actually live, so I built it for myself. I started in November and have logged every expense in it since, mostly by voice.
 
 ## What it does
 
@@ -28,14 +28,15 @@ wanted one place that fits how I actually live, so I built it for myself. I use 
 - **Voice capture:** hold the + button and speak a task or an expense, in eleven languages. It is
   always shown to me before it is saved.
 
-It installs to my phone's home screen like an app, and reminders arrive as push notifications.
+It installs to my phone's home screen like an app, and reminders arrive as push notifications. Next it reads bank SMS, so expenses log themselves.
 
 ## How it is built
 
 Next.js 16 with the App Router, TypeScript, Tailwind and shadcn/ui on the front; PostgreSQL with
 Drizzle and Better Auth (email or Google) behind it. Plans and voice use Groq (Whisper to
-transcribe, an open model to parse). It runs on my own server with Docker Compose, reached over
-HTTPS through a Cloudflare Tunnel, with nightly backups.
+transcribe, an open model to parse). It runs on an Oracle Cloud server, the first cloud server I set up myself, with Docker Compose,
+reached over HTTPS through a Cloudflare Tunnel, with nightly backups. It takes real payments
+through Razorpay.
 
 ## What I learned
 
