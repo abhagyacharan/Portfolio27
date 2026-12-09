@@ -281,7 +281,7 @@
       },
       {
         "label": "Also building",
-        "text": "a Claude skill that takes a project idea and returns a system design, a design system and the UI."
+        "text": "a Claude skill that turns a project idea into a working product: it asks you about the scope, designs a system that can scale, then builds the interface down to the small details."
       },
       {
         "label": "Looking for",
