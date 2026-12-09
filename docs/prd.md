@@ -59,7 +59,7 @@ each decision has an ADR in [adr/](adr/).
 | `/projects` | All projects |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
 | `/moves` | Out and about: rides, trips and other outings (written up by hand, with photos), Strava below when it has data (§6.3) |
-| `/moves/[slug]` | One entry: the write-up, places and photos (which open in a viewer); a ride adds distance, time and average speed, a trip its dates, length and own facts |
+| `/moves/[slug]` | One entry: the write-up, places and photos (which open in a viewer); the same layout for every kind (a ride's numbers show in the list) |
 | `/music` | What's playing and what's on repeat (§6.2) |
 | `/photos` | Photo grid, if there are photos (open question Q2) |
 | `/now` | What I'm building, learning, reading, looking for. Dated. |

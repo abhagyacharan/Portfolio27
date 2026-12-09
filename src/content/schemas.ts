@@ -80,11 +80,21 @@ export const projectFrontmatterSchema = z.object({
   featured: z.boolean().default(false),
   order: z.number().int(),
   placeholder: z.boolean().default(false),
-  /** Cover image in public/projects/<slug>/. */
+  /** Cover image in public/projects/<slug>/: the picture that follows the cursor over the list
+   *  (a screenshot of the project's home screen works well). */
   cover: z
     .string()
     .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/cover.svg')
     .default('/projects/placeholder/cover.svg'),
+  /** The big screenshot on the project's page; until it is set the page shows "coming soon". */
+  screenshot: z
+    .object({
+      src: z
+        .string()
+        .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/screenshot.png'),
+      alt: z.string().min(1),
+    })
+    .optional(),
 });
 
 /** An image in public/rides/<slug>/ with its alt text. */
@@ -120,7 +130,7 @@ const rideSchema = z.object({
 
 /**
  * Anything else away from the keyboard: a trip, or an outing (a game of badminton, a gig). It has a
- * place, optional last day, and its own facts as label / value pairs instead of ride numbers.
+ * place and an optional last day instead of ride numbers.
  */
 const tripSchema = z.object({
   kind: z.enum(['trip', 'outing']),
@@ -129,11 +139,6 @@ const tripSchema = z.object({
   where: z.string().min(1),
   /** The last day of a trip that ran over several days. */
   endDate: isoDate.optional(),
-  /** Up to three facts shown as stats: { label: 'Stayed', value: 'Homestay' }. */
-  facts: z
-    .array(z.object({ label: z.string().min(1), value: z.string().min(1) }))
-    .max(3)
-    .default([]),
 });
 
 /** An entry in content/rides/: `kind` is ride (the default, for older files), trip or outing. */
@@ -284,6 +289,7 @@ export const pagesSchema = z.object({
       photoNext: text.default('Next photo'),
       photoClose: text.default('Close photos'),
       photoCount: text.default('{n} of {total}'),
+      photoMore: text.default('+{n} more'),
     }),
   }),
   music: pageHeaderSchema.extend({

@@ -21,12 +21,12 @@ test.describe('moves', () => {
     await expect(page.getByRole('link', { name: /In the room/ })).toHaveCount(0);
   });
 
-  test('a ride page shows its numbers, places and photos', async ({ page }) => {
+  test('a ride page shows its bike, places and photos', async ({ page }) => {
     await page.goto('/moves/ananthagiri-hills');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Hyderabad to Ananthagiri Hills',
     );
-    await expect(page.getByText('2 h 50 min')).toBeVisible();
+    await expect(page.getByText('Triumph Speed 400')).toBeVisible();
     await expect(page.getByText('Vikarabad')).toBeVisible();
     await expect(page.getByRole('button', { name: /Open photo/ })).not.toHaveCount(0);
     await page.getByRole('link', { name: 'All trips and rides' }).click();
@@ -35,23 +35,26 @@ test.describe('moves', () => {
 
   test('a trip page shows its dates and places, and its photos open in a viewer', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto('/moves/chikmagalur');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('A weekend in Chikmagalur');
-    await expect(page.getByText('3 days')).toBeVisible();
+    await expect(page.getByText('14–16 Aug 2026')).toBeVisible();
     await expect(page.getByText('Mullayanagiri', { exact: true })).toBeVisible();
     await expect(page.getByText('Distance')).toHaveCount(0);
 
+    // Eight photos: six shown on desktop and four on phones, the last one a "+N more" tile.
+    const phone = testInfo.project.name === 'phone';
     const photos = page.getByRole('button', { name: /Open photo/ });
-    await expect(photos).toHaveCount(4);
+    await expect(photos).toHaveCount(phone ? 4 : 6);
+    await expect(photos.last()).toContainText(phone ? '+5 more' : '+3 more');
     await photos.nth(1).click();
     const viewer = page.getByRole('dialog', { name: 'Photos' });
     await expect(viewer).toBeVisible();
-    await expect(viewer.getByText('2 of 4')).toBeVisible();
+    await expect(viewer.getByText('2 of 8')).toBeVisible();
     await page.keyboard.press('ArrowRight');
-    await expect(viewer.getByText('3 of 4')).toBeVisible();
+    await expect(viewer.getByText('3 of 8')).toBeVisible();
     await viewer.getByRole('button', { name: 'Previous photo' }).click();
-    await expect(viewer.getByText('2 of 4')).toBeVisible();
+    await expect(viewer.getByText('2 of 8')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
     await expect(photos.nth(1)).toBeFocused();

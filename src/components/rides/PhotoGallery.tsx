@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 import { fillTemplate } from '@/lib/room/template';
 
 type Photo = { src: string; alt: string };
@@ -17,7 +18,14 @@ export type GalleryLabels = {
   close: string;
   /** "{n} of {total}" */
   count: string;
+  /** The last tile's label when there are more photos: "+{n} more" */
+  more: string;
 };
+
+/** The grid shows at most this many: two rows of three on desktop, two of two on phones. The last
+ *  one shown is blurred under a "+N more" when there are more photos than that. */
+const DESK_MAX = 6;
+const PHONE_MAX = 4;
 
 function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,32 +73,65 @@ export function PhotoGallery({ photos, labels }: { photos: Photo[]; labels: Gall
   return (
     <>
       <ul className="grid grid-cols-2 gap-3 desk:grid-cols-3 desk:gap-4">
-        {photos.map((photo, index) => (
-          <li key={photo.src}>
-            <button
-              type="button"
-              ref={(node) => {
-                thumbs.current[index] = node;
-              }}
-              onClick={() => {
-                opened.current = index;
-                setOpen(index);
-              }}
-              className="group block w-full cursor-zoom-in overflow-hidden bg-surface-sunk"
+        {photos.map((photo, index) => {
+          // The "more" tile on each layout: the last one shown, when some are left over.
+          const phoneMore = index === PHONE_MAX - 1 && photos.length > PHONE_MAX;
+          const deskMore = index === DESK_MAX - 1 && photos.length > DESK_MAX;
+          return (
+            <li
+              key={photo.src}
+              className={cn(
+                index >= PHONE_MAX && 'max-desk:hidden',
+                index >= DESK_MAX && 'desk:hidden',
+              )}
             >
-              <span className="sr-only">{fillTemplate(labels.open, { alt: photo.alt })}</span>
-              <Image
-                src={photo.src}
-                alt=""
-                width={800}
-                height={600}
-                loading="lazy"
-                sizes="(min-width: 900px) 33vw, 50vw"
-                className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out-soft motion-safe:group-hover:scale-[1.03]"
-              />
-            </button>
-          </li>
-        ))}
+              <button
+                type="button"
+                ref={(node) => {
+                  thumbs.current[index] = node;
+                }}
+                onClick={() => {
+                  opened.current = index;
+                  setOpen(index);
+                }}
+                className="group relative block w-full cursor-pointer overflow-hidden bg-surface-sunk"
+              >
+                <span className="sr-only">{fillTemplate(labels.open, { alt: photo.alt })}</span>
+                {phoneMore || deskMore ? (
+                  <span
+                    className={cn(
+                      'absolute inset-0 z-10 place-items-center bg-ink/35 text-bg',
+                      phoneMore ? 'max-desk:grid' : 'max-desk:hidden',
+                      deskMore ? 'desk:grid' : 'desk:hidden',
+                    )}
+                  >
+                    <span className="type-title">
+                      <span className="desk:hidden">
+                        {fillTemplate(labels.more, { n: String(photos.length - (PHONE_MAX - 1)) })}
+                      </span>
+                      <span className="max-desk:hidden">
+                        {fillTemplate(labels.more, { n: String(photos.length - (DESK_MAX - 1)) })}
+                      </span>
+                    </span>
+                  </span>
+                ) : null}
+                <Image
+                  src={photo.src}
+                  alt=""
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  sizes="(min-width: 900px) 33vw, 50vw"
+                  className={cn(
+                    'aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out-soft motion-safe:group-hover:scale-[1.03]',
+                    phoneMore && 'max-desk:scale-110 max-desk:blur-[6px]',
+                    deskMore && 'desk:scale-110 desk:blur-[6px]',
+                  )}
+                />
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <Dialog.Root open={open !== null} onOpenChange={(value) => !value && setOpen(null)}>

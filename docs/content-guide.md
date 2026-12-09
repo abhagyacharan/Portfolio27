@@ -33,14 +33,21 @@ links:
   live: 'https://mockr.example.com'
 featured: true      # true: shown under Selected projects on home
 order: 1            # sort order, 1 first
-cover: '/projects/mockr/cover.png'
+cover: '/projects/mockr/cover.png'   # follows the cursor over the project list
+screenshot:                           # optional: the big picture on the project's page
+  src: '/projects/mockr/screenshot.png'
+  alt: 'The Mockr dashboard with a finished session'
 ---
 
 ## The problem
 ...the write-up, in Markdown: headings, lists, links, `code`...
 ```
 
-- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, about 1600×1000).
+- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, about 1600×1000). It is the
+  picture that follows the cursor over the projects list, so a screenshot of the project's home
+  screen works well.
+- `screenshot` fills the big slot on the project's page (about 2400×1500; the top stays in view
+  if it is cropped). Without it the slot says "coming soon".
 - To add a screenshot inside the write-up: put it in the same folder and write
   `![What it shows](/projects/mockr/screen-1.png)`.
 - Remove `placeholder: true` (the "Your newest project" card has it) once a project is real.
@@ -53,19 +60,17 @@ badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/moves/ch
 first line of the front matter, `kind`, says which: `ride` (the default when it is missing),
 `trip` or `outing`.
 
-A trip or outing has a place, dates and its own facts instead of ride numbers:
+A trip or outing has a place and dates instead of ride numbers. Every kind of page looks the
+same: the write-up and the places sit in the blue block, the photos under it.
 
 ```mdx
 ---
 kind: trip                # or outing
 title: 'A weekend in Chikmagalur'
 date: 2026-08-14          # the first day
-endDate: 2026-08-16       # optional: the last day (the page then shows "3 days")
+endDate: 2026-08-16       # optional: the last day (the list then shows "3 days")
 where: 'Chikmagalur, Karnataka'
 places: [Mullayanagiri, Baba Budangiri, Hebbe Falls]   # optional
-facts:                    # optional, up to three, shown in the blue band
-  - label: Stayed
-    value: A coffee estate homestay
 cover:
   src: /rides/chikmagalur/cover.jpg
   alt: 'Mist over the hills at Mullayanagiri'
@@ -102,6 +107,8 @@ photos:
 The story of the ride, in Markdown.
 ```
 
+- The page shows up to six photos on desktop (four on phones); with more, the last one is blurred
+  under "+N more" and opens the viewer, which has all of them.
 - Photos go in `public/rides/<slug>/`. Every photo needs `alt`: one line saying what is in it
   (screen readers read it out).
 - Make photos about 2000 px wide; the site resizes them for each screen.

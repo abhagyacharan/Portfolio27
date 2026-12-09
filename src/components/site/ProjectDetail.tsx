@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Cell, Cells, Field, PillLink, Section } from '@/components/ui';
@@ -91,17 +92,28 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
 
       <Section className="reveal">
         <Cell pad="lg">
-          <div
-            role="img"
-            aria-label={`${project.title}: ${labels.screenshotSoon}`}
-            className="relative isolate flex aspect-[4/3] items-end overflow-hidden bg-surface-alt p-5 desk:aspect-[21/9]"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-[radial-gradient(circle,var(--line)_1.5px,transparent_1.6px)] bg-size-[24px_24px]"
+          {project.screenshot ? (
+            <Image
+              src={project.screenshot.src}
+              alt={project.screenshot.alt}
+              width={2400}
+              height={1500}
+              sizes="(min-width: 1440px) 1360px, 100vw"
+              className="aspect-[4/3] w-full bg-surface-alt object-cover object-top desk:aspect-[16/9]"
             />
-            <span className="label">{labels.screenshotSoon}</span>
-          </div>
+          ) : (
+            <div
+              role="img"
+              aria-label={`${project.title}: ${labels.screenshotSoon}`}
+              className="relative isolate flex aspect-[4/3] items-end overflow-hidden bg-surface-alt p-5 desk:aspect-[21/9]"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-[radial-gradient(circle,var(--line)_1.5px,transparent_1.6px)] bg-size-[24px_24px]"
+              />
+              <span className="label">{labels.screenshotSoon}</span>
+            </div>
+          )}
         </Cell>
       </Section>
 
