@@ -105,8 +105,10 @@ export function MusicGrid({
       </Section>
       <Section aria-labelledby="on-repeat-heading">
         {/* Each cell draws its right and bottom rules; the clip hides the last column's and last
-            row's, which the frame edge and the section rule already draw. */}
-        <div className="overflow-hidden">
+            row's, which the frame edge and the section rule already draw. `clip`, not `hidden`:
+            a hidden box is a scroll container, which the records' scroll-driven fade-in would
+            track instead of the page (some browsers then leave them invisible). */}
+        <div className="overflow-clip">
           <PhoneMore
             className={GRID}
             first={PHONE_FIRST}

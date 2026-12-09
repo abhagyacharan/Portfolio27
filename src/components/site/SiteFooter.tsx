@@ -95,7 +95,7 @@ export function SiteFooter({
       </div>
       <div className="flex items-center justify-between gap-4 px-6 pb-6 desk:px-10">
         <p className="flex flex-col gap-1 text-[13px] text-ink desk:flex-row desk:gap-3">
-          <span>{fillTemplate(credit, { name: `${site.name.accent} ${site.name.rest}` })}</span>
+          <span>{fillTemplate(credit, { name: `${site.name.rest} ${site.name.accent}` })}</span>
           <span className="text-ink-soft">© {year}</span>
         </p>
         <BackToTop label={topLabel} />

@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Track } from '@/lib/live';
+import { listenLink } from '@/lib/live/listen-link';
 import { coverPath, rankAlbums, sameName, type PlayedRelease } from '@/lib/live/cover';
 import type { MusicEntry } from '@/content';
 import { warmCovers } from './covers';
@@ -47,7 +48,8 @@ const listenSchema = z.object({
     release_name: z.string().nullable().optional(),
     additional_info: z
       .object({
-        // Web Scrobbler sends the page the track played on (the YouTube Music link).
+        // Web Scrobbler sends the page the track played on: a song link, or only YouTube Music's
+        // root (then the Listen link searches for the song, see listenLink).
         origin_url: z.string().optional(),
       })
       .partial()
@@ -92,7 +94,7 @@ export function parseListen(body: unknown, nowPlaying: boolean): Track | null {
   if (!first) return null;
   const meta = first.track_metadata;
   const track: Track = { title: meta.track_name, artist: meta.artist_name, nowPlaying };
-  const url = httpsUrl(meta.additional_info?.origin_url);
+  const url = listenLink(meta.additional_info?.origin_url, meta.track_name, meta.artist_name);
   if (url) track.url = url;
   const cover = coverPath(coverRelease(first));
   if (cover) track.cover = cover;
