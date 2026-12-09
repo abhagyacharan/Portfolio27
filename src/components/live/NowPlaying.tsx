@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { timeAgo, type Track } from '@/lib/live';
 import { fillTemplate } from '@/lib/room/template';
+import { CoverArt } from './CoverArt';
 import type { Pages } from '@/content';
 
 /**
@@ -13,12 +14,18 @@ export function NowPlaying({
   track,
   labels,
   row = false,
+  cover,
   className,
 }: {
   track: Track | null;
   labels: Pages['live']['music'];
   /** One row: the track on the left, the Listen link on the right (home's Off the clock). */
   row?: boolean;
+  /**
+   * The album cover, when the track has one: `large` a square on the right (the /music block),
+   * `small` a 48px tile on the left, like the album rows (home, the room panel).
+   */
+  cover?: 'large' | 'small';
   className?: string;
 }) {
   if (!track) return null;
@@ -63,13 +70,39 @@ export function NowPlaying({
       {!row ? listen : null}
     </>
   );
-  if (row) {
+  // Keyed by the image, so a failed cover does not hide the next song's.
+  const art = track.cover ? (
+    <CoverArt
+      key={track.cover}
+      src={track.cover}
+      size={cover === 'large' ? 160 : 48}
+      className={cover === 'large' ? 'size-24 desk:size-40' : 'size-12'}
+    />
+  ) : null;
+  const text = row ? (
+    <div className="flex min-w-0 items-center justify-between gap-4">
+      <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
+      {listen}
+    </div>
+  ) : (
+    <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
+  );
+
+  if (art && cover === 'large') {
     return (
-      <div className={cn('flex min-w-0 items-center justify-between gap-4', className)}>
-        <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
-        {listen}
+      <div className={cn('flex min-w-0 items-center justify-between gap-6', className)}>
+        {text}
+        {art}
       </div>
     );
   }
-  return <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>{details}</div>;
+  if (art && cover === 'small') {
+    return (
+      <div className={cn('flex min-w-0 items-center gap-3', className)}>
+        {art}
+        <div className="min-w-0 flex-1">{text}</div>
+      </div>
+    );
+  }
+  return <div className={cn('min-w-0', className)}>{text}</div>;
 }

@@ -80,16 +80,23 @@ export function LiveTrack({ initial, labels, variant, children }: LiveTrackProps
   if (variant === 'teaser') {
     // While a song plays it takes the albums' place, as one row like a ride.
     if (!track?.nowPlaying) return <>{children}</>;
-    return <NowPlaying track={track} labels={labels} row className="py-4" />;
+    return <NowPlaying track={track} labels={labels} row cover="small" className="py-4" />;
   }
   if (!track) return null;
   if (variant === 'panel') {
-    return <NowPlaying track={track} labels={labels} className="mb-4 border-b border-line pb-4" />;
+    return (
+      <NowPlaying
+        track={track}
+        labels={labels}
+        cover="small"
+        className="mb-4 border-b border-line pb-4"
+      />
+    );
   }
   return (
     <Section className="reveal">
       <Cell pad="lg">
-        <NowPlaying track={track} labels={labels} />
+        <NowPlaying track={track} labels={labels} cover="large" />
       </Cell>
     </Section>
   );

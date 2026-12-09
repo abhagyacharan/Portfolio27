@@ -213,7 +213,10 @@ YouTube Music has no official API for what I'm listening to. Two levels:
 2. **Optional live:** scrobble YouTube Music to ListenBrainz (Web Scrobbler on desktop, Pano
    Scrobbler on Android), then read ListenBrainz's public `playing-now` and `listens` API (no key;
    ADR 0019; Last.fm now needs a paid plan for API keys).
-   Cached for 1 minute. The record shows "Now playing" or "Last played · 3h ago". This only covers
+   The now-playing line updates itself every 15 s. The record shows "Now playing" or "Last
+   played · 3h ago", with the album cover when MusicBrainz knows it. The albums become the most
+   played of the month, with covers, once there are three (ADR 0020; covers from the Cover Art
+   Archive, served by the site). This only covers
    listening that is scrobbled (for example on desktop), so the panel always shows the curated list too.
 
 ### 6.3 Moves: Strava

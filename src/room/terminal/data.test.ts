@@ -43,6 +43,7 @@ const LIVE: LiveData = {
     recent: [],
   },
   mapPaths: null,
+  albums: [],
 };
 
 // These read the real files in content/, so they also check terminal.json validates.

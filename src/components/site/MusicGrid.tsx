@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { isCoverRoute } from '@/lib/live/cover';
 import { Cell, Section } from '@/components/ui';
 import type { MusicEntry } from '@/content';
 import { cn } from '@/lib/cn';
@@ -59,6 +60,7 @@ export function MusicGrid({ heading, entries }: { heading: string; entries: Musi
                   <div className="relative aspect-square overflow-hidden rounded-md">
                     <Image
                       src={entry.cover}
+                      unoptimized={isCoverRoute(entry.cover)}
                       alt=""
                       fill
                       sizes="(min-width: 900px) 360px, 45vw"

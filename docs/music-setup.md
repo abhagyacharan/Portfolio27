@@ -106,11 +106,34 @@ This is a server change, so do it yourself (or ask Claude, which will check with
 - The link on the track opens the YouTube Music page the song played on (Web Scrobbler sends it;
   Pano Scrobbler usually does not, so there is no link then).
 
+## Album covers (automatic)
+
+The site gets covers through ListenBrainz and the Cover Art Archive (ADR 0020); you do nothing.
+
+- **The albums on `/music`** (and in the room, and on home while nothing plays) are your most
+  played of the month once ListenBrainz has computed your stats (it does so about daily), and
+  until then your most played in the last 100 songs. They appear once at least three albums have
+  a cover; until then the site shows your hand-written list in `content/music.json`.
+- **The square beside "Now playing"** shows the song's album cover. ListenBrainz matches a song
+  to its album a few minutes after you play it, so a song you have played before gets its cover
+  straight away; so does a new song from an album you have played.
+- **Covers for songs you play for the first time** (optional): add your ListenBrainz user token
+  (listenbrainz.org/settings, the same one as in your scrobbler) as `LISTENBRAINZ_TOKEN` in
+  `.env.local` and in the server's env file, then restart. The site uses it only to ask
+  ListenBrainz which album a song is on.
+- Not every song has a cover: MusicBrainz is filled in by volunteers, and some film albums are
+  missing. Those songs simply show no square. You can add a missing album at musicbrainz.org.
+- The first time a cover is shown it can take ~10 seconds to arrive; after that the site serves
+  its own copy (saved in `data/covers/`).
+
 ## Privacy
 
 - Your ListenBrainz listens are public on your ListenBrainz profile anyway; the site shows only the
   latest one (title, artist, when).
-- The site stores no token and no key for music. The user token lives only in your scrobbler apps.
+- The site needs no token for music. If you add the optional `LISTENBRAINZ_TOKEN` (for covers of
+  new songs), it stays on the server, is never logged and never reaches the browser.
+- Covers are downloaded by the site's server and served from your own site, so visitors never
+  contact archive.org or ListenBrainz.
 - To pause it, turn the scrobbler off, or empty `LISTENBRAINZ_USER` and restart.
 
 ## Troubleshooting

@@ -7,7 +7,6 @@ import { liveData } from '@/server/live';
 import {
   getAbout,
   getFeaturedProjects,
-  getMusic,
   getPages,
   getResumeHref,
   getRides,
@@ -63,7 +62,7 @@ export async function HomePage() {
           rides: pages.moves.rides,
           music: pages.live.music,
           latestRides: getRides().slice(0, 2),
-          albums: getMusic().slice(0, 3),
+          albums: live.albums.slice(0, 3),
           track: live.liveTrack,
         }}
       />

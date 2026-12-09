@@ -25,3 +25,4 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0017 | [The room is an overlay of the site layout, zoomed in and out in place](0017-room-overlay-stage.md) | accepted |
 | 0018 | [Desktop builds the room ahead of time](0018-warm-room-on-desktop.md) | accepted |
 | 0019 | [ListenBrainz, not Last.fm, for live music](0019-listenbrainz-for-live-music.md) | accepted |
+| 0020 | [Album covers from the Cover Art Archive, served by the site](0020-album-covers-from-cover-art-archive.md) | accepted |
