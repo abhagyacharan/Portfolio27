@@ -225,7 +225,7 @@ function homeFiles(content: FsContent): FsNode[] {
         ),
         text(markdownText(ride.body)),
       ]),
-      { room: null, href: `/moves/${encodeURIComponent(ride.slug)}` },
+      { room: null, href: `/life/${encodeURIComponent(ride.slug)}` },
     ),
   );
   const moves: FsNode[] = [dir('rides', rides, targets.moves)];

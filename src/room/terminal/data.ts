@@ -26,9 +26,9 @@ const PROFILES = ['email', 'github', 'linkedin', 'x'] as const;
 /** The page each top-level part of the tree opens (its room object comes from the room copy). */
 const SECTION_HREFS = {
   about: '/',
-  projects: '/projects',
-  moves: '/moves',
-  music: '/music',
+  projects: '/#projects',
+  moves: '/life#rides',
+  music: '/life#music',
   now: '/now',
 } as const;
 

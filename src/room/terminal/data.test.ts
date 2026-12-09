@@ -80,9 +80,9 @@ describe('terminalData', () => {
   });
 
   it('opens folders in their room panels', () => {
-    expect(node(data, 'projects')?.open).toEqual({ room: 'desk', href: '/projects' });
-    expect(node(data, 'moves')?.open).toEqual({ room: 'bike', href: '/moves' });
-    expect(node(data, 'music')?.open).toEqual({ room: 'records', href: '/music' });
+    expect(node(data, 'projects')?.open).toEqual({ room: 'desk', href: '/#projects' });
+    expect(node(data, 'moves')?.open).toEqual({ room: 'bike', href: '/life#rides' });
+    expect(node(data, 'music')?.open).toEqual({ room: 'records', href: '/life#music' });
     expect(node(data, 'now.md')?.open).toEqual({ room: 'corkboard', href: '/now' });
     expect(node(data, 'about.md')?.open).toEqual({ room: 'shelf', href: '/' });
   });

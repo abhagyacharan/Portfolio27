@@ -51,14 +51,14 @@ describe('buildFs: the tree', () => {
 
   it('opens each part in its room panel or page', () => {
     expect(node('').open).toEqual({ room: 'shelf', href: '/' });
-    expect(node('projects').open).toEqual({ room: 'desk', href: '/projects' });
+    expect(node('projects').open).toEqual({ room: 'desk', href: '/#projects' });
     expect(node('projects/mockr.md').open).toEqual({ room: null, href: '/projects/mockr' });
-    expect(node('moves').open).toEqual({ room: 'bike', href: '/moves' });
+    expect(node('moves').open).toEqual({ room: 'bike', href: '/life#rides' });
     expect(node('moves/rides/srisailam.md').open).toEqual({
       room: null,
-      href: '/moves/srisailam',
+      href: '/life/srisailam',
     });
-    expect(node('music/on-repeat.md').open).toEqual({ room: 'records', href: '/music' });
+    expect(node('music/on-repeat.md').open).toEqual({ room: 'records', href: '/life#music' });
     expect(node('now.md').open).toEqual({ room: 'corkboard', href: '/now' });
     expect(node('contact.md').open).toEqual({ room: 'shelf', href: '/' });
     expect(node('resume.pdf')).toMatchObject({

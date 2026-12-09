@@ -14,6 +14,7 @@ export {
   getSite,
   getTerminalCopy,
 } from './loaders';
+export type { LifeCopy, WorkCopy } from './schemas';
 export type {
   About,
   AccentTitle,

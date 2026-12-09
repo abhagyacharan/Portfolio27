@@ -250,7 +250,7 @@ describe('run: open and xdg-open', () => {
   it('goes to the page outside the room', () => {
     expect(sh('open projects', { room: false }).effect).toEqual({
       type: 'navigate',
-      href: '/projects',
+      href: '/#projects',
     });
   });
 
@@ -261,7 +261,7 @@ describe('run: open and xdg-open', () => {
     });
     expect(sh('open moves/rides/srisailam.md').effect).toEqual({
       type: 'navigate',
-      href: '/moves/srisailam',
+      href: '/life/srisailam',
     });
   });
 

@@ -31,7 +31,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   async redirects() {
-    return [{ source: '/about', destination: '/', permanent: true }];
+    return [
+      { source: '/about', destination: '/', permanent: true },
+      { source: '/projects', destination: '/#projects', permanent: true },
+      { source: '/moves', destination: '/life', permanent: true },
+      { source: '/moves/:slug', destination: '/life/:slug', permanent: true },
+      { source: '/music', destination: '/life#music', permanent: true },
+    ];
   },
   async headers() {
     if (process.env.NODE_ENV !== 'production') return [];

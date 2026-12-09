@@ -310,6 +310,28 @@ export const pagesSchema = z.object({
       .optional(),
   }),
   about: z.object({ name: text }),
+  /** Work (`/`): section headings, the belief paragraph and the Currently rows. */
+  work: z.object({
+    name: text,
+    sections: z.object({
+      projects: text,
+      path: text,
+      stack: text,
+      belief: text,
+      currently: text,
+    }),
+    belief: text,
+    currently: z.array(z.object({ label: text, text })).min(1),
+    /** The link from Currently to /now. */
+    nowLink: text,
+  }),
+  /** Life (`/life`): header, section headings, lead lines and the Off the clock rows. */
+  life: pageHeaderSchema.extend({
+    sections: z.object({ rides: text, music: text, clock: text }),
+    ridesLead: text,
+    musicLead: text,
+    hobbies: z.array(z.object({ name: text, line: text })).min(1),
+  }),
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   room: pageHeaderSchema.extend({ imageAlt: text }),
   roomUi: roomUiSchema,
@@ -344,6 +366,8 @@ export const pagesSchema = z.object({
       /** "Hello" in other languages, shown one after another before the line (in this order). */
       greetings: z.array(z.object({ text, lang: z.string().min(2) })),
       top: text,
+      /** The footer's page links: the nav's accessible name, then each label. */
+      pages: z.object({ label: text, work: text, life: text, now: text }),
       /** The bottom line: "Designed and built by {name}" (the © year follows it). */
       credit: text.default('Designed and built by {name}'),
     }),
@@ -376,6 +400,8 @@ export const pagesSchema = z.object({
 
 export type Site = z.infer<typeof siteSchema>;
 export type Pages = z.infer<typeof pagesSchema>;
+export type WorkCopy = Pages['work'];
+export type LifeCopy = Pages['life'];
 export type RoomUi = z.infer<typeof roomUiSchema>;
 export type AccentTitle = z.infer<typeof accentTitleSchema>;
 export type MusicEntry = z.infer<typeof musicEntrySchema>;

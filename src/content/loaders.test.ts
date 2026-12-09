@@ -38,7 +38,7 @@ describe('real content', () => {
 
   it('loads now.mdx with an ISO date string', () => {
     const now = loadNow(root);
-    expect(now.updated).toBe('2026-12-07');
+    expect(now.updated).toBe('2026-12-09');
     expect(now.source).toContain('Building');
   });
 
@@ -57,10 +57,30 @@ describe('real content', () => {
 
   it('sorts projects by order and derives slugs from file names', () => {
     const projects = loadProjects(root);
-    expect(projects.map((p) => p.slug)).toEqual(['ledge', 'this-portfolio', 'mockr', 'calorease']);
-    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4]);
-    expect(projects.every((p) => !p.placeholder)).toBe(true);
-    expect(projects.every((p) => p.featured)).toBe(true);
+    expect(projects.map((p) => p.slug)).toEqual([
+      'ledge',
+      'this-portfolio',
+      'mockr',
+      'calorease',
+      'health-insurance-rag',
+    ]);
+    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4, 5]);
+    expect(projects.filter((p) => p.placeholder).map((p) => p.slug)).toEqual([
+      'health-insurance-rag',
+    ]);
+    expect(projects.filter((p) => !p.placeholder).every((p) => p.featured)).toBe(true);
+  });
+
+  it('loads the Work and Life copy', () => {
+    const pages = loadPages(root);
+    expect(pages.work.currently.map((row) => row.label)).toEqual([
+      'Building',
+      'Also building',
+      'Looking for',
+    ]);
+    expect(pages.life.title.accent).toBe('Life');
+    expect(pages.life.hobbies).toHaveLength(7);
+    expect(pages.ui.footer.pages.work).toBe('Work');
   });
 
   it('loads pages.json with accent titles and defaults', () => {
@@ -78,7 +98,7 @@ describe('real content', () => {
     const { ROOM_OBJECT_IDS } = await import('@/lib/room/ids');
     const { roomUi } = loadPages(root);
     expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
-    expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/projects' });
+    expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/#projects' });
     expect(roomUi.objects.bike.thing).toBe('the motorcycle');
     expect(roomUi.hotspotLabel).toContain('{label}');
     expect(roomUi.backlink).toContain('{thing}');
@@ -98,15 +118,21 @@ describe('real content', () => {
 
   it('gives every project a cover that exists in public/', () => {
     for (const project of loadProjects(root)) {
-      expect(project.cover).toBe(`/projects/${project.slug}/cover.svg`);
+      if (!project.placeholder) expect(project.cover).toBe(`/projects/${project.slug}/cover.svg`);
       expect(existsSync(path.join(process.cwd(), 'public', project.cover))).toBe(true);
     }
   });
 
   it('loads rides newest first with computed average speed and existing images', () => {
     const rides = loadRides(root);
-    expect(rides.map((ride) => ride.slug)).toEqual(['ananthagiri-hills', 'chikmagalur']);
-    const [first, second] = rides;
+    expect(rides.map((ride) => ride.slug)).toEqual([
+      'ananthagiri-hills',
+      'singur-dam',
+      'chikmagalur',
+      'pondicherry',
+      'goa',
+    ]);
+    const [first, , second] = rides;
     expect(first).toMatchObject({
       kind: 'ride',
       placeholder: true,
@@ -131,11 +157,11 @@ describe('real content', () => {
   });
 
   it('exported loaders read the default root', () => {
-    expect(getProjects()).toHaveLength(4);
+    expect(getProjects()).toHaveLength(5);
     expect(getFeaturedProjects()).toHaveLength(4);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
-    expect(getRides()).toHaveLength(2);
+    expect(getRides()).toHaveLength(5);
     expect(getRide('chikmagalur')?.title).toBe('A weekend in Chikmagalur');
     expect(getRide('nope')).toBeNull();
   });
