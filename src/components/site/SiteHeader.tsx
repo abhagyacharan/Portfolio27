@@ -45,7 +45,10 @@ type SiteHeaderProps = {
   showActive?: boolean;
 };
 
-/** The brand: the initials with a signal full stop, `ABC.`, linking home. */
+/**
+ * The brand: the initials with a signal full stop, `ABC.`. It takes you to the top of the page you
+ * are on, scrolling smoothly (or jumping, with reduced motion), instead of leaving the page.
+ */
 function Brand({
   name,
   short,
@@ -57,11 +60,22 @@ function Brand({
   homeSuffix: string;
   onClick?: () => void;
 }) {
+  const pathname = usePathname();
+  const toTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    // Let modified clicks (new tab, new window) behave like a normal link.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    onClick?.();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
   return (
     <Link
-      href="/"
+      href={pathname}
       className="inline-flex min-h-11 min-w-11 items-center text-[19px] font-extrabold tracking-[-0.03em] text-ink no-underline"
-      onClick={onClick}
+      onClick={toTop}
     >
       {short}
       <span aria-hidden="true" className="text-signal">

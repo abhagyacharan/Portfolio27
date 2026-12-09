@@ -181,7 +181,7 @@
       "open": "Menu",
       "close": "Close",
       "description": "Site pages",
-      "homeSuffix": "home"
+      "homeSuffix": "back to top"
     },
     "theme": {
       "toDark": "Switch to dark mode",
