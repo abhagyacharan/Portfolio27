@@ -1,7 +1,6 @@
-import { HomeAbout, HomePath } from '@/components/site/home/HomeAbout';
-import { HomeIntro } from '@/components/site/home/HomeIntro';
+import { HomeHero } from '@/components/site/home/HomeHero';
+import { HomePath } from '@/components/site/home/HomePath';
 import { HomeSplit } from '@/components/site/home/HomeSplit';
-import { RoomPrompt } from '@/room/RoomPrompt';
 import { liveData } from '@/server/live';
 import {
   getAbout,
@@ -14,10 +13,10 @@ import {
 } from '@/content';
 
 /**
- * Home (phase 7 spec): the about page as one reading column on the dashed grid. Intro, the story
- * on the page's one blue field, the way into the room right under it, the path as a timeline, then
- * one half-and-half block: selected projects beside off the clock. It renders inside SubpageShell's `main`, so the header
- * and footer are the layout's.
+ * Home (phase 7 spec): the about page on the dashed grid. The first screen is two halves of one
+ * idea (who I am, and the room to step into), then the path as a quiet timeline, then one
+ * half-and-half block: selected projects beside off the clock. It renders inside SubpageShell's
+ * `main`, so the header and footer are the layout's.
  */
 export async function HomePage() {
   const site = getSite();
@@ -27,18 +26,14 @@ export async function HomePage() {
   const live = await liveData();
   return (
     <>
-      {/* The first screen on desktop: name, about and the way into the room fill the window under
-          the 64px header (the room card takes what is left), so the path starts below the fold. */}
-      <div className="desk:flex desk:min-h-[calc(100svh-64px)] desk:flex-col">
-        <HomeIntro site={site} />
-        <HomeAbout
-          heading={home.sections.about}
-          source={getAbout().source}
-          contact={{ href: site.links.email, label: pages.ui.links.contact }}
-          resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
-        />
-        <RoomPrompt label={home.roomPrompt} note={home.roomNote} />
-      </div>
+      <HomeHero
+        site={site}
+        aboutHeading={home.sections.about}
+        aboutSource={getAbout().source}
+        contact={{ href: site.links.email, label: pages.ui.links.contact }}
+        resume={resumeHref ? { href: resumeHref, label: pages.ui.links.resume } : null}
+        room={{ label: home.roomPrompt, note: home.roomNote }}
+      />
       <HomePath
         heading={home.timeline.heading}
         education={site.education}

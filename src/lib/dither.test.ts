@@ -113,10 +113,10 @@ describe('cellSize', () => {
 });
 
 describe('gutterWidth', () => {
-  it('matches the frame: 20px margins on phones, 40px from 900px, 1280px max', () => {
+  it('matches the frame: 20px margins on phones, 40px from 900px, 1440px max', () => {
     expect(gutterWidth(375)).toBe(20);
     expect(gutterWidth(1000)).toBe(40);
-    expect(gutterWidth(1280)).toBe(40);
-    expect(gutterWidth(1920)).toBe(320);
+    expect(gutterWidth(1440)).toBe(40);
+    expect(gutterWidth(1920)).toBe(240);
   });
 });

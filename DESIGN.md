@@ -59,7 +59,7 @@ tokens are gone from the room.
 
 ## Layout
 
-- `Frame`: a centred column, max 1280px, 20px margins on phones and 40px on desktop, with fixed
+- `Frame`: a centred column, max 1440px, 20px margins on phones and 40px on desktop, with fixed
   full-height dashed side rules. One per page.
 - `Section` (`rules`, `band`, `marks`): a row with full-bleed dashed rules, optional grey band and `+`
   marks where rules cross the frame.

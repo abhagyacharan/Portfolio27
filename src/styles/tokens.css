@@ -38,9 +38,9 @@
   --space-9: 80px;
   --space-10: 128px;
 
-  /* The dashed frame: centred, at most 1280px wide, 20px from the edges on phones and 40px on
+  /* The dashed frame: centred, at most 1440px wide, 20px from the edges on phones and 40px on
      desktop (see the `frame` utility). */
-  --frame-max: 1280px;
+  --frame-max: 1440px;
   --frame-margin: 20px;
 
   /* Dashed rules: line weight, dash and gap lengths (drawn with gradients in globals.css). */

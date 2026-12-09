@@ -384,6 +384,10 @@ How to fill it in:
     or the zoom stutters.
   - Live music moved from Last.fm (API keys now need a paid plan) to ListenBrainz (ADR 0019): public
     `playing-now` and `listens` by username, no key. Setup guide: `docs/music-setup.md`.
+  - Home's first screen is two halves: name, role, place and about on paper on the left, the room
+    still large on the right (it zooms from that picture). Path moved off the blue field onto
+    paper. The frame widened from 1280 to 1440 px. Off the clock: "Music" shows what is playing,
+    else the albums.
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.

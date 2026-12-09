@@ -132,9 +132,12 @@ export function cellSize(gutter: number): number {
   return 5;
 }
 
+/** The frame's widest (`--frame-max` in tokens.css). */
+export const FRAME_MAX = 1440;
+
 /** The width of each side gutter beside the frame, matching the `frame` utility. */
 export function gutterWidth(viewportWidth: number): number {
   const margin = viewportWidth < 900 ? 20 : 40;
-  const frame = Math.min(1280, viewportWidth - 2 * margin);
+  const frame = Math.min(FRAME_MAX, viewportWidth - 2 * margin);
   return Math.max(0, (viewportWidth - frame) / 2);
 }
