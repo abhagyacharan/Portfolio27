@@ -72,6 +72,9 @@ describe('source configs', () => {
 
   it('listenbrainz needs only the user', () => {
     expect(listenbrainzConfig(parseEnv({ LISTENBRAINZ_USER: 'u' }))).toEqual({ user: 'u' });
+    expect(
+      listenbrainzConfig(parseEnv({ LISTENBRAINZ_USER: 'u', LISTENBRAINZ_TOKEN: ' t ' })),
+    ).toEqual({ user: 'u', token: 't' });
     expect(listenbrainzConfig(parseEnv({ LISTENBRAINZ_USER: '  ' }))).toBeNull();
   });
 });

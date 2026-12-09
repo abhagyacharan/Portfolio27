@@ -40,7 +40,14 @@ const moves: MovesSummary = {
     { type: 'ride', distanceM: 24100, movingS: 3600, startDate: hoursAgo(70) },
   ],
 };
-const live: LiveData = { commits: [commit], liveTrack: track, track, moves, mapPaths: null };
+const live: LiveData = {
+  commits: [commit],
+  liveTrack: track,
+  track,
+  moves,
+  mapPaths: null,
+  albums: [],
+};
 
 const html = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(node);
 

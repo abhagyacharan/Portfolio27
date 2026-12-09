@@ -391,6 +391,11 @@ How to fill it in:
   - Then back to rows: name, role, place and about as one paper block (contact underlined blue,
     résumé orange), the room as a small card on the footer's grainy gradient (it should invite,
     not outshine the content), and Path back on the blue field with a softer grain.
+  - Album covers (ADR 0020): the albums on /music are the most played from ListenBrainz with
+    covers from the Cover Art Archive (served from `/api/cover`, saved on disk), and the
+    now-playing block shows the song's cover as a square on the right. Lesson: the archive takes
+    ~10 s per image, so covers get a longer timeout and are fetched as soon as the list is known;
+    and a failed download must not be remembered as "no cover".
   - The now-playing line polls `/api/track` every 15 s (server cache 10 s): a new song shows in
     about 20 s. Before, two stacked one-minute stale-while-revalidate caches (page and data) took
     two to three minutes and several reloads.

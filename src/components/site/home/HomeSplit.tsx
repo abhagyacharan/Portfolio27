@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { isCoverRoute } from '@/lib/live/cover';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { LiveTrack } from '@/components/live/LiveTrack';
@@ -123,6 +124,7 @@ export function HomeSplit({ projects, clock }: HomeSplitProps) {
                         {album.cover ? (
                           <Image
                             src={album.cover}
+                            unoptimized={isCoverRoute(album.cover)}
                             alt=""
                             fill
                             sizes="48px"

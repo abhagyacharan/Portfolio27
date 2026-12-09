@@ -129,7 +129,7 @@ function BikePanel({ live }: { live: LiveData | null }) {
 }
 
 function RecordsPanel({ live }: { live: LiveData | null }) {
-  const entries = getMusic().slice(0, MUSIC_COUNT);
+  const entries = (live?.albums ?? getMusic()).slice(0, MUSIC_COUNT);
   const track = live?.liveTrack ?? null;
   return (
     <>

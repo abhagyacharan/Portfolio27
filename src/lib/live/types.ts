@@ -55,6 +55,8 @@ export type Track = {
   nowPlaying: boolean;
   /** ISO time it was last played; absent while playing. */
   playedAt?: string;
+  /** The album cover, served by this site (`/api/cover/<release>`), when one is known. */
+  cover?: string;
 };
 
 /** The live data the room reads. Every field is optional: absent or null means "use the fallback". */

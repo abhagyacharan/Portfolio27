@@ -22,6 +22,7 @@ const fields = {
   STRAVA_CLIENT_SECRET: optional(),
   STRAVA_REFRESH_TOKEN: optional(),
   LISTENBRAINZ_USER: optional(),
+  LISTENBRAINZ_TOKEN: optional(),
   DATA_DIR: optional(),
 } as const;
 
@@ -67,7 +68,8 @@ export function resetEnvForTests(): void {
 
 export type GithubConfig = { user: string; token: string | null };
 export type StravaConfig = { clientId: string; clientSecret: string; refreshToken: string };
-export type ListenbrainzConfig = { user: string };
+/** `token` (optional) only lets the site look up which album a playing song is on. */
+export type ListenbrainzConfig = { user: string; token?: string };
 
 /** GitHub needs only the user; the token just raises the rate limit. */
 export function githubConfig(e: LiveEnv = env()): GithubConfig | null {
@@ -88,10 +90,15 @@ export function stravaConfig(e: LiveEnv = env()): StravaConfig | null {
   };
 }
 
-/** ListenBrainz needs only the username: listens are public, read without a key. */
+/**
+ * ListenBrainz needs only the username: listens are public, read without a key. The token is
+ * optional: with it, a playing song's album (and cover) is looked up straight away.
+ */
 export function listenbrainzConfig(e: LiveEnv = env()): ListenbrainzConfig | null {
   if (!e.LISTENBRAINZ_USER) return null;
-  return { user: e.LISTENBRAINZ_USER };
+  return e.LISTENBRAINZ_TOKEN
+    ? { user: e.LISTENBRAINZ_USER, token: e.LISTENBRAINZ_TOKEN }
+    : { user: e.LISTENBRAINZ_USER };
 }
 
 /** Where the SQLite file lives (`./data` by default, `/app/data` in Docker). */

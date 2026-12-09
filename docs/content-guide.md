@@ -85,8 +85,8 @@ The story of the ride, in Markdown.
 
 ## Albums (Music)
 
-`content/music.json` holds the albums you keep coming back to. They show on `/music`, in the room's
-record player panel, and on home while nothing is playing.
+`content/music.json` holds the albums you keep coming back to: the fallback for the albums on
+`/music`, in the room's record player panel, and on home while nothing is playing.
 
 ```json
 {
@@ -104,10 +104,10 @@ record player panel, and on home while nothing is playing.
 
 - `kind` is `album`, `playlist` or `track`. `cover` and `link` are optional.
 - Covers go in `public/music/` (square, about 600×600). Paths start with `/music/`.
-- **Can they come from YouTube Music automatically?** Not from YouTube Music: it has no API. They
-  could come from ListenBrainz instead, which now has your plays: its stats can give your most
-  played albums of the month, with covers from the Cover Art Archive. That is a separate feature
-  (it needs your OK for the cover image host); until then this list is written by hand.
+- **Filled in automatically:** once ListenBrainz has at least three of your albums with covers,
+  the site shows your most played albums instead (with covers, ADR 0020). This list is the
+  fallback: shown until then, and whenever ListenBrainz is unreachable. See
+  `docs/music-setup.md`, "Album covers".
 
 ## Now
 

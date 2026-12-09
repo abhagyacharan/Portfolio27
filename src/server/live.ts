@@ -1,9 +1,9 @@
 import 'server-only';
 import { cache } from 'react';
-import { getMusic } from '@/content';
+import { getMusic, type MusicEntry } from '@/content';
 import type { Commit, MovesSummary, Track } from '@/lib/live/types';
 import { latestCommits } from './github';
-import { currentTrack, recentTrack } from './listenbrainz';
+import { currentTrack, recentTrack, topAlbums } from './listenbrainz';
 import { movesSummary, wallMapPaths } from './strava';
 
 /**
@@ -22,14 +22,29 @@ export type LiveData = {
   moves: MovesSummary | null;
   /** Trimmed routes projected for the wall map (never coordinates); null for the decoration. */
   mapPaths: string[] | null;
+  /** The albums on repeat with covers (ListenBrainz, at least 3), else the hand-written list. */
+  albums: MusicEntry[];
 };
 
+/** The fewest live albums worth showing instead of the hand-written list. */
+const MIN_LIVE_ALBUMS = 3;
+
 export const liveData = cache(async (): Promise<LiveData> => {
-  const [commits, liveTrack, moves, mapPaths] = await Promise.all([
+  const [commits, liveTrack, moves, mapPaths, liveAlbums] = await Promise.all([
     latestCommits(),
     recentTrack(),
     movesSummary(),
     wallMapPaths(),
+    topAlbums(),
   ]);
-  return { commits, liveTrack, track: currentTrack(liveTrack, getMusic()), moves, mapPaths };
+  const curated = getMusic();
+  return {
+    commits,
+    liveTrack,
+    track: currentTrack(liveTrack, curated),
+    moves,
+    mapPaths,
+    // At least a row of three, or the grid looks thin: until then, the hand-written list.
+    albums: liveAlbums.length >= MIN_LIVE_ALBUMS ? liveAlbums : curated,
+  };
 });
