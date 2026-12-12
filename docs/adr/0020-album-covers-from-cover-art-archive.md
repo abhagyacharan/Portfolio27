@@ -42,3 +42,7 @@ The owner OK'd adding the Cover Art Archive as a new outside service.
 - The site keeps cover files on disk (~80 KB each); they can be deleted at any time and come back.
 - `LISTENBRAINZ_TOKEN` is the only new secret, optional, server-only, never logged or part of a
   cache key. Without it everything works except instant covers for songs never played before.
+- Update (2026-12-13, security review): the route downloads only releases the site is showing
+  (the live track and the albums on repeat), so a visitor cannot make the server fetch and keep
+  arbitrary covers. Saved covers older than 15 days are deleted (checked at most once a day); a
+  cover still on the site is downloaded again. Anything else gets a record image instead.

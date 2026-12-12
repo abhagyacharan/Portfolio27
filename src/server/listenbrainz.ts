@@ -294,6 +294,19 @@ export async function topAlbums(): Promise<MusicEntry[]> {
 }
 
 /**
+ * The releases whose covers the site is showing now: the live track's and the albums on repeat.
+ * The cover route downloads only these (both lists come from the cache, so this is cheap).
+ */
+export async function coverReleasesOnSite(): Promise<Set<string>> {
+  const [track, albums] = await Promise.all([recentTrack(), topAlbums()]);
+  const releases = new Set<string>();
+  for (const src of [track?.cover, ...albums.map((album) => album.cover)]) {
+    if (src?.startsWith('/api/cover/')) releases.add(src.slice('/api/cover/'.length));
+  }
+  return releases;
+}
+
+/**
  * What the record player and the terminal's `play` show: the live track, else the first curated
  * entry (never marked as playing, no time).
  */
