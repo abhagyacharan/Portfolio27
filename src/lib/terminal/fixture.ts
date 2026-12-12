@@ -88,7 +88,7 @@ export function fixtureContent(overrides: Partial<FsContent> = {}): FsContent {
       projects: { room: 'desk', href: '/#projects' },
       moves: { room: 'bike', href: '/life#rides' },
       music: { room: 'records', href: '/life#music' },
-      now: { room: 'corkboard', href: '/now' },
+      now: { room: 'corkboard', href: '/#work-currently' },
     },
     ...overrides,
   };

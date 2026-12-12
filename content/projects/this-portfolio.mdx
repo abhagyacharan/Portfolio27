@@ -1,38 +1,60 @@
 ---
 title: 'This portfolio'
-oneLiner: 'I collected reference sites I liked and combined parts of them into one design system, Signal: the colours, the type, the dashed grid, the small motion.'
+oneLiner: 'My old portfolio felt too plain for how much I care about design, so I tore it down and rebuilt it from scratch, pulling ideas from sites I admire into a system of my own.'
 year: 2026
-stack: [Next.js, React Three Fiber, TypeScript, Tailwind CSS, GSAP]
+stack: [Next.js, TypeScript, React Three Fiber, Tailwind CSS, SQLite, Docker]
 links: {}
 featured: true
-cover: '/projects/this-portfolio/cover.svg'
+cover: '/projects/this-portfolio/cover.jpg'
 order: 2
+screenshots:
+  - src: '/projects/this-portfolio/shot-1.jpg'
+    alt: 'Work, the home page: name, intro and links'
+  - src: '/projects/this-portfolio/shot-2.jpg'
+    alt: 'The projects list, numbered, with stack and year'
+  - src: '/projects/this-portfolio/shot-3.jpg'
+    alt: 'Life: rides and trips as a numbered list'
+  - src: '/projects/this-portfolio/shot-4.jpg'
+    alt: 'A trip page: the write-up on the blue field beside the places'
+  - src: '/projects/this-portfolio/shot-5.jpg'
+    alt: 'Music: now playing and the albums I keep coming back to'
+  - src: '/projects/this-portfolio/shot-6.jpg'
+    alt: 'The home page in dark mode'
+  - src: '/projects/this-portfolio/shot-7.jpg'
+    alt: 'The 3D room: desk, shelves, records and the motorcycle outside'
 ---
 
 ## Why I rebuilt it
 
 My last site was a single static page on a gradient background with glass cards. It worked, but
-it said nothing about how I build. The more apps I make, the clearer it gets that I care about
-design and taste as much as code. Now that AI can build a product in an afternoon, a lot of what
-ships looks the same. I wanted my own site to be the opposite of that.
+it was boring, and it said nothing about how I build. The more apps I make, the clearer it gets
+that I care about design as much as code. So I started over: I collected sites I admired, took
+the ideas that held up, and rebuilt them into a system of my own.
 
 ## What I built
 
+- **Two tabs, Work and Life:** Work is my projects, the tools I use, my path and what I'm doing
+  now. Life is my rides and trips, the music I'm playing and what I do off the clock. On a phone
+  one button swaps between them.
 - **A design system, not a theme:** a dashed box grid, square corners, two colours with a job
-  each (orange for what is alive, blue for what you can click) and one display typeface.
-- **A small 3D room:** step in from the home page and it zooms out of its own picture. Every
-  object opens a section, and the room shows real data: the time in Hyderabad, my latest commit,
-  what I am listening to and my rides.
-- **Live data with fallbacks:** music comes live from ListenBrainz, with GitHub and Strava too,
-  all cached on the server. Every live source falls back to a static value when its API is down.
-- **Details:** the name that fills in orange and blue, a footer that says hello in ten
-  languages, dark mode on a soft charcoal.
+  each (orange for what's alive, blue for what you can click), one display typeface and motion
+  only where it means something.
+- **A small 3D room:** open it from the header and it zooms out of its own picture. Every object
+  opens a section, and the room shows real data: the time in Hyderabad, my latest commit, what
+  I'm listening to and my rides.
+- **Live data that never breaks the page:** music from ListenBrainz, commits from GitHub and rides
+  from Strava, cached on the server in SQLite. Every source falls back to a static value, and
+  album art falls back to a record when a cover is missing.
+- **Details:** project screenshots you can swipe through, the name that fills in orange and blue,
+  dark mode on a soft charcoal and a footer that says hello in ten languages.
 
-## How I work on design
+## How it runs
 
-I collected reference sites I liked and combined parts of them into one design system, Signal:
-the colours, the type, the dashed grid, the small motion. I take the ideas that hold up and
-rebuild them to fit this system rather than copying them.
+It runs in Docker on my own Oracle Cloud server, behind a Cloudflare Tunnel, with no tracking
+scripts. Secrets stay on the server, Strava only shows public rides with the route ends trimmed,
+and album covers are fetched once, served from the site and cleaned up after 15 days. Unit and
+Playwright tests cover every page on phone and desktop, and I ran a security review before
+launch.
 
 ## What I learned
 

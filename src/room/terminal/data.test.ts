@@ -84,7 +84,7 @@ describe('terminalData', () => {
     expect(node(data, 'projects')?.open).toEqual({ room: 'desk', href: '/#projects' });
     expect(node(data, 'moves')?.open).toEqual({ room: 'bike', href: '/life#rides' });
     expect(node(data, 'music')?.open).toEqual({ room: 'records', href: '/life#music' });
-    expect(node(data, 'now.md')?.open).toEqual({ room: 'corkboard', href: '/now' });
+    expect(node(data, 'now.md')?.open).toEqual({ room: 'corkboard', href: '/#work-currently' });
     expect(node(data, 'about.md')?.open).toEqual({ room: 'shelf', href: '/' });
   });
 

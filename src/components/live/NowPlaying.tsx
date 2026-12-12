@@ -19,7 +19,7 @@ export function NowPlaying({
   track: Track | null;
   labels: Pages['live']['music'];
   /**
-   * The album cover on the left, when the track has one: `panel` 48px (the room panel). Life's
+   * The album cover on the left (a record when the track has none): `panel` 48px (the room panel). Life's
    * Music row draws its own, larger (LiveTrack).
    */
   cover?: 'panel';
@@ -65,15 +65,14 @@ export function NowPlaying({
     </>
   );
   // Keyed by the image, so a failed cover does not hide the next song's.
-  const art =
-    track.cover && cover ? (
-      <CoverArt
-        key={track.cover}
-        src={track.cover}
-        size={48}
-        className="size-12 border border-line"
-      />
-    ) : null;
+  const art = cover ? (
+    <CoverArt
+      key={track.cover ?? 'none'}
+      src={track.cover}
+      size={48}
+      className="size-12 border border-line"
+    />
+  ) : null;
   const text = <div className="flex min-w-0 flex-col gap-1.5">{details}</div>;
 
   if (art) {

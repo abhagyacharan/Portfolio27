@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { CoverArt } from '@/components/live/CoverArt';
 import { isCoverRoute } from '@/lib/live/cover';
 import { Cell, Section } from '@/components/ui';
 import type { MusicEntry } from '@/content';
@@ -45,21 +45,20 @@ function Record({ entry, index }: { entry: MusicEntry; index: number }) {
   return (
     <>
       {entry.cover ? (
-        <div className="relative aspect-square overflow-hidden bg-surface-sunk">
-          <Image
-            src={entry.cover}
-            unoptimized={isCoverRoute(entry.cover)}
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 180px, (min-width: 900px) 25vw, 45vw"
-            className="object-cover"
-          />
-        </div>
+        // Falls back to the record if the image fails to load.
+        <CoverArt
+          src={entry.cover}
+          optimize={!isCoverRoute(entry.cover)}
+          sizes="(min-width: 1280px) 180px, (min-width: 900px) 25vw, 45vw"
+          className="aspect-square w-full"
+        />
       ) : (
         <ArtTile index={index} />
       )}
       <div className="flex flex-col gap-0.5">
-        <span className="type-body leading-[1.3] font-medium">
+        {/* Long names stay tidy: the title at most two lines, the artists one, the full text on
+            hover. Keeps every record in a row the same height. */}
+        <span title={entry.title} className="line-clamp-2 type-body leading-[1.3] font-medium">
           {entry.link ? (
             <a
               href={entry.link}
@@ -71,7 +70,9 @@ function Record({ entry, index }: { entry: MusicEntry; index: number }) {
             entry.title
           )}
         </span>
-        <span className="type-body-s text-muted">{entry.artist}</span>
+        <span title={entry.artist} className="line-clamp-1 type-body-s text-muted">
+          {entry.artist}
+        </span>
       </div>
     </>
   );

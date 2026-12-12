@@ -33,21 +33,23 @@ links:
   live: 'https://mockr.example.com'
 featured: true      # true: shown under Selected projects on home
 order: 1            # sort order, 1 first
-cover: '/projects/mockr/cover.png'   # follows the cursor over the project list
-screenshot:                           # optional: the big picture on the project's page
-  src: '/projects/mockr/screenshot.png'
-  alt: 'The Mockr dashboard with a finished session'
+cover: '/projects/mockr/cover.jpg'   # follows the cursor over the project list
+screenshots:                          # optional: a row on the project's page that scrolls sideways
+  - src: '/projects/mockr/shot-1.jpg'
+    alt: 'The Mockr dashboard with a finished session'
+  - src: '/projects/mockr/shot-2.jpg'
+    alt: 'Feedback on one answer'
 ---
 
 ## The problem
 ...the write-up, in Markdown: headings, lists, links, `code`...
 ```
 
-- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, about 1600×1000). It is the
-  picture that follows the cursor over the projects list, so a screenshot of the project's home
-  screen works well.
-- `screenshot` fills the big slot on the project's page (about 2400×1500; the top stays in view
-  if it is cropped). Without it the slot says "coming soon".
+- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, 16:10, about 960×600). It is
+  the picture that follows the cursor over the projects list, cropped to 16:10.
+- `screenshots` show in one row at the same height, in this order; wide desktop shots and tall
+  phone shots can mix. Keep each under about 2000 px on its long side. Without any, the slot says
+  "coming soon".
 - To add a screenshot inside the write-up: put it in the same folder and write
   `![What it shows](/projects/mockr/screen-1.png)`.
 - Remove `placeholder: true` (the "Your newest project" card has it) once a project is real.
@@ -147,7 +149,7 @@ The story of the ride, in Markdown.
 
 ## Now
 
-`content/now.mdx`:
+`content/now.mdx` (shown on the corkboard in the room and in the terminal; there is no Now page):
 
 ```mdx
 ---

@@ -105,7 +105,6 @@ export function SiteFooter({
           [
             ['/', pages.work],
             ['/life', pages.life],
-            ['/now', pages.now],
           ] as const
         ).map(([href, label]) => (
           <FooterPageLink

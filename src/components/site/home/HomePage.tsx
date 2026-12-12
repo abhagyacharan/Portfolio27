@@ -50,13 +50,6 @@ export function HomePage() {
         <ProjectGrid projects={getProjects()} placeholderLabel={pages.projects.placeholderLabel} />
       </section>
 
-      <HomePath
-        heading={work.sections.path}
-        education={site.education}
-        work={site.work}
-        copy={{ next: home.timeline.next, present: home.timeline.present }}
-      />
-
       {site.stack.length > 0 ? (
         <HomeSection id="work-stack" heading={work.sections.stack} measure={false}>
           <StackList stack={site.stack} variant="columns" />
@@ -67,8 +60,15 @@ export function HomePage() {
         <HomeBelief text={work.belief} />
       </HomeSection>
 
+      <HomePath
+        heading={work.sections.path}
+        education={site.education}
+        work={site.work}
+        copy={{ next: home.timeline.next, present: home.timeline.present }}
+      />
+
       <HomeSection id="work-currently" heading={work.sections.currently}>
-        <HomeCurrently rows={work.currently} nowLink={work.nowLink} />
+        <HomeCurrently rows={work.currently} />
       </HomeSection>
     </>
   );

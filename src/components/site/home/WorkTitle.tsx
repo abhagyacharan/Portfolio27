@@ -23,7 +23,7 @@ export function WorkTitle({
       id={id}
       onView
       className={cn(
-        'fill-title fill-spectrum type-display-l title-inverted text-balance',
+        'fill-title fill-spectrum type-display-l title-inverted text-balance max-desk:text-[46px]',
         className,
       )}
     >

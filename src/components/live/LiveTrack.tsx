@@ -95,16 +95,15 @@ export function LiveTrack({ initial, labels, variant }: LiveTrackProps) {
         <div className="min-w-0 flex-1 px-6 py-5 desk:px-10 desk:py-6">
           <NowPlaying track={track} labels={labels} />
         </div>
-        {track.cover ? (
-          <div className="shrink-0 p-5 desk:p-6">
-            <CoverArt
-              key={track.cover}
-              src={track.cover}
-              size={144}
-              className="size-28 desk:size-36"
-            />
-          </div>
-        ) : null}
+        {/* No cover, or one that fails: the record stand-in. */}
+        <div className="shrink-0 p-5 desk:p-6">
+          <CoverArt
+            key={track.cover ?? 'none'}
+            src={track.cover}
+            size={144}
+            className="size-28 desk:size-36"
+          />
+        </div>
       </div>
     </Section>
   );

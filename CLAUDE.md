@@ -9,7 +9,7 @@ points to them.
 The personal portfolio of Aela Bhagya Charan (full-stack developer, Hyderabad). There are two parts:
 
 - **The site**: two tabs in the Signal design system: Work (`/`: intro, projects, path, tools,
-  currently) and Life (`/life`: rides and trips, music, off the clock), plus `/now`.
+  currently) and Life (`/life`: rides and trips, music, off the clock). The `/now` page was dropped; `/now` redirects to Currently on Work.
 - **The live room**: a small 3D room, full-screen at `/room`, opened from the home page. Clicking an
   object opens a section, and the room
   reflects real data (time in Hyderabad, latest GitHub commit, music, Strava runs and rides).

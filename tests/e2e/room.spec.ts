@@ -1,14 +1,15 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { firstTrip } from './content';
 
 const OBJECTS = [
   { id: 'shelf', label: 'About', href: '/' },
   { id: 'records', label: 'Music', href: '/life#music' },
   { id: 'bike', label: 'Life', href: '/life#rides' },
   { id: 'desk', label: 'Work', href: '/#projects' },
-  { id: 'corkboard', label: 'Now', href: '/now' },
+  { id: 'corkboard', label: 'Now', href: '/#work-currently' },
 ] as const;
 
-const SUBPAGES = ['/projects/mockr', '/life', '/life/chikmagalur', '/now'];
+const SUBPAGES = ['/projects/mockr', '/life', `/life/${firstTrip!.slug}`];
 
 // Headless Chromium draws with software GL, so the room is slow to start.
 test.setTimeout(90_000);
@@ -36,20 +37,18 @@ function roomGroup(page: Page) {
   return stage(page).getByRole('group').first();
 }
 
-/** What the room zooms out of and back into: the header button, or the phone's Menu button. */
+/** The header's way into the room on screen: the labelled button (desktop) or the door icon (phones). */
+const TRIGGER = 'header [data-room-trigger]:visible';
+
+/** What the room zooms out of and back into: the header's room button. */
 function roomOrigin(page: Page) {
-  return page.locator(isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
+  return page.locator(TRIGGER);
 }
 
-/** Clicks the way into the room from the header (on phones, through the menu). */
+/** Clicks the way into the room from the header. */
 async function clickRoomTrigger(page: Page, options: { modifiers?: 'ControlOrMeta'[] } = {}) {
-  await reactReady(page, isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
-  if (isPhone(page)) {
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('dialog').getByRole('link', { name: 'Step into my room' }).click(options);
-  } else {
-    await page.getByRole('link', { name: 'Step into my room' }).click(options);
-  }
+  await reactReady(page, 'header [data-room-trigger]');
+  await page.locator(TRIGGER).click(options);
 }
 
 /**
@@ -316,7 +315,7 @@ test.describe('the header button on Work', () => {
     await page.goto('/');
     // The home room card is gone; the header button is the way in.
     await expect(page.locator('[data-room-prompt]')).toHaveCount(0);
-    await reactReady(page, isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
+    await reactReady(page, 'header [data-room-trigger]');
     await watchZoom(page);
     await clickRoomTrigger(page);
 
@@ -376,7 +375,7 @@ test.describe('the header button on Work', () => {
 
     test('the room swaps in and out at once', async ({ page }) => {
       await page.goto('/');
-      await reactReady(page, isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]');
+      await reactReady(page, 'header [data-room-trigger]');
       await watchZoom(page);
       await clickRoomTrigger(page);
       await expect(page).toHaveURL(/\/room$/, SLOW);
@@ -393,10 +392,9 @@ test.describe('the header button on Work', () => {
     test.use({ javaScriptEnabled: false });
 
     test('is a plain link to the room, open over the Work page', async ({ page }) => {
-      // The phone menu needs JavaScript to open; the header button is a plain link on desktop.
-      test.skip(isPhone(page), 'the phone menu needs JavaScript');
+      // The header's room button is a plain link (labelled on desktop, a door icon on phones).
       await page.goto('/');
-      await page.getByRole('link', { name: 'Step into my room' }).click();
+      await page.locator(TRIGGER).click();
       await expect(page).toHaveURL(/\/room$/);
       await expect(stage(page)).toHaveAttribute('data-state', 'open');
       await expect(stage(page).locator('img[src*="room-preview"]').first()).toBeVisible();
@@ -411,14 +409,8 @@ test.describe('the nav button', () => {
     await page.goto('/life');
     const heading = page.getByRole('heading', { level: 1 });
     await expect(heading).toBeVisible();
-    if (isPhone(page)) {
-      await reactReady(page, '[data-room-menu]');
-      await page.getByRole('button', { name: 'Menu' }).click();
-      await page.getByRole('dialog').getByRole('link', { name: 'Step into my room' }).click();
-    } else {
-      await reactReady(page, 'header [data-room-trigger]');
-      await page.getByRole('link', { name: 'Step into my room' }).click();
-    }
+    await reactReady(page, 'header [data-room-trigger]');
+    await page.locator(TRIGGER).click();
     await expect(page).toHaveURL(/\/room$/, SLOW);
     await roomOpen(page);
     await expect(roomGroup(page)).toBeVisible();
@@ -429,10 +421,8 @@ test.describe('the nav button', () => {
     await roomClosed(page);
     await expect(heading).toBeVisible();
     await expect(heading).not.toHaveText('The room');
-    // Focus goes back to what the room shrank into: the nav button, or the phone's menu button.
-    await expect(
-      page.locator(isPhone(page) ? '[data-room-menu]' : 'header [data-room-trigger]'),
-    ).toBeFocused();
+    // Focus goes back to what the room shrank into: the header's room button.
+    await expect(page.locator(TRIGGER)).toBeFocused();
   });
 });
 

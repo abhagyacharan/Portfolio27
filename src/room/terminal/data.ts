@@ -30,7 +30,7 @@ const SECTION_HREFS = {
   projects: '/#projects',
   moves: '/life#rides',
   music: '/life#music',
-  now: '/now',
+  now: '/#work-currently',
 } as const;
 
 /** The short hash at the end of a GitHub commit URL. */

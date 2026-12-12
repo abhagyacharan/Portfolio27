@@ -128,7 +128,7 @@
         "label": "Now",
         "thing": "the corkboard",
         "where": "The corkboard",
-        "href": "/now"
+        "href": "/#work-currently"
       }
     },
     "hotspotLabel": "Open {label}",
@@ -235,8 +235,7 @@
       "pages": {
         "label": "Pages",
         "work": "Work",
-        "life": "Life",
-        "now": "Now"
+        "life": "Life"
       }
     },
     "nav": {
@@ -255,7 +254,9 @@
       "back": "All projects",
       "live": "Live site",
       "github": "GitHub",
-      "screenshotSoon": "Screenshot · coming soon",
+      "screenshots": "Screenshots",
+      "previousShot": "Previous screenshots",
+      "nextShot": "Next screenshots",
       "next": "Next:",
       "year": "Year",
       "stack": "Stack",
@@ -292,8 +293,7 @@
         "label": "Looking for",
         "text": "applied AI, forward-deployed or AI evals roles, at startups, product companies or big tech. Also open to freelance builds: websites and apps with payments and other integrations."
       }
-    ],
-    "nowLink": "More on the Now page"
+    ]
   },
   "life": {
     "name": "Life",

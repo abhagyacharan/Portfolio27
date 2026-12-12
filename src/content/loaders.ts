@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import type { ZodType } from 'zod';
+import { imageSize } from '@/lib/image-size';
 import { isLiveHref } from '@/lib/links';
 import { avgSpeedKmh } from '@/lib/rides/stats';
 import {
@@ -122,6 +123,13 @@ export function loadMusic(root: string): MusicEntry[] {
   return validate(musicSchema, readJson(file), file).onRepeat;
 }
 
+/** A public/ image's size; 16:10 when the file is missing or not a raster the reader knows. */
+function shotSize(src: string): { width: number; height: number } {
+  const file = path.join(process.cwd(), 'public', src);
+  const size = existsSync(file) ? imageSize(readFileSync(file)) : null;
+  return size ?? { width: 1600, height: 1000 };
+}
+
 export function loadProjects(root: string): Project[] {
   const dir = path.join(root, 'projects');
   const files = readdirSync(dir)
@@ -131,8 +139,11 @@ export function loadProjects(root: string): Project[] {
     .map((name) => {
       const file = path.join(dir, name);
       const { data, source } = readMdx(file);
+      const project = validate(projectFrontmatterSchema, data, file);
       return {
-        ...validate(projectFrontmatterSchema, data, file),
+        ...project,
+        // Each screenshot's real size, so the row lays out before the images load.
+        screenshots: project.screenshots.map((shot) => ({ ...shot, ...shotSize(shot.src) })),
         slug: name.replace(/\.mdx$/, ''),
         source,
       };

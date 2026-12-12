@@ -17,23 +17,27 @@
   "stack": [
     {
       "group": "Languages",
-      "items": ["TypeScript", "Python", "SQL"]
+      "items": ["TypeScript", "Python", "SQL", "JavaScript"]
     },
     {
       "group": "Frontend",
-      "items": ["React", "Next.js", "Tailwind CSS"]
+      "items": ["React", "Next.js", "Tailwind CSS", "shadcn/ui"]
     },
     {
       "group": "Backend",
-      "items": ["FastAPI", "Node.js", "PostgreSQL"]
+      "items": ["Node.js", "FastAPI", "Better Auth"]
+    },
+    {
+      "group": "Data",
+      "items": ["PostgreSQL", "SQLite"]
     },
     {
       "group": "AI",
-      "items": ["LangChain", "OpenAI API"]
+      "items": ["LangChain", "Groq", "RAG", "TensorFlow"]
     },
     {
-      "group": "Cloud and tools",
-      "items": ["AWS", "Vercel", "Docker", "Git"]
+      "group": "Tools",
+      "items": ["Docker", "Cloudflare", "Playwright", "Git"]
     }
   ],
   "work": [

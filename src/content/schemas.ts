@@ -84,15 +84,18 @@ export const projectFrontmatterSchema = z.object({
     .string()
     .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/cover.svg')
     .default('/projects/placeholder/cover.svg'),
-  /** The big screenshot on the project's page; until it is set the page shows "coming soon". */
-  screenshot: z
-    .object({
-      src: z
-        .string()
-        .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/screenshot.png'),
-      alt: z.string().min(1),
-    })
-    .optional(),
+  /** The screenshots on the project's page, in one row that scrolls sideways (wide and tall shots
+   *  mix; all show at the same height). None yet: the page shows "coming soon". */
+  screenshots: z
+    .array(
+      z.object({
+        src: z
+          .string()
+          .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/shot-1.jpg'),
+        alt: z.string().min(1),
+      }),
+    )
+    .default([]),
 });
 
 /** An image in public/rides/<slug>/ with its alt text. */
@@ -309,8 +312,6 @@ export const pagesSchema = z.object({
     }),
     belief: text,
     currently: z.array(z.object({ label: text, text })).min(1),
-    /** The link from Currently to /now. */
-    nowLink: text,
   }),
   /** Life (`/life`): header, section headings, lead lines and the Off the clock rows. */
   life: pageHeaderSchema.extend({
@@ -357,7 +358,7 @@ export const pagesSchema = z.object({
       greetings: z.array(z.object({ text, lang: z.string().min(2) })),
       top: text,
       /** The footer's page links: the nav's accessible name, then each label. */
-      pages: z.object({ label: text, work: text, life: text, now: text }),
+      pages: z.object({ label: text, work: text, life: text }),
       /** The bottom line: "Designed and built by {name}" (the © year follows it). */
       credit: text.default('Designed and built by {name}'),
     }),
@@ -376,7 +377,10 @@ export const pagesSchema = z.object({
       back: text,
       live: text,
       github: text,
-      screenshotSoon: text,
+      /** The screenshot row's accessible name and its two buttons. */
+      screenshots: text.default('Screenshots'),
+      previousShot: text.default('Previous screenshots'),
+      nextShot: text.default('Next screenshots'),
       next: text,
       /** Names of the facts in the project's meta cell. */
       year: text,
@@ -398,7 +402,9 @@ export type MusicEntry = z.infer<typeof musicEntrySchema>;
 export type Music = z.infer<typeof musicSchema>;
 export type Now = z.infer<typeof nowFrontmatterSchema> & { source: string };
 export type About = z.infer<typeof aboutFrontmatterSchema> & { source: string };
-export type Project = z.infer<typeof projectFrontmatterSchema> & {
+export type Project = Omit<z.infer<typeof projectFrontmatterSchema>, 'screenshots'> & {
+  /** As in the file, plus each image's size in pixels (read by the loader). */
+  screenshots: { src: string; alt: string; width: number; height: number }[];
   slug: string;
   source: string;
 };

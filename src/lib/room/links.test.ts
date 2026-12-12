@@ -6,14 +6,14 @@ const objects = {
   records: { href: '/life#music' },
   bike: { href: '/life#rides' },
   desk: { href: '/#projects' },
-  corkboard: { href: '/now' },
+  corkboard: { href: '/#work-currently' },
 };
 
 describe('roomIdForHref', () => {
   it('maps each page to its object', () => {
     expect(roomIdForHref('/life#rides', objects)).toBe('bike');
     expect(roomIdForHref('/life#music', objects)).toBe('records');
-    expect(roomIdForHref('/now', objects)).toBe('corkboard');
+    expect(roomIdForHref('/#work-currently', objects)).toBe('corkboard');
     expect(roomIdForHref('/', objects)).toBe('shelf');
     expect(roomIdForHref('/#projects', objects)).toBe('desk');
   });

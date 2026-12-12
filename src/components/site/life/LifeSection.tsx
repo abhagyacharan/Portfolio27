@@ -22,7 +22,7 @@ export function LifeSection({ id, heading, lead, children }: LifeSectionProps) {
     <section aria-labelledby={`${id}-heading`}>
       <Section as="div" id={id} className="reveal scroll-mt-20">
         <Cell pad="none" className="flex flex-col gap-4 px-6 py-10 desk:px-10 desk:py-14">
-          <h2 id={`${id}-heading`} className="type-headline text-balance">
+          <h2 id={`${id}-heading`} className="type-headline text-balance max-desk:text-[42px]">
             {heading}
           </h2>
           {lead ? <p className="max-w-[56ch] type-lede text-muted">{lead}</p> : null}

@@ -59,7 +59,7 @@ describe('buildFs: the tree', () => {
       href: '/life/srisailam',
     });
     expect(node('music/on-repeat.md').open).toEqual({ room: 'records', href: '/life#music' });
-    expect(node('now.md').open).toEqual({ room: 'corkboard', href: '/now' });
+    expect(node('now.md').open).toEqual({ room: 'corkboard', href: '/#work-currently' });
     expect(node('contact.md').open).toEqual({ room: 'shelf', href: '/' });
     expect(node('resume.pdf')).toMatchObject({
       binary: true,

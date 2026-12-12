@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Cell, Cells, Field, PillLink, Section } from '@/components/ui';
@@ -7,6 +6,7 @@ import { Mdx } from '@/content/Mdx';
 import { isLiveHref } from '@/lib/links';
 import { risingWords } from './AccentTitle';
 import { ArrowDisc, StackTags } from './ProjectGrid';
+import { ScreenshotStrip } from './ScreenshotStrip';
 
 type ProjectDetailProps = {
   project: Project;
@@ -21,7 +21,7 @@ function RisingTitle({ text }: { text: string }) {
 
 /**
  * A project page on the grid: title and one-liner beside the meta cell (the page's blue field),
- * a screenshot slot, the write-up in Signal's Prose, and a row linking to the next project.
+ * the screenshots in a sideways row, the write-up in Signal's Prose, and a row linking to the next project.
  */
 export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
   const live = isLiveHref(project.links.live) ? project.links.live : null;
@@ -90,32 +90,21 @@ export function ProjectDetail({ project, next, labels }: ProjectDetailProps) {
         </Cells>
       </Section>
 
-      <Section className="reveal">
-        <Cell pad="lg">
-          {project.screenshot ? (
-            <Image
-              src={project.screenshot.src}
-              alt={project.screenshot.alt}
-              width={2400}
-              height={1500}
-              sizes="(min-width: 1440px) 1360px, 100vw"
-              className="aspect-[4/3] w-full bg-surface-alt object-cover object-top desk:aspect-[16/9]"
+      {/* No screenshots yet: no block at all. */}
+      {project.screenshots.length > 0 ? (
+        <Section className="reveal">
+          <Cell pad="lg">
+            <ScreenshotStrip
+              shots={project.screenshots}
+              labels={{
+                region: `${project.title}: ${labels.screenshots}`,
+                previous: labels.previousShot,
+                next: labels.nextShot,
+              }}
             />
-          ) : (
-            <div
-              role="img"
-              aria-label={`${project.title}: ${labels.screenshotSoon}`}
-              className="relative isolate flex aspect-[4/3] items-end overflow-hidden bg-surface-alt p-5 desk:aspect-[21/9]"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 -z-10 bg-[radial-gradient(circle,var(--line)_1.5px,transparent_1.6px)] bg-size-[24px_24px]"
-              />
-              <span className="label">{labels.screenshotSoon}</span>
-            </div>
-          )}
-        </Cell>
-      </Section>
+          </Cell>
+        </Section>
+      ) : null}
 
       <Section className="reveal">
         <Cell pad="lg" className="desk:py-16">

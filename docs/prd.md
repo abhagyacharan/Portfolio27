@@ -55,11 +55,10 @@ each decision has an ADR in [adr/](adr/).
 
 | Route | What it is |
 |---|---|
-| `/` | **Work** (phase 8, ADR 0021): intro with contact links, things I've built (project rows with the hover preview), path with the job descriptions, tools, what I believe, currently (links to `/now`). |
+| `/` | **Work** (phase 8, ADR 0021): intro with contact links, things I've built (project rows with the hover preview), tools, what I believe, path with the job descriptions, currently. |
 | `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links. `/projects` redirects to `/#projects`. |
 | `/life` | **Life**: rides and trips (rows like the projects, Strava below when it has data, §6.3), music (§6.2), off the clock. `/moves` and `/music` redirect here. |
 | `/life/[slug]` | One ride or trip: the write-up, places and photos (which open in a viewer). `/moves/[slug]` redirects here. |
-| `/now` | What I'm building, learning and looking for. Dated. Not in the nav; linked from Work and the footer. |
 | `/room` | The room full-screen: no navbar or frame, a "Back to the page" button top right. It zooms out of the header's room button. `/about` redirects to `/`. |
 
 Every room panel ends with a "See all →" link to its page. Every page has a small "In the room: the
@@ -135,7 +134,7 @@ Dark, cosy, gradient-lit, as in the prototype. Lived-in rather than staged: thin
 | **Desk**: two monitors, headset, keyboard with one soft backlight, mouse, lamp, chair | Projects and work | Left monitor: latest commit (§6.1). Right monitor: a game scene or my editor. Clicking the left monitor opens the terminal (§5.3). |
 | **Motorcycle** on a one-lane road outside the room, a full-face **helmet** and **riding gloves** on it; **running shoes** and the **wall map** inside | Moves | Latest rides; Strava totals and map routes when Strava has data (§6.3) |
 | **Record player** with speakers | Music | Spinning record shows the current or last track (§6.2) |
-| **Corkboard** with sticky notes | Now | Notes are the lines in `content/now.mdx` |
+| **Corkboard** with sticky notes | Now | Notes are the lines in `content/now.mdx`; links to Currently on Work (the `/now` page was dropped on 2026-12-13, owner's call) |
 | **Window** | Not a panel; shows the sky | Sky and room lighting follow Hyderabad time (§5.2) |
 | **Polaroid wall** (if Q2 is yes) | Photos | No |
 | **Shelf**: Accenture lanyard, framed degree, a globe, books, a 3×3 puzzle cube, a retro rangefinder camera, and on top a brick-built F1 car and a brick-built Death Star (shapes only, no marks) | About (home) | No |
@@ -295,7 +294,7 @@ ink box. Details: `docs/specs/phase-2.5-design-refresh.md` and `DESIGN.md`.
 | Content | File | Needed for |
 |---|---|---|
 | 3–5 projects: name, one-liner, problem, what I built, stack, links, 1–3 screenshots | `content/projects/*.mdx` | Desk panel, `/projects` |
-| Now lines: building, learning, reading, looking for | `content/now.mdx` | Corkboard, status line, `/now` |
+| Now lines: building, learning, reading, looking for | `content/now.mdx` | Corkboard, status line |
 | About: a short story, education, what I care about | `content/about.mdx` | Home, shelf |
 | Rides: write-ups, numbers, photos | `content/rides/*.mdx`, `public/rides/<slug>/` | `/life`, motorcycle panel |
 | Project cover screenshots | `public/projects/<slug>/` | Project hover preview |

@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
       { source: '/moves', destination: '/life', permanent: true },
       { source: '/moves/:slug', destination: '/life/:slug', permanent: true },
       { source: '/music', destination: '/life#music', permanent: true },
+      { source: '/now', destination: '/#work-currently', permanent: true },
     ];
   },
   async headers() {

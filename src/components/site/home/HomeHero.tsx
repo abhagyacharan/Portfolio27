@@ -71,11 +71,12 @@ export function HomeHero({ site, links, socials, className }: HomeHeroProps) {
       <div className="flex flex-1 flex-col px-6 pt-10 pb-12 desk:justify-center desk:px-10 desk:pt-12 desk:pb-16">
         {/* Fills left to right on load: a band of orange and blue sweeps through, ink is left. */}
         <h1 className="fill-title fill-spectrum type-display-xl">
-          <AccentTitle
-            title={{ before: '', accent: site.name.accent, after: ` ${site.name.rest}` }}
-          />
+          {/* The rest of the name never splits: when the whole name can't fit on one line (phones),
+              it breaks after the first name, "Bhagya Charan" together on the second line. */}
+          <AccentTitle title={{ before: '', accent: site.name.accent, after: '' }} />{' '}
+          <span className="whitespace-nowrap">{site.name.rest}</span>
         </h1>
-        <p className="mt-6 max-w-[46ch] type-lede text-ink">{site.role}</p>
+        <p className="mt-[18px] max-w-[46ch] type-lede text-ink">{site.role}</p>
         <div className="mt-6 flex max-w-[60ch] flex-col gap-4 type-body text-ink-soft desk:text-[19px] desk:leading-[1.55]">
           {paragraphs.map((paragraph, i) => (
             <p key={paragraph.slice(0, 24)}>

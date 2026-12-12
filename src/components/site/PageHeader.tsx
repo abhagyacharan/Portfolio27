@@ -26,7 +26,7 @@ type PageHeaderProps = {
 /** Phones: a bigger title than the shared display size, so it carries the page on its own. */
 const PHONE_TITLE = 'max-desk:text-[clamp(60px,19vw,84px)] max-desk:leading-[0.88]';
 /** A sentence for a title (no intro): the shared display size on phones, so it stays a few lines. */
-const PHONE_SENTENCE = 'max-desk:text-[clamp(40px,11vw,56px)] max-desk:leading-[0.95]';
+const PHONE_SENTENCE = 'max-desk:text-[clamp(46px,12.5vw,60px)] max-desk:leading-[0.95]';
 
 /**
  * A page's opening row on the grid (Signal's SectionHeader): the title in the wide cell, the

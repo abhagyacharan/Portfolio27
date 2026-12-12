@@ -114,10 +114,12 @@ describe('real content', () => {
     }
   });
 
-  it('gives every project a cover that exists in public/', () => {
+  it('gives every project a cover and screenshots that exist in public/', () => {
     for (const project of loadProjects(root)) {
-      if (!project.placeholder) expect(project.cover).toBe(`/projects/${project.slug}/cover.svg`);
-      expect(existsSync(path.join(process.cwd(), 'public', project.cover))).toBe(true);
+      if (!project.placeholder) expect(project.cover).toMatch(`/projects/${project.slug}/`);
+      for (const src of [project.cover, ...project.screenshots.map((shot) => shot.src)]) {
+        expect(existsSync(path.join(process.cwd(), 'public', src)), src).toBe(true);
+      }
     }
   });
 
