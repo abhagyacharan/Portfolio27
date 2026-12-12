@@ -1,0 +1,135 @@
+%-------------------------------------------------------------------------------
+% Resume: Aela Bhagya Charan. Paste into Overleaf (pdfLaTeX) and compile.
+% Same look as the earlier version: serif body, small-caps rules under each
+% section, the role or project on the left and dates or links on the right.
+%-------------------------------------------------------------------------------
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.55in,top=0.45in,bottom=0.45in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{linkblue}{RGB}{20,60,200}
+\hypersetup{colorlinks=true,urlcolor=linkblue}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+
+% Section heading: bold caps with a rule under it.
+\titleformat{\section}{\large\bfseries\uppercase}{}{0pt}{}[\vspace{-6pt}\rule{\textwidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{9pt}{5pt}
+
+% \entry{left bold}{right}{left second line}{right second line}
+\newcommand{\entry}[4]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} & #2 \\
+    #3 & #4 \\
+  \end{tabularx}\vspace{-2pt}}
+
+% \project{Name}{stack}{links}
+\newcommand{\project}[3]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} --- \textit{#2} & #3 \\
+  \end{tabularx}\vspace{-3pt}}
+
+\newenvironment{points}
+  {\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=2pt,parsep=0pt]}
+  {\end{itemize}\vspace{2pt}}
+
+\newcommand{\sep}{\enspace$\diamond$\enspace}
+
+\begin{document}
+
+%----------------------------------- HEADER ------------------------------------
+\begin{center}
+  {\LARGE\bfseries AELA BHAGYA CHARAN}\\[3pt]
+  +91 7095666777 \sep Hyderabad, India\\[1pt]
+  \href{mailto:a.bhagyacharan@gmail.com}{a.bhagyacharan@gmail.com}
+  \sep \href{https://www.linkedin.com/in/abhagyacharan/}{LinkedIn}
+  \sep \href{https://github.com/abhagyacharan}{GitHub}
+  % Add the portfolio once it has its domain:
+  % \sep \href{https://YOUR-DOMAIN}{Portfolio}
+\end{center}
+\vspace{-6pt}
+
+%----------------------------------- SUMMARY -----------------------------------
+\section{Summary}
+Full-stack developer with a data science degree, building AI products end to end: interface,
+API, database, model calls and deployment. Associate App Developer at Accenture.
+
+%---------------------------------- EXPERIENCE ---------------------------------
+\section{Experience}
+\entry{Associate App Developer}{Oct 2025 -- Present}{Accenture}{Hyderabad, India}
+\begin{points}
+  \item Build healthcare communication campaigns in Adobe Campaign Classic for a US health
+        insurer, from the client's requirements to a reviewed, sent campaign.
+  \item Test every build with proofs and take it through the team's review before it goes out.
+  \item Rework and optimise the team's shared workflows between requests, so each build takes fewer
+        steps for everyone.
+\end{points}
+
+\entry{Developer Intern}{Feb 2025 -- Jun 2025}{Accenture}{Hyderabad, India}
+\begin{points}
+  \item Worked across web development, Python and Adobe Campaign Classic.
+  \item Designed and automated multi-channel communication workflows.
+\end{points}
+
+%----------------------------------- PROJECTS ----------------------------------
+\section{Projects}
+\project{Ledge}{Next.js, TypeScript, PostgreSQL, Drizzle, Better Auth, Groq, Docker}
+  {\href{https://ledge.abhagyacharan.xyz/welcome}{Live} --- \href{https://github.com/abhagyacharan/Ledge}{GitHub}}
+\begin{points}
+  \item Built and run a self-hosted life manager for tasks, money, a daily journal and AI goal
+        plans; I have logged every expense in it since November 2026.
+  \item Voice capture in eleven languages: Whisper transcribes through Groq and an open model
+        (gpt-oss-120b) turns the speech into a task or an expense, shown for review before saving.
+  \item Money tracking for income, expenses, investments, EMIs and loans, with monthly and yearly
+        metrics and PDF reports; Razorpay for payments.
+  \item Installable PWA with push reminders; Better Auth with email or Google sign-in.
+  \item Deployed on an Oracle Cloud server with Docker Compose behind a Cloudflare Tunnel, with
+        nightly database backups; tested with Vitest, Playwright and axe accessibility checks.
+\end{points}
+
+\project{Mockr}{React, FastAPI, PostgreSQL, LangChain, Groq}
+  {\href{https://mockr-abc.vercel.app}{Live} --- \href{https://github.com/abhagyacharan/Mockr}{GitHub}}
+\begin{points}
+  \item Interview practice platform that generates personalised mock interviews from a resume or a
+        job description with Groq and Llama 3 70B.
+  \item MCQ and written-answer formats with scoring and feedback on every answer, served by a
+        FastAPI backend on PostgreSQL with JWT authentication.
+  \item ATS-style resume scoring, job description parsing and sessions you can continue later;
+        deployed on Render and Vercel.
+\end{points}
+
+\project{CalorEase}{TensorFlow, InceptionV3, Django, LangChain, Groq}
+  {\href{https://github.com/abhagyacharan/CalorEase}{GitHub}}
+\begin{points}
+  \item Fine-tuned InceptionV3 with transfer learning to recognise 20 Indian dishes from a photo.
+  \item LangChain with Groq (Llama 70B) for calorie estimates and macro-nutrient breakdowns, plus a
+        text search for foods outside the trained classes.
+  \item Full-stack Django app; my final-year project.
+\end{points}
+
+%------------------------------------ SKILLS -----------------------------------
+\section{Skills}
+\begin{tabularx}{\textwidth}{@{}p{1.45in}X@{}}
+  \textbf{Languages}  & TypeScript, Python, SQL, JavaScript, HTML, CSS \\
+  \textbf{Frontend}   & React, Next.js, Tailwind CSS, shadcn/ui, Three.js / React Three Fiber, GSAP \\
+  \textbf{Backend}    & Node.js, FastAPI, Django, Better Auth, REST APIs, JWT \\
+  \textbf{Data}       & PostgreSQL, SQLite, Drizzle ORM, SQLAlchemy \\
+  \textbf{AI and ML}  & LangChain, Groq, RAG, prompt design, TensorFlow, transfer learning \\
+  \textbf{Tools}      & Docker, Cloudflare Tunnel, Oracle Cloud, Git, GitHub, Vitest, Playwright,
+                        Adobe Campaign Classic \\
+\end{tabularx}
+
+%----------------------------------- EDUCATION ---------------------------------
+\section{Education}
+\entry{B V Raju Institute of Technology}{2021 -- 2025}
+  {Bachelor of Technology in \textbf{Computer Science (Data Science)}}{\textbf{CGPA: 8.03}}
+
+\end{document}
