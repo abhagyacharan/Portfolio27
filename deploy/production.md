@@ -5,7 +5,7 @@ Always Free ARM VM, behind the VM's existing Cloudflare Tunnel. Why: [ADR 0002](
 [ADR 0010](../docs/adr/0010-cloudflare-tunnel.md). Do the steps in
 [launch-checklist.md](../docs/launch-checklist.md) first: real content, secrets and the domain.
 
-All commands run on the VM, from the repo root, unless said otherwise.
+All commands run on the VM, in `~/portfolio27`, unless said otherwise.
 
 ## 1. Prerequisites
 
@@ -19,13 +19,13 @@ All commands run on the VM, from the repo root, unless said otherwise.
 
 ## 2. Get the code
 
-```
-git clone <repo-url> portfolio27
-cd portfolio27
-git checkout <release-tag>
-```
+The repo is public, so the VM clones it with no login:
 
-Deploy a tag (for example `v1.0.0`) rather than a branch, so a rollback has a name to go back to.
+```
+cd ~
+git clone https://github.com/abhagyacharan/Portfolio27.git portfolio27
+cd portfolio27
+```
 
 ## 3. The settings file
 
@@ -38,7 +38,7 @@ Edit `.env`:
 
 | Variable                                                           | Production value                                                                                            |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                                                         | `https://<your-domain>` (no trailing slash)                                                                 |
+| `SITE_URL`                                                         | `https://abhagyacharan.xyz` (no trailing slash)                                                             |
 | `NOINDEX`                                                          | leave empty (staging sets `1`)                                                                              |
 | `GITHUB_USER`, `GITHUB_TOKEN`                                      | your username; a fine-grained token with public read-only access                                            |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN` | from your Strava API app (the refresh token is only the first one; newer ones are saved in the data volume) |
@@ -48,75 +48,48 @@ Edit `.env`:
 Every live-data variable is optional: an empty one means that source shows its fallback. `.env` is
 never committed and never copied into the image (`.dockerignore` excludes it).
 
-## 4. Build and start
+## 4. Deploy
 
 ```
-docker compose --env-file .env -f deploy/compose.yaml up -d --build
+./deploy/deploy.sh
 ```
 
-`--env-file .env` lets Compose read `SITE_URL` and `NOINDEX` for the build. That matters once the
-proposed branch `proposal/site-url-build-arg` is merged (absolute share-image URLs); until then it
-changes nothing. The build runs natively on the ARM VM (a few minutes on the free shape). Then
-check it:
+It pulls the latest `main`, builds the image on the VM (a few minutes on the free ARM shape),
+starts the container and waits until it reports healthy. It uses two Compose files:
+`deploy/compose.yaml` (the app) and `deploy/compose.prod.yaml` (production on this VM):
 
-```
-docker compose -f deploy/compose.yaml ps
-curl -s localhost:3000/api/health
-```
+- **The tunnel network.** The VM's Cloudflare Tunnel runs in Ledge's Compose project, on the
+  Docker network `ledge_default`. The portfolio joins that network as `portfolio27`, so the tunnel
+  reaches it at `http://portfolio27:3000`. Ledge is not changed or restarted.
+- **Ports.** Every container has its own port 3000, so Ledge's and the portfolio's never clash.
+  Only the VM's own ports are shared, and Ledge holds `127.0.0.1:3000`; the portfolio's is
+  `127.0.0.1:3001`, for checks on the VM only. Visitors never use it.
 
-`ps` shows `web` as `healthy` within a minute; the curl prints `{"status":"ok"}`.
+Check it: `curl -s localhost:3001/api/health` prints `{"status":"ok"}`.
 
-## 5. The tunnel
+## 5. The public hostname (once)
 
-The VM's tunnel already exists. Add a public hostname for the site:
-
-1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → the VM's tunnel → Public Hostname.
-2. Hostname: `<your-domain>` (and `www` if you want it, redirected with a Cloudflare rule).
-   Service: `http://localhost:3000` (or `http://web:3000` if `cloudflared` runs in Docker on the
-   same network, see [deploy.md §6](deploy.md#6-cloudflare-tunnel)).
-3. Open the domain; then check `/sitemap.xml`, `/robots.txt` (it should allow crawling) and a shared
-   link preview (the Open Graph image).
-
-The app listens on `127.0.0.1` only; the VM's firewall needs no new port.
+1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → the VM's tunnel (the one Ledge uses)
+   → Public Hostname → Add.
+2. Subdomain empty, domain `abhagyacharan.xyz`, type `HTTP`, URL `portfolio27:3000`.
+3. Open https://abhagyacharan.xyz; then check `/sitemap.xml`, `/robots.txt` (it should allow
+   crawling) and a shared link preview (the Open Graph image).
 
 ## 6. Updates
 
+After pushing to `main`, on the VM:
+
 ```
-docker tag portfolio27:latest portfolio27:previous
-git fetch --tags && git checkout <new-tag>
-docker compose --env-file .env -f deploy/compose.yaml up -d --build
+cd ~/portfolio27 && ./deploy/deploy.sh
 ```
 
-The `portfolio-data` volume (live-data cache and the Strava token) is kept across updates.
+`./deploy/deploy.sh v1.0.1` deploys a tag instead. The `portfolio-data` volume (live-data cache,
+Strava token, album covers) is kept across updates. A change to `.env` needs a deploy too.
 
 ## 7. Roll back
 
 ```
-docker tag portfolio27:previous portfolio27:latest
-docker compose -f deploy/compose.yaml up -d --no-build
+./deploy/deploy.sh --rollback
 ```
 
-Or check out the previous tag and rebuild.
-
-## 8. Back up the data
-
-The volume holds one SQLite file, `portfolio.db`. Everything in it can be fetched again except the
-latest Strava refresh token (Strava rotates it; if it is lost, authorise the app again and put the
-new token in `.env`). A weekly copy is enough:
-
-```
-docker compose -f deploy/compose.yaml exec web node -e "require('node:fs').rmSync('/app/data/backup.db',{force:true}); new (require('node:sqlite').DatabaseSync)('/app/data/portfolio.db').exec(\"VACUUM INTO '/app/data/backup.db'\")"
-docker compose -f deploy/compose.yaml cp web:/app/data/backup.db ./portfolio-backup-$(date +%F).db
-```
-
-`VACUUM INTO` writes a consistent copy while the site runs (it needs an empty target, so the
-command removes the last one first). Keep the copies off the VM, and as privately as `.env`: they
-hold the live Strava refresh token.
-
-## 9. Logs and checks
-
-- Logs: `docker compose -f deploy/compose.yaml logs -f web`. Live-data failures show as one line
-  each, like `[live] github:commits: refresh failed (status 403)`, never with tokens.
-- A source that stays on its fallback: check its variables in `.env`, restart
-  (`docker compose -f deploy/compose.yaml up -d`), and watch the logs on the next page view.
-- Everything else: [deploy.md §9](deploy.md#9-logs-and-troubleshooting).
+It goes back to the image that ran before the last deploy, with no rebuild.

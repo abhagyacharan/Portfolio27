@@ -23,8 +23,8 @@ The text is always enough on its own. The room is the extra.
 
 - **Current phase:** 8 done (two tabs: Work and Life, copy rewritten from an owner interview);
   launch waits on the owner tasks in `docs/launch-checklist.md`
-- **Live at:** not deployed yet
-- **Last updated:** 2026-12-10
+- **Live at:** abhagyacharan.xyz once the owner deploys (`deploy/production.md`)
+- **Last updated:** 2026-12-13
 
 ## Phases
 

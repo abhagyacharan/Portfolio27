@@ -1,0 +1,20 @@
+# Production on the Oracle VM, layered on compose.yaml (deploy/deploy.sh passes both files).
+#
+# The VM's Cloudflare Tunnel runs inside Ledge's Compose project, on its network `ledge_default`.
+# The portfolio joins that network as `portfolio27`, so the tunnel reaches it at
+# http://portfolio27:3000. Each container has its own port 3000, so this never clashes with Ledge.
+# Ledge already holds the VM's own 127.0.0.1:3000, so the portfolio's test port there is 3001
+# (for curl on the VM only; visitors never use it). Ledge itself is not changed.
+services:
+  web:
+    ports: !override
+      - '127.0.0.1:3001:3000'
+    networks:
+      default: {}
+      tunnel:
+        aliases: [portfolio27]
+
+networks:
+  tunnel:
+    name: ledge_default
+    external: true
