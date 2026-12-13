@@ -31,6 +31,3 @@ AGENTS.md
 
 # impeccable runtime cache (config.json is committed)
 .impeccable/*.cache.json
-
-# Full-size photos with EXIF/GPS, kept out of public/ (web copies live there)
-/originals/
