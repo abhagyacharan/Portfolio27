@@ -13,7 +13,11 @@
   --muted: #5e5e5a;
   --line: rgba(15, 15, 14, 0.14);
   --line-strong: rgba(15, 15, 14, 0.28);
+  /* The dashed grid lines only (borders use --line). Was 0.14; 0.21 is a step darker. */
+  --rule: rgba(15, 15, 14, 0.21);
   /* Signal orange itself: `--signal` turns white on the blue field; this one never changes. */
+  /* Black that stays black in every theme (the header's room button). */
+  --night: #0f0f0e;
   --signal-hue: #ff4a1c;
   --signal: var(--signal-hue);
   --on-signal: #0f0f0e;
@@ -89,6 +93,7 @@
      too (5.4:1 on the flat colour, 4.6:1 at the glow's brightest corner). */
   --muted: var(--on-field);
   --line: rgba(247, 245, 239, 0.3);
+  --rule: rgba(247, 245, 239, 0.45);
   --line-strong: rgba(247, 245, 239, 0.55);
   --signal: var(--on-field);
   --on-signal: var(--field);
@@ -110,6 +115,7 @@
   --ink-soft: #d6d6d0;
   --muted: #a3a39c;
   --line: rgba(241, 241, 238, 0.16);
+  --rule: rgba(241, 241, 238, 0.26);
   --line-strong: rgba(241, 241, 238, 0.3);
   --selection: rgba(46, 230, 197, 0.28);
   /* Shadows on ink need to be darker to read; this one keeps the room panel as it was. */
@@ -127,6 +133,7 @@
   --ink-soft: #2e2e2b;
   --muted: #5e5e5a;
   --line: rgba(15, 15, 14, 0.14);
+  --rule: rgba(15, 15, 14, 0.21);
   --line-strong: rgba(15, 15, 14, 0.28);
   --selection: rgba(255, 74, 28, 0.22);
   --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);

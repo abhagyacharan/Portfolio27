@@ -43,7 +43,7 @@ export function outingFacts(outing: Outing, labels: Labels): string[] {
     return [
       ...head,
       `${formatDistance(outing.distanceKm)} ${labels.km}`,
-      formatDuration(outing.duration, labels.hr, labels.min),
+      ...(outing.duration ? [formatDuration(outing.duration, labels.hr, labels.min)] : []),
     ];
   }
   return outing.endDate ? [...head, dayCount(outing, labels)] : head;

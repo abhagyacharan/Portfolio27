@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  centredScrollTop,
   clipPath,
   coverBox,
   coverScale,
@@ -128,16 +127,6 @@ describe('isOnScreen', () => {
     expect(isOnScreen({ x: 10, y: 800, width: 10, height: 100 }, viewport)).toBe(false);
     expect(isOnScreen({ x: 10, y: -100, width: 10, height: 100 }, viewport)).toBe(false);
     expect(isOnScreen({ x: 10, y: 10, width: 0, height: 0 }, viewport)).toBe(false);
-  });
-});
-
-describe('centredScrollTop', () => {
-  it('puts the rect in the middle of the viewport', () => {
-    // 400px tall at 1200px below the current top, in an 800px viewport: 200px above and below.
-    expect(centredScrollTop({ x: 0, y: 1200, width: 10, height: 400 }, 500, 800)).toBe(1500);
-  });
-  it('never goes above the top of the page', () => {
-    expect(centredScrollTop({ x: 0, y: 50, width: 10, height: 100 }, 0, 800)).toBe(0);
   });
 });
 

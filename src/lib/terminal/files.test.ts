@@ -51,15 +51,15 @@ describe('buildFs: the tree', () => {
 
   it('opens each part in its room panel or page', () => {
     expect(node('').open).toEqual({ room: 'shelf', href: '/' });
-    expect(node('projects').open).toEqual({ room: 'desk', href: '/projects' });
+    expect(node('projects').open).toEqual({ room: 'desk', href: '/#projects' });
     expect(node('projects/mockr.md').open).toEqual({ room: null, href: '/projects/mockr' });
-    expect(node('moves').open).toEqual({ room: 'bike', href: '/moves' });
+    expect(node('moves').open).toEqual({ room: 'bike', href: '/life#rides' });
     expect(node('moves/rides/srisailam.md').open).toEqual({
       room: null,
-      href: '/moves/srisailam',
+      href: '/life/srisailam',
     });
-    expect(node('music/on-repeat.md').open).toEqual({ room: 'records', href: '/music' });
-    expect(node('now.md').open).toEqual({ room: 'corkboard', href: '/now' });
+    expect(node('music/on-repeat.md').open).toEqual({ room: 'records', href: '/life#music' });
+    expect(node('now.md').open).toEqual({ room: 'corkboard', href: '/#work-currently' });
     expect(node('contact.md').open).toEqual({ room: 'shelf', href: '/' });
     expect(node('resume.pdf')).toMatchObject({
       binary: true,
@@ -151,6 +151,27 @@ describe('buildFs: file contents', () => {
       ...content,
       copy: { ...content.copy, ride: ['{from} to {to}', 'via {places}'] },
       rides: content.rides.map((ride) => ({ ...ride, places: [] })),
+    });
+    const ride = lookup(tree, [...HOME, 'moves', 'rides', 'srisailam.md']);
+    expect(ride.ok && (ride.node as FsFile).lines.map((l) => l.text)).toEqual([
+      '# Hyderabad to Srisailam',
+      '',
+      'Hyderabad to Srisailam',
+      '',
+      'The long one.',
+    ]);
+  });
+
+  it('a ride without a riding time leaves out the time and speed line', () => {
+    const content = fixtureContent();
+    const tree = buildFs({
+      ...content,
+      copy: { ...content.copy, ride: ['{from} to {to}', '{distance} km · {duration} · {speed}'] },
+      rides: content.rides.map((ride) => ({
+        ...ride,
+        duration: undefined,
+        avgSpeedKmh: undefined,
+      })),
     });
     const ride = lookup(tree, [...HOME, 'moves', 'rides', 'srisailam.md']);
     expect(ride.ok && (ride.node as FsFile).lines.map((l) => l.text)).toEqual([

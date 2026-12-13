@@ -19,28 +19,21 @@ type MovesLiveProps = {
 /**
  * The Strava section under the rides (public activities only), kept small: a heading, the latest
  * outing beside the credit, the year's totals, then the recent outings as rows. No blue field here;
- * the page's one field holds the ride totals.
+ * the page's one field holds the ride totals. It sits under Life's "Rides and trips" h2: its
+ * heading is an h3 and its parts' headings h4s (h3s when there is no heading).
  */
 export function MovesLive({ summary, copy, strava, heading }: MovesLiveProps) {
   const latest = summary.recent[0] ?? null;
-  return (
+  const Sub = heading ? 'h4' : 'h3';
+  const parts = (
     <>
-      {heading ? (
-        <Section aria-labelledby="moves-strava-heading" className="reveal">
-          <Cell pad="none" className="px-6 py-6 desk:px-10">
-            <h2 id="moves-strava-heading" className="type-title">
-              {heading}
-            </h2>
-          </Cell>
-        </Section>
-      ) : null}
       {latest ? (
         <Section aria-labelledby="moves-latest-heading" className="reveal">
           <Cells cols="wide">
             <Cell pad="md" className="flex flex-col gap-4">
-              <h2 id="moves-latest-heading" className="type-body font-medium">
+              <Sub id="moves-latest-heading" className="type-body font-medium">
                 {strava.latest}
-              </h2>
+              </Sub>
               <LatestActivity activity={latest} labels={strava} />
             </Cell>
             <Cell pad="md" className="flex flex-col items-start justify-end gap-4">
@@ -57,22 +50,36 @@ export function MovesLive({ summary, copy, strava, heading }: MovesLiveProps) {
       ) : null}
 
       <Section aria-labelledby="moves-totals-heading" className="reveal">
-        <h2 id="moves-totals-heading" className="sr-only">
+        <Sub id="moves-totals-heading" className="sr-only">
           {strava.thisYear}
-        </h2>
+        </Sub>
         <MovesTotals summary={summary} labels={strava} unit={copy.unit} period={copy.period} />
       </Section>
 
       {summary.recent.length > 1 ? (
         <Section aria-labelledby="moves-recent-heading" className="reveal">
           <Cell pad="md">
-            <h2 id="moves-recent-heading" className="mb-4 type-body font-medium">
+            <Sub id="moves-recent-heading" className="mb-4 type-body font-medium">
               {strava.recent}
-            </h2>
+            </Sub>
             <ActivityList activities={summary.recent} labels={strava} thumbnails />
           </Cell>
         </Section>
       ) : null}
     </>
+  );
+  if (!heading) return parts;
+  return (
+    // One region: the heading and everything under it.
+    <section aria-labelledby="moves-strava-heading">
+      <Section as="div" className="reveal">
+        <Cell pad="none" className="px-6 py-6 desk:px-10">
+          <h3 id="moves-strava-heading" className="type-title">
+            {heading}
+          </h3>
+        </Cell>
+      </Section>
+      {parts}
+    </section>
   );
 }

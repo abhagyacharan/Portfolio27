@@ -38,7 +38,7 @@ describe('real content', () => {
 
   it('loads now.mdx with an ISO date string', () => {
     const now = loadNow(root);
-    expect(now.updated).toBe('2026-12-07');
+    expect(now.updated).toBe('2026-12-09');
     expect(now.source).toContain('Building');
   });
 
@@ -57,18 +57,36 @@ describe('real content', () => {
 
   it('sorts projects by order and derives slugs from file names', () => {
     const projects = loadProjects(root);
-    expect(projects.map((p) => p.slug)).toEqual(['ledge', 'this-portfolio', 'mockr', 'calorease']);
-    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4]);
-    expect(projects.every((p) => !p.placeholder)).toBe(true);
-    expect(projects.every((p) => p.featured)).toBe(true);
+    expect(projects.map((p) => p.slug)).toEqual([
+      'ledge',
+      'this-portfolio',
+      'mockr',
+      'calorease',
+      'health-insurance-rag',
+    ]);
+    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4, 5]);
+    expect(projects.filter((p) => p.placeholder).map((p) => p.slug)).toEqual([
+      'health-insurance-rag',
+    ]);
+    expect(projects.filter((p) => !p.placeholder).every((p) => p.featured)).toBe(true);
+  });
+
+  it('loads the Work and Life copy', () => {
+    const pages = loadPages(root);
+    expect(pages.work.currently.map((row) => row.label)).toEqual([
+      'Building',
+      'Also building',
+      'Looking for',
+    ]);
+    expect(pages.life.title.accent).toBe('screen');
+    expect(pages.life.hobbies.length).toBeGreaterThan(0);
+    expect(pages.ui.footer.pages.work).toBe('Work');
   });
 
   it('loads pages.json with accent titles and defaults', () => {
     const pages = loadPages(root);
-    expect(pages.projects.title).toEqual({ before: "Things I've ", accent: 'built', after: '' });
-    expect(pages.about.name).toBe('About');
-    expect(pages.home.roomPrompt).toBe('Step into my room');
-    expect(pages.home.sections.about).toBe('About');
+    expect(pages.now.title).toEqual({ before: "What I'm doing ", accent: 'now', after: '' });
+    expect(pages.home.timeline.present).toBe('now');
     expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');
     expect(pages.moves.empty.heading).toBe('Live from Strava soon');
     expect(pages.room.imageAlt.length).toBeGreaterThan(0);
@@ -78,7 +96,7 @@ describe('real content', () => {
     const { ROOM_OBJECT_IDS } = await import('@/lib/room/ids');
     const { roomUi } = loadPages(root);
     expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
-    expect(roomUi.objects.desk).toMatchObject({ label: 'Projects', href: '/projects' });
+    expect(roomUi.objects.desk).toMatchObject({ label: 'Work', href: '/#projects' });
     expect(roomUi.objects.bike.thing).toBe('the motorcycle');
     expect(roomUi.hotspotLabel).toContain('{label}');
     expect(roomUi.backlink).toContain('{thing}');
@@ -96,29 +114,35 @@ describe('real content', () => {
     }
   });
 
-  it('gives every project a cover that exists in public/', () => {
+  it('gives every project a cover and screenshots that exist in public/', () => {
     for (const project of loadProjects(root)) {
-      expect(project.cover).toBe(`/projects/${project.slug}/cover.svg`);
-      expect(existsSync(path.join(process.cwd(), 'public', project.cover))).toBe(true);
+      if (!project.placeholder) expect(project.cover).toMatch(`/projects/${project.slug}/`);
+      for (const src of [project.cover, ...project.screenshots.map((shot) => shot.src)]) {
+        expect(existsSync(path.join(process.cwd(), 'public', src)), src).toBe(true);
+      }
     }
   });
 
+  // Rides are the owner's own content and change often: check how they load, not which ones exist.
   it('loads rides newest first with computed average speed and existing images', () => {
     const rides = loadRides(root);
-    expect(rides.map((ride) => ride.slug)).toEqual(['ananthagiri-hills', 'chikmagalur']);
-    const [first, second] = rides;
-    expect(first).toMatchObject({
-      kind: 'ride',
-      placeholder: true,
-      bike: 'Triumph Speed 400',
-      avgSpeedKmh: 39.7,
-    });
-    expect(second).toMatchObject({ kind: 'trip', where: 'Chikmagalur, Karnataka' });
-    expect(second?.photos).toHaveLength(8);
-    expect(first?.source).toContain('Placeholder');
+    expect(rides.length).toBeGreaterThan(0);
+    // Numbered entries first, in order; the rest newest first.
+    const numbered = rides.filter((ride) => ride.order !== undefined).map((ride) => ride.order!);
+    expect(numbered).toEqual([...numbered].sort((a, b) => a - b));
+    expect(rides.slice(0, numbered.length).every((ride) => ride.order !== undefined)).toBe(true);
+    const dates = rides.filter((ride) => ride.order === undefined).map((ride) => ride.date);
+    expect(dates).toEqual([...dates].sort().reverse());
     for (const ride of rides) {
+      if (ride.kind === 'ride' && ride.duration) {
+        expect(ride.avgSpeedKmh).toBeCloseTo(ride.distanceKm / (ride.duration / 60), 1);
+      }
+      if (ride.kind === 'ride' && !ride.duration) {
+        expect(ride.avgSpeedKmh).toBeUndefined();
+      }
+      // Every picture a ride names must be in public/, or the page shows a broken image.
       for (const image of [ride.cover, ...ride.photos]) {
-        expect(existsSync(path.join(process.cwd(), 'public', image.src))).toBe(true);
+        expect(existsSync(path.join(process.cwd(), 'public', image.src)), image.src).toBe(true);
       }
     }
   });
@@ -131,12 +155,13 @@ describe('real content', () => {
   });
 
   it('exported loaders read the default root', () => {
-    expect(getProjects()).toHaveLength(4);
+    expect(getProjects()).toHaveLength(5);
     expect(getFeaturedProjects()).toHaveLength(4);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
-    expect(getRides()).toHaveLength(2);
-    expect(getRide('chikmagalur')?.title).toBe('A weekend in Chikmagalur');
+    expect(getRides().length).toBeGreaterThan(0);
+    const [firstRide] = getRides();
+    expect(getRide(firstRide!.slug)?.title).toBe(firstRide!.title);
     expect(getRide('nope')).toBeNull();
   });
 });
@@ -161,9 +186,9 @@ describe('invalid content', () => {
 
   it('names the page and field when pages.json is incomplete', () => {
     const valid = loadPages(root);
-    const broken = { ...valid, music: { ...valid.music, title: { before: 'On ' } } };
+    const broken = { ...valid, now: { ...valid.now, title: { before: 'On ' } } };
     writeFileSync(path.join(tmp, 'pages.json'), JSON.stringify(broken));
-    expect(() => loadPages(tmp)).toThrow(/pages\.json.*music\.title\.accent/);
+    expect(() => loadPages(tmp)).toThrow(/pages\.json.*now\.title\.accent/);
   });
 
   it('rejects a malformed date', () => {

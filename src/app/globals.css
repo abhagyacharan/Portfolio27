@@ -122,7 +122,7 @@
 @utility rule-t {
   --rule-t: repeating-linear-gradient(
     90deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -141,7 +141,7 @@
 @utility rule-b {
   --rule-b: repeating-linear-gradient(
     90deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -160,7 +160,7 @@
 @utility rule-l {
   --rule-l: repeating-linear-gradient(
     180deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -179,7 +179,7 @@
 @utility rule-r {
   --rule-r: repeating-linear-gradient(
     180deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
@@ -198,7 +198,7 @@
 @utility rule-x {
   --rule-l: repeating-linear-gradient(
     180deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   --rule-r: var(--rule-l);
@@ -218,7 +218,7 @@
 @utility rule-y {
   --rule-t: repeating-linear-gradient(
     90deg,
-    var(--line) 0 var(--dash),
+    var(--rule) 0 var(--dash),
     transparent var(--dash) calc(var(--dash) + var(--dash-gap))
   );
   --rule-b: var(--rule-t);
@@ -252,7 +252,7 @@
     height: var(--rule-w);
     background-image: repeating-linear-gradient(
       90deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -270,7 +270,7 @@
     height: auto;
     background-image: repeating-linear-gradient(
       180deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -298,7 +298,7 @@
     height: var(--rule-w);
     background-image: repeating-linear-gradient(
       90deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -314,7 +314,7 @@
     height: var(--rule-w);
     background-image: repeating-linear-gradient(
       90deg,
-      var(--line) 0 var(--dash),
+      var(--rule) 0 var(--dash),
       transparent var(--dash) calc(var(--dash) + var(--dash-gap))
     );
     pointer-events: none;
@@ -360,6 +360,19 @@
   font-weight: 200;
   --opsz: 96;
   --wdth: 75;
+}
+
+/* The light word flipped: the heading's words thin and narrow, its accent word heavy and full
+   width ("Things I've" light, "built" bold). For the Work and Life section titles. */
+@utility title-inverted {
+  font-weight: 200;
+  --wdth: 75;
+  letter-spacing: -0.03em;
+  & em.light-word {
+    font-weight: 640;
+    --wdth: 100;
+    letter-spacing: -0.05em;
+  }
 }
 
 /* The type scale (docs/design/signal/tokens.json), display sizes clamped for the site. */
@@ -477,6 +490,50 @@
     animation: reveal linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 60%;
+  }
+}
+
+/* A hand-drawn underline (PenUnderline): an uneven blue stroke under a word that draws from left
+   to right. Held while a parent has `data-pen-wait`; reduced motion shows it drawn. */
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@utility pen-underline {
+  position: relative;
+  white-space: nowrap;
+  & > svg {
+    position: absolute;
+    left: -0.06em;
+    right: -0.06em;
+    bottom: -0.2em;
+    width: calc(100% + 0.12em);
+    height: 0.42em;
+    overflow: visible;
+    pointer-events: none;
+  }
+  & > svg path {
+    fill: none;
+    stroke: var(--pen-color, var(--field));
+    stroke-width: 3px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: pen-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) calc(300ms + var(--pen-delay, 0ms))
+      both;
+  }
+  [data-pen-wait] & > svg path {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & > svg path {
+      animation: none;
+    }
   }
 }
 
@@ -654,39 +711,10 @@ time,
     auto;
 }
 
-/* Home's room card: the footer's grainy gradient, rearranged for a short wide row. Orange from
-   the upper right, blue rising from the lower left, near-black between; caps as in footer-art so
-   ink-theme text keeps AA contrast. Hover warms the orange a little. */
+/* The header's room button: plain black in both themes (the owner asked for no gradient). The
+   colour is important so a button variant's own background (ghost's hover fill) never replaces it. */
 @utility room-art {
-  background-color: color-mix(in srgb, var(--field) 9%, black);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(
-      45% 140% at 100% -10%,
-      color-mix(in srgb, var(--signal) var(--room-art-orange, 70%), transparent) 0%,
-      color-mix(in srgb, var(--signal) 30%, transparent) 35%,
-      transparent 75%
-    ),
-    radial-gradient(
-      50% 160% at 0% 110%,
-      color-mix(in srgb, var(--field) 90%, white 5%) 0%,
-      color-mix(in srgb, var(--field) 45%, transparent) 40%,
-      transparent 75%
-    );
-  background-size:
-    220px 220px,
-    auto,
-    auto;
-  transition: --room-art-orange 400ms ease;
-  &:hover,
-  &:focus-visible {
-    --room-art-orange: 85%;
-  }
-}
-@property --room-art-orange {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 70%;
+  background-color: var(--night) !important;
 }
 
 /* A page title that starts light grey and fills with ink from left to right on load. The sweep is
@@ -710,9 +738,12 @@ time,
   position: relative;
   width: fit-content;
   max-width: 100%;
-  /* background-clip: text paints only inside the box: room below the last line for g and y. */
+  /* background-clip: text paints only inside the box: room below the last line for g and y, and
+     on the right for the last letter's overhang (the light word's final e or t). */
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
+  padding-right: 0.12em;
+  margin-right: -0.12em;
   @media (prefers-reduced-motion: no-preference) {
     @supports ((-webkit-background-clip: text) or (background-clip: text)) {
       color: transparent;
@@ -746,6 +777,12 @@ time,
       animation: fill-sweep 1500ms cubic-bezier(0.3, 0.1, 0.7, 0.7) both;
     }
   }
+}
+
+/* A section title below the first screen holds its sweep at the start (grey, underline hidden)
+   until FillTitle sees it on screen and removes the attribute. */
+[data-fill-wait] {
+  animation-play-state: paused;
 }
 
 /* The accent word's orange underline (FillTitle measures --fill-w, --ul-l, --ul-w, --ul-t). The

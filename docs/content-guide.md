@@ -11,8 +11,8 @@ After editing, restart `pnpm dev` (or rebuild) and look at the page.
 | Name, role, location, links, tech stack, work, education (the Path) | `content/site.json` | – |
 | About text (the terminal's `about` file; not shown on home) | `content/about.mdx` | – |
 | Projects | `content/projects/<slug>.mdx`, one file per project | `public/projects/<slug>/` |
-| Trips and rides (Moves) | `content/rides/<slug>.mdx`, one file per entry | `public/rides/<slug>/` |
-| Albums (Music) | `content/music.json` | `public/music/` |
+| Trips and rides (Life) | `content/rides/<slug>.mdx`, one file per entry | `public/rides/<slug>/` |
+| Albums (Life, Music) | `content/music.json` | `public/music/` |
 | Now | `content/now.mdx` | – |
 | Every label, heading and button text | `content/pages.json` | – |
 | Resume | `public/resume.pdf` (the link shows once the file exists) | – |
@@ -33,30 +33,32 @@ links:
   live: 'https://mockr.example.com'
 featured: true      # true: shown under Selected projects on home
 order: 1            # sort order, 1 first
-cover: '/projects/mockr/cover.png'   # follows the cursor over the project list
-screenshot:                           # optional: the big picture on the project's page
-  src: '/projects/mockr/screenshot.png'
-  alt: 'The Mockr dashboard with a finished session'
+cover: '/projects/mockr/cover.jpg'   # follows the cursor over the project list
+screenshots:                          # optional: a row on the project's page that scrolls sideways
+  - src: '/projects/mockr/shot-1.jpg'
+    alt: 'The Mockr dashboard with a finished session'
+  - src: '/projects/mockr/shot-2.jpg'
+    alt: 'Feedback on one answer'
 ---
 
 ## The problem
 ...the write-up, in Markdown: headings, lists, links, `code`...
 ```
 
-- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, about 1600×1000). It is the
-  picture that follows the cursor over the projects list, so a screenshot of the project's home
-  screen works well.
-- `screenshot` fills the big slot on the project's page (about 2400×1500; the top stays in view
-  if it is cropped). Without it the slot says "coming soon".
+- Put the cover in `public/projects/mockr/` (PNG, JPG, WebP or SVG, 16:10, about 960×600). It is
+  the picture that follows the cursor over the projects list, cropped to 16:10.
+- `screenshots` show in one row at the same height, in this order; wide desktop shots and tall
+  phone shots can mix. Keep each under about 2000 px on its long side. Without any, the slot says
+  "coming soon".
 - To add a screenshot inside the write-up: put it in the same folder and write
   `![What it shows](/projects/mockr/screen-1.png)`.
 - Remove `placeholder: true` (the "Your newest project" card has it) once a project is real.
 - A link of `'#'` is treated as missing and not shown.
 
-## Trips and rides (Moves, "Out and about")
+## Trips and rides (Life)
 
 One file per entry in `content/rides/`: a motorcycle ride, a trip, or any other outing (a game of
-badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/moves/chikmagalur`. The
+badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/life/chikmagalur`. The
 first line of the front matter, `kind`, says which: `ride` (the default when it is missing),
 `trip` or `outing`.
 
@@ -122,7 +124,7 @@ The story of the ride, in Markdown.
 ## Albums (Music)
 
 `content/music.json` holds the albums you keep coming back to: the fallback for the albums on
-`/music`, in the room's record player panel, and on home while nothing is playing.
+`/life`, in the room's record player panel, and on Life while nothing is playing.
 
 ```json
 {
@@ -147,7 +149,7 @@ The story of the ride, in Markdown.
 
 ## Now
 
-`content/now.mdx`:
+`content/now.mdx` (shown on the corkboard in the room and in the terminal; there is no Now page):
 
 ```mdx
 ---
@@ -164,24 +166,50 @@ status: 'Building the room for my portfolio'
 - Change `updated` each time you edit; the page shows it.
 - The list is Markdown: add, remove or rename lines freely.
 
-## Home
+## Work page (`/`)
 
-- Name, role and location: `content/site.json` (`name`, `role`, `location`).
-- The line after the role: `bio` in `content/site.json`, one short sentence that reads on from
-  `role` in the same paragraph (so the room card still fits the first screen). `about` is the one-line version
-  the room's panel and terminal use.
-- Under the name and role: the tools you use (`stack`, below) and the two links. There is no
-  about paragraph on home; `content/about.mdx` is still read by the room's terminal.
-- Tech stack: `stack` in `content/site.json`, in groups. It shows under About (as tags) and at the
-  bottom of `/projects` (as columns). Rename, add or remove groups and tools freely; an empty list
-  hides it:
+| On the page | File | Field |
+|---|---|---|
+| Your name | `content/site.json` | `name` (`accent` is the light first word, `rest` the others) |
+| The line under the name | `content/site.json` | `role` |
+| The intro paragraphs | `content/site.json` | `about` (a blank line, `
 
-  ```json
-  "stack": [
-    { "group": "Frontend", "items": ["React", "Next.js", "Tailwind CSS"] },
-    { "group": "Backend", "items": ["FastAPI", "PostgreSQL"] }
-  ]
-  ```
-- Path: `work` and `education` in `content/site.json` (dates as `YYYY-MM`; leave `end` out for
-  the current job).
-- The room card's text: `home.roomPrompt` and `home.roomNote` in `content/pages.json`.
+`, starts a new paragraph) |
+| Email, GitHub, LinkedIn, X addresses | `content/site.json` | `links` |
+| "Email me", "Resume" link words | `content/pages.json` | `ui.links.contact`, `ui.links.resume` |
+| Things I've built (heading) | `content/pages.json` | `work.sections.projects` (`before` + light `accent` word) |
+| Each project's title, line, year, stack | `content/projects/<slug>.mdx` | front matter (`title`, `oneLiner`, `year`, `stack`) |
+| Path (heading) | `content/pages.json` | `work.sections.path` |
+| Path steps and job descriptions | `content/site.json` | `work` (`role`, `org`, `start`, `end`, `summary`) and `education` |
+| "What's next?" and "now" on the timeline | `content/pages.json` | `home.timeline.next`, `home.timeline.present` |
+| Tools I build with (heading) | `content/pages.json` | `work.sections.stack` |
+| The tools | `content/site.json` | `stack` (groups of items; an empty list hides the section) |
+| What I believe (heading) | `content/pages.json` | `work.sections.belief` |
+| The belief paragraph | `content/pages.json` | `work.belief` |
+| Currently (heading, rows, Now link) | `content/pages.json` | `work.sections.currently`, `work.currently`, `work.nowLink` |
+
+Dates on the Path are `YYYY-MM`; leave `end` out for the current job.
+
+## Life page (`/life`)
+
+| On the page | File | Field |
+|---|---|---|
+| The big title | `content/pages.json` | `life.title` (`before`, light `accent` word, `after`) |
+| The tab name and the search description | `content/pages.json` | `life.name`, `life.intro` |
+| Rides and trips, Music, Off the clock (headings) | `content/pages.json` | `life.sections.rides`, `.music`, `.clock` |
+| The line under Rides and trips / Music | `content/pages.json` | `life.ridesLead`, `life.musicLead` |
+| Each ride or trip | `content/rides/<slug>.mdx` | see "Trips and rides" above |
+| Off the clock rows | `content/pages.json` | `life.hobbies` (`name` and `line` for each) |
+| "Albums I keep coming back to" | `content/pages.json` | `music.gridHeading` |
+
+## Everywhere
+
+| On the page | File | Field |
+|---|---|---|
+| Nav tab names (Work, Life) | `content/pages.json` | `work.name`, `life.name` |
+| "Step into my room" | `content/pages.json` | `home.roomLink` |
+| Footer words and page links | `content/pages.json` | `ui.footer` |
+| Room object labels and panels | `content/pages.json` | `roomUi.objects` |
+
+To find any line quickly, search the `content/` folder for a few of its words (in VS Code:
+Ctrl+Shift+F, "files to include": `content`).

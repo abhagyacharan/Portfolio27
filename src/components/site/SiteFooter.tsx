@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Pages, Site } from '@/content';
 import { isLiveHref } from '@/lib/links';
 import { BackToTop } from './BackToTop';
+import { FooterPageLink } from './FooterPageLink';
 import { fillTemplate } from '@/lib/room/template';
 import { HelloLine } from './HelloLine';
 
@@ -38,6 +39,8 @@ type SiteFooterProps = {
   line: string;
   /** "Hello" in other languages, played before the line the first time it is seen. */
   greetings: { text: string; lang: string }[];
+  /** The page links row: nav label and the three names. */
+  pages: Pages['ui']['footer']['pages'];
   /** Accessible name of the back-to-top button. */
   topLabel: string;
   /** "Designed and built by {name}". */
@@ -58,6 +61,7 @@ export function SiteFooter({
   resumeHref,
   line,
   greetings,
+  pages,
   topLabel,
   credit,
 }: SiteFooterProps) {
@@ -93,6 +97,25 @@ export function SiteFooter({
           </nav>
         ) : null}
       </div>
+      <nav
+        aria-label={pages.label}
+        className="flex flex-wrap items-center gap-x-6 px-6 pb-3 desk:px-10"
+      >
+        {(
+          [
+            ['/', pages.work],
+            ['/life', pages.life],
+          ] as const
+        ).map(([href, label]) => (
+          <FooterPageLink
+            key={href}
+            href={href}
+            className="inline-flex min-h-11 items-center text-[15px] text-ink no-underline transition-colors duration-200 ease-out-soft hover:text-signal focus-visible:text-signal"
+          >
+            {label}
+          </FooterPageLink>
+        ))}
+      </nav>
       <div className="flex items-center justify-between gap-4 px-6 pb-6 desk:px-10">
         <p className="flex flex-col gap-1 text-[13px] text-ink desk:flex-row desk:gap-3">
           <span>{fillTemplate(credit, { name: `${site.name.rest} ${site.name.accent}` })}</span>

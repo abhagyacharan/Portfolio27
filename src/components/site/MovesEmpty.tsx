@@ -20,9 +20,10 @@ export function MovesEmpty({ copy }: { copy: Pages['moves']['empty'] }) {
               <span aria-hidden="true" className="status-pulse" />
               {copy.status}
             </Badge>
-            <h2 id="moves-empty-heading" className="mt-2 type-headline">
+            {/* Under Life's "Rides and trips" h2. */}
+            <h3 id="moves-empty-heading" className="mt-2 type-title">
               {copy.heading}
-            </h2>
+            </h3>
             <p className="max-w-[46ch] type-body text-muted">{copy.body}</p>
             {copy.cta && isLiveHref(copy.cta.href) ? (
               <PillLink href={copy.cta.href} size="md" className="mt-2">

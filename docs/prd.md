@@ -55,15 +55,11 @@ each decision has an ADR in [adr/](adr/).
 
 | Route | What it is |
 |---|---|
-| `/` | Home and about page: intro, about (with contact and resume links), a "Step into my room" card right under it, the path as a timeline on a second blue field, then projects beside off the clock. Every way into the room on home zooms from the card. The room is not embedded. |
-| `/projects` | All projects |
-| `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links |
-| `/moves` | Out and about: rides, trips and other outings (written up by hand, with photos), Strava below when it has data (§6.3) |
-| `/moves/[slug]` | One entry: the write-up, places and photos (which open in a viewer); the same layout for every kind (a ride's numbers show in the list) |
-| `/music` | What's playing and what's on repeat (§6.2) |
-| `/photos` | Photo grid, if there are photos (open question Q2) |
-| `/now` | What I'm building, learning, reading, looking for. Dated. |
-| `/room` | The room full-screen: no navbar or frame, a "Back to the page" button top right. The home prompt expands into it. `/about` redirects to `/`. |
+| `/` | **Work** (phase 8, ADR 0021): intro with contact links, things I've built (project rows with the hover preview), tools, what I believe, path with the job descriptions, currently. |
+| `/projects/[slug]` | One project: problem, what I built, stack, screenshots, links. `/projects` redirects to `/#projects`. |
+| `/life` | **Life**: rides and trips (rows like the projects, Strava below when it has data, §6.3), music (§6.2), off the clock. `/moves` and `/music` redirect here. |
+| `/life/[slug]` | One ride or trip: the write-up, places and photos (which open in a viewer). `/moves/[slug]` redirects here. |
+| `/room` | The room full-screen: no navbar or frame, a "Back to the page" button top right. It zooms out of the header's room button. `/about` redirects to `/`. |
 
 Every room panel ends with a "See all →" link to its page. Every page has a small "In the room: the
 motorcycle →" link back, which opens `/room` with that object focused (`/room?focus=bike`).
@@ -71,6 +67,8 @@ motorcycle →" link back, which opens `/room` with that object focused (`/room?
 ---
 
 ## 4. Home page
+
+> Phase 8 (ADR 0021): home is now the **Work** tab. In order: intro (name, role, two lines, Email me · Resume · GitHub · LinkedIn), things I've built, path with the job descriptions, tools I build with, what I believe, currently. The room card is gone; the room opens from the header button. Personal sections moved to **Life** (`/life`). The notes below are history.
 
 > Phase 7 changed this again: intro, then the About field (story, a career timeline from college to
 > the Accenture internship to the current role, dashed on to "What's next?", and plain "Get in
@@ -136,7 +134,7 @@ Dark, cosy, gradient-lit, as in the prototype. Lived-in rather than staged: thin
 | **Desk**: two monitors, headset, keyboard with one soft backlight, mouse, lamp, chair | Projects and work | Left monitor: latest commit (§6.1). Right monitor: a game scene or my editor. Clicking the left monitor opens the terminal (§5.3). |
 | **Motorcycle** on a one-lane road outside the room, a full-face **helmet** and **riding gloves** on it; **running shoes** and the **wall map** inside | Moves | Latest rides; Strava totals and map routes when Strava has data (§6.3) |
 | **Record player** with speakers | Music | Spinning record shows the current or last track (§6.2) |
-| **Corkboard** with sticky notes | Now | Notes are the lines in `content/now.mdx` |
+| **Corkboard** with sticky notes | Now | Notes are the lines in `content/now.mdx`; links to Currently on Work (the `/now` page was dropped on 2026-12-13, owner's call) |
 | **Window** | Not a panel; shows the sky | Sky and room lighting follow Hyderabad time (§5.2) |
 | **Polaroid wall** (if Q2 is yes) | Photos | No |
 | **Shelf**: Accenture lanyard, framed degree, a globe, books, a 3×3 puzzle cube, a retro rangefinder camera, and on top a brick-built F1 car and a brick-built Death Star (shapes only, no marks) | About (home) | No |
@@ -233,7 +231,7 @@ I've started running, walking and jogging, as well as riding.
 - Refreshed at most once an hour, when someone visits and the cache is older than that: totals for
   runs, rides and walks (this year, all time), and the last 10 activities (type, distance, time, date,
   summary route line). Results are cached in SQLite; pages read the cache.
-- **Panel and `/moves`:** totals by type, the latest activity ("5.2 km run · yesterday"), a small
+- **Panel and `/life`:** totals by type, the latest activity ("5.2 km run · yesterday"), a small
   route map, and personal bests if I want them.
 - **Privacy:** only activities visible to Everyone are shown. Route lines are trimmed by about 500 m
   at both ends so start and finish (home) are never visible. No live location.
@@ -296,11 +294,11 @@ ink box. Details: `docs/specs/phase-2.5-design-refresh.md` and `DESIGN.md`.
 | Content | File | Needed for |
 |---|---|---|
 | 3–5 projects: name, one-liner, problem, what I built, stack, links, 1–3 screenshots | `content/projects/*.mdx` | Desk panel, `/projects` |
-| Now lines: building, learning, reading, looking for | `content/now.mdx` | Corkboard, status line, `/now` |
+| Now lines: building, learning, reading, looking for | `content/now.mdx` | Corkboard, status line |
 | About: a short story, education, what I care about | `content/about.mdx` | Home, shelf |
-| Rides: write-ups, numbers, photos | `content/rides/*.mdx`, `public/rides/<slug>/` | `/moves`, motorcycle panel |
+| Rides: write-ups, numbers, photos | `content/rides/*.mdx`, `public/rides/<slug>/` | `/life`, motorcycle panel |
 | Project cover screenshots | `public/projects/<slug>/` | Project hover preview |
-| Music on repeat: 6–10 albums or tracks | `content/music.json` | Record player, `/music` |
+| Music on repeat: 6–10 albums or tracks | `content/music.json` | Record player, `/life` |
 | Photos (if Q2 is yes) | `public/photos/` + `content/photos.json` | `/photos` |
 | Links: email, GitHub, LinkedIn, X, resume PDF | `content/site.json`, `public/resume.pdf` | Everywhere |
 | Accounts set up: GitHub token, Strava API app + refresh token, optional ListenBrainz account + Web Scrobbler or Pano Scrobbler | `.env.local` / server env file | Live data |

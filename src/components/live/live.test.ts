@@ -100,7 +100,7 @@ describe('live components with data', () => {
   it('room panels without live data keep their fallbacks', () => {
     const panels = roomPanels(null);
     const bike = html(createElement('div', null, panels.bike));
-    expect(bike).toContain('/moves/');
+    expect(bike).toContain('/life/');
     expect(bike).not.toContain(pages.live.strava.credit);
     expect(html(createElement('div', null, panels.desk))).not.toContain(pages.live.github.view);
   });

@@ -85,10 +85,10 @@ export function fixtureContent(overrides: Partial<FsContent> = {}): FsContent {
     now: { updated: '2026-12-07', status: 'Building a room', body: '- **Building:** a room' },
     targets: {
       about: { room: 'shelf', href: '/' },
-      projects: { room: 'desk', href: '/projects' },
-      moves: { room: 'bike', href: '/moves' },
-      music: { room: 'records', href: '/music' },
-      now: { room: 'corkboard', href: '/now' },
+      projects: { room: 'desk', href: '/#projects' },
+      moves: { room: 'bike', href: '/life#rides' },
+      music: { room: 'records', href: '/life#music' },
+      now: { room: 'corkboard', href: '/#work-currently' },
     },
     ...overrides,
   };

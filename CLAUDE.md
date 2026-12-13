@@ -8,8 +8,8 @@ points to them.
 
 The personal portfolio of Aela Bhagya Charan (full-stack developer, Hyderabad). There are two parts:
 
-- **The site**: fast, readable pages (home/about, projects, moves with rides, music, now) in the Signal
-  design system.
+- **The site**: two tabs in the Signal design system: Work (`/`: intro, projects, path, tools,
+  currently) and Life (`/life`: rides and trips, music, off the clock). The `/now` page was dropped; `/now` redirects to Currently on Work.
 - **The live room**: a small 3D room, full-screen at `/room`, opened from the home page. Clicking an
   object opens a section, and the room
   reflects real data (time in Hyderabad, latest GitHub commit, music, Strava runs and rides).
@@ -21,10 +21,10 @@ The text is always enough on its own. The room is the extra.
 
 ## Status
 
-- **Current phase:** 7 done (the room zooms in and out in place, dark mode, new home and footer);
+- **Current phase:** 8 done (two tabs: Work and Life, copy rewritten from an owner interview);
   launch waits on the owner tasks in `docs/launch-checklist.md`
 - **Live at:** not deployed yet
-- **Last updated:** 2026-12-09
+- **Last updated:** 2026-12-10
 
 ## Phases
 
@@ -42,6 +42,7 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 5 | Launch | Real content, phone test, performance, OG image, production deploy, domain | done (owner launch tasks pending) | 2026-12-08 | 2026-12-08 | ~3 h |
 | 6 | Home, rides, room in Signal | Home as the about page, rides on Moves, full-screen light room with a motorcycle, terminal shell | done | 2026-12-08 | 2026-12-08 | ~3.5 h |
 | 7 | Smooth room, dark mode | Room as an overlay zoomed in and out in place, one persistent nav, dark mode, timeline, image footer | done | 2026-12-08 | 2026-12-09 | ~3 h |
+| 8 | Work and Life | Two tabs (Work at `/`, Life at `/life`), copy from an owner interview, room from the header button | done | 2026-12-09 | 2026-12-10 | ~4 h |
 
 ## Stack
 

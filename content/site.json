@@ -1,10 +1,12 @@
 {
-  "name": { "accent": "Aela", "rest": "Bhagya Charan" },
+  "name": {
+    "accent": "Aela",
+    "rest": "Bhagya Charan"
+  },
   "short": "ABC",
-  "role": "Full-stack developer building AI-first products.",
+  "role": "Developer in Hyderabad, India",
   "location": "Hyderabad, India",
-  "about": "A developer hooked on what AI can do. I turn frontier models into tools I actually use, and I care about taste as much as code: every product gets an aesthetic that fits it.",
-  "bio": "I read AI release notes for fun, build the tools I actually use, and make sure none of them look like an AI made them.",
+  "about": "I studied data science, and training models was the part I loved: cleaning the data, fine-tuning, then retraining and refining until the *accuracy* climbed.\n\nNow I build AI products on top of today's _SOTA_ models, and I use them every day. I care as much about how a product looks and feels as about how it works.\n\nI'm looking for an applied AI role on a team building things *people* rely on.",
   "links": {
     "github": "https://github.com/abhagyacharan",
     "linkedin": "https://www.linkedin.com/in/abhagyacharan/",
@@ -13,11 +15,30 @@
   },
   "resume": "/resume.pdf",
   "stack": [
-    { "group": "Languages", "items": ["TypeScript", "Python", "SQL"] },
-    { "group": "Frontend", "items": ["React", "Next.js", "Tailwind CSS"] },
-    { "group": "Backend", "items": ["FastAPI", "Node.js", "PostgreSQL"] },
-    { "group": "AI", "items": ["LangChain", "OpenAI API"] },
-    { "group": "Cloud and tools", "items": ["AWS", "Vercel", "Docker", "Git"] }
+    {
+      "group": "Languages",
+      "items": ["TypeScript", "Python", "SQL", "JavaScript"]
+    },
+    {
+      "group": "Frontend",
+      "items": ["React", "Next.js", "Tailwind CSS", "shadcn/ui"]
+    },
+    {
+      "group": "Backend",
+      "items": ["Node.js", "FastAPI", "Better Auth"]
+    },
+    {
+      "group": "Data",
+      "items": ["PostgreSQL", "SQLite"]
+    },
+    {
+      "group": "AI",
+      "items": ["LangChain", "Groq", "RAG", "TensorFlow"]
+    },
+    {
+      "group": "Tools",
+      "items": ["Docker", "Cloudflare", "Playwright", "Git"]
+    }
   ],
   "work": [
     {
@@ -25,13 +46,13 @@
       "org": "Accenture",
       "start": "2025-02",
       "end": "2025-06",
-      "summary": "Web development, Python and enterprise platforms (Adobe Campaign Classic). Designed and automated multi-channel communication workflows."
+      "summary": "Web development, Python and Adobe Campaign Classic. I designed and automated multi-channel communication workflows."
     },
     {
-      "role": "Developer",
+      "role": "Associate App Developer",
       "org": "Accenture",
-      "start": "2025-07",
-      "summary": "Placeholder: a short line about the current role."
+      "start": "2025-10",
+      "summary": "I build healthcare communication campaigns in Adobe Campaign Classic for a US Health Insurer. I review the client's requirements, build campaigns, test it with proofs and send it through review. Between requests I rework & optimize the team's shared workflows so builds take fewer steps for everyone."
     }
   ],
   "education": [

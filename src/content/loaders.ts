@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import type { ZodType } from 'zod';
+import { imageSize } from '@/lib/image-size';
 import { isLiveHref } from '@/lib/links';
 import { avgSpeedKmh } from '@/lib/rides/stats';
 import {
@@ -122,6 +123,13 @@ export function loadMusic(root: string): MusicEntry[] {
   return validate(musicSchema, readJson(file), file).onRepeat;
 }
 
+/** A public/ image's size; 16:10 when the file is missing or not a raster the reader knows. */
+function shotSize(src: string): { width: number; height: number } {
+  const file = path.join(process.cwd(), 'public', src);
+  const size = existsSync(file) ? imageSize(readFileSync(file)) : null;
+  return size ?? { width: 1600, height: 1000 };
+}
+
 export function loadProjects(root: string): Project[] {
   const dir = path.join(root, 'projects');
   const files = readdirSync(dir)
@@ -131,8 +139,11 @@ export function loadProjects(root: string): Project[] {
     .map((name) => {
       const file = path.join(dir, name);
       const { data, source } = readMdx(file);
+      const project = validate(projectFrontmatterSchema, data, file);
       return {
-        ...validate(projectFrontmatterSchema, data, file),
+        ...project,
+        // Each screenshot's real size, so the row lays out before the images load.
+        screenshots: project.screenshots.map((shot) => ({ ...shot, ...shotSize(shot.src) })),
         slug: name.replace(/\.mdx$/, ''),
         source,
       };
@@ -144,23 +155,33 @@ export function loadProjects(root: string): Project[] {
 export function loadRides(root: string): Outing[] {
   const dir = path.join(root, 'rides');
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => name.endsWith('.mdx'))
-    .sort()
-    .map((name) => {
-      const file = path.join(dir, name);
-      const { data, source } = readMdx(file);
-      const entry = validate(rideFrontmatterSchema, data, file);
-      const slug = name.replace(/\.mdx$/, '');
-      if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
-      return {
-        ...entry,
-        avgSpeedKmh: entry.avgSpeedKmh ?? avgSpeedKmh(entry.distanceKm, entry.duration),
-        slug,
-        source,
-      } satisfies Ride;
-    })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  return (
+    readdirSync(dir)
+      .filter((name) => name.endsWith('.mdx'))
+      .sort()
+      .map((name) => {
+        const file = path.join(dir, name);
+        const { data, source } = readMdx(file);
+        const entry = validate(rideFrontmatterSchema, data, file);
+        const slug = name.replace(/\.mdx$/, '');
+        if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
+        return {
+          ...entry,
+          avgSpeedKmh:
+            entry.avgSpeedKmh ??
+            (entry.duration ? avgSpeedKmh(entry.distanceKm, entry.duration) : undefined),
+          slug,
+          source,
+        } satisfies Ride;
+      })
+      // `order` first (1, 2, 3...), then the rest newest first.
+      .sort(
+        (a, b) =>
+          (a.order ?? Infinity) - (b.order ?? Infinity) ||
+          b.date.localeCompare(a.date) ||
+          a.slug.localeCompare(b.slug),
+      )
+  );
 }
 
 export function loadTerminalCopy(root: string): TerminalCopy {

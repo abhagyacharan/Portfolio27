@@ -10,8 +10,6 @@ export const siteSchema = z.object({
   role: z.string().min(1),
   location: z.string().min(1),
   about: z.string().min(1),
-  /** Home's line after the role, in the same sentence block: one short, plain sentence. */
-  bio: z.string().min(1).optional(),
   links: z.object({
     github: z.string().min(1),
     linkedin: z.string().min(1),
@@ -86,15 +84,18 @@ export const projectFrontmatterSchema = z.object({
     .string()
     .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/cover.svg')
     .default('/projects/placeholder/cover.svg'),
-  /** The big screenshot on the project's page; until it is set the page shows "coming soon". */
-  screenshot: z
-    .object({
-      src: z
-        .string()
-        .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/screenshot.png'),
-      alt: z.string().min(1),
-    })
-    .optional(),
+  /** The screenshots on the project's page, in one row that scrolls sideways (wide and tall shots
+   *  mix; all show at the same height). None yet: the page shows "coming soon". */
+  screenshots: z
+    .array(
+      z.object({
+        src: z
+          .string()
+          .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/shot-1.jpg'),
+        alt: z.string().min(1),
+      }),
+    )
+    .default([]),
 });
 
 /** An image in public/rides/<slug>/ with its alt text. */
@@ -112,6 +113,8 @@ const outingBase = {
   cover: rideImageSchema,
   photos: z.array(rideImageSchema).default([]),
   placeholder: z.boolean().default(false),
+  /** Optional position on Life, 1 first. Entries without one follow, newest first. */
+  order: z.number().int().positive().optional(),
 };
 
 /** A motorcycle ride: the route and its numbers. */
@@ -121,9 +124,9 @@ const rideSchema = z.object({
   from: z.string().min(1),
   to: z.string().min(1),
   distanceKm: z.number().positive(),
-  /** Riding time in minutes. */
-  duration: z.number().int().positive(),
-  /** When missing, the loader computes it from distance and duration. */
+  /** Riding time in minutes, if known. */
+  duration: z.number().int().positive().optional(),
+  /** When missing, the loader computes it from distance and duration (none without a duration). */
   avgSpeedKmh: z.number().positive().optional(),
   bike: z.string().min(1).default('Triumph Speed 400'),
 });
@@ -220,23 +223,11 @@ const roomUiSchema = z.object({
 export const pagesSchema = z.object({
   home: z.object({
     roomLink: text,
-    roomPrompt: text,
-    roomNote: text,
     roomBack: text,
-    timeline: z.object({ heading: text, next: text, present: text }),
-    sections: z.object({
-      albums: text,
-      about: text,
-      projects: text,
-      offTheClock: text,
-      seeAllProjects: text,
-      seeAllMoves: text,
-      seeAllMusic: text,
-      stack: text,
-    }),
+    timeline: z.object({ next: text, present: text }),
   }),
-  projects: pageHeaderSchema.extend({ placeholderLabel: text, stackHeading: text }),
-  moves: pageHeaderSchema.extend({
+  projects: z.object({ placeholderLabel: text }),
+  moves: z.object({
     empty: z.object({
       status: text,
       heading: text,
@@ -267,7 +258,6 @@ export const pagesSchema = z.object({
       /** A ride page's description: "{from} to {to}, {distance} {km} on the {bike}." */
       metaDescription: text,
       stravaHeading: text,
-      placeholderLabel: text,
       empty: text,
       /** The kind's name, shown on each entry. */
       kinds: z.object({ ride: text, trip: text, outing: text }).default({
@@ -292,7 +282,7 @@ export const pagesSchema = z.object({
       photoMore: text.default('+{n} more'),
     }),
   }),
-  music: pageHeaderSchema.extend({
+  music: z.object({
     gridHeading: text,
     /** The phone button under the first four albums, closed and open. */
     showMore: text.default('Show more'),
@@ -309,7 +299,30 @@ export const pagesSchema = z.object({
       })
       .optional(),
   }),
-  about: z.object({ name: text }),
+  /** Work (`/`): section headings, the belief paragraph and the Currently rows. */
+  work: z.object({
+    name: text,
+    /** Things I've built and What I believe are set large with a light word, like page titles. */
+    sections: z.object({
+      projects: accentTitleSchema,
+      path: text,
+      stack: text,
+      belief: accentTitleSchema,
+      currently: text,
+    }),
+    belief: text,
+    currently: z.array(z.object({ label: text, text })).min(1),
+  }),
+  /** Life (`/life`): header, section headings, lead lines and the Off the clock rows. */
+  life: pageHeaderSchema.extend({
+    sections: z.object({ rides: text, strava: text, music: text, clock: text }),
+    ridesLead: text,
+    stravaLead: text,
+    /** Show the Strava section on Life. Off by default; set true once the sync is set up. */
+    showStrava: z.boolean().default(false),
+    musicLead: text,
+    hobbies: z.array(z.object({ name: text, line: text })).min(1),
+  }),
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   room: pageHeaderSchema.extend({ imageAlt: text }),
   roomUi: roomUiSchema,
@@ -344,6 +357,8 @@ export const pagesSchema = z.object({
       /** "Hello" in other languages, shown one after another before the line (in this order). */
       greetings: z.array(z.object({ text, lang: z.string().min(2) })),
       top: text,
+      /** The footer's page links: the nav's accessible name, then each label. */
+      pages: z.object({ label: text, work: text, life: text }),
       /** The bottom line: "Designed and built by {name}" (the © year follows it). */
       credit: text.default('Designed and built by {name}'),
     }),
@@ -362,7 +377,10 @@ export const pagesSchema = z.object({
       back: text,
       live: text,
       github: text,
-      screenshotSoon: text,
+      /** The screenshot row's accessible name and its two buttons. */
+      screenshots: text.default('Screenshots'),
+      previousShot: text.default('Previous screenshots'),
+      nextShot: text.default('Next screenshots'),
       next: text,
       /** Names of the facts in the project's meta cell. */
       year: text,
@@ -376,20 +394,24 @@ export const pagesSchema = z.object({
 
 export type Site = z.infer<typeof siteSchema>;
 export type Pages = z.infer<typeof pagesSchema>;
+export type WorkCopy = Pages['work'];
+export type LifeCopy = Pages['life'];
 export type RoomUi = z.infer<typeof roomUiSchema>;
 export type AccentTitle = z.infer<typeof accentTitleSchema>;
 export type MusicEntry = z.infer<typeof musicEntrySchema>;
 export type Music = z.infer<typeof musicSchema>;
 export type Now = z.infer<typeof nowFrontmatterSchema> & { source: string };
 export type About = z.infer<typeof aboutFrontmatterSchema> & { source: string };
-export type Project = z.infer<typeof projectFrontmatterSchema> & {
+export type Project = Omit<z.infer<typeof projectFrontmatterSchema>, 'screenshots'> & {
+  /** As in the file, plus each image's size in pixels (read by the loader). */
+  screenshots: { src: string; alt: string; width: number; height: number }[];
   slug: string;
   source: string;
 };
 export type Ride = z.infer<typeof rideSchema> & {
   slug: string;
-  /** The given average speed, or distance over duration, one decimal. */
-  avgSpeedKmh: number;
+  /** The given average speed, or distance over duration, one decimal; none without either. */
+  avgSpeedKmh?: number;
   source: string;
 };
 export type Trip = z.infer<typeof tripSchema> & { slug: string; source: string };

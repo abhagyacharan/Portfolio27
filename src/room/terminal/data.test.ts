@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { getMusic, getProjects, getRides, getSite, getTerminalCopy } from '@/content';
+import { stripMarks } from '@/lib/marks';
 import { COMMANDS } from '@/lib/terminal/commands';
 import { HOME, lookup } from '@/lib/terminal/path';
 import { run } from '@/lib/terminal/run';
@@ -66,12 +67,12 @@ describe('terminalData', () => {
     for (const name of ['projects', 'moves', 'music']) expect(home).toContain(name);
   });
 
-  it('has one file per real project and per real ride (sample rides are left out)', () => {
+  it('has one file per real project and per real ride (samples, trips and outings are left out)', () => {
     const real = getProjects().filter((p) => !p.placeholder);
     expect(names(node(data, 'projects')).sort()).toEqual(real.map((p) => `${p.slug}.md`).sort());
     expect(names(node(data, 'moves/rides')).sort()).toEqual(
       getRides()
-        .filter((r) => !r.placeholder)
+        .filter((r) => r.kind === 'ride' && !r.placeholder)
         .map((r) => `${r.slug}.md`)
         .sort(),
     );
@@ -80,10 +81,10 @@ describe('terminalData', () => {
   });
 
   it('opens folders in their room panels', () => {
-    expect(node(data, 'projects')?.open).toEqual({ room: 'desk', href: '/projects' });
-    expect(node(data, 'moves')?.open).toEqual({ room: 'bike', href: '/moves' });
-    expect(node(data, 'music')?.open).toEqual({ room: 'records', href: '/music' });
-    expect(node(data, 'now.md')?.open).toEqual({ room: 'corkboard', href: '/now' });
+    expect(node(data, 'projects')?.open).toEqual({ room: 'desk', href: '/#projects' });
+    expect(node(data, 'moves')?.open).toEqual({ room: 'bike', href: '/life#rides' });
+    expect(node(data, 'music')?.open).toEqual({ room: 'records', href: '/life#music' });
+    expect(node(data, 'now.md')?.open).toEqual({ room: 'corkboard', href: '/#work-currently' });
     expect(node(data, 'about.md')?.open).toEqual({ room: 'shelf', href: '/' });
   });
 
@@ -91,7 +92,8 @@ describe('terminalData', () => {
     const site = getSite();
     const lines = texts(node(data, 'about.md'));
     expect(lines[0]).toBe(`# ${site.name.accent} ${site.name.rest}`);
-    expect(lines).toContain(site.about);
+    // The pen-underline markers (*word*, _word_) are for the text site, not the terminal.
+    expect(lines).toContain(stripMarks(site.about));
     expect(lines.some((line) => line.includes('**'))).toBe(false);
   });
 

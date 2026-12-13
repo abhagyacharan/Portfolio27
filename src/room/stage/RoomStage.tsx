@@ -17,7 +17,6 @@ import { cn } from '@/lib/cn';
 import { STILL_SIZE } from '@/lib/room/still';
 import { RoomStageContext, type RoomStageApi } from './context';
 import {
-  centredScrollTop,
   clipPath,
   coverBox,
   flipToRect,
@@ -51,9 +50,9 @@ const STAGE_KEY = '__roomStage';
 /** The zoom (spec phase 7 §2). Only transform, clip-path and opacity are animated. */
 const OPEN = { duration: 0.9, ease: 'power3.inOut' } as const;
 const CLOSE = { duration: 0.8, ease: 'power3.inOut' } as const;
-/** The layer fades in over the trigger's own look (the prompt's label goes, the photo stays). */
+/** The layer fades in over the trigger's own look. */
 const FADE_IN = 0.2;
-/** ...and fades out over the cell's own photo at the end of the zoom out. */
+/** ...and fades out at the end of the zoom out. */
 const FADE_OUT = 0.15;
 /** No trigger on screen: a plain fade. */
 const FADE_ONLY = 0.35;
@@ -84,39 +83,27 @@ function layerSize(layer: HTMLElement) {
 
 /**
  * The flip that puts the layer over `target`, or null when there is no target on screen. A target
- * with a photo (the prompt cell) also gives the box its photo is drawn in, so the framing matches.
+ * with a photo in it also gives the box its photo is drawn in, so the framing matches.
  */
 function flipTo(target: HTMLElement | null, layer: HTMLElement): Flip | null {
   if (!target?.isConnected) return null;
   const viewport = layerSize(layer);
-  // A trigger with a framed photo (the home card's thumbnail) zooms from that frame.
-  const frame = target.querySelector<HTMLElement>('[data-room-photo]') ?? target;
-  const rect = frame.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
   if (!isOnScreen(rect, viewport)) return null;
-  const photo = frame.querySelector('img')?.getBoundingClientRect();
+  const photo = target.querySelector('img')?.getBoundingClientRect();
   return flipToRect(viewport, rect, {
-    radius: Number.parseFloat(getComputedStyle(frame).borderTopLeftRadius) || 0,
+    radius: Number.parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0,
     image: STILL_SIZE,
     imageBox: photo && photo.width > 0 ? photo : undefined,
   });
 }
 
 /**
- * Where the room zooms back to: on home the prompt cell (scrolled to the middle of the viewport
- * first, instantly, under the room); otherwise the room button in the header that is on screen,
- * or the phone menu button. Null: the room just fades.
+ * Where the room zooms back to: the room button in the header that is on screen, or the phone
+ * menu button. Null: the room just fades.
  */
 function closeTarget(page: HTMLElement | null): HTMLElement | null {
   if (!page) return null;
-  const prompt = page.querySelector<HTMLElement>('[data-room-prompt]');
-  const promptBox = prompt?.getBoundingClientRect();
-  if (prompt && promptBox && promptBox.height > 0) {
-    window.scrollTo({
-      top: centredScrollTop(promptBox, window.scrollY, window.innerHeight),
-      behavior: 'instant',
-    });
-    return prompt;
-  }
   const viewport = { width: window.innerWidth, height: window.innerHeight };
   for (const element of page.querySelectorAll<HTMLElement>(
     '[data-room-trigger], [data-room-menu]',
@@ -136,14 +123,14 @@ type RoomStageProps = {
  * fixed layer over it while the room is up.
  *
  * closed → opening → open → closing → closed.
- * - Opening: the layer starts as the trigger's box (the prompt cell, or the nav button) showing
+ * - Opening: the layer starts as the trigger's box (the room button, or the phone menu) showing
  *   the room's photo, and grows to the viewport (transform + clip-path FLIP, GSAP). The URL
  *   becomes /room (history.pushState, which Next turns into usePathname). The live room mounts
  *   only once the zoom has ended (its shaders would stutter the zoom), under a copy of the photo
  *   that goes once the room's own still is on screen.
- * - Closing (the room's back link, browser Back): the reverse, to the prompt on home (scrolled
- *   into view first) or the nav button, with the live room still drawing inside; then the layer
- *   fades over the cell's own photo and unmounts, which frees the GPU.
+ * - Closing (the room's back link, browser Back): the reverse, to the room button or the phone
+ *   menu, with the live room still drawing inside; then the layer fades out and unmounts, which
+ *   frees the GPU.
  * - A direct load of /room starts open, rendered on the server: no flash of the page under it.
  * - Reduced motion: no zoom, the room swaps in and out at once.
  * While the room is up the page under it is inert and does not scroll.
@@ -352,7 +339,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
 
   /**
    * Opens the room from `origin`. `push`: a click (the URL becomes /room). Without it the URL is
-   * already /room (Forward, or a link) and the room opens from the prompt if it is on screen.
+   * already /room (Forward, or a link) and the room fades in.
    */
   const openFrom = useCallback(
     async (origin: HTMLElement | null, push: boolean) => {
@@ -456,23 +443,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
 
   const api = useMemo<RoomStageApi>(
     () => ({
-      open: (origin) => {
-        // On home every way in (the card, the nav button) zooms from the card: brought to the
-        // middle of the viewport first, instantly, when it is not fully on screen.
-        const card = pageRef.current?.querySelector<HTMLElement>('[data-room-prompt]');
-        const box = card?.getBoundingClientRect();
-        if (card && box && box.height > 0) {
-          if (box.top < 0 || box.bottom > window.innerHeight) {
-            window.scrollTo({
-              top: centredScrollTop(box, window.scrollY, window.innerHeight),
-              behavior: 'instant',
-            });
-          }
-          void openFrom(card, true);
-          return;
-        }
-        void openFrom(origin, true);
-      },
+      open: (origin) => void openFrom(origin, true),
     }),
     [openFrom],
   );
@@ -513,20 +484,13 @@ export function RoomStage({ room, children }: RoomStageProps) {
     return () => window.removeEventListener('popstate', onPopState);
   }, [close]);
 
-  // The URL changed under the stage: into /room (Forward, a link) opens the room, from the prompt
-  // when it is on screen; away from /room while open (a link inside the room) drops it at once.
+  // The URL changed under the stage: into /room (Forward, a link) opens the room with a fade; away
+  // from /room while open (a link inside the room) drops it at once.
   useEffect(() => {
     const current = phaseRef.current;
     if (pathname === ROOM_PATH) {
       if (current !== 'closed' || starting.current) return;
-      const prompt = pageRef.current?.querySelector<HTMLElement>('[data-room-prompt]') ?? null;
-      const onScreen =
-        prompt !== null &&
-        isOnScreen(prompt.getBoundingClientRect(), {
-          width: window.innerWidth,
-          height: window.innerHeight,
-        });
-      void openFrom(onScreen ? prompt : null, false);
+      void openFrom(null, false);
     } else if (current === 'open') {
       dropRoom();
     }
@@ -556,7 +520,7 @@ export function RoomStage({ room, children }: RoomStageProps) {
     };
   }, [preload]);
 
-  // On home the prompt is right there: fetch the room when the browser is idle.
+  // On home the room is the likeliest next step: fetch it when the browser is idle.
   useEffect(() => {
     if (pathname !== '/' || saveData()) return;
     return afterIntro(preload, 4000);

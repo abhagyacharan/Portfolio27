@@ -13,19 +13,16 @@ import type { Pages } from '@/content';
 export function NowPlaying({
   track,
   labels,
-  row = false,
   cover,
   className,
 }: {
   track: Track | null;
   labels: Pages['live']['music'];
-  /** One row: the track on the left, the Listen link on the right (home's Off the clock). */
-  row?: boolean;
   /**
-   * The album cover on the left, when the track has one: `row` 64px (home's Off the clock),
-   * `panel` 48px (the room panel). The /music block draws its own, edge to edge (LiveTrack).
+   * The album cover on the left (a record when the track has none): `panel` 48px (the room panel). Life's
+   * Music row draws its own, larger (LiveTrack).
    */
-  cover?: 'row' | 'panel';
+  cover?: 'panel';
   className?: string;
 }) {
   if (!track) return null;
@@ -35,10 +32,7 @@ export function NowPlaying({
       href={track.url}
       target="_blank"
       rel="noreferrer"
-      className={cn(
-        'inline-flex w-fit items-center gap-1 type-body-s underline underline-offset-4',
-        row ? 'min-h-11 shrink-0' : 'mt-1',
-      )}
+      className="mt-1 inline-flex w-fit items-center gap-1 type-body-s underline underline-offset-4"
     >
       {labels.listen}
       <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -67,27 +61,19 @@ export function NowPlaying({
       ) : null}
       <p className="type-title text-balance">{track.title}</p>
       <p className="type-body-s text-muted">{track.artist}</p>
-      {!row ? listen : null}
+      {listen}
     </>
   );
   // Keyed by the image, so a failed cover does not hide the next song's.
-  const art =
-    track.cover && cover ? (
-      <CoverArt
-        key={track.cover}
-        src={track.cover}
-        size={cover === 'row' ? 64 : 48}
-        className={cn('border border-line', cover === 'row' ? 'size-16' : 'size-12')}
-      />
-    ) : null;
-  const text = row ? (
-    <div className="flex min-w-0 items-center justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
-      {listen}
-    </div>
-  ) : (
-    <div className="flex min-w-0 flex-col gap-1.5">{details}</div>
-  );
+  const art = cover ? (
+    <CoverArt
+      key={track.cover ?? 'none'}
+      src={track.cover}
+      size={48}
+      className="size-12 border border-line"
+    />
+  ) : null;
+  const text = <div className="flex min-w-0 flex-col gap-1.5">{details}</div>;
 
   if (art) {
     return (

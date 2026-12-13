@@ -11,6 +11,7 @@ import { getFeaturedProjects, getMusic, getNow, getPages, getRides, getSite } fr
 import { Mdx } from '@/content/Mdx';
 import { formatMonthYear, formatRange } from '@/lib/dates';
 import { OutingRoute, outingFacts } from '@/components/rides/outing';
+import { stripMarks } from '@/lib/marks';
 import type { RoomObjectId } from '@/lib/room/ids';
 import type { LiveData } from '@/server/live';
 import { SeeAll } from './SeeAll';
@@ -88,7 +89,7 @@ function BikePanel({ live }: { live: LiveData | null }) {
               className="flex flex-col gap-1 border-t border-line py-4 first:border-t-0 first:pt-0"
             >
               <Link
-                href={`/moves/${ride.slug}`}
+                href={`/life/${ride.slug}`}
                 className="text-[17px] font-medium text-ink no-underline transition-colors duration-200 hover:text-field"
               >
                 {ride.title}
@@ -99,9 +100,6 @@ function BikePanel({ live }: { live: LiveData | null }) {
               <p className="font-mono text-xs text-muted">
                 <time dateTime={ride.date}>{outingFacts(ride, labels).join(' · ')}</time>
               </p>
-              {ride.placeholder ? (
-                <p className="label text-muted">{labels.placeholderLabel}</p>
-              ) : null}
             </li>
           ))}
         </ul>
@@ -178,7 +176,7 @@ function ShelfPanel() {
   const site = getSite();
   return (
     <>
-      <p className="text-[15px] leading-relaxed">{site.about}</p>
+      <p className="text-[15px] leading-relaxed">{stripMarks(site.about)}</p>
       <div className="mt-5 flex flex-col">
         {site.education.map((school) => (
           <Entry

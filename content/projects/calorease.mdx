@@ -1,13 +1,26 @@
 ---
 title: 'CalorEase'
-oneLiner: 'My final-year project: a fine-tuned image model that recognises food and tells you its calories.'
+oneLiner: 'My final-year project: a fine-tuned image model that recognises 20 Indian dishes from a photo.'
 year: 2024
 stack: [TensorFlow, InceptionV3, Django, LangChain, Groq]
 links:
   github: 'https://github.com/abhagyacharan/CalorEase'
 featured: true
-cover: '/projects/calorease/cover.svg'
+cover: '/projects/calorease/cover.jpg'
 order: 4
+screenshots:
+  - src: '/projects/calorease/shot-1.jpg'
+    alt: 'Home: search a food or classify a photo'
+  - src: '/projects/calorease/shot-2.jpg'
+    alt: 'Searching for a dish, with suggestions'
+  - src: '/projects/calorease/shot-3.jpg'
+    alt: 'Calories in Chicken 65: nutrition table and the exercise to burn it'
+  - src: '/projects/calorease/shot-4.jpg'
+    alt: 'A photo of jalebi, classified by the model'
+  - src: '/projects/calorease/shot-5.jpg'
+    alt: 'A photo of fried rice, classified by the model'
+  - src: '/projects/calorease/shot-6.jpg'
+    alt: 'Calories in fried rice, with the exercise to burn it'
 ---
 
 ## Why I built it
@@ -25,11 +38,11 @@ and most apps make you search and guess. I wanted to point a camera at a plate a
 ## How it is built
 
 I fine-tuned an InceptionV3 model with TensorFlow on a dataset of Indian food images, 20 dishes,
-and trained it until it recognised them reliably. A Django app serves the model; nutrition
-details come from Llama 3.1 70B through Groq and LangChain.
+and trained it until it recognised them with over 90% accuracy. A Django app serves the model; nutrition
+details come from Llama 3.1 70B through Groq and LangChain: calories and macros per 100 g.
 
 ## What I learned
 
-It was built by hand, line by line, and it is the project I spent the most time on. Preparing the
-data, training and fine-tuning the model, and watching the accuracy climb is where I fell in love
+It was built by hand, line by line, and it is the project I spent the most time on. Cleaning the
+dataset, training, retraining and watching the accuracy climb is where I fell in love
 with deep learning. It is why I want to go deeper into machine learning and AI engineering.

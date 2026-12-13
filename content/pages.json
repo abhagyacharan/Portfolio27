@@ -1,42 +1,16 @@
 {
   "home": {
     "roomLink": "Step into my room",
-    "roomPrompt": "Step into my room",
-    "roomNote": "A little space for the things I make and care about.",
     "roomBack": "Back to the page",
     "timeline": {
-      "heading": "Path",
       "next": "What's next?",
-      "present": "Present"
-    },
-    "sections": {
-      "albums": "Music",
-      "about": "About",
-      "projects": "Selected projects",
-      "offTheClock": "Off the clock",
-      "seeAllProjects": "See all projects",
-      "seeAllMoves": "See all trips and rides",
-      "seeAllMusic": "See all music",
-      "stack": "Tools I use"
+      "present": "now"
     }
   },
   "projects": {
-    "name": "Projects",
-    "title": {
-      "before": "Things I've ",
-      "accent": "built"
-    },
-    "intro": "AI-first products, from the first prompt to the deployed app.",
-    "placeholderLabel": "Next",
-    "stackHeading": "Tools I build with"
+    "placeholderLabel": "Next"
   },
   "moves": {
-    "name": "Moves",
-    "title": {
-      "before": "Out and ",
-      "accent": "about"
-    },
-    "intro": "Trips, rides, the odd game of badminton: whatever gets me away from the keyboard.",
     "empty": {
       "status": "Syncing soon",
       "heading": "Live from Strava soon",
@@ -51,7 +25,7 @@
       "period": "this year"
     },
     "rides": {
-      "heading": "Trips and rides",
+      "heading": "Trips and Rides",
       "km": "km",
       "min": "min",
       "hr": "h",
@@ -63,9 +37,12 @@
       "photos": "Photos",
       "to": "To",
       "stravaHeading": "Also on Strava",
-      "placeholderLabel": "Sample",
       "empty": "Trips and rides are on their way.",
-      "kinds": { "ride": "Ride", "trip": "Trip", "outing": "Outing" },
+      "kinds": {
+        "ride": "Ride",
+        "trip": "Trip",
+        "outing": "Outing"
+      },
       "where": "Where",
       "when": "When",
       "days": "Days",
@@ -80,12 +57,6 @@
     }
   },
   "music": {
-    "name": "Music",
-    "title": {
-      "before": "On ",
-      "accent": "repeat"
-    },
-    "intro": "What's been playing while I build.",
     "gridHeading": "Albums I keep coming back to",
     "showMore": "Show more",
     "showLess": "Show less"
@@ -104,9 +75,6 @@
       "href": "https://nownownow.com/about",
       "after": "."
     }
-  },
-  "about": {
-    "name": "About"
   },
   "notFound": {
     "name": "Page not found",
@@ -142,25 +110,25 @@
         "label": "Music",
         "thing": "the record player",
         "where": "The record player",
-        "href": "/music"
+        "href": "/life#music"
       },
       "bike": {
-        "label": "Moves",
+        "label": "Life",
         "thing": "the motorcycle",
         "where": "The motorcycle",
-        "href": "/moves"
+        "href": "/life#rides"
       },
       "desk": {
-        "label": "Projects",
+        "label": "Work",
         "thing": "the desk",
         "where": "The desk",
-        "href": "/projects"
+        "href": "/#projects"
       },
       "corkboard": {
         "label": "Now",
         "thing": "the corkboard",
         "where": "The corkboard",
-        "href": "/now"
+        "href": "/#work-currently"
       }
     },
     "hotspotLabel": "Open {label}",
@@ -212,7 +180,7 @@
       "open": "Menu",
       "close": "Close",
       "description": "Site pages",
-      "homeSuffix": "home"
+      "homeSuffix": "back to top"
     },
     "theme": {
       "toDark": "Switch to dark mode",
@@ -221,26 +189,61 @@
     "footer": {
       "line": "Say hello.",
       "greetings": [
-        { "text": "Hola", "lang": "es" },
-        { "text": "नमस्ते", "lang": "hi" },
-        { "text": "你好", "lang": "zh" },
-        { "text": "నమస్కారం", "lang": "te" },
-        { "text": "Bonjour", "lang": "fr" },
-        { "text": "வணக்கம்", "lang": "ta" },
-        { "text": "مرحبا", "lang": "ar" },
-        { "text": "নমস্কার", "lang": "bn" },
-        { "text": "Olá", "lang": "pt" },
-        { "text": "ನಮಸ್ಕಾರ", "lang": "kn" }
+        {
+          "text": "Hola",
+          "lang": "es"
+        },
+        {
+          "text": "नमस्ते",
+          "lang": "hi"
+        },
+        {
+          "text": "你好",
+          "lang": "zh"
+        },
+        {
+          "text": "నమస్కారం",
+          "lang": "te"
+        },
+        {
+          "text": "Bonjour",
+          "lang": "fr"
+        },
+        {
+          "text": "வணக்கம்",
+          "lang": "ta"
+        },
+        {
+          "text": "مرحبا",
+          "lang": "ar"
+        },
+        {
+          "text": "নমস্কার",
+          "lang": "bn"
+        },
+        {
+          "text": "Olá",
+          "lang": "pt"
+        },
+        {
+          "text": "ನಮಸ್ಕಾರ",
+          "lang": "kn"
+        }
       ],
       "top": "Back to top",
-      "credit": "Designed and built by {name}"
+      "credit": "Designed and built by {name}",
+      "pages": {
+        "label": "Pages",
+        "work": "Work",
+        "life": "Life"
+      }
     },
     "nav": {
       "main": "Main",
       "elsewhere": "Elsewhere"
     },
     "links": {
-      "contact": "Get in touch",
+      "contact": "Email me",
       "github": "GitHub",
       "linkedin": "LinkedIn",
       "x": "X",
@@ -251,12 +254,90 @@
       "back": "All projects",
       "live": "Live site",
       "github": "GitHub",
-      "screenshotSoon": "Screenshot · coming soon",
+      "screenshots": "Screenshots",
+      "previousShot": "Previous screenshots",
+      "nextShot": "Next screenshots",
       "next": "Next:",
       "year": "Year",
       "stack": "Stack",
       "links": "Links",
       "more": "More projects"
     }
+  },
+  "work": {
+    "name": "Work",
+    "sections": {
+      "projects": {
+        "before": "Things I've ",
+        "accent": "built"
+      },
+      "path": "Path",
+      "stack": "Tools I build with",
+      "belief": {
+        "before": "What I ",
+        "accent": "believe"
+      },
+      "currently": "Currently"
+    },
+    "belief": "Anyone can build software with AI now, which makes *taste* matter more than ever. It shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the _small details_ most people skip. It also means keeping up with the *field*: the tools, the stack and the frontier models. I hold my own work to that, sometimes too far. I would rather keep _fixing_ details than ship something I don't like.",
+    "currently": [
+      {
+        "label": "Building",
+        "text": "a RAG app for health insurance policies. Upload the policy and ask in plain words: is my knee surgery covered, is this plan right for my parents. Evals check every answer against the document."
+      },
+      {
+        "label": "Also building",
+        "text": "a Claude skill that turns a project idea into a working product: it asks you about the scope, designs a system that can scale, then builds the interface down to the small details."
+      },
+      {
+        "label": "Looking for",
+        "text": "applied AI, forward-deployed or AI evals roles, at startups, product companies or big tech. Also open to freelance builds: websites and apps with payments and other integrations."
+      }
+    ]
+  },
+  "life": {
+    "name": "Life",
+    "title": {
+      "before": "What I do when I'm not at a ",
+      "accent": "screen",
+      "after": ""
+    },
+    "intro": "What I do when I'm not at a screen.",
+    "sections": {
+      "strava": "On Strava",
+      "rides": "Rides and Trips",
+      "music": "Music",
+      "clock": "Off the clock"
+    },
+    "ridesLead": "A highway, my bike and music in my helmet is where I feel most at peace.",
+    "showStrava": false,
+    "stravaLead": "Every public run, walk and ride, synced here by itself.",
+    "musicLead": "What I'm playing now, and what I've played most lately.",
+    "hobbies": [
+      {
+        "name": "Badminton",
+        "line": "Should spend more time in skills than researching rackets."
+      },
+      {
+        "name": "Valorant",
+        "line": "Should've studied harder for JEE instead of putting 12hrs into this, but hey, immortal 3 atleast."
+      },
+      {
+        "name": "Formula 1",
+        "line": "istg if max isn't world champion in 27."
+      },
+      {
+        "name": "Gaming",
+        "line": "Please someone buy me a PS5. I need to see what's up with Jason and Lucia."
+      },
+      {
+        "name": "Watches",
+        "line": "Casio down, coming for you next Seiko SSK003K1."
+      },
+      {
+        "name": "Snooker and 8-ball",
+        "line": "Why are these tables so expensive to buy, it's just wood!"
+      }
+    ]
   }
 }

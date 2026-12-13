@@ -44,9 +44,7 @@ export function StackList({ stack, variant, className }: StackListProps) {
     );
   }
   return (
-    <dl
-      className={cn('grid grid-cols-2 gap-x-6 gap-y-8 desk:grid-cols-5 desk:gap-x-10', className)}
-    >
+    <dl className={cn('grid grid-cols-2 gap-x-6 gap-y-8 desk:grid-cols-6 desk:gap-x-8', className)}>
       {stack.map(({ group, items }) => (
         <div key={group} className="flex min-w-0 flex-col gap-3">
           <dt className="w-fit border-b-2 border-signal pb-1.5 label text-ink">{group}</dt>

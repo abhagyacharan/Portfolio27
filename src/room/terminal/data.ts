@@ -1,4 +1,5 @@
 import 'server-only';
+import { stripMarks } from '@/lib/marks';
 import {
   getAbout,
   getMusic,
@@ -26,10 +27,10 @@ const PROFILES = ['email', 'github', 'linkedin', 'x'] as const;
 /** The page each top-level part of the tree opens (its room object comes from the room copy). */
 const SECTION_HREFS = {
   about: '/',
-  projects: '/projects',
-  moves: '/moves',
-  music: '/music',
-  now: '/now',
+  projects: '/#projects',
+  moves: '/life#rides',
+  music: '/life#music',
+  now: '/#work-currently',
 } as const;
 
 /** The short hash at the end of a GitHub commit URL. */
@@ -84,7 +85,7 @@ export function terminalData(live: LiveData | null = null): TerminalData {
       name: `${site.name.accent} ${site.name.rest}`,
       role: site.role,
       location: site.location,
-      summary: site.about,
+      summary: stripMarks(site.about),
       story: getAbout().source,
     },
     work: site.work,

@@ -23,7 +23,7 @@ export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['move
             className="flex flex-col px-6 pt-6 pb-10 desk:px-10 desk:pt-8 desk:pb-12"
           >
             <Link
-              href="/moves"
+              href="/life#rides"
               className="group inline-flex min-h-11 items-center gap-2 self-start text-sm text-muted no-underline transition-colors duration-200 ease-out-soft hover:text-ink"
             >
               <ArrowLeft aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
@@ -40,9 +40,6 @@ export function RideDetail({ ride, labels }: { ride: Outing; labels: Pages['move
               <time dateTime={ride.date}>{outingWhen(ride)}</time>
             </p>
             <p className="type-body text-muted">{isRide ? ride.bike : labels.kinds[ride.kind]}</p>
-            {ride.placeholder ? (
-              <p className="label text-muted">{labels.placeholderLabel}</p>
-            ) : null}
           </Cell>
         </Cells>
       </Section>

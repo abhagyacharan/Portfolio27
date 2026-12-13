@@ -45,9 +45,9 @@ export type FsContent = {
     to: string;
     places: string[];
     distanceKm: number;
-    /** Minutes. */
-    duration: number;
-    avgSpeedKmh: number;
+    /** Minutes, if known. */
+    duration?: number;
+    avgSpeedKmh?: number;
     bike: string;
     body: string;
   }[];
@@ -210,6 +210,12 @@ function homeFiles(content: FsContent): FsNode[] {
           copy.ride
             // A ride with no places listed leaves out the "via …" line.
             .filter((line) => ride.places.length > 0 || !line.includes('{places}'))
+            // So does a ride with no riding time (its time and speed are unknown).
+            .filter(
+              (line) =>
+                (ride.duration !== undefined || !line.includes('{duration}')) &&
+                (ride.avgSpeedKmh !== undefined || !line.includes('{speed}')),
+            )
             .map((line) =>
               fillTemplate(line, {
                 date: ride.date,
@@ -217,15 +223,15 @@ function homeFiles(content: FsContent): FsNode[] {
                 to: ride.to,
                 places: ride.places.join(', '),
                 distance: String(ride.distanceKm),
-                duration: formatDuration(ride.duration),
-                speed: String(ride.avgSpeedKmh),
+                duration: ride.duration !== undefined ? formatDuration(ride.duration) : '',
+                speed: String(ride.avgSpeedKmh ?? ''),
                 bike: ride.bike,
               }),
             ),
         ),
         text(markdownText(ride.body)),
       ]),
-      { room: null, href: `/moves/${encodeURIComponent(ride.slug)}` },
+      { room: null, href: `/life/${encodeURIComponent(ride.slug)}` },
     ),
   );
   const moves: FsNode[] = [dir('rides', rides, targets.moves)];

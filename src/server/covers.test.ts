@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-import { getCover, resetCoversForTests } from './covers';
+import { COVER_MAX_AGE_MS, getCover, pruneCovers, resetCoversForTests } from './covers';
 import { resetEnvForTests } from './env';
 
 const R = '8513347a-e591-42b3-bf79-da6a1b96dc4a';
@@ -86,5 +86,40 @@ describe('getCover', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(await getCover(R, 6 * 60_000)).not.toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('keeping the disk small', () => {
+  it('never downloads a release the site is not showing', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    expect(await getCover(R, Date.now(), () => false)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(existsSync(path.join(dir, 'covers', `${R}.jpg`))).toBe(false);
+  });
+
+  it('downloads a release the site is showing', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(image());
+    expect(await getCover(R, Date.now(), async (id) => id === R)).not.toBeNull();
+  });
+
+  it('still serves a cover already saved, wanted or not', async () => {
+    mkdirSync(path.join(dir, 'covers'), { recursive: true });
+    writeFileSync(path.join(dir, 'covers', `${R}.jpg`), new Uint8Array([9]));
+    expect([...(await getCover(R, Date.now(), () => false))!.bytes]).toEqual([9]);
+  });
+
+  it('deletes saved covers older than 15 days and keeps newer ones', async () => {
+    const covers = path.join(dir, 'covers');
+    mkdirSync(covers, { recursive: true });
+    const now = Date.now();
+    const old = path.join(covers, 'old.jpg');
+    const fresh = path.join(covers, 'fresh.jpg');
+    writeFileSync(old, new Uint8Array([1]));
+    writeFileSync(fresh, new Uint8Array([1]));
+    const oldTime = (now - COVER_MAX_AGE_MS - 60_000) / 1000;
+    utimesSync(old, oldTime, oldTime);
+    expect(await pruneCovers(now)).toBe(1);
+    expect(existsSync(old)).toBe(false);
+    expect(existsSync(fresh)).toBe(true);
   });
 });

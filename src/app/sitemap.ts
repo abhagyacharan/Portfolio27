@@ -5,7 +5,7 @@ import { siteUrl } from '@/server/site-url';
 // Rendered per request so SITE_URL comes from the running container, not the build.
 export const dynamic = 'force-dynamic';
 
-const PAGES = ['/', '/projects', '/moves', '/music', '/now', '/room'];
+const PAGES = ['/', '/life', '/room'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Sample rides are labelled on the pages but kept out of machine lists too.
   const rides = getRides()
     .filter((ride) => !ride.placeholder)
-    .map((ride) => `/moves/${ride.slug}`);
+    .map((ride) => `/life/${ride.slug}`);
   return [...PAGES, ...projects, ...rides].map((path) => ({
     url: `${base}${path === '/' ? '' : path}`,
   }));

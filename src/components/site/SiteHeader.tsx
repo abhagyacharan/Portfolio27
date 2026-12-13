@@ -3,21 +3,22 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, DoorOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import { cn } from '@/lib/cn';
 import { useRoomTrigger } from '@/room/stage/context';
+import { isActive } from './nav-active';
 import { ThemeToggle } from './ThemeToggle';
 
-export type NavLink = { href: string; label: string };
+export type NavLink = {
+  href: string;
+  label: string;
+  /** Extra path prefixes the link also counts as active on (Work covers /room and /projects). */
+  also?: string[];
+};
+
+const ROOM_BUTTON =
+  'room-art border-line text-ink hover:border-line hover:text-ink focus-visible:text-ink';
 
 type SiteHeaderProps = {
   name: { accent: string; rest: string };
@@ -28,36 +29,42 @@ type SiteHeaderProps = {
   room: NavLink;
   /** Accessible names of the theme switch, from pages.json. */
   themeLabels: { toDark: string; toLight: string };
-  /** Labels for the phone menu, from pages.json. */
-  menuLabels: { open: string; close: string; description: string; homeSuffix: string };
+  /** The brand's screen-reader suffix ("back to top"), from pages.json. */
+  menuLabels: { homeSuffix: string };
   /** Accessible name of the page nav, from pages.json. */
   navLabel: string;
   /** Turn off the active link (the 404 page). */
   showActive?: boolean;
 };
 
-function isActive(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-/** The brand: the initials with a signal full stop, `ABC.`, linking home. */
+/**
+ * The brand: the initials with a signal full stop, `ABC.`. It takes you to the top of the page you
+ * are on, scrolling smoothly (or jumping, with reduced motion), instead of leaving the page.
+ */
 function Brand({
   name,
   short,
   homeSuffix,
-  onClick,
 }: {
   name: SiteHeaderProps['name'];
   short: string;
   homeSuffix: string;
-  onClick?: () => void;
 }) {
+  const pathname = usePathname();
+  const toTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    // Let modified clicks (new tab, new window) behave like a normal link.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
   return (
     <Link
-      href="/"
+      href={pathname}
       className="inline-flex min-h-11 min-w-11 items-center text-[19px] font-extrabold tracking-[-0.03em] text-ink no-underline"
-      onClick={onClick}
+      onClick={toTop}
     >
       {short}
       <span aria-hidden="true" className="text-signal">
@@ -78,7 +85,8 @@ type PillBox = { x: number; w: number } | null;
  * The top bar on the frame's top row: brand left, page links centre, the room link and the theme
  * switch right, with a dashed rule under it and a 2px signal line that fills as the page scrolls.
  * It lives in the shared layout, so it is the same element on every page. An ink pill behind the
- * links slides to the active one. Phones get a Sheet menu next to the theme switch.
+ * links slides to the active one. Phones have no menu: one button names the other page (Life on
+ * Work, Work on Life), then the room as a door icon and the theme switch.
  */
 export function SiteHeader({
   name,
@@ -91,12 +99,11 @@ export function SiteHeader({
   showActive = true,
 }: SiteHeaderProps) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const current = (href: string) => showActive && isActive(pathname, href);
-  const close = () => setOpen(false);
-  // The room opens in place, zooming from the link (or, from the phone menu, the Menu button).
+  const current = (link: NavLink) => showActive && isActive(pathname, link);
+  // Phones: the page you are not on (Life everywhere under Work, Work on Life).
+  const other = links.find((link) => !isActive(pathname, link)) ?? links[0];
+  // The room opens in place, zooming out of the button that opened it.
   const openRoom = useRoomTrigger();
-  const menuRef = useRef<HTMLButtonElement>(null);
 
   const navRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<PillBox>(null);
@@ -124,21 +131,10 @@ export function SiteHeader({
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // The sheet is phone-only: close it if the window widens past the breakpoint while it is open,
-  // so the overlay, scroll lock and focus trap don't outlive the hidden menu.
-  useEffect(() => {
-    if (!open) return;
-    const desk = window.matchMedia('(min-width: 56.25rem)');
-    const onChange = () => desk.matches && setOpen(false);
-    onChange();
-    desk.addEventListener('change', onChange);
-    return () => desk.removeEventListener('change', onChange);
-  }, [open]);
-
   return (
     <header className="rule-bleed-b sticky top-0 z-20 bleed">
       {/* The header covers the frame's fixed side rules, so its row draws them again. */}
-      <div className="relative grid h-15 grid-cols-[1fr_auto] items-center gap-6 rule-x pr-2 pl-6 desk:h-16 desk:grid-cols-[1fr_auto_1fr] desk:px-10">
+      <div className="relative grid h-15 grid-cols-[1fr_auto] items-center gap-3 rule-x pr-2 pl-6 desk:h-16 desk:grid-cols-[1fr_auto_1fr] desk:gap-6 desk:px-10">
         <Brand name={name} short={short} homeSuffix={menuLabels.homeSuffix} />
 
         <nav
@@ -161,7 +157,7 @@ export function SiteHeader({
             }}
           />
           {links.map((link) => {
-            const on = current(link.href);
+            const on = current(link);
             return (
               <Link
                 key={link.href}
@@ -179,9 +175,41 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center justify-end gap-2">
-          <Button asChild variant="ghost" size="sm" className="hidden desk:inline-flex">
+          {other ? (
+            // One fixed width for both labels, so the button never grows or shrinks; on each
+            // switch the new label rises in and the arrows turn (no motion with reduced motion).
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="w-[92px] justify-center gap-1.5 px-0 desk:hidden"
+            >
+              <Link href={other.href}>
+                <ArrowLeftRight
+                  key={`icon-${other.href}`}
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="animate-in duration-500 ease-out-soft spin-in-180 motion-reduce:animate-none"
+                />
+                <span
+                  key={other.href}
+                  className="inline-block w-[2.6em] animate-in duration-300 ease-out-soft fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
+                >
+                  {other.label}
+                </span>
+              </Link>
+            </Button>
+          ) : null}
+          {/* Desktop: the room as a labelled button. Phones: the same link as a door icon. */}
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className={cn(ROOM_BUTTON, 'hidden desk:inline-flex')}
+          >
             <Link
               href={room.href}
+              data-theme="dark"
               prefetch={false}
               data-room-trigger=""
               onClick={(event) => openRoom(event)}
@@ -190,80 +218,24 @@ export function SiteHeader({
               <ArrowRight aria-hidden="true" data-arrow="" />
             </Link>
           </Button>
-          <ThemeToggle labels={themeLabels} />
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                ref={menuRef}
-                variant="ghost"
-                size="sm"
-                className="desk:hidden"
-                data-room-menu=""
-              >
-                <Menu aria-hidden="true" />
-                {menuLabels.open}
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="top"
-              showCloseButton={false}
-              className="inset-x-3 top-3 gap-0 border p-2 desk:hidden"
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className={cn(ROOM_BUTTON, 'size-10 desk:hidden pointer-coarse:size-11')}
+          >
+            <Link
+              href={room.href}
+              data-theme="dark"
+              prefetch={false}
+              data-room-trigger=""
+              aria-label={room.label}
+              onClick={(event) => openRoom(event)}
             >
-              <SheetTitle className="sr-only">{menuLabels.open}</SheetTitle>
-              <SheetDescription className="sr-only">{menuLabels.description}</SheetDescription>
-              <div className="flex items-center justify-between py-0.5 pr-0 pl-3">
-                <Brand
-                  name={name}
-                  short={short}
-                  homeSuffix={menuLabels.homeSuffix}
-                  onClick={close}
-                />
-                <SheetClose asChild>
-                  <Button variant="ghost" size="sm">
-                    <X aria-hidden="true" />
-                    {menuLabels.close}
-                  </Button>
-                </SheetClose>
-              </div>
-              <nav aria-label={navLabel} className="mt-2 flex flex-col">
-                {links.map((link) => {
-                  const on = current(link.href);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      aria-current={on ? 'page' : undefined}
-                      onClick={close}
-                      className={cn(
-                        'flex min-h-14 items-center justify-between px-4 text-xl font-medium tracking-[-0.02em] no-underline transition-colors duration-200 ease-out-soft',
-                        on ? 'bg-ink text-bg' : 'text-ink hover:bg-ink hover:text-bg',
-                      )}
-                    >
-                      <span>{link.label}</span>
-                      <span
-                        aria-hidden="true"
-                        className={cn('size-2 rounded-pill', on ? 'bg-signal' : 'bg-transparent')}
-                      />
-                    </Link>
-                  );
-                })}
-              </nav>
-              <Button asChild className="m-1 mt-3">
-                <Link
-                  href={room.href}
-                  prefetch={false}
-                  data-room-trigger=""
-                  onClick={(event) => {
-                    openRoom(event, menuRef.current);
-                    close();
-                  }}
-                >
-                  {room.label}
-                  <ArrowRight aria-hidden="true" data-arrow="" />
-                </Link>
-              </Button>
-            </SheetContent>
-          </Sheet>
+              <DoorOpen aria-hidden="true" strokeWidth={1.75} />
+            </Link>
+          </Button>
+          <ThemeToggle labels={themeLabels} />
         </div>
       </div>
       <span
