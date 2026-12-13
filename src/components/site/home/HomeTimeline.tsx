@@ -108,7 +108,7 @@ export function HomeTimeline({ education, work, copy }: HomeTimelineProps) {
                     rightAligned ? '@3xl:right-0 @3xl:text-right' : '@3xl:left-0',
                   )}
                 >
-                  <b className="block text-lg leading-snug font-semibold tracking-[-0.02em]">
+                  <b className="block text-base leading-snug font-semibold tracking-[-0.02em] desk:text-lg">
                     {step.title}
                   </b>
                   <span className="mt-1 block type-body-s">{step.sub}</span>

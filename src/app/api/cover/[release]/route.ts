@@ -17,12 +17,12 @@ export async function GET(_request: Request, ctx: { params: Promise<{ release: s
   );
   if (!cover) {
     // No cover (none upstream, a bad id, or the archive is down): a record on a clear tile, the
-    // same stand-in CoverArt draws. A 200 so browsers don't log a failed image; cached for an hour
-    // so a cover that turns up later still appears.
+    // same stand-in CoverArt draws. A 200 so browsers don't log a failed image; never cached, so
+    // a cover that is still downloading (right after a deploy, say) shows on the next load.
     return new Response(RECORD_SVG, {
       headers: {
         'Content-Type': 'image/svg+xml',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
       },
     });

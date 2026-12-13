@@ -30,7 +30,7 @@ export function HomePath({ heading, education, work, copy }: HomePathProps) {
           <ul className="divide-rule-y mt-4 grid list-none grid-cols-1 rule-t pt-8 desk:divide-rule-x desk:mt-10 desk:grid-cols-2 desk:pt-10 desk:[&>li]:pr-10 [&>li+li]:mt-8 [&>li+li]:pt-8 desk:[&>li+li]:mt-0 desk:[&>li+li]:pt-0 desk:[&>li+li]:pl-10">
             {[...work].reverse().map((job) => (
               <li key={`${job.org}-${job.start}`} className="flex max-w-[60ch] flex-col gap-2">
-                <h3 className="text-lg leading-snug font-semibold tracking-[-0.02em]">
+                <h3 className="text-base leading-snug font-semibold tracking-[-0.02em] desk:text-lg">
                   {job.role}
                   <span className="font-normal">, {job.org}</span>
                 </h3>

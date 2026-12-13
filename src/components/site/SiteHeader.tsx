@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, ArrowRight, DoorOpen } from 'lucide-react';
+import { ArrowRight, DoorOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { useRoomTrigger } from '@/room/stage/context';
@@ -176,24 +176,18 @@ export function SiteHeader({
 
         <div className="flex items-center justify-end gap-2">
           {other ? (
-            // One fixed width for both labels, so the button never grows or shrinks; on each
-            // switch the new label rises in and the arrows turn (no motion with reduced motion).
+            // One plain button with one fixed width for both labels, so it never grows or
+            // shrinks; the label fades in on each switch (not with reduced motion).
             <Button
               asChild
               variant="ghost"
               size="sm"
-              className="w-[92px] justify-center gap-1.5 px-0 desk:hidden"
+              className="w-[68px] justify-center px-0 desk:hidden"
             >
               <Link href={other.href}>
-                <ArrowLeftRight
-                  key={`icon-${other.href}`}
-                  aria-hidden="true"
-                  strokeWidth={1.75}
-                  className="animate-in duration-500 ease-out-soft spin-in-180 motion-reduce:animate-none"
-                />
                 <span
                   key={other.href}
-                  className="inline-block w-[2.6em] animate-in duration-300 ease-out-soft fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
+                  className="animate-in duration-300 ease-out-soft fade-in motion-reduce:animate-none"
                 >
                   {other.label}
                 </span>
