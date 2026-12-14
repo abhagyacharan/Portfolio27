@@ -58,20 +58,19 @@ It pulls the latest `main`, builds the image on the VM (a few minutes on the fre
 starts the container and waits until it reports healthy. It uses two Compose files:
 `deploy/compose.yaml` (the app) and `deploy/compose.prod.yaml` (production on this VM):
 
-- **The tunnel network.** The VM's Cloudflare Tunnel runs in Ledge's Compose project, on the
-  Docker network `ledge_default`. The portfolio joins that network as `portfolio27`, so the tunnel
-  reaches it at `http://portfolio27:3000`. Ledge is not changed or restarted.
-- **Ports.** Every container has its own port 3000, so Ledge's and the portfolio's never clash.
-  Only the VM's own ports are shared, and Ledge holds `127.0.0.1:3000`; the portfolio's is
-  `127.0.0.1:3001`, for checks on the VM only. Visitors never use it.
+- **The tunnel.** The VM has one Cloudflare Tunnel connector for every app, in `~/oracle-tunnel`
+  on host networking (not part of this repo or of Ledge). It reaches each app on the VM's own
+  ports, so the portfolio publishes `127.0.0.1:3001` and its route is `http://localhost:3001`.
+- **Ports.** Ledge holds `127.0.0.1:3000` and Trackr `127.0.0.1:3100`. Changing the portfolio's
+  port means changing its route in Cloudflare at the same time, or the site gives a 502. Never
+  start a cloudflared from this repo.
 
 Check it: `curl -s localhost:3001/api/health` prints `{"status":"ok"}`.
 
 ## 5. The public hostname (once)
 
-1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → the VM's tunnel (the one Ledge uses)
-   → Public Hostname → Add.
-2. Subdomain empty, domain `abhagyacharan.xyz`, type `HTTP`, URL `portfolio27:3000`.
+1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → `oracle` → Routes → Add.
+2. Subdomain empty, domain `abhagyacharan.xyz`, type `HTTP`, URL `localhost:3001`.
 3. Open https://abhagyacharan.xyz; then check `/sitemap.xml`, `/robots.txt` (it should allow
    crawling) and a shared link preview (the Open Graph image).
 

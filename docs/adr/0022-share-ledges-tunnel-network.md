@@ -1,6 +1,6 @@
 # 0022. Share Ledge's tunnel network on the Oracle VM
 
-- Status: accepted
+- Status: superseded by 0023
 - Date: 2026-12-13
 
 ## Context

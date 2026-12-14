@@ -1,20 +1,10 @@
 # Production on the Oracle VM, layered on compose.yaml (deploy/deploy.sh passes both files).
 #
-# The VM's Cloudflare Tunnel runs inside Ledge's Compose project, on its network `ledge_default`.
-# The portfolio joins that network as `portfolio27`, so the tunnel reaches it at
-# http://portfolio27:3000. Each container has its own port 3000, so this never clashes with Ledge.
-# Ledge already holds the VM's own 127.0.0.1:3000, so the portfolio's test port there is 3001
-# (for curl on the VM only; visitors never use it). Ledge itself is not changed.
+# The VM has one Cloudflare Tunnel connector for all its apps, in ~/oracle-tunnel on host
+# networking (ADR 0023). It reaches each app on the VM's own 127.0.0.1 port, so the portfolio
+# publishes 127.0.0.1:3001 (Ledge holds 3000, Trackr 3100) and its route is http://localhost:3001.
+# Changing this port means changing the route in Cloudflare at the same time.
 services:
   web:
     ports: !override
       - '127.0.0.1:3001:3000'
-    networks:
-      default: {}
-      tunnel:
-        aliases: [portfolio27]
-
-networks:
-  tunnel:
-    name: ledge_default
-    external: true
