@@ -16,6 +16,9 @@ services:
         required: false
     volumes:
       - portfolio-data:/app/data
+    # A ceiling so the portfolio cannot starve the other apps on the VM (Trackr uses the same
+    # 512 MiB). It idles near 120 MiB; if the limit is hit, the kernel kills it and Docker restarts it.
+    mem_limit: 512m
     # The health check comes from the image (HEALTHCHECK in Dockerfile).
 
 volumes:

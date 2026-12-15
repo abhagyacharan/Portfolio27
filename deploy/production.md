@@ -64,6 +64,9 @@ starts the container and waits until it reports healthy. It uses two Compose fil
 - **Ports.** Ledge holds `127.0.0.1:3000` and Trackr `127.0.0.1:3100`. Changing the portfolio's
   port means changing its route in Cloudflare at the same time, or the site gives a 502. Never
   start a cloudflared from this repo.
+- **Memory.** The container is capped at 512 MiB (`mem_limit` in `deploy/compose.yaml`, the same
+  as Trackr's app), so it cannot crowd out the other apps. It idles near 120 MiB; check with
+  `docker stats --no-stream`.
 
 Check it: `curl -s localhost:3001/api/health` prints `{"status":"ok"}`.
 
