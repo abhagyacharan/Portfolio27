@@ -59,12 +59,13 @@ describe('real content', () => {
     const projects = loadProjects(root);
     expect(projects.map((p) => p.slug)).toEqual([
       'ledge',
+      'trackr',
       'this-portfolio',
       'mockr',
       'calorease',
       'health-insurance-rag',
     ]);
-    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4, 5]);
+    expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(projects.filter((p) => p.placeholder).map((p) => p.slug)).toEqual([
       'health-insurance-rag',
     ]);
@@ -155,8 +156,8 @@ describe('real content', () => {
   });
 
   it('exported loaders read the default root', () => {
-    expect(getProjects()).toHaveLength(5);
-    expect(getFeaturedProjects()).toHaveLength(4);
+    expect(getProjects()).toHaveLength(6);
+    expect(getFeaturedProjects()).toHaveLength(5);
     expect(getProject('mockr')?.title).toBe('Mockr');
     expect(getProject('nope')).toBeNull();
     expect(getRides().length).toBeGreaterThan(0);

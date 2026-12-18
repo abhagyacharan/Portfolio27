@@ -1,0 +1,68 @@
+---
+title: 'Trackr'
+oneLiner: "A gym tracker for people who lift: logging a set takes seconds, and it shows whether I'm getting stronger next to how I slept and how active I've been. V2 of an app I first built only for myself."
+year: 2026
+stack: [Next.js, TypeScript, PostgreSQL, Drizzle, Better Auth, Google Health API]
+links:
+  github: 'https://github.com/abhagyacharan/Trackr-V2'
+  live: 'https://trackr.abhagyacharan.xyz'
+featured: true
+cover: '/projects/trackr/cover.jpg'
+order: 2
+screenshots:
+  - src: '/projects/trackr/shot-1.jpg'
+    alt: "Today on desktop: the day's split, the weekly streak, habits and the workout"
+  - src: '/projects/trackr/shot-2.jpg'
+    alt: "Today on a phone in the light theme, with a PR on today's incline press"
+  - src: '/projects/trackr/shot-3.jpg'
+    alt: 'The log sheet on a phone: weight and reps, and the new set marked PR in red'
+  - src: '/projects/trackr/shot-4.jpg'
+    alt: 'Progress on a phone: the streak by week and every lift with its trend'
+  - src: '/projects/trackr/shot-5.jpg'
+    alt: 'One lift on desktop: the estimated 1RM chart with PR days, best by reps and history'
+  - src: '/projects/trackr/shot-6.jpg'
+    alt: 'Activity on desktop: Fitbit steps, sleep, resting heart rate and HRV, with gym days marked'
+  - src: '/projects/trackr/shot-7.jpg'
+    alt: 'Activity on a phone with the sleep chart for the week'
+---
+
+## Why I built it
+
+Early in 2026 I built the first Trackr for myself. It ran on my home server as an Android app, and
+its whole idea was "Log less. Progress more.": log the number you beat, not every set. I stopped
+using it when I stopped going to the gym. When I went back, and my first Fitbit arrived the same
+week, I rebuilt it from scratch for anyone who lifts, with email or Google sign-in.
+
+## What it does
+
+- **Today:** the next day of my split is already on screen. I tap an exercise, enter weight × reps,
+  and the date stamps itself. One set is enough; I can log more.
+- **PRs that flag themselves:** a set that beats my best at that rep count, or my best estimated
+  1RM, turns red on the spot.
+- **Works without signal:** gym signal is bad, so sets save on the phone and sync when it is back.
+- **Progress:** a chart for every lift, best by reps, a history of every session, and a streak that
+  forgives rest days as long as I hit my week's target. Habits like creatine sit next to it.
+- **Activity:** steps, active minutes, calories and distance from my Fitbit, plus sleep, resting
+  heart rate and HRV, with gym days marked, so I can see whether a bad session followed a bad night.
+
+It installs to the phone's home screen, works in light and dark, and buzzes on a PR. Anyone can
+export everything as JSON or CSV, disconnect Fitbit (which deletes the synced data) or delete their
+account.
+
+## How it is built
+
+Next.js 16 with the App Router, React 19, TypeScript, Tailwind and shadcn/ui, installed as a PWA;
+PostgreSQL with Drizzle and Better Auth (email with argon2id, or Google) behind it. Every set is
+written through one sync endpoint, keyed by an id the phone makes, so a set saved offline and
+sent twice is saved once, and the server re-checks PRs. Fitbit data comes from the Google Health
+API through my own OAuth flow, with tokens encrypted at rest. Weights are stored as whole grams, so
+kg and lb never drift. The charts are small SVG components I wrote rather than a chart library. It
+runs next to this portfolio and Ledge on the same Oracle Cloud server, with Docker Compose, a
+Cloudflare Tunnel, deploys on every green build and encrypted nightly backups kept off the server.
+
+## What I learned
+
+Health data comes with rules: Google classes every Fitbit scope as restricted, so Fitbit stays
+invite-only (up to 100 test users, reconnecting weekly) until the app passes a paid security
+review. And the best design feedback came from using it mid-set: I cut the log sheet down to
+weight, reps and today's sets, because anything more was noise between sets.
