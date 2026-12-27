@@ -1,10 +1,9 @@
 import 'server-only';
 
+export { getDemos, type Demos } from './demos';
 export {
-  getAbout,
   getFeaturedProjects,
   getMusic,
-  getNow,
   getPages,
   getProject,
   getProjects,
@@ -12,19 +11,6 @@ export {
   getRides,
   getResumeHref,
   getSite,
-  getTerminalCopy,
 } from './loaders';
 export type { LifeCopy, WorkCopy } from './schemas';
-export type {
-  About,
-  AccentTitle,
-  MusicEntry,
-  Now,
-  Pages,
-  Project,
-  Outing,
-  Ride,
-  Trip,
-  Site,
-  TerminalCopy,
-} from './loaders';
+export type { AccentTitle, MusicEntry, Pages, Project, Outing, Ride, Trip, Site } from './loaders';

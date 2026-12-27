@@ -9,14 +9,13 @@ type RouteMapProps = {
   label?: string;
   /** Mark the (trimmed) start with a small dot. */
   start?: boolean;
-  /** Size and colour: the line is `currentColor` (e.g. `size-32 text-ink`). */
+  /** Size and colour: the line is `currentColor` (e.g. `size-32`). */
   className?: string;
 };
 
 /**
  * One route's shape as an inline SVG (ADR 0007): no streets, no tiles, just the line. The start
- * dot uses `signal`, which is orange on paper and ink and turns on-field inside the blue field,
- * so it never shows orange on the field. Renders nothing without a path.
+ * dot is orange. Renders nothing without a path.
  */
 export function RouteMap({ path, label, start = true, className }: RouteMapProps) {
   if (!path) return null;
@@ -39,7 +38,7 @@ export function RouteMap({ path, label, start = true, className }: RouteMapProps
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
-      {dot ? <circle cx={dot[0]} cy={dot[1]} r={3} className="fill-signal" /> : null}
+      {dot ? <circle cx={dot[0]} cy={dot[1]} r={3} className="fill-ledge-orange" /> : null}
     </svg>
   );
 }

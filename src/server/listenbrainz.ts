@@ -3,13 +3,13 @@ import { z } from 'zod';
 import type { Track } from '@/lib/live';
 import { listenLink } from '@/lib/live/listen-link';
 import { coverPath, rankAlbums, sameName, type PlayedRelease } from '@/lib/live/cover';
-import type { MusicEntry } from '@/content';
+import { getMusic, type MusicEntry } from '@/content';
 import { warmCovers } from './covers';
 import { listenbrainzConfig } from './env';
 import { cached, HttpStatusError, FETCH_TIMEOUT_MS } from './swr';
 
 /**
- * The record player's track from ListenBrainz (ADR 0019): what is playing now, else the last
+ * The track in the helmet, from ListenBrainz (ADR 0019): what is playing now, else the last
  * listen. Public data read by username, no key. YouTube Music reaches ListenBrainz through a
  * scrobbler (Web Scrobbler on desktop, Pano Scrobbler on Android).
  *
@@ -63,15 +63,6 @@ const responseSchema = z.object({
 });
 
 type Listen = z.infer<typeof listenSchema>;
-
-function httpsUrl(value: string | undefined): string | undefined {
-  if (!value) return undefined;
-  try {
-    return new URL(value).protocol === 'https:' ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** The release with cover art a matched listen points to, if any. */
 function coverRelease(listen: Listen): string | undefined {
@@ -294,29 +285,15 @@ export async function topAlbums(): Promise<MusicEntry[]> {
 }
 
 /**
- * The releases whose covers the site is showing now: the live track's and the albums on repeat.
- * The cover route downloads only these (both lists come from the cache, so this is cheap).
+ * The releases whose covers the site may show now: the live track's, the albums on repeat and the
+ * hand-written list behind them. The cover route downloads only these (the first two come from the
+ * cache, so this is cheap).
  */
 export async function coverReleasesOnSite(): Promise<Set<string>> {
   const [track, albums] = await Promise.all([recentTrack(), topAlbums()]);
   const releases = new Set<string>();
-  for (const src of [track?.cover, ...albums.map((album) => album.cover)]) {
+  for (const src of [track?.cover, ...[...albums, ...getMusic()].map((album) => album.cover)]) {
     if (src?.startsWith('/api/cover/')) releases.add(src.slice('/api/cover/'.length));
   }
   return releases;
-}
-
-/**
- * What the record player and the terminal's `play` show: the live track, else the first curated
- * entry (never marked as playing, no time).
- */
-export function currentTrack(live: Track | null, curated: readonly MusicEntry[]): Track | null {
-  if (live) return live;
-  const first = curated[0];
-  if (!first) return null;
-  const track: Track = { title: first.title, artist: first.artist, nowPlaying: false };
-  const url = httpsUrl(first.link);
-  if (url) track.url = url;
-  if (first.cover) track.cover = first.cover;
-  return track;
 }

@@ -1,10 +1,46 @@
 {
   "onRepeat": [
-    { "title": "Album 1", "artist": "Artist", "kind": "album" },
-    { "title": "Album 2", "artist": "Artist", "kind": "album" },
-    { "title": "Album 3", "artist": "Artist", "kind": "album" },
-    { "title": "Album 4", "artist": "Artist", "kind": "album" },
-    { "title": "Album 5", "artist": "Artist", "kind": "album" },
-    { "title": "Album 6", "artist": "Artist", "kind": "album" }
+    {
+      "title": "Vizhi Veekura (From \"Think Indie\")",
+      "artist": "Sai Abhyankkar",
+      "kind": "album",
+      "cover": "/api/cover/e45a0e86-b458-4336-a41f-50152969e504"
+    },
+    {
+      "title": "Sithira Puthiri (From \"Think Indie\")",
+      "artist": "Sai Abhyankkar",
+      "kind": "album",
+      "cover": "/api/cover/ac7d043e-549c-4f0e-b343-af3f19c17654"
+    },
+    {
+      "title": "Currents",
+      "artist": "Tame Impala",
+      "kind": "album",
+      "cover": "/api/cover/8e7746ca-7832-41b2-a731-de5b0010f37d"
+    },
+    {
+      "title": "Dracula",
+      "artist": "Tame Impala",
+      "kind": "album",
+      "cover": "/api/cover/c73ed39b-6602-496a-a0b3-dff95d9eb5c6"
+    },
+    {
+      "title": "Flower Boy",
+      "artist": "Tyler, The Creator",
+      "kind": "album",
+      "cover": "/api/cover/523f5e88-9988-436d-ab60-6d514c1f0e15"
+    },
+    {
+      "title": "Deadbeat",
+      "artist": "Tame Impala",
+      "kind": "album",
+      "cover": "/api/cover/6766d2b2-bb64-415b-bd8e-a4e177405687"
+    },
+    {
+      "title": "Red Moon In Venus",
+      "artist": "Kali Uchis",
+      "kind": "album",
+      "cover": "/api/cover/5f55c6fd-4035-4287-a5ed-1c3a3dfb0fef"
+    }
   ]
 }

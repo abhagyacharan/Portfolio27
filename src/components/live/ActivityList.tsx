@@ -18,8 +18,8 @@ type ActivityListProps = {
 };
 
 /**
- * Recent outings as Signal rows divided by dashed rules: the day (mono), distance and type, then
- * the moving time (mono). Rows carry vertical padding only; the caller pads the sides.
+ * Recent outings as rows divided by rules: the day, distance and type, then
+ * the moving time. Rows carry vertical padding only; the caller pads the sides.
  */
 export function ActivityList({
   activities,
@@ -30,7 +30,7 @@ export function ActivityList({
 }: ActivityListProps) {
   if (!activities || activities.length === 0) return fallback;
   return (
-    <ol className={cn('divide-rule-y', className)}>
+    <ol className={cn('divide-y divide-line', className)}>
       {activities.map((activity) => (
         <li
           key={`${activity.startDate}-${activity.type}-${activity.distanceM}`}
@@ -43,18 +43,18 @@ export function ActivityList({
         >
           {thumbnails ? (
             activity.path ? (
-              <RouteMap path={activity.path} start={false} className="size-8 text-muted" />
+              <RouteMap path={activity.path} start={false} className="size-8" />
             ) : (
               <span aria-hidden="true" className="size-8" />
             )
           ) : null}
-          <time dateTime={activity.startDate} className="label">
+          <time dateTime={activity.startDate} className="type-title">
             {formatDayMonth(activity.startDate)}
           </time>
-          <span className="tabular min-w-0 truncate type-body-s text-ink">
+          <span className="min-w-0 truncate type-small tabular-nums">
             {formatDistance(activity.distanceM)} {labels.types[activity.type]}
           </span>
-          <span className="type-data text-muted">
+          <span className="type-small tabular-nums">
             {activity.movingS > 0 ? formatDuration(activity.movingS) : ''}
           </span>
         </li>

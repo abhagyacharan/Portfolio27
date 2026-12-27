@@ -1,22 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
+import { Big_Shoulders, Host_Grotesk } from 'next/font/google';
 import { getPages, getSite } from '@/content';
 import { noindex } from '@/server/noindex';
-import { themeScript } from '@/lib/theme';
+import { stripMarks } from '@/lib/marks';
+import { THEME_COLOR, themeScript } from '@/lib/theme';
 import { siteUrl } from '@/server/site-url';
 import './globals.css';
 
-// Self-hosted at build time by next/font (no request to Google at runtime). Bricolage is the
-// variable font with its optical-size and width axes (weights 200-800); globals.css sets the axes.
-const bricolage = Bricolage_Grotesque({
-  variable: '--font-bricolage',
+// Self-hosted at build time by next/font (no request to Google at runtime). Host Grotesk is the site;
+// Big Shoulders is only for the pieces of Trackr, which is set in it.
+const host = Host_Grotesk({ variable: '--font-host', subsets: ['latin'] });
+const shoulders = Big_Shoulders({
+  variable: '--font-shoulders',
   subsets: ['latin'],
-  axes: ['opsz', 'wdth'],
-});
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
+  preload: false,
 });
 
 // Name, role and location come from content/site.json. metadataBase is read when a page is
@@ -25,7 +22,8 @@ const jetbrainsMono = JetBrains_Mono({
 export function generateMetadata(): Metadata {
   const site = getSite();
   const name = `${site.name.accent} ${site.name.rest}`;
-  const description = `${site.role} ${site.location}.`;
+  // Who I am and, from the end of the intro, what I'm looking for.
+  const description = `${site.role}. ${stripMarks(site.about.split('\n\n').at(-1)!)}`;
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: `${name} · ${getPages().ui.titleRole}`, template: `%s · ${name}` },
@@ -39,28 +37,25 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f5ef' },
-    { media: '(prefers-color-scheme: dark)', color: '#1b1b19' },
-  ],
+  colorScheme: 'dark light',
+  themeColor: THEME_COLOR.dark,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${host.variable} ${shoulders.variable}`}
       suppressHydrationWarning
     >
       <head>
-        {/* Sets html.dark before first paint (src/lib/theme.ts); the CSP allows inline scripts. */}
+        {/* Takes html.dark off again before first paint for those who chose light (src/lib/theme.ts); the CSP allows inline scripts. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
         <a
           href="#main"
-          className="sr-only bg-ink px-4 py-2 text-sm font-medium text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          className="sr-only rounded-xl bg-ink px-4 py-3 font-semibold text-on-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-3"
         >
           {getPages().ui.skipLink}
         </a>

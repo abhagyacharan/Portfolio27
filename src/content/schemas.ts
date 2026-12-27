@@ -41,20 +41,11 @@ export const siteSchema = z.object({
   ),
 });
 
-export const nowFrontmatterSchema = z.object({
-  updated: isoDate,
-  status: z.string().min(1),
-});
-
-export const aboutFrontmatterSchema = z.object({
-  title: z.string().min(1),
-});
-
 export const musicEntrySchema = z.object({
   title: z.string().min(1),
   artist: z.string().min(1),
   kind: z.enum(['album', 'playlist', 'track']),
-  // A file in public/ (next/image has no remote hosts configured).
+  // A file in public/, or /api/cover/<MusicBrainz release> (next/image has no remote hosts configured).
   cover: z
     .string()
     .regex(/^\/[^/]/, 'must be a path in public/ starting with "/"')
@@ -75,17 +66,17 @@ export const projectFrontmatterSchema = z.object({
     github: z.string().min(1).optional(),
     live: z.string().min(1).optional(),
   }),
+  /** From the site before this one: checked, but nothing shows it now. */
   featured: z.boolean().default(false),
   order: z.number().int(),
   placeholder: z.boolean().default(false),
-  /** Cover image in public/projects/<slug>/: the picture that follows the cursor over the list
-   *  (a screenshot of the project's home screen works well). */
+  /** Cover image in public/projects/<slug>/. Also from the site before: not shown now. */
   cover: z
     .string()
     .regex(/^\/projects\/[^/]+\/[^/]+$/, 'must be a path like /projects/<slug>/cover.svg')
     .default('/projects/placeholder/cover.svg'),
   /** The screenshots on the project's page, in one row that scrolls sideways (wide and tall shots
-   *  mix; all show at the same height). None yet: the page shows "coming soon". */
+   *  mix; all show at the same height). None yet: the page goes without. */
   screenshots: z
     .array(
       z.object({
@@ -168,62 +159,8 @@ const pageHeaderSchema = z.object({
   intro: text,
 });
 
-/** Copy for one clickable object in the room. */
-const roomObjectCopySchema = z.object({
-  /** The section it opens ("Projects"); hotspot label and panel heading. */
-  label: text,
-  /** The physical thing, lower case ("the desk"); used in backlinks and hints. */
-  thing: text,
-  /** Small line under the panel heading ("The desk"). */
-  where: text,
-  /** The page the panel's "See all" link goes to. */
-  href: text,
-});
-
-/** Copy for the live room's overlay: hotspots, hint, panels, fallback. */
-const roomUiSchema = z.object({
-  /** Accessible name of the room region. */
-  label: text,
-  /** The quiet line at the bottom of the room, telling visitors the objects open things. */
-  hint: text,
-  /** Keys are the object ids in src/lib/room/ids.ts. */
-  objects: z.object({
-    shelf: roomObjectCopySchema,
-    records: roomObjectCopySchema,
-    bike: roomObjectCopySchema,
-    desk: roomObjectCopySchema,
-    corkboard: roomObjectCopySchema,
-  }),
-  /** Accessible name of a hotspot button; `{label}` is the object's label. */
-  hotspotLabel: text.regex(/\{label\}/, 'must contain {label}'),
-  seeAll: text,
-  /** Subpage link back to the room; `{thing}` is the object's physical name. */
-  backlink: text.regex(/\{thing\}/, 'must contain {thing}'),
-  close: text,
-  /** Shown over the still when the browser can't run the 3D room. */
-  /** The room's corner clock; `{time}` is the time in Hyderabad ("6:42 pm"). */
-  clock: text.regex(/\{time\}/, 'must contain {time}'),
-  /** The light toggle in the room's corner. */
-  light: z.object({
-    /** Visible label; `{look}` is the current look's name ("Light: Auto"). */
-    button: text.regex(/\{look\}/, 'must contain {look}'),
-    /** Accessible name: `{current}` is the visible label, `{next}` the look a click switches to. */
-    action: text
-      .regex(/\{current\}/, 'must contain {current}')
-      .regex(/\{next\}/, 'must contain {next}'),
-    /** Following the clock. */
-    auto: text,
-    morning: text,
-    day: text,
-    evening: text,
-    night: text,
-  }),
-});
-
 export const pagesSchema = z.object({
   home: z.object({
-    roomLink: text,
-    roomBack: text,
     timeline: z.object({ next: text, present: text }),
   }),
   projects: z.object({ placeholderLabel: text }),
@@ -279,25 +216,14 @@ export const pagesSchema = z.object({
       photoNext: text.default('Next photo'),
       photoClose: text.default('Close photos'),
       photoCount: text.default('{n} of {total}'),
-      photoMore: text.default('+{n} more'),
     }),
   }),
   music: z.object({
     gridHeading: text,
-    /** The phone button under the first four albums, closed and open. */
-    showMore: text.default('Show more'),
-    showLess: text.default('Show less'),
-  }),
-  now: pageHeaderSchema.extend({
-    updatedLabel: text,
-    footnote: z
-      .object({
-        before: z.string().default(''),
-        link: text,
-        href: text,
-        after: z.string().default(''),
-      })
-      .optional(),
+    /** Over the title when one of those albums is on the turntable. */
+    picked: text,
+    start: text,
+    stop: text,
   }),
   /** Work (`/`): section headings, the belief paragraph and the Currently rows. */
   work: z.object({
@@ -306,7 +232,7 @@ export const pagesSchema = z.object({
     sections: z.object({
       projects: accentTitleSchema,
       path: text,
-      stack: text,
+      stack: accentTitleSchema,
       belief: accentTitleSchema,
       currently: text,
     }),
@@ -324,8 +250,6 @@ export const pagesSchema = z.object({
     hobbies: z.array(z.object({ name: text, line: text })).min(1),
   }),
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
-  room: pageHeaderSchema.extend({ imageAlt: text }),
-  roomUi: roomUiSchema,
   /** Words around live data (phase 4). `{…}` are filled in by the components. */
   live: z.object({
     github: z.object({ heading: text, view: text }),
@@ -340,10 +264,6 @@ export const pagesSchema = z.object({
       activity: text,
       /** Accessible name of a route drawing: "{distance} {type}". */
       routeLabel: text,
-      /** The tag on the bike in the room: "{distance} this year". */
-      bikeTag: text,
-      /** One `stats` line in the terminal per type: "{type}  {year} km this year · {all} km all time". */
-      stats: text,
     }),
     music: z.object({ nowPlaying: text, lastPlayed: text, listen: text }),
   }),
@@ -381,6 +301,8 @@ export const pagesSchema = z.object({
       screenshots: text.default('Screenshots'),
       previousShot: text.default('Previous screenshots'),
       nextShot: text.default('Next screenshots'),
+      /** The name of each dot under them. */
+      shot: text.default('Screenshot {at} of {of}'),
       next: text,
       /** Names of the facts in the project's meta cell. */
       year: text,
@@ -396,24 +318,28 @@ export type Site = z.infer<typeof siteSchema>;
 export type Pages = z.infer<typeof pagesSchema>;
 export type WorkCopy = Pages['work'];
 export type LifeCopy = Pages['life'];
-export type RoomUi = z.infer<typeof roomUiSchema>;
 export type AccentTitle = z.infer<typeof accentTitleSchema>;
 export type MusicEntry = z.infer<typeof musicEntrySchema>;
 export type Music = z.infer<typeof musicSchema>;
-export type Now = z.infer<typeof nowFrontmatterSchema> & { source: string };
-export type About = z.infer<typeof aboutFrontmatterSchema> & { source: string };
 export type Project = Omit<z.infer<typeof projectFrontmatterSchema>, 'screenshots'> & {
   /** As in the file, plus each image's size in pixels (read by the loader). */
   screenshots: { src: string; alt: string; width: number; height: number }[];
   slug: string;
   source: string;
 };
-export type Ride = z.infer<typeof rideSchema> & {
+/** A trip's photo, plus its size in pixels (read by the loader). */
+export type Photo = { src: string; alt: string; width: number; height: number };
+export type Ride = Omit<z.infer<typeof rideSchema>, 'photos'> & {
+  photos: Photo[];
   slug: string;
   /** The given average speed, or distance over duration, one decimal; none without either. */
   avgSpeedKmh?: number;
   source: string;
 };
-export type Trip = z.infer<typeof tripSchema> & { slug: string; source: string };
+export type Trip = Omit<z.infer<typeof tripSchema>, 'photos'> & {
+  photos: Photo[];
+  slug: string;
+  source: string;
+};
 /** One entry on Out and about: a ride, a trip or an outing. */
 export type Outing = Ride | Trip;

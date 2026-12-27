@@ -130,7 +130,8 @@ describe('cached', () => {
     await flush();
     expect(readCache('k')?.value).toBe('old');
     expect(String(errors.mock.calls[0]![0])).toBe('[live] k: refresh failed (TypeError)');
-    // The failed flight is cleared, so a later request may try again.
+    // The failed flight is cleared, so a request after the pause (1 ms here) may try again.
+    await new Promise((resolve) => setTimeout(resolve, 5));
     await cached({ key: 'k', maxAgeMs: 1, fetcher, fallback: 'fb' });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

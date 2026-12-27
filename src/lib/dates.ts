@@ -26,9 +26,3 @@ export function formatRange(start: string, end?: string, openEnd = 'now'): strin
   if (!from.month && !to.month && from.year === to.year) return to.year;
   return `${fromText} – ${toText}`;
 }
-
-/** "2026-12-07" → "Dec 2026". Returns the input unchanged if it is not an ISO date. */
-export function formatMonthYear(isoDate: string): string {
-  const { year, month } = parse(isoDate);
-  return month ? `${month} ${year}` : isoDate;
-}

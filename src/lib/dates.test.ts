@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMonthYear, formatRange } from './dates';
+import { formatRange } from './dates';
 
 describe('formatRange', () => {
   it('shares the year when both months are in the same year', () => {
@@ -26,17 +26,5 @@ describe('formatRange', () => {
 
   it('mixes a month and a plain year', () => {
     expect(formatRange('2024-09', '2025')).toBe('Sep 2024 – 2025');
-  });
-});
-
-describe('formatMonthYear', () => {
-  it('formats an ISO date', () => {
-    expect(formatMonthYear('2026-12-07')).toBe('Dec 2026');
-    expect(formatMonthYear('2026-01-31')).toBe('Jan 2026');
-  });
-
-  it('returns other strings unchanged', () => {
-    expect(formatMonthYear('soon')).toBe('soon');
-    expect(formatMonthYear('2026')).toBe('2026');
   });
 });

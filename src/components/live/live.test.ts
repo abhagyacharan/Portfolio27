@@ -4,26 +4,17 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-import { MovesLive } from '@/components/site/MovesLive';
-import { getPages } from '@/content';
-import type { Commit, MovesSummary, Track } from '@/lib/live/types';
-import { roomPanels } from '@/room/panels/panels';
-import type { LiveData } from '@/server/live';
-import { LatestCommit } from './LatestCommit';
-import { NowPlaying } from './NowPlaying';
+import { Strava } from '@/components/life/Strava';
+import { Turntable } from '@/components/life/Turntable';
+import { getPages, type MusicEntry } from '@/content';
+import type { MovesSummary, Track } from '@/lib/live/types';
 
-// Spec §5: with data, each source shows it on the pages and in the panels. These render the
+// Spec §5: with data, each source shows it on the page. These render the
 // server components to HTML with fixture data (the e2e suite runs without credentials).
 
 const pages = getPages();
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 
-const commit: Commit = {
-  repo: 'someone/portfolio27',
-  message: 'feat: show live data',
-  url: 'https://github.com/someone/portfolio27/commit/abc1234',
-  at: hoursAgo(2),
-};
 const track: Track = {
   title: 'Song',
   artist: 'Band',
@@ -40,42 +31,47 @@ const moves: MovesSummary = {
     { type: 'ride', distanceM: 24100, movingS: 3600, startDate: hoursAgo(70) },
   ],
 };
-const live: LiveData = {
-  commits: [commit],
-  liveTrack: track,
-  track,
-  moves,
-  mapPaths: null,
-  albums: [],
-};
 
+const turntable = (initial: Track | null, albums: MusicEntry[]) =>
+  html(
+    createElement(Turntable, {
+      initial,
+      albums,
+      labels: pages.live.music,
+      copy: pages.music,
+    }),
+  );
 const html = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(node);
 
 describe('live components with data', () => {
-  it('LatestCommit shows the repo, message, a time element and a named link', () => {
-    const out = html(createElement(LatestCommit, { commit, labels: pages.live.github }));
-    expect(out).toContain('someone/portfolio27');
-    expect(out).toContain('feat: show live data');
-    expect(out).toContain(`<time dateTime="${commit.at}"`);
-    expect(out).toContain(pages.live.github.view);
-    expect(out).toContain(`href="${commit.url}"`);
-  });
-
-  it('NowPlaying shows "last played" with a time element and the listen link', () => {
-    const out = html(createElement(NowPlaying, { track, labels: pages.live.music }));
+  it('the turntable shows "last played" with a time element and the listen link', () => {
+    const out = turntable(track, []);
     expect(out).toContain('Song');
     expect(out).toContain('Band');
     expect(out).toContain(`<time dateTime="${track.playedAt}"`);
     expect(out).toContain('Last played');
     expect(out).toContain(pages.live.music.listen);
+    expect(out).toContain(pages.music.start);
   });
 
-  it('MovesLive shows the totals, the latest outing, recent outings and the credit', () => {
+  it('the turntable turns by itself only while something is playing', () => {
+    const out = turntable({ ...track, nowPlaying: true }, []);
+    expect(out).toContain(pages.live.music.nowPlaying);
+    expect(out).toContain(pages.music.stop);
+  });
+
+  it('the turntable puts an album on when there is no track', () => {
+    const out = turntable(null, [{ title: 'Record', artist: 'Band', kind: 'album' }]);
+    expect(out).toContain(pages.music.picked);
+    expect(out).toContain('aria-label="Record, Band"');
+  });
+
+  it('Strava shows the totals, the latest outing, recent outings and the credit', () => {
     const out = html(
-      createElement(MovesLive, {
+      createElement(Strava, {
         summary: moves,
         copy: pages.moves.empty,
-        strava: pages.live.strava,
+        labels: pages.live.strava,
       }),
     );
     expect(out).toContain(pages.live.strava.latest);
@@ -88,20 +84,19 @@ describe('live components with data', () => {
     expect(out).toContain('role="img"');
   });
 
-  it('room panels add the commit (desk), the track (records) and moves (bike)', () => {
-    const panels = roomPanels(live);
-    expect(html(createElement('div', null, panels.desk))).toContain('feat: show live data');
-    expect(html(createElement('div', null, panels.records))).toContain('Last played');
-    const bike = html(createElement('div', null, panels.bike));
-    expect(bike).toContain('5.2 km run');
-    expect(bike).toContain(pages.live.strava.credit);
+  it('Strava waits with a note until the sync is on', () => {
+    const out = html(
+      createElement(Strava, {
+        summary: null,
+        copy: pages.moves.empty,
+        labels: pages.live.strava,
+      }),
+    );
+    expect(out).toContain(pages.moves.empty.heading);
+    expect(out).not.toContain(pages.live.strava.credit);
   });
 
-  it('room panels without live data keep their fallbacks', () => {
-    const panels = roomPanels(null);
-    const bike = html(createElement('div', null, panels.bike));
-    expect(bike).toContain('/life/');
-    expect(bike).not.toContain(pages.live.strava.credit);
-    expect(html(createElement('div', null, panels.desk))).not.toContain(pages.live.github.view);
+  it('the turntable is not there without any music', () => {
+    expect(turntable(null, [])).toBe('');
   });
 });

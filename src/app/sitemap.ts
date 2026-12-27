@@ -5,7 +5,7 @@ import { siteUrl } from '@/server/site-url';
 // Rendered per request so SITE_URL comes from the running container, not the build.
 export const dynamic = 'force-dynamic';
 
-const PAGES = ['/', '/life', '/room'];
+const PAGES = ['/', '/life'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();

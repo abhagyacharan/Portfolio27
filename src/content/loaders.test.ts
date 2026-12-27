@@ -13,15 +13,11 @@ import {
   getProjects,
   getRide,
   getRides,
-  getTerminalCopy,
-  loadAbout,
   loadMusic,
-  loadNow,
   loadPages,
   loadProjects,
   loadRides,
   loadSite,
-  loadTerminalCopy,
 } from './loaders';
 
 const root = defaultRoot();
@@ -36,23 +32,13 @@ describe('real content', () => {
     expect(site.education).toHaveLength(1);
   });
 
-  it('loads now.mdx with an ISO date string', () => {
-    const now = loadNow(root);
-    expect(now.updated).toBe('2026-12-09');
-    expect(now.source).toContain('Building');
-  });
-
-  it('loads about.mdx', () => {
-    const about = loadAbout(root);
-    expect(about.title).toBe('About');
-    expect(about.source).toContain('Placeholder');
-    expect(about.source).not.toContain('Outside work');
-  });
-
-  it('loads six music entries', () => {
+  it('loads the albums behind the live ones: real ones, each with a cover', () => {
     const music = loadMusic(root);
-    expect(music).toHaveLength(6);
-    expect(music[0]).toMatchObject({ title: 'Album 1', kind: 'album' });
+    expect(music.length).toBeGreaterThanOrEqual(3);
+    for (const { title, cover } of music) {
+      expect(title).not.toMatch(/^Album \d/);
+      expect(cover, title).toMatch(/^\/(api\/cover|music)\//);
+    }
   });
 
   it('sorts projects by order and derives slugs from file names', () => {
@@ -78,6 +64,7 @@ describe('real content', () => {
       'Building',
       'Also building',
       'Looking for',
+      'Freelance',
     ]);
     expect(pages.life.title.accent).toBe('screen');
     expect(pages.life.hobbies.length).toBeGreaterThan(0);
@@ -86,33 +73,9 @@ describe('real content', () => {
 
   it('loads pages.json with accent titles and defaults', () => {
     const pages = loadPages(root);
-    expect(pages.now.title).toEqual({ before: "What I'm doing ", accent: 'now', after: '' });
     expect(pages.home.timeline.present).toBe('now');
     expect(pages.moves.rides.stravaHeading).toBe('Also on Strava');
     expect(pages.moves.empty.heading).toBe('Live from Strava soon');
-    expect(pages.room.imageAlt.length).toBeGreaterThan(0);
-  });
-
-  it('has room copy for every object in the room', async () => {
-    const { ROOM_OBJECT_IDS } = await import('@/lib/room/ids');
-    const { roomUi } = loadPages(root);
-    expect(Object.keys(roomUi.objects).sort()).toEqual([...ROOM_OBJECT_IDS].sort());
-    expect(roomUi.objects.desk).toMatchObject({ label: 'Work', href: '/#projects' });
-    expect(roomUi.objects.bike.thing).toBe('the motorcycle');
-    expect(roomUi.hotspotLabel).toContain('{label}');
-    expect(roomUi.backlink).toContain('{thing}');
-  });
-
-  it('rejects room copy without the hotspot label placeholder', () => {
-    const valid = loadPages(root);
-    const broken = { ...valid, roomUi: { ...valid.roomUi, hotspotLabel: 'Open' } };
-    const dir = mkdtempSync(path.join(tmpdir(), 'content-room-'));
-    try {
-      writeFileSync(path.join(dir, 'pages.json'), JSON.stringify(broken));
-      expect(() => loadPages(dir)).toThrow(/pages\.json.*roomUi\.hotspotLabel/);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
   });
 
   it('gives every project a cover and screenshots that exist in public/', () => {
@@ -148,13 +111,6 @@ describe('real content', () => {
     }
   });
 
-  it('loads the terminal copy from terminal.json', () => {
-    const copy = getTerminalCopy();
-    expect(copy.commands.map((command) => command.name)).toContain('cd');
-    expect(copy.prompt).toContain('{path}');
-    expect(copy.files.ride.length).toBeGreaterThan(0);
-  });
-
   it('exported loaders read the default root', () => {
     expect(getProjects()).toHaveLength(6);
     expect(getFeaturedProjects()).toHaveLength(5);
@@ -187,24 +143,18 @@ describe('invalid content', () => {
 
   it('names the page and field when pages.json is incomplete', () => {
     const valid = loadPages(root);
-    const broken = { ...valid, now: { ...valid.now, title: { before: 'On ' } } };
+    const broken = { ...valid, life: { ...valid.life, title: { before: 'On ' } } };
     writeFileSync(path.join(tmp, 'pages.json'), JSON.stringify(broken));
-    expect(() => loadPages(tmp)).toThrow(/pages\.json.*now\.title\.accent/);
+    expect(() => loadPages(tmp)).toThrow(/pages\.json.*life\.title\.accent/);
   });
 
   it('rejects a malformed date', () => {
-    writeFileSync(path.join(tmp, 'now.mdx'), '---\nupdated: "soon"\nstatus: x\n---\n\nBody\n');
-    expect(() => loadNow(tmp)).toThrow(/now\.mdx.*updated/);
-  });
-
-  it('rejects terminal copy missing a command or a placeholder', () => {
-    const valid = loadTerminalCopy(root);
-    const noCd = { ...valid, commands: valid.commands.filter((c) => c.name !== 'cd') };
-    writeFileSync(path.join(tmp, 'terminal.json'), JSON.stringify(noCd));
-    expect(() => loadTerminalCopy(tmp)).toThrow(/terminal\.json.*commands.*every command/);
-    const noPath = { ...valid, prompt: '{user}@{host}$' };
-    writeFileSync(path.join(tmp, 'terminal.json'), JSON.stringify(noPath));
-    expect(() => loadTerminalCopy(tmp)).toThrow(/terminal\.json.*prompt.*\{path\}/);
+    mkdirSync(path.join(tmp, 'rides'), { recursive: true });
+    writeFileSync(
+      path.join(tmp, 'rides', 'soon.mdx'),
+      '---\nkind: trip\ntitle: "T"\ndate: "soon"\nwhere: x\ncover: { src: /rides/x/a.jpg, alt: a }\n---\n',
+    );
+    expect(() => loadRides(tmp)).toThrow(/soon\.mdx.*date/);
   });
 });
 

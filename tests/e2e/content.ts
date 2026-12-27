@@ -8,6 +8,7 @@ import matter from 'gray-matter';
 const root = path.join(process.cwd(), 'content');
 
 export const pages = JSON.parse(readFileSync(path.join(root, 'pages.json'), 'utf8'));
+export const demos = JSON.parse(readFileSync(path.join(root, 'demos.json'), 'utf8'));
 export const site = JSON.parse(readFileSync(path.join(root, 'site.json'), 'utf8'));
 
 type Entry = {
@@ -50,6 +51,6 @@ export const firstTrip = rides.find((entry) => entry.kind === 'trip');
 export const firstRide = rides.find((entry) => entry.kind === 'ride');
 
 /** A page title from content: `{ before, accent, after }` or a plain string. */
-export function titleText(title: string | { before: string; accent: string; after: string }) {
-  return typeof title === 'string' ? title : `${title.before}${title.accent}${title.after}`;
+export function titleText(title: string | { before: string; accent: string; after?: string }) {
+  return typeof title === 'string' ? title : `${title.before}${title.accent}${title.after ?? ''}`;
 }

@@ -21,7 +21,6 @@ import { closeDb, getDb } from './db';
 import { resetEnvForTests } from './env';
 import {
   coverFromPlays,
-  currentTrack,
   parseListen,
   parseLookup,
   parsePlays,
@@ -332,30 +331,5 @@ describe('parseListen', () => {
     };
     expect(parseListen(noTime, false)).toBeNull();
     expect(parseListen(noTime, true)).toMatchObject({ title: 'B', nowPlaying: true });
-  });
-});
-
-describe('currentTrack', () => {
-  const live = { title: 'Live', artist: 'Band', nowPlaying: true };
-  const curated = [
-    { title: 'Album', artist: 'Artist', kind: 'album' as const, link: 'https://example.com/a' },
-    { title: 'Two', artist: 'Other', kind: 'album' as const },
-  ];
-
-  it('prefers the live track', () => {
-    expect(currentTrack(live, curated)).toBe(live);
-  });
-
-  it('falls back to the first curated entry', () => {
-    expect(currentTrack(null, curated)).toEqual({
-      title: 'Album',
-      artist: 'Artist',
-      nowPlaying: false,
-      url: 'https://example.com/a',
-    });
-  });
-
-  it('is null with nothing at all', () => {
-    expect(currentTrack(null, [])).toBeNull();
   });
 });

@@ -117,7 +117,3 @@ export async function latestCommits(): Promise<Commit[]> {
     fallback: [],
   });
 }
-
-export async function latestCommit(): Promise<Commit | null> {
-  return (await latestCommits())[0] ?? null;
-}

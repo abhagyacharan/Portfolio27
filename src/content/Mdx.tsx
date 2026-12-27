@@ -1,24 +1,23 @@
 import 'server-only';
-import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { cn } from '@/lib/cn';
 
 type Tag<T extends keyof React.JSX.IntrinsicElements> = ComponentProps<T>;
 
-// Long-form text, Signal's Prose: 20px / 1.55 (18px on phones) in a 720px measure, display h2s,
-// mono h3 labels. Orange stays out of it (spec phase 2.5 §2.3): markers and the quote rule are ink.
+// Long-form text: 19px (18px on phones) in a comfortable measure, with the site's own headings.
 const prose = {
   h2: ({ className, ...props }: Tag<'h2'>) => (
     <h2
       className={cn(
-        'mt-14 mb-4 text-[32px] leading-none font-semibold tracking-[-0.04em] text-ink [--opsz:96] desk:mt-[72px] desk:text-[40px] [&_em]:light-word',
+        'mt-14 mb-4 text-[32px] leading-[1.04] font-[650] tracking-[-0.045em] desk:mt-20 desk:mb-6 desk:text-[48px]',
         className,
       )}
       {...props}
     />
   ),
   h3: ({ className, ...props }: Tag<'h3'>) => (
-    <h3 className={cn('mt-12 mb-3 label', className)} {...props} />
+    <h3 className={cn('mt-10 mb-3 type-title', className)} {...props} />
   ),
   p: ({ className, ...props }: Tag<'p'>) => <p className={cn('mb-6', className)} {...props} />,
   ul: ({ className, ...props }: Tag<'ul'>) => (
@@ -30,7 +29,7 @@ const prose = {
   ol: ({ className, ...props }: Tag<'ol'>) => (
     <ol
       className={cn(
-        'mb-6 flex list-decimal flex-col gap-2 pl-[1.1em] marker:font-mono marker:text-[0.8em] marker:text-muted',
+        'mb-6 flex list-decimal flex-col gap-2 pl-[1.1em] marker:font-bold marker:text-muted',
         className,
       )}
       {...props}
@@ -39,7 +38,7 @@ const prose = {
   a: ({ className, ...props }: Tag<'a'>) => (
     <a
       className={cn(
-        'text-ink underline decoration-line-strong decoration-1 underline-offset-[3px] transition-colors duration-200 ease-out-soft hover:decoration-ink',
+        'text-ink underline decoration-line-strong decoration-2 underline-offset-4 transition-colors duration-200 ease-out-soft hover:decoration-ink',
         className,
       )}
       {...props}
@@ -47,14 +46,17 @@ const prose = {
   ),
   code: ({ className, ...props }: Tag<'code'>) => (
     <code
-      className={cn('bg-surface-alt px-[7px] py-0.5 font-mono text-[0.78em] text-ink', className)}
+      className={cn(
+        'rounded-[6px] bg-sunk px-[7px] py-0.5 font-mono text-[0.78em] text-ink',
+        className,
+      )}
       {...props}
     />
   ),
   pre: ({ className, ...props }: Tag<'pre'>) => (
     <pre
       className={cn(
-        'my-8 overflow-x-auto bg-surface-alt p-5 font-mono text-sm leading-relaxed text-ink [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]',
+        'my-8 overflow-x-auto rounded-md bg-sunk p-5 font-mono text-sm leading-relaxed text-ink [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]',
         className,
       )}
       {...props}
@@ -63,7 +65,7 @@ const prose = {
   blockquote: ({ className, ...props }: Tag<'blockquote'>) => (
     <blockquote
       className={cn(
-        'my-12 border-l-4 border-ink pl-6 text-[24px] leading-[1.25] tracking-[-0.02em] text-ink desk:text-[28px] [&>p]:mb-0',
+        'my-12 text-[24px] leading-[1.2] font-semibold tracking-[-0.03em] text-ink desk:text-[34px] [&>p]:mb-0',
         className,
       )}
       {...props}
@@ -71,104 +73,33 @@ const prose = {
   ),
   img: ({ className, alt = '', ...props }: Tag<'img'>) => (
     // eslint-disable-next-line @next/next/no-img-element -- MDX images have unknown dimensions
-    <img
-      className={cn('my-12 h-auto max-w-full border border-line', className)}
-      alt={alt}
-      {...props}
-    />
+    <img className={cn('my-12 h-auto max-w-full rounded-md', className)} alt={alt} {...props} />
   ),
   hr: ({ className, ...props }: Tag<'hr'>) => (
-    <hr className={cn('my-12 border-dashed border-line', className)} {...props} />
+    <hr className={cn('my-12 border-t-2 border-line', className)} {...props} />
   ),
-};
-
-/** Strip a trailing colon from a label like "Building:". */
-function labelText(node: ReactNode): ReactNode {
-  return typeof node === 'string' ? node.replace(/:\s*$/, '') : node;
-}
-
-/** Splits "- **Label:** text" into the label's children (or null) and the rest. */
-function splitLabel(children: ReactNode): { label: ReactNode[] | null; rest: ReactNode[] } {
-  const items = Children.toArray(children);
-  const first = items[0];
-  const hasLabel = isValidElement<{ children?: ReactNode }>(first) && first.type === 'strong';
-  const rest = hasLabel ? items.slice(1) : items;
-  if (typeof rest[0] === 'string') rest[0] = rest[0].replace(/^\s+/, '');
-  return {
-    label: hasLabel ? (Children.map(first.props.children, labelText) ?? null) : null,
-    rest,
-  };
-}
-
-// The compact labelled list: each "- **Label:** text" item becomes a row with a mono label. Used
-// by the room's corkboard panel.
-const nowList = {
-  ...prose,
-  ul: ({ className, ...props }: Tag<'ul'>) => (
-    <ul className={cn('border-t border-line', className)} {...props} />
-  ),
-  li: ({ className, children, ...props }: Tag<'li'>) => {
-    const { label, rest } = splitLabel(children);
-    return (
-      <li
-        className={cn(
-          'flex flex-wrap gap-x-8 gap-y-1.5 border-b border-line py-7 text-[17px] leading-[1.6]',
-          className,
-        )}
-        {...props}
-      >
-        {label ? <span className="shrink-0 grow-0 basis-[140px] pt-1 label">{label}</span> : null}
-        <span className="shrink grow basis-[360px]">{rest}</span>
-      </li>
-    );
-  },
-};
-
-// Signal's Rows on the grid (the /now page): label / value rows divided by dashed rules, padded
-// like the grid's cells so the labels line up with the page header's title. Each row fades up.
-const rowsList = {
-  ...prose,
-  ul: ({ className, ...props }: Tag<'ul'>) => (
-    <ul className={cn('divide-rule-y', className)} {...props} />
-  ),
-  li: ({ className, children, ...props }: Tag<'li'>) => {
-    const { label, rest } = splitLabel(children);
-    return (
-      <li
-        className={cn(
-          'grid reveal grid-cols-1 items-baseline gap-x-8 gap-y-2 px-6 py-6 desk:grid-cols-[200px_minmax(0,1fr)] desk:px-10 desk:py-8',
-          className,
-        )}
-        {...props}
-      >
-        <span className="w-fit border-b-2 border-signal pb-1.5 label text-ink">{label}</span>
-        <span className="max-w-[40ch] type-lede text-ink">{rest}</span>
-      </li>
-    );
-  },
 };
 
 type MdxProps = {
   source: string;
-  /** `prose`: long-form write-ups. `rows`: the /now page's label / value rows. `now`: the
-   *  compact labelled list in the room's corkboard panel. */
-  variant?: 'prose' | 'rows' | 'now';
+  /** `prose`: long write-ups. `lead`: a few paragraphs, set large. */
+  variant?: 'prose' | 'lead';
   className?: string;
 };
-
-const COMPONENTS = { prose, rows: rowsList, now: nowList } as const;
 
 export function Mdx({ source, variant = 'prose', className }: MdxProps) {
   return (
     <div
       className={cn(
         'text-ink',
-        variant === 'prose' && 'max-w-[720px] type-prose [&>*:first-child]:mt-0',
-        variant === 'now' && 'max-w-[680px]',
+        '[&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
+        variant === 'prose' && 'max-w-[68ch] text-[18px] leading-[1.6] desk:text-[19px]',
+        variant === 'lead' &&
+          'max-w-[30em] type-lede desk:text-[32px] desk:leading-[1.3] desk:tracking-[-0.025em]',
         className,
       )}
     >
-      <MDXRemote source={source} components={COMPONENTS[variant]} />
+      <MDXRemote source={source} components={prose} />
     </div>
   );
 }

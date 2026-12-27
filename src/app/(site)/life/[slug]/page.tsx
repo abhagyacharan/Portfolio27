@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { RideDetail } from '@/components/rides/RideDetail';
-import { outingWhen } from '@/components/rides/outing';
+import { TripPage } from '@/components/life/TripPage';
+import { outingWhen } from '@/components/life/outing';
 import { getPages, getRide, getRides } from '@/content';
 import { formatDistance } from '@/lib/rides/format';
-import { fillTemplate } from '@/lib/room/template';
+import { fillTemplate } from '@/lib/template';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -35,5 +35,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RidePage({ params }: Props) {
   const ride = getRide((await params).slug);
   if (!ride) notFound();
-  return <RideDetail ride={ride} labels={getPages().moves.rides} />;
+  return <TripPage outing={ride} labels={getPages().moves.rides} />;
 }

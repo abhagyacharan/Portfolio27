@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { OG_SIZE, OgFrame, roomImage } from '@/components/og/OgFrame';
+import { OG_SIZE, OgFrame, ogOptions } from '@/components/og/OgFrame';
 import { getProject, getProjects, getSite } from '@/content';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,11 +24,10 @@ export default async function ProjectOpengraphImage({ params }: Props) {
   const project = getProject((await params).slug);
   return new ImageResponse(
     <OgFrame
-      title={project?.title ?? site.name.accent}
+      lines={[project?.title ?? site.name.accent]}
       subtitle={project?.oneLiner ?? site.role}
       footer={`${site.name.accent} ${site.name.rest}`}
-      room={await roomImage()}
     />,
-    OG_SIZE,
+    await ogOptions(),
   );
 }

@@ -1,140 +1,154 @@
-/* Signal design tokens (docs/design/signal/tokens.json, ADR 0012), exposed to Tailwind in
-   src/app/globals.css. Two themes share the same names: `:root` is paper (the site) and
-   `[data-theme='dark']` (or `html.dark`, the site's dark mode) is ink (the room's box, the footer). Inversion is a theme, not a colour:
-   never hand-pick a dark grey for one block, put data-theme="dark" on it instead. */
-
+/*
+ * Paper, ink, and two colours of the site's own: blue is its voice (what is current, what can be
+ * pressed), orange is the spark (one word of a heading). Every other colour on a page belongs
+ * to a piece of work: the parts of Ledge, Trackr, Mockr and CalorEase keep their own, in light and dark
+ * alike. For a site in black and white again, set the five tokens under "Two colours" back to the
+ * ones named beside them.
+ */
 :root {
-  /* Colour: paper. */
-  --bg: #f7f5ef;
-  --surface-alt: #efece4;
-  --surface-sunk: #e5e1d7;
-  --ink: #0f0f0e;
-  --ink-soft: #2e2e2b;
-  --muted: #5e5e5a;
-  --line: rgba(15, 15, 14, 0.14);
-  --line-strong: rgba(15, 15, 14, 0.28);
-  /* The dashed grid lines only (borders use --line). Was 0.14; 0.21 is a step darker. */
-  --rule: rgba(15, 15, 14, 0.21);
-  /* Signal orange itself: `--signal` turns white on the blue field; this one never changes. */
-  /* Black that stays black in every theme (the header's room button). */
-  --night: #0f0f0e;
-  --signal-hue: #ff4a1c;
-  --signal: var(--signal-hue);
-  --on-signal: #0f0f0e;
-  /* The blue background block (one per page) and its soft radial highlight. */
+  --bg: #ececea;
+  --surface: #ffffff;
+  --sunk: #dfdfdc;
+  --ink: #121211;
+  --ink-soft: #3a3a37;
+  --muted: #61615c;
+  /* The labels of a ruled list: Currently, and Off the clock. */
+  --label: #4d4d49;
+  --line: rgb(18 18 17 / 0.14);
+  --line-strong: rgb(18 18 17 / 0.4);
+  --on-ink: #ffffff;
+
+  /* Two colours. Orange is only for large type: it is 3.3:1 on the paper. */
+  --blue: #0b63ce; /* --ink */
+  --orange: #ec420f; /* --ink */
+  --orange-text: #bd350a; /* the same, for words the size of body text */
+  --press: #0b63ce; /* --ink */
+  --press-on: #ffffff; /* --on-ink */
+  --press-hover: #084a9b; /* --ink-soft */
+
+  /* The one block of blue on Work, and what is written on it. */
   --field: #0b63ce;
-  --field-hi: #3f8ef0;
-  --on-field: #f7f5ef;
-  --selection: rgba(255, 74, 28, 0.22);
-  /* Shadow of floating panels (phone menu, sheets). Ink overrides it below. */
-  --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);
-  /* Previews and floating things over ink. */
-  --elev-float: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+  --field-hi: #3f8ef0; /* the paler blue in the footer's gradient */
+  --on-field: #ffffff;
+  --on-field-soft: #e4edfb;
+  /* Orange to press or to stand on: every Live site button, and the turntable on Life. */
+  --signal: #ff4a1c;
+  --signal-hover: #ff6b3d;
+  --on-signal: #121211;
+  --vinyl: #100f0f;
+  --arm: #f4f4f1;
 
-  /* Spacing (Signal space-1..10), kept so values can be checked against the design system.
-     Components use Tailwind's 4px scale, which covers them: 1, 2, 3, 4, 6, 8, 10, 14, 20, 32. */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 40px;
-  --space-8: 56px;
-  --space-9: 80px;
-  --space-10: 128px;
+  /* The ground of the footer, in both themes. */
+  --night: #0b0b0d;
+  --on-night: #ffffff;
 
-  /* The dashed frame: centred, at most 1440px wide, 20px from the edges on phones and 40px on
-     desktop (see the `frame` utility). */
-  --frame-max: 1440px;
-  --frame-margin: 20px;
+  --lift: 0 1px 1px rgb(18 18 17 / 0.06), 0 18px 40px -18px rgb(18 18 17 / 0.35);
 
-  /* Dashed rules: line weight, dash and gap lengths (drawn with gradients in globals.css). */
-  --rule-w: 1.5px;
-  --dash: 7px;
-  --dash-gap: 7px;
+  /* Ledge (its own tokens: src/app/globals.css there). */
+  --ledge-bg: #dfe3da;
+  --ledge-card: #ffffff;
+  --ledge-well: #f1f2ee;
+  --ledge-ink: #111214;
+  --ledge-soft: #5b5f66;
+  --ledge-orange: #f26b21;
+  --ledge-good: #166534;
+  --ledge-good-bg: #dcfce7;
 
-  /* Radius: 4 room controls and the hover preview, 14 menu items, 20 art tiles, 28 bento tiles and menus, 32 sheets, pill controls. */
-  --r-xs: 4px;
-  --r-sm: 14px;
-  --r-md: 20px;
-  --r-lg: 28px;
-  --r-xl: 32px;
-  --r-pill: 999px;
+  /* Trackr, dark theme. */
+  --trackr-bg: #141312;
+  --trackr-card: #1e1c1a;
+  --trackr-well: #292724;
+  --trackr-ink: #f3f0e9;
+  --trackr-soft: #aba59b;
+  --trackr-yellow: #f4c430;
+  --trackr-red: #d8322c;
+  --trackr-blue: #2f67d8;
+  --trackr-green: #4fc174;
+  --trackr-bore: rgb(0 0 0 / 0.18);
+  --trackr-fleck: rgb(243 240 233 / 0.07);
 
-  /* Motion. */
-  --dur-fast: 200ms;
-  --dur-base: 350ms;
-  --dur-slow: 600ms;
-  --easing-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --easing-swap: cubic-bezier(0.75, 0, 0.25, 1);
+  /* Mockr (its own front end, mockr-abc). */
+  --mockr-sky: #dbe8ff;
+  --mockr-lilac: #f1e3ff;
+  --mockr-card: #ffffff;
+  --mockr-bar: #f1f2f6;
+  --mockr-ink: #16161d;
+  --mockr-soft: #595d6b;
+  --mockr-line: #dcdfe8;
+  --mockr-blue: #2456e0;
+  --mockr-violet: #9333ea;
+  --mockr-tint: #dfe9ff;
+  --mockr-good: #137a3a;
+  --mockr-good-bg: #e9faef;
+  --mockr-bad: #d02323;
+  --mockr-bad-bg: #fff0f0;
+  --calorease-blue: #1f86d6;
+  --calorease-violet: #6d3bf2;
+  --calorease-rust: #7c3d2a;
+  --calorease-night: #14245c;
 
-  /* Variable-font axes, composed by globals.css: body text at opsz 14, display type at 96. */
-  --opsz: 14;
-  --wdth: 100;
+  /* A block of colour (What I believe, the turntable, the footer): its corners, and the room inside. */
+  --block: clamp(20px, 2.2vw, 32px);
+  --block-pad: 20px;
+
+  --gutter: 20px;
+  --header: 64px;
+  --wrap: max(var(--gutter), calc((100vw - 1400px) / 2));
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A spring with one small overshoot. */
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1.004 83.8%,
+    1
+  );
 }
 
 @media (min-width: 56.25rem) {
   :root {
-    --frame-margin: 40px;
+    --gutter: 48px;
+    --block-pad: clamp(36px, 3.6vw, 56px);
+    --header: clamp(60px, 9svh, 76px);
   }
 }
 
-/* Inside the blue field the text tokens turn to the on-field colour, so the same components work
-   on it (a solid button becomes a light pill with blue text). Orange never sits on the field:
-   `signal` (focus ring, dots) becomes the on-field colour too. */
-[data-field] {
-  --bg: var(--field);
-  --surface-alt: rgba(247, 245, 239, 0.12);
-  --surface-sunk: rgba(247, 245, 239, 0.2);
-  --ink: var(--on-field);
-  --ink-soft: var(--on-field);
-  /* Full on-field colour: secondary text on the field is small, and must pass AA over the glow
-     too (5.4:1 on the flat colour, 4.6:1 at the glow's brightest corner). */
-  --muted: var(--on-field);
-  --line: rgba(247, 245, 239, 0.3);
-  --rule: rgba(247, 245, 239, 0.45);
-  --line-strong: rgba(247, 245, 239, 0.55);
-  --signal: var(--on-field);
-  --on-signal: var(--field);
-  --selection: rgba(247, 245, 239, 0.3);
-}
-
-:root.dark {
-  color-scheme: dark;
-}
-
-:root.dark,
-[data-theme='dark'] {
-  /* Colour: ink. */
-  /* A soft charcoal, not near-black (pure ink felt too heavy for whole pages). */
+/* A soft charcoal, the one the site has had since the Signal design. */
+.dark {
   --bg: #1b1b19;
-  --surface-alt: #262624;
-  --surface-sunk: #30302d;
-  --ink: #f1f1ee;
+  --surface: #262624;
+  --sunk: #30302d;
+  --ink: #f4f4f1;
   --ink-soft: #d6d6d0;
   --muted: #a3a39c;
-  --line: rgba(241, 241, 238, 0.16);
-  --rule: rgba(241, 241, 238, 0.26);
-  --line-strong: rgba(241, 241, 238, 0.3);
-  --selection: rgba(46, 230, 197, 0.28);
-  /* Shadows on ink need to be darker to read; this one keeps the room panel as it was. */
-  --elev-panel: 0 50px 100px -40px rgba(0, 0, 0, 0.8);
-}
-
-/* Paper again, inside a dark page: the room (its stage layer) has no dark mode, so it keeps the
-   paper colours whatever the site's theme. Same values as `:root` above. */
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f7f5ef;
-  --surface-alt: #efece4;
-  --surface-sunk: #e5e1d7;
-  --ink: #0f0f0e;
-  --ink-soft: #2e2e2b;
-  --muted: #5e5e5a;
-  --line: rgba(15, 15, 14, 0.14);
-  --rule: rgba(15, 15, 14, 0.21);
-  --line-strong: rgba(15, 15, 14, 0.28);
-  --selection: rgba(255, 74, 28, 0.22);
-  --elev-panel: 0 50px 120px -40px rgba(15, 15, 14, 0.55);
+  --label: #c4c4be;
+  --line: rgb(244 244 241 / 0.16);
+  --line-strong: rgb(244 244 241 / 0.42);
+  --on-ink: #1b1b19;
+  --blue: #5c9dff;
+  --orange: #ff6a3d;
+  --orange-text: #ff6a3d;
+  --lift: 0 1px 1px rgb(0 0 0 / 0.5), 0 18px 40px -18px rgb(0 0 0 / 0.9);
 }

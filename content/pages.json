@@ -1,7 +1,5 @@
 {
   "home": {
-    "roomLink": "Step into my room",
-    "roomBack": "Back to the page",
     "timeline": {
       "next": "What's next?",
       "present": "now"
@@ -58,23 +56,9 @@
   },
   "music": {
     "gridHeading": "Albums I keep coming back to",
-    "showMore": "Show more",
-    "showLess": "Show less"
-  },
-  "now": {
-    "name": "Now",
-    "title": {
-      "before": "What I'm doing ",
-      "accent": "now"
-    },
-    "intro": "A snapshot of what has my attention this month. If it looks stale, nudge me.",
-    "updatedLabel": "Updated",
-    "footnote": {
-      "before": "This is a ",
-      "link": "now page",
-      "href": "https://nownownow.com/about",
-      "after": "."
-    }
+    "picked": "One I keep coming back to",
+    "start": "Start the record",
+    "stop": "Stop the record"
   },
   "notFound": {
     "name": "Page not found",
@@ -83,68 +67,9 @@
       "accent": "open",
       "after": "."
     },
-    "intro": "Nothing lives at this address. The room is right where you left it, though.",
+    "intro": "Nothing lives at this address. Everything else is still where you left it, though.",
     "homeLabel": "Go home",
     "projectsLabel": "See projects"
-  },
-  "room": {
-    "name": "The room",
-    "title": {
-      "before": "The ",
-      "accent": "room"
-    },
-    "intro": "A small 3D room. Every object opens a section: the desk, the motorcycle, the record player, the corkboard and the shelf.",
-    "imageAlt": "A still of the 3D room by day: a desk with two monitors, a record player under the window, a shelf of books with a retro camera and a puzzle cube, a brick-built F1 car and Death Star on top, a corkboard and a route map; outside on the road, a blue motorcycle with a helmet and riding gloves on it."
-  },
-  "roomUi": {
-    "label": "Interactive 3D room. Each object opens a section.",
-    "hint": "Look around, and try clicking things.",
-    "objects": {
-      "shelf": {
-        "label": "About",
-        "thing": "the shelf",
-        "where": "The shelf",
-        "href": "/"
-      },
-      "records": {
-        "label": "Music",
-        "thing": "the record player",
-        "where": "The record player",
-        "href": "/life#music"
-      },
-      "bike": {
-        "label": "Life",
-        "thing": "the motorcycle",
-        "where": "The motorcycle",
-        "href": "/life#rides"
-      },
-      "desk": {
-        "label": "Work",
-        "thing": "the desk",
-        "where": "The desk",
-        "href": "/#projects"
-      },
-      "corkboard": {
-        "label": "Now",
-        "thing": "the corkboard",
-        "where": "The corkboard",
-        "href": "/#work-currently"
-      }
-    },
-    "hotspotLabel": "Open {label}",
-    "seeAll": "See all",
-    "backlink": "In the room: {thing}",
-    "close": "Close",
-    "clock": "{time} in Hyderabad",
-    "light": {
-      "button": "Light: {look}",
-      "action": "{current}. Switch to {next}",
-      "auto": "Auto",
-      "morning": "Morning",
-      "day": "Day",
-      "evening": "Evening",
-      "night": "Night"
-    }
   },
   "live": {
     "github": {
@@ -163,9 +88,7 @@
         "walk": "walk"
       },
       "activity": "{distance} {type} · {time}",
-      "routeLabel": "Route of a {distance} {type}",
-      "bikeTag": "{distance} this year",
-      "stats": "{type}  {year} km this year · {all} km all time"
+      "routeLabel": "Route of a {distance} {type}"
     },
     "music": {
       "nowPlaying": "Now playing",
@@ -180,7 +103,7 @@
       "open": "Menu",
       "close": "Close",
       "description": "Site pages",
-      "homeSuffix": "back to top"
+      "homeSuffix": "home"
     },
     "theme": {
       "toDark": "Switch to dark mode",
@@ -257,6 +180,7 @@
       "screenshots": "Screenshots",
       "previousShot": "Previous screenshots",
       "nextShot": "Next screenshots",
+      "shot": "Screenshot {at} of {of}",
       "next": "Next:",
       "year": "Year",
       "stack": "Stack",
@@ -272,14 +196,18 @@
         "accent": "built"
       },
       "path": "Path",
-      "stack": "Tools I build with",
+      "stack": {
+        "before": "Tools I ",
+        "accent": "build",
+        "after": " with"
+      },
       "belief": {
         "before": "What I ",
         "accent": "believe"
       },
       "currently": "Currently"
     },
-    "belief": "Anyone can build software with AI now, which makes *taste* matter more than ever. It shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the _small details_ most people skip. It also means keeping up with the *field*: the tools, the stack and the frontier models. I hold my own work to that, sometimes too far. I would rather keep _fixing_ details than ship something I don't like.",
+    "belief": "Anyone can build software with AI now, which makes *taste* matter more than ever.\n\nIt shows in how a system is designed, in an interface that never makes the user pay for shortcuts, and in the _small details_ most people skip.\n\nIt also means keeping up with the *field*: the tools, the stack and the frontier models.\n\nI hold my own work to that, sometimes too far. I would rather keep _fixing_ details than ship something I don't like.",
     "currently": [
       {
         "label": "Building",
@@ -291,7 +219,11 @@
       },
       {
         "label": "Looking for",
-        "text": "applied AI, forward-deployed or AI evals roles, at startups, product companies or big tech. Also open to freelance builds: websites and apps with payments and other integrations."
+        "text": "applied AI, forward-deployed or AI evals roles, at startups, product companies or big tech."
+      },
+      {
+        "label": "Freelance",
+        "text": "open to builds: websites and apps with payments and other integrations."
       }
     ]
   },
@@ -320,7 +252,7 @@
       },
       {
         "name": "Valorant",
-        "line": "Should've studied harder for JEE instead of putting 12hrs into this, but hey, immortal 3 atleast."
+        "line": "Should've studied harder for JEE instead of putting 12 hrs into this, but hey, immortal 3 at least."
       },
       {
         "name": "Formula 1",

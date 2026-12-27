@@ -3,23 +3,15 @@ import { z } from 'zod';
 import {
   decodePolyline,
   projectRoute,
-  projectRoutes,
   ROUTE_BOX,
   startOfYear,
   totalsByType,
   trimRoute,
-  WALL_MAP_BOX,
   type Activity,
   type LatLng,
   type MovesSummary,
 } from '@/lib/live';
-import {
-  activityTypeOf,
-  bikeTag as bikeTagText,
-  isPublicActivity,
-  isVirtualType,
-  nearbyRoutes,
-} from '@/lib/live/strava';
+import { activityTypeOf, isPublicActivity, isVirtualType } from '@/lib/live/strava';
 import { readStravaToken, writeStravaToken } from './db';
 import { stravaConfig, type StravaConfig } from './env';
 import { cached, describeError, FETCH_TIMEOUT_MS, HttpStatusError } from './swr';
@@ -77,8 +69,8 @@ const activitySchema = z.object({
 });
 type StravaActivity = z.infer<typeof activitySchema>;
 
-/** What the cache holds: the summary and the wall map's paths. Never coordinates. */
-type StravaData = { summary: MovesSummary; mapPaths: string[] };
+/** What the cache holds. Never coordinates. */
+type StravaData = { summary: MovesSummary };
 
 async function requestToken(config: StravaConfig, refreshToken: string) {
   const response = await fetch(TOKEN_URL, {
@@ -201,19 +193,11 @@ function summarise(raw: StravaActivity[], now: Date | number = Date.now()): Stra
     return path ? { ...activity, path } : activity;
   });
 
-  const mapRoutes = nearbyRoutes(recentItems.map(({ route }) => route));
-  const mapPaths = projectRoutes(
-    mapRoutes,
-    WALL_MAP_BOX.width,
-    WALL_MAP_BOX.height,
-    WALL_MAP_BOX.padding,
-  ).filter(Boolean);
-
   const totals = totalsByType(
     items.map(({ activity }) => activity),
     startOfYear(now),
   );
-  return { summary: { ...totals, recent }, mapPaths };
+  return { summary: { ...totals, recent } };
 }
 
 async function fetchStrava(config: StravaConfig): Promise<StravaData | null> {
@@ -236,15 +220,4 @@ async function stravaData(): Promise<StravaData | null> {
 /** Totals, this year and all time, and the 10 newest public activities; null for the fallback. */
 export async function movesSummary(): Promise<MovesSummary | null> {
   return (await stravaData())?.summary ?? null;
-}
-
-/** The wall map's route paths (in WALL_MAP_BOX); null for the decorative fallback. */
-export async function wallMapPaths(): Promise<string[] | null> {
-  const paths = (await stravaData())?.mapPaths;
-  return paths && paths.length > 0 ? paths : null;
-}
-
-/** The bike tag ("312 km this year"); null without rides this year. Labels: content `live.strava`. */
-export function bikeTag(summary: MovesSummary | null, labels: { bikeTag: string }): string | null {
-  return bikeTagText(summary, labels.bikeTag);
 }

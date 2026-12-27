@@ -2,61 +2,78 @@
 @import 'tw-animate-css';
 @import '../styles/tokens.css';
 
-/* Dark mode is the `dark` class on <html> (src/lib/theme.ts), not the system setting alone. */
-@custom-variant dark (&:where(.dark, .dark *):not(:where([data-theme='light'], [data-theme='light'] *)));
+/* Dark is the `dark` class on <html> (src/lib/theme.ts), not the system setting alone. */
+@custom-variant dark (&:where(.dark, .dark *));
+/* While a part is loose: the picture of it in the hero, or the part itself on its way. */
+@custom-variant loose (&:where(.anchor-copy *, .afloat *));
 
-/* `inline` so every utility reads the token where it is used: the same class follows the paper
-   or ink theme (data-theme="dark") and the field (data-field) it sits in. */
 @theme inline {
   --color-bg: var(--bg);
-  --color-surface-alt: var(--surface-alt);
-  --color-surface-sunk: var(--surface-sunk);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
+  --color-label: var(--label);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-on-ink: var(--on-ink);
+  --color-blue: var(--blue);
+  --color-orange: var(--orange);
+  --color-orange-text: var(--orange-text);
+  --color-press: var(--press);
+  --color-press-on: var(--press-on);
+  --color-night: var(--night);
+  --color-on-night: var(--on-night);
+  --color-field: var(--field);
   --color-signal: var(--signal);
   --color-on-signal: var(--on-signal);
-  --color-field: var(--field);
-  --color-field-hi: var(--field-hi);
   --color-on-field: var(--on-field);
+  --color-on-field-soft: var(--on-field-soft);
 
-  /* Names the shadcn/ui components use, mapped onto the site tokens (ADR 0011). (`muted` stays
-     the site's muted text colour; shadcn's muted text is `muted-foreground`.) */
-  --color-background: var(--bg);
-  --color-foreground: var(--ink);
-  --color-primary: var(--ink);
-  --color-primary-foreground: var(--bg);
-  --color-secondary: var(--surface-alt);
-  --color-secondary-foreground: var(--ink);
-  --color-accent: var(--surface-alt);
-  --color-accent-foreground: var(--ink);
-  --color-muted-foreground: var(--muted);
-  --color-border: var(--line);
-  --color-input: var(--line-strong);
-  --color-ring: var(--signal);
+  --color-ledge-bg: var(--ledge-bg);
+  --color-ledge-card: var(--ledge-card);
+  --color-ledge-well: var(--ledge-well);
+  --color-ledge-ink: var(--ledge-ink);
+  --color-ledge-soft: var(--ledge-soft);
+  --color-ledge-orange: var(--ledge-orange);
+  --color-ledge-good: var(--ledge-good);
+  --color-ledge-good-bg: var(--ledge-good-bg);
+  --color-trackr-bg: var(--trackr-bg);
+  --color-trackr-card: var(--trackr-card);
+  --color-trackr-well: var(--trackr-well);
+  --color-trackr-ink: var(--trackr-ink);
+  --color-trackr-soft: var(--trackr-soft);
+  --color-trackr-yellow: var(--trackr-yellow);
+  --color-trackr-red: var(--trackr-red);
+  --color-trackr-blue: var(--trackr-blue);
+  --color-trackr-green: var(--trackr-green);
+  --color-mockr-card: var(--mockr-card);
+  --color-mockr-bar: var(--mockr-bar);
+  --color-mockr-ink: var(--mockr-ink);
+  --color-mockr-soft: var(--mockr-soft);
+  --color-mockr-line: var(--mockr-line);
+  --color-mockr-blue: var(--mockr-blue);
+  --color-mockr-violet: var(--mockr-violet);
+  --color-mockr-tint: var(--mockr-tint);
+  --color-mockr-good: var(--mockr-good);
+  --color-mockr-good-bg: var(--mockr-good-bg);
+  --color-mockr-bad: var(--mockr-bad);
+  --color-mockr-bad-bg: var(--mockr-bad-bg);
+  --color-calorease-violet: var(--calorease-violet);
+  --color-vinyl: var(--vinyl);
 
-  --font-sans: var(--font-bricolage), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-host), system-ui, sans-serif;
+  --font-trackr: var(--font-shoulders), 'Arial Narrow', sans-serif;
 
-  /* Register any new radius or shadow name in src/lib/cn.ts too. */
-  --radius-xs: var(--r-xs);
-  --radius-sm: var(--r-sm);
-  --radius-md: var(--r-md);
-  --radius-lg: var(--r-lg);
-  --radius-xl: var(--r-xl);
-  --radius-pill: var(--r-pill);
-
-  --shadow-panel: var(--elev-panel);
-  --shadow-float: var(--elev-float);
-
-  --ease-out-soft: var(--easing-out);
-  --ease-swap: var(--easing-swap);
+  /* Register any new shadow name in src/lib/cn.ts too. */
+  --shadow-lift: var(--lift);
+  --ease-out-soft: var(--ease);
+  --ease-spring: var(--spring);
 }
 
 @theme {
-  /* Phone layout below this width, desktop layout from it (matches the prototype's 900px). */
+  /* Phone layout below this width, desktop layout from it. */
   --breakpoint-desk: 56.25rem;
 }
 
@@ -65,623 +82,861 @@
   ::before,
   ::after {
     border-color: var(--line);
-    /* Bricolage's optical size and width axes, set through --opsz and --wdth so the display
-       and light-word utilities can change one without losing the other. */
-    font-variation-settings:
-      'opsz' var(--opsz),
-      'wdth' var(--wdth);
   }
-
-  /* An ink block: same components, inverted tokens. */
-  [data-theme='dark'] {
+  html {
+    overflow-x: clip;
+    color-scheme: light;
+    background: var(--bg);
+    scroll-padding-top: calc(var(--header) + 24px);
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  html.dark {
     color-scheme: dark;
-    background-color: var(--bg);
+  }
+  body {
+    min-height: 100svh;
+    /* Loose parts swing past the side of the page. */
+    overflow-x: clip;
     color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-
-  /* Inside the blue field `--ink` is the on-field colour (tokens.css). */
-  [data-field] {
-    color: var(--ink);
+  ::selection {
+    background: var(--press);
+    color: var(--press-on);
   }
-}
-
-/* ---------------------------------------------------------------- the dashed grid */
-
-/* The frame's width: centred, at most --frame-max, --frame-margin from each viewport edge. */
-@utility frame {
-  width: min(var(--frame-max), calc(100% - 2 * var(--frame-margin)));
-  margin-inline: auto;
-}
-
-/* Dashed hairlines of the grid. Drawn with gradients (not `border-style: dashed`) so the weight
-   and the dash length are the tokens --rule-w, --dash and --dash-gap. Each side is its own layer
-   of the element's background, held in a custom property, so `rule-b rule-r` or `rule-x` combine
-   and a `desk:` variant adds a side. The properties don't inherit (see @property). Don't put a
-   background-image of your own on an element that has one of these; the line sits at the very
-   edge of the box (inside it, not around it, so it takes no layout space). */
-@property --rule-t {
-  syntax: '*';
-  inherits: false;
-  initial-value: none;
-}
-@property --rule-b {
-  syntax: '*';
-  inherits: false;
-  initial-value: none;
-}
-@property --rule-l {
-  syntax: '*';
-  inherits: false;
-  initial-value: none;
-}
-@property --rule-r {
-  syntax: '*';
-  inherits: false;
-  initial-value: none;
-}
-@utility rule-t {
-  --rule-t: repeating-linear-gradient(
-    90deg,
-    var(--rule) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-  );
-  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
-  background-size:
-    100% var(--rule-w),
-    100% var(--rule-w),
-    var(--rule-w) 100%,
-    var(--rule-w) 100%;
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: no-repeat;
-}
-@utility rule-b {
-  --rule-b: repeating-linear-gradient(
-    90deg,
-    var(--rule) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-  );
-  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
-  background-size:
-    100% var(--rule-w),
-    100% var(--rule-w),
-    var(--rule-w) 100%,
-    var(--rule-w) 100%;
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: no-repeat;
-}
-@utility rule-l {
-  --rule-l: repeating-linear-gradient(
-    180deg,
-    var(--rule) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-  );
-  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
-  background-size:
-    100% var(--rule-w),
-    100% var(--rule-w),
-    var(--rule-w) 100%,
-    var(--rule-w) 100%;
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: no-repeat;
-}
-@utility rule-r {
-  --rule-r: repeating-linear-gradient(
-    180deg,
-    var(--rule) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-  );
-  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
-  background-size:
-    100% var(--rule-w),
-    100% var(--rule-w),
-    var(--rule-w) 100%,
-    var(--rule-w) 100%;
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: no-repeat;
-}
-@utility rule-x {
-  --rule-l: repeating-linear-gradient(
-    180deg,
-    var(--rule) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-  );
-  --rule-r: var(--rule-l);
-  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
-  background-size:
-    100% var(--rule-w),
-    100% var(--rule-w),
-    var(--rule-w) 100%,
-    var(--rule-w) 100%;
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: no-repeat;
-}
-@utility rule-y {
-  --rule-t: repeating-linear-gradient(
-    90deg,
-    var(--rule) 0 var(--dash),
-    transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-  );
-  --rule-b: var(--rule-t);
-  background-image: var(--rule-t), var(--rule-b), var(--rule-l), var(--rule-r);
-  background-size:
-    100% var(--rule-w),
-    100% var(--rule-w),
-    var(--rule-w) 100%,
-    var(--rule-w) 100%;
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: no-repeat;
-}
-
-/* Dividers between the children of a grid or list: a dashed line before every child but the first,
-   across the top (`divide-rule-y`) or down the left (`divide-rule-x`). Use `desk:divide-rule-x`
-   after `divide-rule-y` to switch direction. Children are made `position: relative` (zero
-   specificity, so a child's own `absolute` or `sticky` still wins). */
-@utility divide-rule-y {
-  & > :where(* + *) {
-    position: relative;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
-  & > :where(* + *)::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    width: auto;
-    height: var(--rule-w);
-    background-image: repeating-linear-gradient(
-      90deg,
-      var(--rule) 0 var(--dash),
-      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-    );
-    pointer-events: none;
+  p {
+    text-wrap: pretty;
   }
-}
-@utility divide-rule-x {
-  & > :where(* + *) {
-    position: relative;
+  time {
+    font-variant-numeric: tabular-nums;
   }
-  & > :where(* + *)::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--rule-w);
-    height: auto;
-    background-image: repeating-linear-gradient(
-      180deg,
-      var(--rule) 0 var(--dash),
-      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-    );
-    pointer-events: none;
+  :focus-visible {
+    outline: 2.5px solid var(--focus, var(--blue));
+    outline-offset: 3px;
   }
-}
-
-/* Full-bleed versions for things inside the frame column: a fill that runs to both viewport
-   edges (border-image paints outside the box without affecting layout, so the element's own
-   borders don't render; draw them on a child) and dashed rules drawn by a pseudo-element (the
-   element must be positioned: relative, sticky). Both reach past the viewport, so use them inside
-   Frame, which clips the overflow. `bleed` fills with the theme ground. */
-@utility bleed {
-  border-image: conic-gradient(var(--bg) 0 0) fill 0 / 0 / 0 100vmax;
-}
-@utility band {
-  border-image: conic-gradient(var(--surface-alt) 0 0) fill 0 / 0 / 0 100vmax;
-}
-@utility rule-bleed-t {
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100vmax;
-    right: -100vmax;
-    height: var(--rule-w);
-    background-image: repeating-linear-gradient(
-      90deg,
-      var(--rule) 0 var(--dash),
-      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-    );
-    pointer-events: none;
-  }
-}
-@utility rule-bleed-b {
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: -100vmax;
-    right: -100vmax;
-    height: var(--rule-w);
-    background-image: repeating-linear-gradient(
-      90deg,
-      var(--rule) 0 var(--dash),
-      transparent var(--dash) calc(var(--dash) + var(--dash-gap))
-    );
-    pointer-events: none;
-  }
-}
-
-/* The blue field: flat colour with a soft lighter glow in the top-right corner and a film grain
-   over it. The grain is an SVG noise tile (feTurbulence) of black specks at up to ~20% alpha, so it
-   only ever darkens: on-field text keeps at least its 5.4:1 on the flat colour, and the glow is
-   capped at 30% of field-hi so the brightest corner stays above 4.5:1 (don't raise it). */
-@utility field-glow {
-  background-color: var(--field);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0 0 0 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(
-      70% 90% at 100% 0%,
-      color-mix(in srgb, var(--field-hi) 30%, transparent),
-      transparent 70%
-    );
-  background-size:
-    200px 200px,
-    auto;
-  color: var(--on-field);
 }
 
 /* ---------------------------------------------------------------- type */
 
-/* Mono label for data: dates, stack, counts, section numbers in their own column. Never a kicker
-   above a heading. */
-@utility label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
+/* The large sizes also give way to a short screen. */
+@utility type-huge {
+  font-size: clamp(54px, min(10vw, 18svh), 164px);
+  font-weight: 650;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
 }
-
-/* Signal's light word: one word of a display heading in weight 200, width 75. */
-@utility light-word {
-  font-style: normal;
-  font-weight: 200;
-  --opsz: 96;
-  --wdth: 75;
-}
-
-/* The light word flipped: the heading's words thin and narrow, its accent word heavy and full
-   width ("Things I've" light, "built" bold). For the Work and Life section titles. */
-@utility title-inverted {
-  font-weight: 200;
-  --wdth: 75;
-  letter-spacing: -0.03em;
-  & em.light-word {
-    font-weight: 640;
-    --wdth: 100;
-    letter-spacing: -0.05em;
-  }
-}
-
-/* The type scale (docs/design/signal/tokens.json), display sizes clamped for the site. */
-@utility type-wordmark {
-  font-size: clamp(112px, 30vw, 420px);
-  font-weight: 300;
-  line-height: 0.8;
-  letter-spacing: -0.065em;
-  --opsz: 96;
-}
-@utility type-display-xl {
-  font-size: clamp(48px, 7vw, 104px);
-  font-weight: 560;
+@utility type-big {
+  font-size: clamp(46px, min(6.4vw, 11.5svh), 104px);
+  font-weight: 650;
   line-height: 0.9;
   letter-spacing: -0.05em;
-  --opsz: 96;
-}
-@utility type-display-l {
-  font-size: clamp(40px, 5.6vw, 88px);
-  font-weight: 560;
-  line-height: 0.92;
-  letter-spacing: -0.05em;
-  --opsz: 96;
-}
-@utility type-headline {
-  font-size: clamp(36px, 4vw, 52px);
-  font-weight: 600;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-  --opsz: 96;
 }
 @utility type-title {
-  font-size: clamp(24px, 2.2vw, 30px);
-  font-weight: 650;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 @utility type-lede {
-  font-size: clamp(19px, 1.7vw, 24px);
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-}
-/* Phones get the reading sizes one step down (prose, body, body-s); desktop keeps them. */
-@utility type-prose {
-  font-size: 17px;
-  line-height: 1.55;
-  letter-spacing: -0.01em;
-  @media (min-width: 56.25rem) {
-    font-size: 20px;
-  }
+  font-size: clamp(19px, 1.6vw, 24px);
+  font-weight: 450;
+  line-height: 1.36;
+  letter-spacing: -0.014em;
 }
 @utility type-body {
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.5;
+  letter-spacing: -0.004em;
   @media (min-width: 56.25rem) {
     font-size: 17px;
   }
 }
-@utility type-body-s {
+@utility type-small {
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.4;
   @media (min-width: 56.25rem) {
     font-size: 15px;
   }
 }
-@utility type-data {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
 
-/* The giant decorative name (footer). One span per letter: a letter swells to 800 and turns
-   signal under the cursor, its neighbours to 560. Always aria-hidden. */
-@utility wordmark {
-  display: flex;
-  & > span {
-    display: inline-block;
-    transition:
-      font-weight 450ms var(--easing-out),
-      color 300ms,
-      transform 450ms var(--easing-out);
-  }
-  & > span:hover {
-    font-weight: 800;
-    color: var(--signal);
-    transform: translateY(-3%);
-  }
-  & > span:hover + span,
-  & > span:has(+ span:hover) {
-    font-weight: 560;
-  }
-}
+/* ---------------------------------------------------------------- pieces */
 
-/* ---------------------------------------------------------------- motion */
-
-/* Page titles: put `rise` on each word (an inline-block span) with style={{ '--i': n }}; words
-   rise in 70ms apart, once. Visible when animations don't run. */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(40%);
-  }
+@utility wrap {
+  padding-inline: var(--wrap);
 }
-@utility rise {
-  animation: rise 900ms var(--easing-out) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-/* Sections fade up as they scroll into view. CSS only; fully visible where the browser has no
-   scroll-driven animations. */
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-}
-@utility reveal {
-  @supports (animation-timeline: view()) {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
-  }
-}
-
-/* A hand-drawn underline (PenUnderline): an uneven blue stroke under a word that draws from left
-   to right. Held while a parent has `data-pen-wait`; reduced motion shows it drawn. */
-@keyframes pen-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@utility pen-underline {
-  position: relative;
+@utility button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--press);
+  color: var(--press-on);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
   white-space: nowrap;
-  & > svg {
-    position: absolute;
-    left: -0.06em;
-    right: -0.06em;
-    bottom: -0.2em;
-    width: calc(100% + 0.12em);
-    height: 0.42em;
-    overflow: visible;
-    pointer-events: none;
+  cursor: pointer;
+  transition:
+    scale 500ms var(--spring),
+    background-color 200ms var(--ease);
+  &:active {
+    scale: 0.96;
+    transition-duration: 100ms, 200ms;
   }
-  & > svg path {
-    fill: none;
-    stroke: var(--pen-color, var(--field));
-    stroke-width: 3px;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    animation: pen-draw 700ms cubic-bezier(0.65, 0, 0.35, 1) calc(300ms + var(--pen-delay, 0ms))
-      both;
-  }
-  [data-pen-wait] & > svg path {
-    animation-play-state: paused;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    & > svg path {
-      animation: none;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--press-hover);
     }
   }
 }
-
-/* The header's progress line: scales from 0 to the full width as the page scrolls. Stays hidden
-   where scroll timelines aren't supported. */
-@keyframes grow-x {
-  to {
-    transform: scaleX(1);
+@utility button-quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  @media (hover: hover) {
+    &:hover {
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
   }
 }
-@utility progress-line {
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  @supports (animation-timeline: scroll()) {
-    animation: grow-x linear both;
-    animation-timeline: scroll(root);
+/* Where a project lives: the one orange button. */
+@utility button-live {
+  background: var(--signal);
+  color: var(--on-signal);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--signal-hover);
+    }
   }
 }
-
-/* The live status dot: an 8px signal dot with a ring that pulses outwards. */
-@keyframes status-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 55%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--signal) 0%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 0%, transparent);
-  }
-}
-@utility status-pulse {
+/* Two arrows in a box one arrow big: one leaves by the top right as the other comes in behind it. */
+.fly-arrow {
+  position: relative;
+  display: block;
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  background-color: var(--signal);
-  animation: status-pulse 2s infinite;
-}
-
-/* ---------------------------------------------------------------- view transitions, the room */
-
-/* The room opens and closes in place over the page (src/room/stage/RoomStage.tsx, GSAP). While
-   its layer exists the page does not scroll: this covers a direct load of /room before the stage's
-   own scroll lock (which also keeps the page from shifting when the scrollbar goes) runs. */
-html:has([data-room-stage]) {
+  width: 20px;
+  height: 20px;
   overflow: hidden;
+  & > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 480ms var(--ease);
+  }
+  & > :last-child {
+    transform: translate(-105%, 105%);
+  }
+  :is(a, button):is(:hover, :focus-visible) > & > :first-child {
+    transform: translate(105%, -105%);
+  }
+  :is(a, button):is(:hover, :focus-visible) > & > :last-child {
+    transform: none;
+    transition-delay: 70ms;
+  }
+}
+/* A text link whose line draws in from the left, and leaves by the right. */
+@utility quiet-link {
+  text-decoration: none;
+  background: linear-gradient(var(--rule, currentColor), var(--rule, currentColor)) 100% 100% / 0
+    2px no-repeat;
+  padding-block: 0.15em;
+  transition:
+    background-size 350ms var(--ease),
+    color 200ms;
+  @media (hover: hover) {
+    &:hover {
+      background-position: 0 100%;
+      background-size: 100% 2px;
+    }
+  }
+}
+/* It only works with a script; without one the row still scrolls. */
+html:not(.js) .shot-bar {
+  display: none;
+}
+/* An app's own ground. */
+@utility stage {
+  position: relative;
+  isolation: auto;
+  border-radius: clamp(20px, 2.2vw, 32px);
+}
+/* The edge of something as black as the page it lies on. */
+@utility edge {
+  .dark & {
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
 }
 
-/* The theme switch: the whole page crossfades (ThemeToggle). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: ease;
+/* ---------------------------------------------------------------- loose parts
+ * A part has a slot inside its app and an anchor in the hero. The hero shows a copy at the anchor
+ * until src/components/parts/LooseParts.tsx is running; from then on the real one flies. Without
+ * JavaScript or with reduced motion both simply stay where they are.
+ */
+.anchor-copy {
+  display: block;
+  rotate: calc(var(--r, 0) * 1deg);
+  scale: calc(var(--s, 1) * var(--k, 1));
 }
-/* Clicks during the short animation go to the page underneath. */
-::view-transition {
+@media (prefers-reduced-motion: no-preference) {
+  .anchor-copy {
+    animation: part-in 1000ms var(--spring) backwards;
+    animation-delay: calc(var(--i, 0) * 75ms + 120ms);
+  }
+  .parts-loose .anchor-copy {
+    visibility: hidden;
+    animation: none;
+  }
+}
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.5);
+  }
+}
+[data-flier] {
+  display: block;
+  position: relative;
+}
+[data-flier].afloat {
+  /* Even if the place it is going to is put away just then. */
+  visibility: visible;
+  z-index: 25;
+  cursor: pointer;
+  user-select: none;
+}
+[data-flier].afloat * {
   pointer-events: none;
 }
-/* Reduced motion: the swap is instant (the `*` rule below does not reach these pseudo-elements). */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+/* The initials in the name go up into the header one by one, over it, and the small ones there take
+ * their place. Until then, on Work, they are only in the name; on every other page only in the header. */
+[data-initial] {
+  position: relative;
+  z-index: 31;
+  transform-origin: 0 0;
+}
+[data-initial].gone {
+  opacity: 0;
+}
+html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here) {
+  visibility: hidden;
+}
+
+/* A demo is drawn `--tall` high and as wide as it is given, then shrunk (or grown a little) until it
+ * and its words, `--words` high, fill the screen under the header together. Beside its words or in
+ * half a row it has less width (`--room`), and it is never drawn narrower than `--wide` for that.
+ * Draw them for a laptop at close to full size: what is shrunk is hard to read. */
+.fit {
+  --words: var(--over);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  @media (min-width: 56.25rem) {
+    --page: calc(100vw - 2 * var(--wrap));
+    --by-height: tan(atan2(calc(100svh - var(--header) - var(--words)), var(--tall)));
+    --by-width: tan(atan2(var(--room, 100vw), var(--wide, 1px)));
+    zoom: clamp(0.66, min(var(--by-height), var(--by-width)), 1.15);
+  }
+}
+/* Ledge puts its tasks under its money until there is room for a third column. */
+@media (min-width: 56.25rem) and (max-width: 74.99rem) {
+  .fit-wide {
+    --tall: 575px !important;
+  }
+}
+@media (min-width: 75rem) {
+  .fit-beside {
+    --words: 24px;
+    --room: calc((var(--page) - 48px) * 0.722);
+    --wide: 900px;
+  }
+  .fit-wide {
+    --room: var(--page);
+    --wide: 1190px;
+  }
+  .fit-half {
+    --room: calc((var(--page) - 32px) / 2);
+    --wide: 700px;
   }
 }
 
-/* ---------------------------------------------------------------- page */
-
-html {
-  color-scheme: light;
-  background: var(--bg);
-  scrollbar-color: var(--line-strong) transparent;
-  scrollbar-width: thin;
+/* An app puts itself together as it comes into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .assemble {
+      animation: assemble linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 105%;
+    }
+  }
+}
+@keyframes assemble {
+  from {
+    translate: var(--dx, 0) var(--dy, 90px);
+    rotate: var(--dr, 0deg);
+  }
 }
 
-html.dark {
-  color-scheme: dark;
+/* ---------------------------------------------------------------- light and dark */
+/* The other theme opens out from the button. */
+::view-transition-old(root) {
+  animation: none;
 }
-
-body {
-  min-height: 100vh;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+::view-transition-new(root) {
+  animation: open-out 700ms var(--ease);
 }
-
-::selection {
-  background: var(--selection);
-  color: var(--ink);
-}
-
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-input,
-textarea {
-  caret-color: var(--signal);
-}
-
-time,
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Focus ring: 2px signal, 3px offset, always visible (on the field it is the on-field colour). */
-/* In the base layer so outline utilities on a component (outline-none, outline-offset-*) win. */
-@layer base {
-  :focus-visible {
-    outline: 2px solid var(--signal);
-    outline-offset: 3px;
+@keyframes open-out {
+  from {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* ---------------------------------------------------------------- phase 7: footer, title fill */
+/* ---------------------------------------------------------------- the working pieces */
+.voice-bars > span {
+  animation: voice 620ms ease-in-out infinite alternate;
+}
+@keyframes voice {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+.hearing::before,
+.inviting::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ledge-orange);
+  animation: ripple 1100ms var(--ease) infinite;
+}
+.inviting::before {
+  animation-duration: 2600ms;
+}
+.afloat .inviting::before {
+  content: none;
+}
+@keyframes ripple {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    scale: 1.75;
+  }
+}
+/* A lift's line, drawn from its first day to today. */
+.trend {
+  stroke-dasharray: 1;
+  animation: trend 900ms var(--ease);
+}
+@keyframes trend {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+/* A new value drops in; a record is stamped on; new words turn up. */
+.tick {
+  animation: tick 420ms var(--spring);
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    translate: 0 -22px;
+  }
+}
+.stamp {
+  animation: stamp 620ms var(--spring);
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.9;
+    rotate: -14deg;
+  }
+}
+.turn {
+  animation: turn 420ms var(--ease);
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+/* Trackr's rubber floor. */
+.trackr-floor {
+  background-image: radial-gradient(var(--trackr-fleck) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+}
+/* Mockr's sky, and the marker on the line of the resume a question comes from. */
+.mockr-sky {
+  background: linear-gradient(120deg, var(--mockr-sky), var(--mockr-lilac));
+}
+.mockr-badge {
+  background: linear-gradient(120deg, var(--mockr-blue), var(--mockr-violet));
+}
+/* The glow behind CalorEase. */
+.calorease-glow {
+  background:
+    radial-gradient(60% 75% at 0% 45%, var(--calorease-blue), transparent),
+    radial-gradient(70% 80% at 78% 100%, var(--calorease-violet), transparent),
+    radial-gradient(60% 60% at 100% 10%, var(--calorease-rust), transparent), var(--calorease-night);
+}
+/* The names it is not go out one by one; the one that is left is marked. */
+.rule-out {
+  opacity: 0.74;
+  animation: rule-out 240ms var(--ease) backwards;
+}
+@keyframes rule-out {
+  from {
+    opacity: 1;
+  }
+}
+.rule-in {
+  animation: rule-in 520ms 900ms var(--spring) backwards;
+}
+@keyframes rule-in {
+  from {
+    background: transparent;
+    color: inherit;
+    scale: 0.9;
+  }
+}
+.dial-arc {
+  transition: stroke-dashoffset 900ms var(--ease);
+}
+.scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, rgb(255 255 255 / 0.75) 48%, white 50%, transparent 52%);
+  animation: scan 1100ms ease-in-out both;
+}
+@keyframes scan {
+  from {
+    translate: 0 -52%;
+  }
+  to {
+    translate: 0 52%;
+  }
+}
+.split-range {
+  appearance: none;
+  background: transparent;
+  opacity: 0.001;
+}
+.split:has(.split-range:focus-visible) {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 4px;
+}
 
-/* The footer's "image": a static grainy gradient on the dark ground. Orange rises from the lower
-   left, blue falls from the upper right, both capped (~55-70%) so ink text keeps AA contrast on
-   the brightest spot; the grain is an SVG noise tile of pale specks (alpha from the noise). */
-@utility footer-art {
+/* ---------------------------------------------------------------- Work */
+/* On a phone or tablet: the name, who I am and what I want on the first screen, then the parts. */
+.hero {
+  --name: max(60px, min(24vw, 13svh));
+  display: flex;
+  flex-direction: column;
+}
+.hero-foot {
+  order: 1;
+}
+.hero-parts {
+  --k: 1;
+  order: 2;
+  height: calc(var(--k) * 238px);
+  @media (min-width: 40rem) {
+    --k: 1.5;
+  }
+}
+.hero-name {
+  font-size: var(--name);
+  white-space: nowrap;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  margin-left: -0.05em;
+}
+.hero-about {
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+  @media (min-width: 40rem) {
+    font-size: 20px;
+  }
+  @media (min-width: 56.25rem) {
+    font-size: clamp(17px, min(1.45vw, 2.85svh), 24px);
+  }
+}
+@media (min-width: 56.25rem) {
+  /* The name, the parts, who I am and where to find me: one screen, whatever its height. */
+  .hero {
+    --name: min(12.6vw, 22svh, 200px);
+    --side: calc(var(--name) * 3.14);
+    min-height: 100svh;
+    padding-bottom: 4.5svh;
+  }
+  /* Beside the longest line of the name; the parts grow and shrink with it and with the room they
+   * have (--k has no unit). */
+  .hero-parts {
+    --k: tan(atan2(min(var(--name), (100vw - 2 * var(--wrap) - var(--side)) * 0.212), 216px));
+    position: absolute;
+    height: auto;
+    inset: 0 0 0 var(--side);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name span > .block {
+    animation: name-in 900ms var(--spring) backwards;
+  }
+  .hero-foot {
+    animation: turn 700ms 350ms var(--ease) backwards;
+  }
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
+    translate: 0 0.35em;
+    rotate: 2deg;
+  }
+}
+/* The one still being written. */
+.caret {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.78em;
+  margin-left: 0.08em;
+  vertical-align: -0.06em;
+  background: currentColor;
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* A block that holds still in the middle of the screen while the page goes on for `--stay`, so what
+ * happens in it as you scroll is seen. Only where all of it fits: elsewhere it scrolls by. */
+.hold {
+  --stay: 80svh;
+  view-timeline-name: --hold;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 56.25rem) and (min-height: 40rem) {
+    .hold {
+      height: calc(100svh + var(--stay));
+      /* It is alone on the screen while it holds, so less is needed around it. */
+      margin-top: var(--hold-gap);
+    }
+    .hold-still {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100svh;
+      align-items: center;
+      padding-top: var(--header);
+    }
+  }
+}
+
+/* What I believe: a few of its words are not quite right, and are put right one after the other. */
+/* Its own layer, so the tilt is done by the compositor and the letters are drawn only once. */
+.fix-word {
+  display: inline-block;
+  position: relative;
+  will-change: transform;
+}
+/* A bar that grows, not a stretched gradient: that one cost a 200 ms frame the first time. */
+.fix-word::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -0.02em;
+  height: 0.07em;
+  border-radius: 1em;
+  background: currentColor;
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Each in the middle of the screen, */
+    .fix-word {
+      view-timeline-name: --word;
+      animation: fix-word linear both;
+      animation-timeline: --word;
+      animation-range: cover 30% cover 52%;
+    }
+    .fix-word::after {
+      animation: fix-line linear both;
+      animation-timeline: --word;
+      animation-range: cover 52% cover 60%;
+    }
+  }
+  /* or, while the block holds still, in turn: about one turn of the wheel for each. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 56.25rem) and (min-height: 40rem) {
+    .fix-word {
+      --turn: calc(6% + var(--i) * 21%);
+      animation-timeline: --hold;
+      animation-range: contain var(--turn) contain calc(var(--turn) + 17%);
+    }
+    .fix-word::after {
+      animation-timeline: --hold;
+      animation-range: contain calc(var(--turn) + 15%) contain calc(var(--turn) + 23%);
+    }
+  }
+}
+@keyframes fix-word {
+  0% {
+    translate: var(--fx, 0) var(--fy, 0);
+    rotate: var(--fr, 0deg);
+    scale: var(--fs, 1);
+  }
+  70% {
+    translate: 0 0;
+    rotate: calc(var(--fr, 0deg) * -0.12);
+    scale: 1.03;
+  }
+}
+@keyframes fix-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The path: one line, solid for what has been and dashed for what is next. Down on a phone, across on
+ * a wide screen. `--at` is where a stop stands on it, in percent. */
+.path-track {
+  position: absolute;
+  inset: 12px auto 14px 7px;
+  width: 3px;
+}
+.path-done,
+.path-ahead {
+  position: absolute;
+  inset: 0;
+}
+.path-done {
+  bottom: 40px;
+  border-radius: 3px;
+  background: var(--ink);
+  transform-origin: 0 0;
+}
+.path-ahead {
+  top: auto;
+  height: 34px;
+  background: repeating-linear-gradient(var(--ink) 0 7px, transparent 7px 14px);
+}
+.path-head {
+  display: none;
+}
+.path-stop {
+  position: relative;
+  padding: 0 0 36px 40px;
+}
+.path-next {
+  padding-bottom: 0;
+}
+.path-dot,
+.path-ask {
+  position: absolute;
+  border-radius: 50%;
+}
+.path-dot {
+  top: 5px;
+  left: 0;
+  width: 17px;
+  height: 17px;
+  background: var(--ink);
+}
+.path-ask {
+  top: -3px;
+  left: -7px;
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 2px dashed var(--ink);
+  background: var(--bg);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+@media (min-width: 56.25rem) {
+  .path-track {
+    inset: 50% 0 auto;
+    width: auto;
+    height: 4px;
+    margin-top: -2px;
+  }
+  .path-done {
+    inset: 0 calc((100 - var(--end)) * 1%) 0 0;
+  }
+  .path-ahead {
+    inset: 0 22px 0 80%;
+    height: auto;
+    background: repeating-linear-gradient(to right, transparent 0 9px, var(--ink) 9px 18px);
+  }
+  .path-stop {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at) * 1%);
+    padding: 0;
+  }
+  .path-dot {
+    top: -11px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+  }
+  .path-stop:nth-child(2) .path-dot {
+    left: 0;
+  }
+  .path-ask {
+    top: -18px;
+    left: -18px;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .path-line {
+      view-timeline-name: --line;
+    }
+    .path-done {
+      animation: path-down linear both;
+      animation-timeline: --line;
+      animation-range: cover 28% cover 66%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 56.25rem) {
+    /* The line covers its whole length between these two; a stop's turn comes at its own share. */
+    .path {
+      --run: 0.86;
+      --hit: calc(4% + var(--at) * var(--run) * 1%);
+    }
+    .path-done {
+      animation-name: path-across;
+    }
+    :is(.path-done, .path-ahead, .path-head) {
+      animation-timeline: --hold;
+    }
+    .path-done {
+      animation-range: contain 4% contain 72.8%;
+    }
+    .path-ahead {
+      animation: path-uncover linear both;
+      animation-timeline: --hold;
+      animation-range: contain 72.8% contain 90%;
+    }
+    /* The end of the line, where I am in it. */
+    .path-head {
+      display: block;
+      position: absolute;
+      inset: 0;
+      animation: path-head linear both;
+      animation-timeline: --hold;
+      animation-range: contain 4% contain 90%;
+    }
+    .path-head::before {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: -9px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 0 5px var(--bg);
+    }
+    .path-stop,
+    .path-words {
+      --hit: calc(4% + var(--at) * var(--run) * 1%);
+    }
+    .path-ask {
+      --small: 0.85;
+    }
+    .path-dot,
+    .path-ask {
+      animation: path-dot linear both;
+      animation-timeline: --hold;
+      animation-range: contain calc(var(--hit) - 2%) contain calc(var(--hit) + 5%);
+    }
+    /* Readable all along, and bright once the line is there. */
+    .path-words {
+      animation: path-words linear both;
+      animation-timeline: --hold;
+      animation-range: contain calc(var(--hit) - 3%) contain calc(var(--hit) + 5%);
+    }
+  }
+}
+@keyframes path-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes path-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes path-uncover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes path-head {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes path-dot {
+  from {
+    scale: var(--small, 0.55);
+  }
+  60% {
+    scale: 1.3;
+  }
+}
+@keyframes path-words {
+  from {
+    opacity: 0.78;
+  }
+}
+
+/* ---------------------------------------------------------------- the footer */
+.footer-art {
   /* After a reference gradient, laid out for a wide box: bright blue rising from the lower left, a
      paler blue in the top-left corner, near-black through the middle and top right, signal orange
      glowing from the lower right. A faint grain (about 5% at most) keeps it from banding. */
@@ -718,120 +973,199 @@ time,
     auto;
 }
 
-/* The header's room button: plain black in both themes (the owner asked for no gradient). The
-   colour is important so a button variant's own background (ghost's hover fill) never replaces it. */
-@utility room-art {
-  background-color: var(--night) !important;
+/* ---------------------------------------------------------------- Life */
+.life-title {
+  font-size: 16vw;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  margin-left: -0.04em;
 }
-
-/* A page title that starts light grey and fills with ink from left to right on load. The sweep is
-   a hard-edged-ish gradient three times the width, slid across the text (background-clip: text).
-   Reduced motion, or no support for clipping to text: plain ink. */
-/* One number drives the fill and the accent's underline, so their edges move together. */
-@property --fill-p {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-@keyframes fill-sweep {
-  from {
-    --fill-p: 1;
-  }
-  to {
-    --fill-p: 0;
+@media (min-width: 56.25rem) {
+  .life-title {
+    font-size: min(9.4vw, 17svh, 148px);
   }
 }
-@utility fill-title {
+@media (prefers-reduced-motion: no-preference) {
+  .life-title {
+    animation: name-in 900ms var(--spring) backwards;
+  }
+}
+/* A trip's photos (src/lib/rides/wall.ts): two columns, three on a wide screen, that end on one line. */
+.wall {
+  --gap: 12px;
   position: relative;
-  width: fit-content;
-  max-width: 100%;
-  /* background-clip: text paints only inside the box: room below the last line for g and y, and
-     on the right for the last letter's overhang (the light word's final e or t). */
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
-  padding-right: 0.12em;
-  margin-right: -0.12em;
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      color: transparent;
-      background-image: linear-gradient(90deg, var(--ink) 0 33%, var(--line-strong) 40% 100%);
-      background-size: 300% 100%;
-      background-position: calc(var(--fill-p) * 100%) 0;
-      -webkit-background-clip: text;
-      background-clip: text;
-      animation: fill-sweep 1300ms var(--easing-out) 250ms both;
-    }
+  margin: calc(var(--gap) / -2);
+  aspect-ratio: 1 / var(--tall);
+}
+.wall > li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  padding: calc(var(--gap) / 2);
+}
+@media (min-width: 56.25rem) {
+  .wall {
+    --gap: 16px;
+    aspect-ratio: 1 / var(--tall-wide);
+  }
+  .wall > li {
+    left: var(--x-wide);
+    top: var(--y-wide);
+    width: var(--w-wide);
+    height: var(--h-wide);
   }
 }
-/* Home's name: the same fill, with a soft band of colour at its leading edge. As it sweeps left to
-   right the grey letters turn orange, then blue, then settle to ink; the band leaves past the last
-   letter at full pace, so only ink is left. Reduced motion: ink. */
-@utility fill-spectrum {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      background-image: linear-gradient(
-        90deg,
-        /* The visible third ends at 33.3% when the sweep is done: the band must start after it. */
-          var(--ink) 0 34%,
-        color-mix(in srgb, var(--field) 70%, var(--ink)) 36%,
-        var(--field) 38.5%,
-        color-mix(in srgb, var(--field) 50%, var(--signal)) 41%,
-        var(--signal) 43.5%,
-        var(--line-strong) 47.5% 100%
-      );
-      /* Eases in and keeps its pace to the end, so the colours run straight off the right edge
-         instead of slowing over the last letters (an ease-out made them linger). */
-      animation: fill-sweep 1500ms cubic-bezier(0.3, 0.1, 0.7, 0.7) both;
-    }
+/* The turntable: a record as big as its panel, and an arm that finds the groove. */
+.deck {
+  position: relative;
+  overflow: clip;
+}
+.deck-record {
+  position: relative;
+  width: 96%;
+  margin: 28px 0 0 -14%;
+  aspect-ratio: 1;
+}
+@media (min-width: 56.25rem) {
+  /* What is left of the screen under the header and the heading. */
+  .deck {
+    --deck: clamp(430px, calc(100svh - var(--header) - min(8.8vw, 15.9svh, 145px) - 60px), 640px);
+    min-height: var(--deck);
+  }
+  .deck-record {
+    /* All of it in the panel, whatever the shape of that. */
+    --size: min(calc(var(--deck) * 0.93), 39.5%);
+    position: absolute;
+    width: var(--size);
+    left: calc(50% - var(--size) * 1.24);
+    top: 50%;
+    margin: 0;
+    translate: 0 -50%;
   }
 }
-
-/* A section title below the first screen holds its sweep at the start (grey, underline hidden)
-   until FillTitle sees it on screen and removes the attribute. */
-[data-fill-wait] {
+.vinyl {
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #232120 0 0.5%, var(--vinyl) 0.7% 1.15%);
+}
+/* The light on it stays where it is while the record turns. */
+.vinyl-shine {
+  border-radius: 50%;
+  background: conic-gradient(
+    from 24deg,
+    transparent 0 7%,
+    rgb(255 255 255 / 0.2) 12%,
+    transparent 17% 57%,
+    rgb(255 255 255 / 0.2) 62%,
+    transparent 67%
+  );
+  mask: radial-gradient(circle closest-side, transparent 0 42%, black 42.4%);
+}
+/* 33⅓ turns a minute. */
+.spinning {
+  animation: spin 1.8s linear infinite;
+}
+.spinning.at-rest {
   animation-play-state: paused;
 }
-
-/* The accent word's orange underline (FillTitle measures --fill-w, --ul-l, --ul-w, --ul-t). The
-   same sweep as the text, shifted by the underline's own left edge, so it fills at the text's
-   edge. Reduced motion: drawn in full. */
-@utility fill-underline {
-  position: absolute;
-  left: var(--ul-l, 0);
-  top: calc(var(--ul-t, 0px) - 0.06em);
-  width: var(--ul-w, 0);
-  height: 3px;
-  pointer-events: none;
-  background-color: var(--signal);
-  @media (prefers-reduced-motion: no-preference) {
-    background-color: transparent;
-    background-image: linear-gradient(90deg, var(--signal) 0 33%, transparent 40% 100%);
-    background-repeat: no-repeat;
-    background-size: calc(var(--fill-w, 0px) * 3) 100%;
-    background-position: calc(-2 * var(--fill-p) * var(--fill-w, 0px) - var(--ul-l, 0px)) 0;
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.record-on {
+  animation: record-on 900ms var(--ease) backwards;
+}
+@keyframes record-on {
+  from {
+    opacity: 0;
+    transform: translateY(-14%) scale(1.12);
+  }
+}
+.arm {
+  transform-origin: 1040px 110px;
+  transform: rotate(-3deg);
+  transition: transform 900ms var(--ease);
+}
+.arm.arm-down {
+  transform: rotate(14.6deg);
+}
+/* Out of the way while the next record goes on. */
+.arm-lift {
+  transform-origin: 1040px 110px;
+  animation: arm-lift 1500ms var(--ease);
+}
+@keyframes arm-lift {
+  25%,
+  55% {
+    transform: rotate(-17.6deg);
+  }
+}
+/* A crate of sleeves: they overlap until one is pulled up. */
+.crate > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.crate > li:last-child {
+  flex: none;
+}
+@media (max-width: 56.24rem) {
+  .crate > li {
+    flex: none;
   }
 }
 
-/* The footer's greetings: each rises in out of a soft blur, holds, and drifts away (HelloLine). */
-@keyframes hello-step {
-  0% {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(18%);
+/* ---------------------------------------------------------------- the door that stays shut */
+.door {
+  display: block;
+}
+.door-leaf {
+  transform-origin: 24px 50%;
+}
+.door-handle {
+  transform-origin: 248px 228px;
+}
+.stuck .door-handle {
+  animation: handle 640ms var(--ease);
+}
+.stuck .door-leaf {
+  animation: rattle 640ms var(--ease);
+}
+@keyframes handle {
+  15%,
+  45%,
+  70% {
+    transform: rotate(-34deg);
   }
   30%,
-  70% {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(-14%);
+  58% {
+    transform: rotate(-6deg);
   }
 }
-.hello-step {
-  animation: hello-step 440ms var(--easing-out) both;
-  /* Tailwind's -translate-y-1/2 is the `translate` property; the keyframes move `transform`. */
+@keyframes rattle {
+  18%,
+  48%,
+  72% {
+    transform: translateX(-4px) scaleX(0.985);
+  }
+  32%,
+  60% {
+    transform: none;
+  }
+}
+/* A trip's cover settles as it scrolls by. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-drift {
+      animation: cover-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes cover-drift {
+  to {
+    transform: scale(1.12) translateY(6%);
+  }
 }

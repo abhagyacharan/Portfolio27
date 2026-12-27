@@ -22,8 +22,7 @@ type MovesTotalsProps = {
 
 /**
  * This year's distance per type as three stat cells (run, walk, ride), with all time in a smaller
- * line. The same grid and cell padding as MovesEmpty's cells, so /moves can swap one for the other
- * inside its Field; works on paper and in the ink panel too.
+ * line. Colours come from what it sits on.
  */
 export function MovesTotals({
   summary,
@@ -35,17 +34,17 @@ export function MovesTotals({
 }: MovesTotalsProps) {
   if (!summary) return fallback;
   return (
-    <ul className={cn('divide-rule-x grid grid-cols-3', className)}>
+    <ul className={cn('grid grid-cols-3 divide-x divide-line', className)}>
       {ORDER.map((type) => (
         <li key={type} className="flex min-w-0 flex-col gap-3 px-4 py-7 desk:p-10 desk:pb-12">
-          <span className="label">{labels.types[type]}</span>
-          <span className="tabular flex flex-wrap items-baseline gap-x-2">
-            <span className="type-headline">{formatKm(summary.thisYear[type].distanceM)}</span>
+          <span className="type-title">{labels.types[type]}</span>
+          <span className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+            <span className="type-big">{formatKm(summary.thisYear[type].distanceM)}</span>
             <span className="type-body">{unit}</span>
           </span>
-          <span className="flex flex-col gap-1 type-body-s text-muted">
+          <span className="flex flex-col gap-1 type-small">
             <span>{period}</span>
-            <span className="tabular">
+            <span className="tabular-nums">
               {labels.allTime} · {formatKm(summary.allTime[type].distanceM)} {unit}
             </span>
           </span>

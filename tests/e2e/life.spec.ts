@@ -7,6 +7,8 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // /life is Life: rides and trips (each with its own page at /life/<slug>), music, off the clock.
 
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 test.describe('life', () => {
   test('/life lists rides and trips with their facts and links', async ({ page }) => {
     await page.goto('/life');
@@ -14,19 +16,14 @@ test.describe('life', () => {
     await expect(
       rides.getByRole('heading', { name: pages.life.sections.rides, exact: true }),
     ).toBeVisible();
-    const rideRow = page.getByRole('link', { name: new RegExp(escape(ride.title)) });
-    const tripRow = page.getByRole('link', { name: new RegExp(escape(trip.title)) });
-    await expect(rideRow.first()).toBeVisible();
-    await expect(tripRow.first()).toBeVisible();
-    await expect(rideRow.first()).toContainText(`${ride.distanceKm} km`);
+    const rideRow = rides.getByRole('listitem').filter({ hasText: ride.title });
+    const tripRow = rides.getByRole('listitem').filter({ hasText: trip.title });
+    await expect(rideRow).toContainText(`${ride.distanceKm} km`);
     // A trip shows its place, not ride numbers.
-    if (trip.where) await expect(tripRow.first()).toContainText(trip.where);
-    await expect(tripRow.first()).not.toContainText(/\d km/);
-    await expect(tripRow.first()).toHaveAttribute('href', `/life/${trip.slug}`);
-    await expect(rideRow.first()).toHaveAttribute('href', `/life/${ride.slug}`);
-    // No totals block (the blue field) and no room link.
-    await expect(page.locator('[data-field]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /In the room/ })).toHaveCount(0);
+    if (trip.where) await expect(tripRow).toContainText(trip.where);
+    await expect(tripRow).not.toContainText(/\d km/);
+    await expect(tripRow.getByRole('link')).toHaveAttribute('href', `/life/${trip.slug}`);
+    await expect(rideRow.getByRole('link')).toHaveAttribute('href', `/life/${ride.slug}`);
   });
 
   test('has the music and off-the-clock sections after the rides', async ({ page }) => {
@@ -35,7 +32,6 @@ test.describe('life', () => {
     await expect(page.getByText('Albums I keep coming back to')).toBeVisible();
     const clock = page.locator('#off-the-clock');
     await expect(clock.getByRole('heading', { name: 'Off the clock' })).toBeVisible();
-    // The hobby rows follow the heading's section.
     await expect(page.getByText('Badminton', { exact: true })).toBeVisible();
     await expect(page.getByText('Snooker and 8-ball', { exact: true })).toBeVisible();
   });
@@ -55,10 +51,30 @@ test.describe('life', () => {
     await expect(page.locator('#rides')).toBeInViewport();
   });
 
+  test('a trip reached by keyboard is never left under the next one', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/life');
+    const links = page.locator('#rides a[href^="/life/"]');
+    await links.last().focus();
+    for (let i = (await links.count()) - 2; i >= 0; i -= 1) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(links.nth(i)).toBeFocused();
+      await expect
+        .poll(() =>
+          links.nth(i).evaluate((link) => {
+            const box = link.getBoundingClientRect();
+            const top = document.elementFromPoint(box.left + 4, box.top + box.height / 2);
+            return link.contains(top) || top === link;
+          }),
+        )
+        .toBe(true);
+    }
+  });
+
   test('a ride page shows its bike, places and photos', async ({ page }) => {
     await page.goto(`/life/${ride.slug}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(ride.title);
-    if (ride.bike) await expect(page.getByText(ride.bike)).toBeVisible();
+    if (ride.bike) await expect(page.getByText(ride.bike).first()).toBeVisible();
     if (ride.places[0]) {
       await expect(page.getByText(ride.places[0], { exact: true })).toBeVisible();
     }
@@ -69,7 +85,7 @@ test.describe('life', () => {
 
   test('a trip page shows its dates and places, and its photos open in a viewer', async ({
     page,
-  }, testInfo) => {
+  }) => {
     await page.goto(`/life/${trip.slug}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(trip.title);
     if (trip.places[0]) {
@@ -77,14 +93,10 @@ test.describe('life', () => {
     }
     await expect(page.getByText('Distance')).toHaveCount(0);
 
-    // Up to six photos shown on desktop and four on phones; with more, the last is "+N more".
     const total = trip.photos.length;
     test.skip(total < 3, 'the first trip needs at least three photos for this test');
-    const phone = testInfo.project.name === 'phone';
-    const max = phone ? 4 : 6;
     const photos = page.getByRole('button', { name: /Open photo/ });
-    await expect(photos).toHaveCount(Math.min(total, max));
-    if (total > max) await expect(photos.last()).toContainText(`+${total - max + 1} more`);
+    await expect(photos).toHaveCount(total);
     await photos.nth(1).click();
     const viewer = page.getByRole('dialog', { name: 'Photos' });
     await expect(viewer).toBeVisible();

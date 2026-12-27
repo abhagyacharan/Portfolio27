@@ -1,9 +1,11 @@
-import { HomePage } from '@/components/site/home/HomePage';
+import { WorkPage } from '@/components/work/WorkPage';
+import { liveData } from '@/server/live';
 
-/**
- * Work: the home page (phase 8). Its own content is all files; the layout's room data renders it
- * again at most once a minute (ADR 0013).
- */
-export default function Home() {
-  return <HomePage />;
+// The latest commit is live: rendered again at most once a minute (ADR 0013).
+export const revalidate = 60;
+
+/** Work, the home page. */
+export default async function Home() {
+  const { commits } = await liveData();
+  return <WorkPage commit={commits[0] ?? null} />;
 }

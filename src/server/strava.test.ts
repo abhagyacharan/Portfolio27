@@ -18,7 +18,7 @@ vi.mock('server-only', () => ({}));
 import type { LatLng } from '@/lib/live';
 import { closeDb, getDb, readStravaToken, writeStravaToken } from './db';
 import { resetEnvForTests } from './env';
-import { bikeTag, MAX_PAGES, movesSummary, PAGE_SIZE, wallMapPaths } from './strava';
+import { MAX_PAGES, movesSummary, PAGE_SIZE } from './strava';
 import { resetSwrForTests } from './swr';
 
 /* --- fixtures --- */
@@ -181,7 +181,6 @@ describe('without Strava set up', () => {
   it('returns null and never fetches', async () => {
     mockStrava();
     expect(await movesSummary()).toBeNull();
-    expect(await wallMapPaths()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -222,7 +221,6 @@ describe('privacy', () => {
     configure();
     mockStrava({ pages: [[raw({ visibility: 'followers_only' }), raw({ private: true })]] });
     expect(await movesSummary()).toBeNull();
-    expect(await wallMapPaths()).toBeNull();
   });
 
   it('never returns or stores coordinates, polylines or other Strava fields', async () => {
@@ -233,12 +231,10 @@ describe('privacy', () => {
     ];
     mockStrava({ pages: [activities] });
     const summary = await movesSummary();
-    const paths = await wallMapPaths();
     expect(summary!.recent.every((a) => typeof a.path === 'string')).toBe(true);
-    expect(paths).toHaveLength(2);
 
     const stored = getDb().prepare('SELECT value FROM cache').all();
-    const outputs = [JSON.stringify(summary), JSON.stringify(paths), JSON.stringify(stored)];
+    const outputs = [JSON.stringify(summary), JSON.stringify(stored)];
     for (const output of outputs) {
       // Projected paths have one decimal at most; coordinates have five. (ISO times aside.)
       const withoutTimes = output.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '');
@@ -274,8 +270,6 @@ describe('privacy', () => {
     const summary = await movesSummary();
     expect(summary!.recent[0]!.path).toBeUndefined();
     expect(summary!.recent[1]!.path).toMatch(/^M[\d.]+ [\d.]+ L/);
-    // Only the long route reaches the wall map.
-    expect(await wallMapPaths()).toHaveLength(1);
   });
 
   it('draws no route for manual, trainer, virtual or map-less activities', async () => {
@@ -295,7 +289,6 @@ describe('privacy', () => {
     expect(summary!.recent).toHaveLength(5);
     expect(summary!.recent.some((a) => a.path)).toBe(false);
     expect(summary!.allTime.ride.count).toBe(1);
-    expect(await wallMapPaths()).toBeNull();
   });
 });
 
@@ -353,21 +346,6 @@ describe('activities', () => {
     mockStrava({ pages: () => json(full) });
     await movesSummary();
     expect(activityAuth).toHaveLength(MAX_PAGES);
-  });
-
-  it('builds the bike tag from this year’s rides', async () => {
-    configure();
-    mockStrava({
-      pages: [
-        [
-          raw({ sport_type: 'Ride', type: 'Ride', distance: 212_300 }),
-          raw({ sport_type: 'EBikeRide', type: 'EBikeRide', distance: 100_000 }),
-        ],
-      ],
-    });
-    const summary = await movesSummary();
-    expect(bikeTag(summary, { bikeTag: '{distance} this year' })).toBe('312 km this year');
-    expect(bikeTag(null, { bikeTag: '{distance} this year' })).toBeNull();
   });
 });
 
@@ -476,7 +454,6 @@ describe('failures fall back to null', () => {
     configure();
     mockStrava({ token: () => json({ message: 'nope', token: 'seed-refresh' }, status) });
     expect(await movesSummary()).toBeNull();
-    expect(await wallMapPaths()).toBeNull();
     expect(readStravaToken()).toBeNull();
     expectNoSecretsLogged();
   });

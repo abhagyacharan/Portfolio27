@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ProjectDetail } from '@/components/site/ProjectDetail';
+import { ProjectPage } from '@/components/project/ProjectPage';
 import { getPages, getProject, getProjects } from '@/content';
 import { nextProject } from '@/lib/projects';
 
@@ -21,12 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: project.title, description: project.oneLiner };
 }
 
-export default async function ProjectPage({ params }: Props) {
+export default async function Page({ params }: Props) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project || project.placeholder) notFound();
   return (
-    <ProjectDetail
+    <ProjectPage
       project={project}
       next={nextProject(getProjects(), slug)}
       labels={getPages().ui.project}

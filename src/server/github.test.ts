@@ -7,7 +7,7 @@ vi.mock('server-only', () => ({}));
 
 import { closeDb } from './db';
 import { resetEnvForTests } from './env';
-import { latestCommit, latestCommits } from './github';
+import { latestCommits } from './github';
 import { resetSwrForTests } from './swr';
 
 const dirs: string[] = [];
@@ -72,7 +72,6 @@ describe('latestCommits', () => {
   it('returns [] and does not fetch when not configured', async () => {
     setup({});
     expect(await latestCommits()).toEqual([]);
-    expect(await latestCommit()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -116,7 +115,6 @@ describe('latestCommits', () => {
       'X-GitHub-Api-Version': '2022-11-28',
       'User-Agent': 'portfolio27',
     });
-    expect(await latestCommit()).toEqual(commits[0]);
   });
 
   it('looks the message up with the head sha when the payload has no commits', async () => {

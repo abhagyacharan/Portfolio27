@@ -4,17 +4,14 @@ import {
   activityRouteLabel,
   activityStats,
   activityTypeOf,
-  bikeTag,
   formatDayMonth,
   formatKm,
   formatSpeed,
   isPublicActivity,
   isVirtualType,
-  nearbyRoutes,
   pathStart,
 } from './strava';
-import { emptyTotals } from './totals';
-import type { Activity, LatLng, MovesSummary } from './types';
+import type { Activity } from './types';
 
 const LABELS = {
   types: { run: 'run', ride: 'ride', walk: 'walk' },
@@ -96,43 +93,6 @@ describe('activity text', () => {
       '1h 00m',
     ]);
     expect(activityStats({ ...run, movingS: 0 })).toEqual([]);
-  });
-});
-
-describe('bikeTag', () => {
-  const summary = (rideM: number, rides: number): MovesSummary => {
-    const thisYear = emptyTotals();
-    thisYear.ride = { count: rides, distanceM: rideM, movingS: 1 };
-    return { thisYear, allTime: thisYear, recent: [] };
-  };
-
-  it("fills this year's ride distance", () => {
-    expect(bikeTag(summary(312_400, 9), '{distance} this year')).toBe('312 km this year');
-  });
-
-  it('is null without data or without a ride this year', () => {
-    expect(bikeTag(null, '{distance} this year')).toBeNull();
-    expect(bikeTag(undefined, '{distance} this year')).toBeNull();
-    expect(bikeTag(summary(0, 0), '{distance} this year')).toBeNull();
-  });
-});
-
-describe('nearbyRoutes', () => {
-  const at = (lat: number, lng: number): LatLng[] => [
-    [lat, lng],
-    [lat + 0.01, lng + 0.01],
-  ];
-
-  it('keeps routes near the first one and drops faraway and empty ones', () => {
-    const home1 = at(17.38, 78.48);
-    const home2 = at(17.45, 78.4);
-    const trip = at(12.97, 77.59);
-    expect(nearbyRoutes([[], home1, trip, home2, [[17.4, 78.4]]])).toEqual([home1, home2]);
-  });
-
-  it('is empty without routes', () => {
-    expect(nearbyRoutes([])).toEqual([]);
-    expect(nearbyRoutes([[]])).toEqual([]);
   });
 });
 

@@ -40,15 +40,15 @@ export function LatestActivity({
       <RouteMap
         path={activity.path}
         label={activityRouteLabel(activity, labels)}
-        className="size-24 text-ink desk:size-32"
+        className="size-24 desk:size-32"
       />
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="type-title text-ink">
+        <p className="type-title">
           {line.before}
           <time dateTime={activity.startDate}>{line.time}</time>
           {line.after}
         </p>
-        {stats.length > 0 ? <p className="type-data text-muted">{stats.join(' · ')}</p> : null}
+        {stats.length > 0 ? <p className="type-body tabular-nums">{stats.join(' · ')}</p> : null}
       </div>
     </div>
   );

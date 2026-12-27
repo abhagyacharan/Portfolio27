@@ -1,0 +1,400 @@
+{
+  "ledge": {
+    "label": "Ledge, working: tick off or add a task, or hold the button to log an expense",
+    "hint": "Hold for voice",
+    "plus": "Hold to speak",
+    "safe": {
+      "title": "Safe to spend",
+      "status": "On track",
+      "left": "{amount} left",
+      "perDay": "About {amount} a day for {days} days, until salary.",
+      "used": "{percent}% of {budget} budget used",
+      "budget": 35000,
+      "remaining": 20258,
+      "days": 27
+    },
+    "breakdown": {
+      "title": "Expense breakdown",
+      "items": [
+        {
+          "name": "Transportation",
+          "amount": 4000
+        },
+        {
+          "name": "Subscriptions & Tech",
+          "amount": 600
+        },
+        {
+          "name": "Food & Groceries",
+          "amount": 0
+        }
+      ]
+    },
+    "tasks": {
+      "title": "Tasks",
+      "left": "{count} of {total} left",
+      "add": "Add a task",
+      "example": "Book a hotel Saturday 6pm #trips",
+      "hint": "Say when, and # a list",
+      "items": [
+        {
+          "title": "Pay electricity bill",
+          "when": "5:00 pm",
+          "list": "General",
+          "done": false
+        },
+        {
+          "title": "Buy groceries",
+          "when": "6:00 pm",
+          "list": "Home",
+          "done": false
+        },
+        {
+          "title": "Call mom",
+          "list": "Home",
+          "done": true
+        },
+        {
+          "title": "Write a case study",
+          "when": "30 min",
+          "list": "Work",
+          "done": false
+        },
+        {
+          "title": "Read 20 pages",
+          "when": "Every day",
+          "list": "Home",
+          "done": false
+        }
+      ]
+    },
+    "journal": {
+      "today": "Today",
+      "date": "Thursday, 3 December",
+      "mood": "Mood",
+      "moods": ["Rough", "Low", "Okay", "Good", "Great"],
+      "chosen": 3,
+      "entry": "Paid the rent and called mom. Long walk after work, then cooked dal at home instead of ordering in."
+    },
+    "voice": {
+      "listening": "Listening",
+      "check": "Check and save",
+      "save": "Save",
+      "discard": "Discard",
+      "lines": [
+        {
+          "say": "Paid two forty for lunch",
+          "amount": 240,
+          "category": 2
+        },
+        {
+          "say": "Renew the bike insurance today at seven",
+          "task": {
+            "title": "Renew the bike insurance",
+            "when": "7:00 pm",
+            "list": "General"
+          }
+        },
+        {
+          "say": "Auto to the office, one eighty",
+          "amount": 180,
+          "category": 0
+        },
+        {
+          "say": "Vegetables and milk, three twenty",
+          "amount": 320,
+          "category": 2
+        }
+      ]
+    }
+  },
+  "trackr": {
+    "label": "Trackr, working: pick an exercise and log a set",
+    "split": "Push",
+    "day": "Day 1 of 6",
+    "streak": "3-week streak",
+    "week": "{done} of {target} this week",
+    "target": 4,
+    "done": 2,
+    "habits": [
+      {
+        "name": "Creatine",
+        "done": true
+      },
+      {
+        "name": "Protein 140 g",
+        "done": false
+      },
+      {
+        "name": "Water 3 L",
+        "done": true
+      },
+      {
+        "name": "Stretch 10 min",
+        "done": false
+      }
+    ],
+    "weight": "Weight · {unit}",
+    "reps": "Reps",
+    "sets": "Today's sets",
+    "log": "Log set",
+    "less": "Less: {name}",
+    "more": "More: {name}",
+    "pr": "PR",
+    "start": {
+      "weight": 20,
+      "reps": 6
+    },
+    "logged": [
+      {
+        "weight": 7.5,
+        "reps": 12
+      },
+      {
+        "weight": 15,
+        "reps": 10
+      },
+      {
+        "weight": 17.5,
+        "reps": 8
+      }
+    ],
+    "kg": "kg",
+    "workout": "Workout",
+    "best": "Best estimated 1RM",
+    "record": "PR day",
+    "exercises": [
+      {
+        "name": "Incline dumbbell press",
+        "unit": "kg each",
+        "step": 2.5,
+        "max": 60,
+        "from": {
+          "weight": 20,
+          "reps": 6
+        },
+        "last": {
+          "weight": 17.5,
+          "reps": 8
+        },
+        "trend": [20, 20, 21, 21, 22.2, 21.4, 22.2]
+      },
+      {
+        "name": "Bench press",
+        "unit": "kg",
+        "step": 2.5,
+        "max": 200,
+        "from": {
+          "weight": 62.5,
+          "reps": 5
+        },
+        "last": {
+          "weight": 62.5,
+          "reps": 5
+        },
+        "trend": [63.3, 65, 65, 66.7, 65.8, 67.5, 70, 72.9]
+      },
+      {
+        "name": "Overhead press",
+        "unit": "kg",
+        "step": 2.5,
+        "max": 140,
+        "from": {
+          "weight": 37.5,
+          "reps": 5
+        },
+        "last": {
+          "weight": 37.5,
+          "reps": 5
+        },
+        "trend": [40, 41.7, 42.5, 41.7, 43, 42.5, 43, 43.8]
+      },
+      {
+        "name": "Cable lateral raise",
+        "unit": "kg",
+        "step": 1.25,
+        "max": 40,
+        "from": {
+          "weight": 7.5,
+          "reps": 12
+        },
+        "last": {
+          "weight": 7.5,
+          "reps": 12
+        },
+        "trend": [8.3, 8.8, 8.8, 9.3, 9, 9.8, 10, 10.5]
+      }
+    ]
+  },
+  "mockr": {
+    "label": "Mockr, working: take a short interview",
+    "resume": {
+      "title": "Resume",
+      "name": "Aela Bhagya Charan",
+      "lines": [
+        {
+          "project": "Ledge",
+          "text": "Next.js, PostgreSQL and Drizzle"
+        },
+        {
+          "project": "CalorEase",
+          "text": "InceptionV3, fine-tuned on 20 dishes"
+        },
+        {
+          "project": "Trackr",
+          "text": "sets logged offline, synced later"
+        }
+      ]
+    },
+    "count": "Question {now} of {total}",
+    "correct": "Correct Answer",
+    "right": "Right.",
+    "wrong": "Not quite.",
+    "next": "Next question",
+    "finish": "View results",
+    "questions": [
+      {
+        "topic": "Databases",
+        "from": 0,
+        "question": "You used PostgreSQL in Ledge. Which clause filters rows after they are grouped?",
+        "options": ["WHERE", "HAVING", "ORDER BY", "LIMIT"],
+        "answer": 1,
+        "feedback": "WHERE runs before the grouping, HAVING after it."
+      },
+      {
+        "topic": "Deep learning",
+        "from": 1,
+        "question": "You fine-tuned InceptionV3 on food photos. Why freeze the early layers first?",
+        "options": [
+          "They name the dishes",
+          "They need more memory",
+          "They already see edges",
+          "They can’t be trained"
+        ],
+        "answer": 2,
+        "feedback": "Edges and textures carry over, so a small dataset can teach the later layers."
+      },
+      {
+        "topic": "System design",
+        "from": 2,
+        "question": "A phone sends the same set to Trackr twice. What keeps it saved once?",
+        "options": [
+          "An id the phone made",
+          "The time it was sent",
+          "A second table",
+          "A longer timeout"
+        ],
+        "answer": 0,
+        "feedback": "The same id arrives twice, so the second write changes nothing."
+      }
+    ],
+    "results": {
+      "title": "Interview complete",
+      "score": "Final score",
+      "again": "Try again",
+      "verdicts": [
+        {
+          "from": 100,
+          "text": "Excellent work! You’re interview-ready."
+        },
+        {
+          "from": 60,
+          "text": "Nice effort! A bit more prep and you’re good."
+        },
+        {
+          "from": 0,
+          "text": "Let’s improve. Try again with focus!"
+        }
+      ]
+    }
+  },
+  "calorease": {
+    "label": "CalorEase, working: give it a photo of a dish",
+    "tag": "{dish}, {calories} cal",
+    "knows": "It knows 20 dishes",
+    "calories": "calories in 100 g",
+    "macros": ["Carbs", "Protein", "Fat"],
+    "grams": "{amount} g",
+    "burn": "To burn {calories} calories you will have to:",
+    "ways": ["Jog", "Swim", "Gym", "Cycle"],
+    "minutes": "min",
+    "photos": "Try another photo",
+    "known": [
+      "Burger",
+      "Butter Naan",
+      "Chai",
+      "Chapati",
+      "Chole Bhature",
+      "Dal Makhani",
+      "Dhokla",
+      "Fried Rice",
+      "Idli",
+      "Jalebi",
+      "Kaathi Rolls",
+      "Kadai Paneer",
+      "Kulfi",
+      "Masala Dosa",
+      "Momos",
+      "Paani Puri",
+      "Pakode",
+      "Pav Bhaji",
+      "Pizza",
+      "Samosa"
+    ],
+    "dishes": [
+      {
+        "name": "Jalebi",
+        "photo": "/projects/calorease/jalebi-spirals.jpg",
+        "calories": 325,
+        "macros": [43.5, 2.8, 16.4],
+        "burn": [36, 44, 39, 43]
+      },
+      {
+        "name": "Masala Dosa",
+        "photo": "/projects/calorease/masala-dosa.jpg",
+        "calories": 160,
+        "macros": [30, 3.5, 4.5],
+        "burn": [18, 22, 19, 21]
+      },
+      {
+        "name": "Chai",
+        "photo": "/projects/calorease/chai.jpg",
+        "calories": 80,
+        "macros": [19.4, 0.3, 0.5],
+        "burn": [9, 11, 10, 11]
+      },
+      {
+        "name": "Paani Puri",
+        "photo": "/projects/calorease/paani-puri.jpg",
+        "calories": 320,
+        "macros": [40, 4.5, 16],
+        "burn": [35, 43, 38, 42]
+      },
+      {
+        "name": "Fried Rice",
+        "photo": "/projects/calorease/fried-rice.jpg",
+        "calories": 130,
+        "macros": [28, 2.5, 2.8],
+        "burn": [14, 18, 16, 17]
+      },
+      {
+        "name": "Butter Naan",
+        "photo": "/projects/calorease/butter-naan.jpg",
+        "calories": 320,
+        "macros": [43.8, 6.3, 12.8],
+        "burn": [35, 43, 38, 42]
+      }
+    ]
+  },
+  "portfolio": {
+    "label": "This page by day and by night: move the line",
+    "day": "/projects/this-portfolio/shot-5.jpg",
+    "night": "/projects/this-portfolio/cover.jpg"
+  },
+  "belief": {
+    "button": "Ship it",
+    "left": "{count} details to fix",
+    "last": "1 detail to fix",
+    "done": "Now ship it."
+  }
+}

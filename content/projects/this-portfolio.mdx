@@ -2,26 +2,26 @@
 title: 'This portfolio'
 oneLiner: 'My old portfolio felt too plain for how much I care about design, so I tore it down and rebuilt it from scratch, pulling ideas from sites I admire into a system of my own.'
 year: 2026
-stack: [Next.js, TypeScript, React Three Fiber, Tailwind CSS, SQLite, Docker]
+stack: [Next.js, TypeScript, Tailwind CSS, SQLite, Docker]
 links: {}
 featured: true
 cover: '/projects/this-portfolio/cover.jpg'
 order: 3
 screenshots:
   - src: '/projects/this-portfolio/shot-1.jpg'
-    alt: 'Work, the home page: name, intro and links'
+    alt: 'Ledge on the home page: the loose parts have landed in the app they belong to'
   - src: '/projects/this-portfolio/shot-2.jpg'
-    alt: 'The projects list, numbered, with stack and year'
+    alt: 'The home page on a phone: the name with loose parts under it'
   - src: '/projects/this-portfolio/shot-3.jpg'
-    alt: 'Life: rides and trips as a numbered list'
+    alt: 'What I believe, with some of its words still being put right'
   - src: '/projects/this-portfolio/shot-4.jpg'
-    alt: 'A trip page: the write-up on the blue field beside the places'
+    alt: 'The path so far: a line that is drawn from school to what is next'
   - src: '/projects/this-portfolio/shot-5.jpg'
-    alt: 'Music: now playing and the albums I keep coming back to'
+    alt: 'The home page in light mode'
   - src: '/projects/this-portfolio/shot-6.jpg'
-    alt: 'The home page in dark mode'
+    alt: 'Life: the title with a photo from each trip around it'
   - src: '/projects/this-portfolio/shot-7.jpg'
-    alt: 'The 3D room: desk, shelves, records and the motorcycle outside'
+    alt: 'Music: a turntable with a record for each album'
 ---
 
 ## Why I rebuilt it
@@ -34,19 +34,16 @@ the ideas that held up, and rebuilt them into a system of my own.
 ## What I built
 
 - **Two tabs, Work and Life:** Work is my projects, the tools I use, my path and what I'm doing
-  now. Life is my rides and trips, the music I'm playing and what I do off the clock. On a phone
-  one button swaps between them.
-- **A design system, not a theme:** a dashed box grid, square corners, two colours with a job
-  each (orange for what's alive, blue for what you can click), one display typeface and motion
-  only where it means something.
-- **A small 3D room:** open it from the header and it zooms out of its own picture. Every object
-  opens a section, and the room shows real data: the time in Hyderabad, my latest commit, what
-  I'm listening to and my rides.
+  now. Life is my rides and trips, the music I'm playing and what I do off the clock.
+- **Loose parts:** one detail from each app floats around my name, then flies into the app it came
+  from as you scroll. Once it lands, it works: log an expense in Ledge, log a set in Trackr.
+- **A quiet design system:** paper, ink, one typeface, and a little blue and orange. The rest
+  of the colour comes from the work itself.
 - **Live data that never breaks the page:** music from ListenBrainz, commits from GitHub and rides
   from Strava, cached on the server in SQLite. Every source falls back to a static value, and
   album art falls back to a record when a cover is missing.
-- **Details:** project screenshots you can swipe through, the name that fills in orange and blue,
-  dark mode on a soft charcoal and a footer that says hello in ten languages.
+- **Details:** words that get fixed as you read them, a path that is drawn as you scroll, a turntable
+  that plays with what I am listening to, dark mode, and a footer that says hello in ten languages.
 
 ## How it runs
 
@@ -58,5 +55,5 @@ launch.
 
 ## What I learned
 
-Restraint is the hard part. Most of the work was removing things: rounded corners, extra
-colours, animations that did not earn their place. I will keep refining it.
+Restraint is the hard part. Most of the work was removing things: a 3D room, a terminal,
+animations that did not earn their place. I will keep refining it.

@@ -1,7 +1,6 @@
 /**
- * Marked words in site copy: `*word*` gets a blue pen underline, `_word_` an orange one. The
- * markers are only for the text site; anywhere else (the room panel, the terminal, search
- * descriptions) the words are shown plain, with `stripMarks`.
+ * Marked words in site copy: `*word*` is set in blue, `_word_` in orange. The
+ * markers are only for the text site; anywhere else (search descriptions, share images) the words are shown plain, with `stripMarks`.
  */
 export type MarkTone = 'blue' | 'orange';
 export type MarkPiece = { text: string; tone?: MarkTone };
@@ -18,11 +17,6 @@ export function splitMarks(text: string): MarkPiece[] {
       if (!marked) return { text: piece };
       return { text: marked[2]!, tone: marked[1] === '_' ? 'orange' : 'blue' };
     });
-}
-
-/** How many words in the text are marked. */
-export function countMarks(text: string): number {
-  return splitMarks(text).filter((piece) => piece.tone).length;
 }
 
 /** The text with the markers removed and every word kept. */

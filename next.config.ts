@@ -4,17 +4,15 @@ import type { NextConfig } from 'next';
  * Security headers (phase 5 spec §2.2). Everything is served from this origin: fonts are
  * self-hosted by next/font, live data is rendered on the server, and there are no third-party
  * scripts. 'unsafe-inline' for scripts is what Next's inline bootstrap needs without nonces (a
- * nonce would make every page dynamic); styles need it for React's style attributes. blob: covers
- * three.js texture loading and workers. Production only: the dev server needs eval for refresh.
+ * nonce would make every page dynamic); styles need it for React's style attributes. Production only: the dev server needs eval for refresh.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
-  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -37,6 +35,8 @@ const nextConfig: NextConfig = {
       { source: '/moves', destination: '/life', permanent: true },
       { source: '/moves/:slug', destination: '/life/:slug', permanent: true },
       { source: '/music', destination: '/life#music', permanent: true },
+      // The 3D room is gone (ADR 0024).
+      { source: '/room', destination: '/', permanent: false },
       { source: '/now', destination: '/#work-currently', permanent: true },
     ];
   },

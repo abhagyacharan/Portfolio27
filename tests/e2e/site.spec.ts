@@ -1,16 +1,15 @@
 import { existsSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { firstTrip, pages, site, titleText } from './content';
 
-const PAGES = ['/', '/projects/mockr', '/life', `/life/${firstTrip!.slug}`, '/room'];
+const PAGES = ['/', '/projects/mockr', '/life', `/life/${firstTrip!.slug}`];
 const NAV = [
   { label: 'Work', path: '/' },
   { label: 'Life', path: '/life' },
 ];
 
-function isPhone(page: Page): boolean {
-  return (page.viewportSize()?.width ?? 0) < 900;
-}
+// Everything here holds with the parts at rest; parts.spec.ts covers them moving.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test.describe('Work without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -20,10 +19,10 @@ test.describe('Work without JavaScript', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toContainText('Aela');
     await expect(h1).toContainText('Bhagya Charan');
-    await expect(page.getByText(site.role, { exact: false }).first()).toBeVisible();
+    await expect(page.getByText(site.role).filter({ visible: true })).toHaveCount(1);
 
     // The intro links: email, resume (only once public/resume.pdf exists), GitHub, LinkedIn.
-    const header = page.locator('main header').first();
+    const header = page.locator('main section').first();
     await expect(header.getByRole('link', { name: 'Email me' })).toHaveAttribute(
       'href',
       /^mailto:/,
@@ -45,8 +44,8 @@ test.describe('Work without JavaScript', () => {
     const sections = [
       "Things I've built",
       'Tools I build with',
-      'What I believe',
       'Path',
+      'What I believe',
       'Currently',
     ];
     const headings = await page.getByRole('heading', { level: 2 }).allTextContents();
@@ -59,23 +58,27 @@ test.describe('Work without JavaScript', () => {
       '/projects/mockr',
     );
     // A placeholder row for the project in progress: no link.
-    await expect(projects.getByText('Health insurance RAG')).toBeVisible();
+    await expect(projects.getByRole('heading', { name: 'Health insurance RAG' })).toBeVisible();
     await expect(projects.getByRole('link', { name: /Health insurance RAG/ })).toHaveCount(0);
 
     // The path: school, internship and the current job in one ordered list.
     const path = page.getByRole('region', { name: 'Path' });
-    await expect(path.getByText(/B V Raju Institute/)).toBeVisible();
+    // (The words on a bar are there twice, the copy in the bar's own colour.)
+    await expect(
+      path
+        .getByText(/B V Raju Institute/)
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
+    await expect(path.getByRole('heading', { name: /^B\.Tech/ })).toHaveCount(1);
     await expect(path.getByText('Developer Intern').first()).toBeVisible();
     await expect(path.getByText(/2025 – now/i).first()).toBeVisible();
     await expect(path.getByText("What's next?")).toBeVisible();
 
     await expect(page.getByRole('region', { name: 'What I believe' })).toContainText('taste');
-    // Currently has no link: the Now page is gone.
+    // The only link Currently may have is the latest commit, when GitHub is connected.
     const currently = page.getByRole('region', { name: 'Currently' });
-    await expect(currently.getByRole('link')).toHaveCount(0);
-
-    // The home room card is gone: the room opens from the header button.
-    await expect(page.locator('[data-room-prompt]')).toHaveCount(0);
+    await expect(currently.locator('a:not([href^="https://github.com/"])')).toHaveCount(0);
 
     const pages = page.getByRole('navigation', { name: 'Pages' });
     await expect(pages.getByRole('link')).toHaveText(['Work', 'Life']);
@@ -134,7 +137,6 @@ test.describe('Life without JavaScript', () => {
 
 test.describe('the nav', () => {
   test('has Work and Life, not Now, with the active one marked', async ({ page }) => {
-    test.skip(isPhone(page), 'phones show one switch button instead (tested below)');
     await page.goto('/');
     const header = page.locator('header').first();
     const nav = header.getByRole('navigation', { name: 'Main' });
@@ -148,7 +150,6 @@ test.describe('the nav', () => {
   });
 
   test('marks Work on a project page and Life on a ride page', async ({ page }) => {
-    test.skip(isPhone(page), 'phones show one switch button instead (tested below)');
     const cases = [
       { path: '/projects/mockr', on: 'Work', off: 'Life' },
       { path: '/life', on: 'Life', off: 'Work' },
@@ -166,13 +167,6 @@ test.describe('the nav', () => {
       );
     }
   });
-
-  test('stays on Work while the room is open', async ({ page }) => {
-    await page.goto('/room');
-    // The nav is hidden under the room; the page beneath still marks Work (checked without the
-    // room's inert layer by reading the attribute).
-    await expect(page.locator('header a[href="/"][aria-current="page"]')).toHaveCount(1);
-  });
 });
 
 test.describe('redirects from the old pages', () => {
@@ -183,11 +177,12 @@ test.describe('redirects from the old pages', () => {
     { from: '/music', to: '/life#music' },
     { from: '/about', to: '/' },
     { from: '/now', to: '/#work-currently' },
+    { from: '/room', to: '/', status: 307 },
   ];
-  for (const { from, to } of cases) {
-    test(`${from} goes to ${to} for good`, async ({ request, page }) => {
+  for (const { from, to, status = 308 } of cases) {
+    test(`${from} goes to ${to}`, async ({ request, page }) => {
       const response = await request.get(from, { maxRedirects: 0 });
-      expect(response.status()).toBe(308);
+      expect(response.status()).toBe(status);
       expect(response.headers()['location']).toBe(to);
       // A browser ends up on the target page.
       await page.goto(from);
@@ -196,52 +191,6 @@ test.describe('redirects from the old pages', () => {
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     });
   }
-});
-
-test('the room is built ahead of time on desktop only, hidden and out of reach', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  // Never on stage until it is opened.
-  await expect(page.locator('[data-room-stage]')).toHaveCount(0);
-  const warm = page.locator('[data-room-warm]');
-  if (isPhone(page)) {
-    // Phones build it on open: no canvas but the side dither (absent on phones anyway).
-    await expect(page.locator('canvas:not([data-dither] canvas)')).toHaveCount(0);
-    await expect(warm).toHaveCount(0);
-    return;
-  }
-  // Desktop: built once the page has loaded, invisible, inert and hidden from assistive tech.
-  await expect(warm.locator('canvas')).toHaveCount(1, { timeout: 15_000 });
-  await expect(warm).toHaveAttribute('inert', '');
-  await expect(warm).toHaveAttribute('aria-hidden', 'true');
-  await expect(warm).not.toBeVisible();
-  // Its terminal hotkey is off while it is put away.
-  await page.keyboard.press('/');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-});
-
-test('the projects on Work show a hover preview with a mouse on desktop only', async ({ page }) => {
-  await page.goto('/');
-  const row = page.locator('[data-preview-row="0"]');
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  // Phones are touch and narrow: no preview box at all.
-  const boxes = page.locator('div[aria-hidden="true"].pointer-events-none.fixed.z-50');
-  if (isPhone(page)) {
-    await expect(boxes).toHaveCount(0);
-    return;
-  }
-  await expect(boxes).toHaveCount(1);
-  await expect
-    .poll(async () => boxes.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 })
-    .toBe('1');
-  await page.mouse.move(5, 5);
-  await page.locator('h1').first().hover();
-  await expect
-    .poll(async () => boxes.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 })
-    .toBe('0');
 });
 
 test('the footer line is the email link and the arrow scrolls back to the top', async ({
@@ -258,67 +207,84 @@ test('the footer line is the email link and the arrow scrolls back to the top', 
   await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
 });
 
-test('subpages have no room links under the header', async ({ page }) => {
-  for (const path of ['/life', '/projects/mockr']) {
-    await page.goto(path);
-    await expect(page.getByRole('link', { name: /In the room/ })).toHaveCount(0);
-  }
-});
-
 test('each nav link reaches its page', async ({ page }) => {
   await page.goto('/projects/mockr');
-  // Phones start on Work, where the switch button says Life, so they go to Life first.
-  const order = isPhone(page) ? [...NAV].reverse() : NAV;
-  for (const { label, path } of order) {
-    // Phones: the one switch button names the other page; desktop: the nav links.
-    const scope = isPhone(page)
-      ? page.locator('header').first()
-      : page.getByRole('navigation', { name: 'Main' });
-    await scope.getByRole('link', { name: label, exact: true }).click();
+  for (const { label, path } of NAV) {
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: label, exact: true })
+      .click();
     // A page the dev server has not compiled yet can take longer than the default 5 s.
     await expect(page).toHaveURL(path, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
 });
 
-test('phones switch between Work and Life with one button that names the other page', async ({
-  page,
-}) => {
-  test.skip(!isPhone(page), 'phone header only');
-  const header = page.locator('header').first();
-  await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
-  for (const { path, other, href } of [
-    { path: '/', other: 'Life', href: '/life' },
-    { path: '/projects/mockr', other: 'Life', href: '/life' },
-    { path: '/life', other: 'Work', href: '/' },
-    { path: `/life/${firstTrip!.slug}`, other: 'Work', href: '/' },
-  ]) {
+test('nothing spills past the side of the screen', async ({ page }) => {
+  for (const path of [...PAGES, '/does-not-exist']) {
     await page.goto(path);
-    await expect(header.getByRole('navigation', { name: 'Main' }), path).toBeHidden();
-    const toggle = header.getByRole('link', { name: other, exact: true });
-    await expect(toggle, path).toBeVisible();
-    await expect(toggle, path).toHaveAttribute('href', href);
+    const spill = await page.evaluate(() => {
+      window.scrollTo(200, 0);
+      return window.scrollX;
+    });
+    expect(spill, path).toBe(0);
   }
 });
 
-test('phones show the room as a door button beside the theme switch', async ({ page }) => {
-  test.skip(!isPhone(page), 'phone header only');
-  await page.goto('/life');
-  const room = page.locator('header [data-room-trigger]:visible');
-  await expect(room).toHaveCount(1);
-  await expect(room).toHaveAccessibleName('Step into my room');
-  await expect(room).toHaveAttribute('href', '/room');
-  // Nothing in the header spills past the screen.
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-  expect(overflow).toBe(false);
+test('the site is dark, whatever the system says, until light is chosen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByRole('button', { name: pages.ui.theme.toLight }).click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.getByRole('button', { name: pages.ui.theme.toDark }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
 test('a project page renders its write-up', async ({ page }) => {
   await page.goto('/projects/mockr');
   await expect(page.getByRole('heading', { level: 1, name: 'Mockr' })).toBeVisible();
+  // Screenshots only: the working piece is on Work.
+  await expect(page.getByRole('list', { name: /^Mockr/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Mockr/ })).toHaveCount(0);
   const article = page.locator('article');
   await expect(article).toBeVisible();
   expect((await article.innerText()).trim().length).toBeGreaterThan(40);
+});
+
+test('the bar under the screenshots shows how many there are and goes through them', async ({
+  page,
+}) => {
+  await page.goto('/projects/ledge');
+  const row = page.getByRole('list', { name: /^Ledge/ });
+  const shots = row.getByRole('listitem');
+  const dots = page.getByRole('button', { name: /^Screenshot \d+ of \d+$/ });
+  await expect(dots).toHaveCount(await shots.count());
+  const back = page.getByRole('button', { name: pages.ui.project.previousShot });
+  const on = page.getByRole('button', { name: pages.ui.project.nextShot });
+  await expect(back).toHaveAttribute('aria-disabled', 'true');
+  await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+  await dots.last().click();
+  await expect(dots.last()).toHaveAttribute('aria-current', 'true');
+  await expect(shots.last()).toBeInViewport({ ratio: 0.3 });
+  await expect(on).toHaveAttribute('aria-disabled', 'true');
+  await back.click();
+  await expect(on).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('a project without a live site leads to its code instead', async ({ page }) => {
+  await page.goto('/');
+  const projects = page.locator('#projects article');
+  const ledge = projects.filter({ has: page.getByRole('heading', { name: 'Ledge' }) });
+  await expect(ledge.getByRole('link', { name: 'Live site' })).toBeVisible();
+  const mockr = projects.filter({ has: page.getByRole('heading', { name: 'Mockr' }) });
+  await expect(mockr.getByRole('link', { name: 'Live site' })).toHaveCount(0);
+  await expect(mockr.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\//,
+  );
 });
 
 test('an unknown project slug shows the 404 page', async ({ page }) => {
@@ -334,7 +300,7 @@ test('/api/health returns ok', async ({ request }) => {
 });
 
 test('no console errors on any page', async ({ page }) => {
-  // Eight pages, two with the room, often compiled on demand by the dev server: allow time.
+  // Four pages, often compiled on demand by the dev server: allow time.
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -346,21 +312,6 @@ test('no console errors on any page', async ({ page }) => {
     await page.waitForLoadState('networkidle');
   }
   expect(errors).toEqual([]);
-});
-
-test('every page sits in the dashed frame with at most one blue field', async ({ page }) => {
-  // /room is full-screen on purpose: no frame.
-  for (const path of [...PAGES.filter((p) => p !== '/room'), '/does-not-exist']) {
-    await page.goto(path);
-    const rules = page.locator('[data-frame-rules] > div');
-    await expect(rules, path).toHaveCount(1);
-    // Dashes are drawn as a repeating gradient (longer than the browser's own dashes).
-    const image = await rules.evaluate((element) => getComputedStyle(element).backgroundImage);
-    expect(image, path).toContain('repeating-linear-gradient');
-    // One blue field per page; Work has one (Path); a ride page has two (its dates and distance).
-    const fields = await page.locator('[data-field]').count();
-    expect(fields, path).toBeLessThanOrEqual(path.startsWith('/life/') ? 2 : 1);
-  }
 });
 
 test('share images: the site and a project serve a PNG named in their own metadata', async ({
@@ -388,4 +339,34 @@ test('share images: the site and a project serve a PNG named in their own metada
 test('robots.txt allows crawling when NOINDEX is not set', async ({ request }) => {
   const body = await (await request.get('/robots.txt')).text();
   expect(body).not.toMatch(/Disallow: \/\s*$/m);
+});
+
+test('nothing sits on top of a link or a button', async ({ page }) => {
+  // The big headings have tight lines, so their boxes reach over what is above them.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', '/life', '/life/goa', '/projects/ledge', '/projects/this-portfolio']) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const covered = await page.evaluate(() => {
+      const names: string[] = [];
+      for (const control of document.querySelectorAll<HTMLElement>('main a, main button')) {
+        control.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        const box = control.getBoundingClientRect();
+        if (box.width === 0 || control.closest('[inert]')) continue;
+        const style = getComputedStyle(control);
+        if (style.visibility === 'hidden' || style.pointerEvents === 'none') continue;
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        if (!hit || !control.contains(hit)) {
+          names.push(
+            `${control.getAttribute('aria-label') ?? control.textContent} < ${hit?.tagName}.${hit?.className}`.slice(
+              0,
+              160,
+            ),
+          );
+        }
+      }
+      return names;
+    });
+    expect(covered, path).toEqual([]);
+  }
 });

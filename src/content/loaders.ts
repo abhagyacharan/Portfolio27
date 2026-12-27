@@ -7,17 +7,13 @@ import { imageSize } from '@/lib/image-size';
 import { isLiveHref } from '@/lib/links';
 import { avgSpeedKmh } from '@/lib/rides/stats';
 import {
-  aboutFrontmatterSchema,
   musicSchema,
-  nowFrontmatterSchema,
   pagesSchema,
   projectFrontmatterSchema,
   rideFrontmatterSchema,
   siteSchema,
-  type About,
   type AccentTitle,
   type MusicEntry,
-  type Now,
   type Pages,
   type Project,
   type Outing,
@@ -25,21 +21,8 @@ import {
   type Trip,
   type Site,
 } from './schemas';
-import { terminalSchema, type TerminalCopy } from './terminal-schema';
 
-export type {
-  About,
-  AccentTitle,
-  MusicEntry,
-  Now,
-  Outing,
-  Pages,
-  Project,
-  Ride,
-  Site,
-  TerminalCopy,
-  Trip,
-};
+export type { AccentTitle, MusicEntry, Outing, Pages, Project, Ride, Site, Trip };
 
 export function defaultRoot(): string {
   return path.join(process.cwd(), 'content');
@@ -106,18 +89,6 @@ export function loadPages(root: string): Pages {
   return validate(pagesSchema, readJson(file), file);
 }
 
-export function loadNow(root: string): Now {
-  const file = path.join(root, 'now.mdx');
-  const { data, source } = readMdx(file);
-  return { ...validate(nowFrontmatterSchema, data, file), source };
-}
-
-export function loadAbout(root: string): About {
-  const file = path.join(root, 'about.mdx');
-  const { data, source } = readMdx(file);
-  return { ...validate(aboutFrontmatterSchema, data, file), source };
-}
-
 export function loadMusic(root: string): MusicEntry[] {
   const file = path.join(root, 'music.json');
   return validate(musicSchema, readJson(file), file).onRepeat;
@@ -162,7 +133,10 @@ export function loadRides(root: string): Outing[] {
       .map((name) => {
         const file = path.join(dir, name);
         const { data, source } = readMdx(file);
-        const entry = validate(rideFrontmatterSchema, data, file);
+        const read = validate(rideFrontmatterSchema, data, file);
+        // Each photo's real size, so the photo wall lays out before the images load.
+        const photos = read.photos.map((photo) => ({ ...photo, ...shotSize(photo.src) }));
+        const entry = { ...read, photos };
         const slug = name.replace(/\.mdx$/, '');
         if (entry.kind !== 'ride') return { ...entry, slug, source } satisfies Trip;
         return {
@@ -184,11 +158,6 @@ export function loadRides(root: string): Outing[] {
   );
 }
 
-export function loadTerminalCopy(root: string): TerminalCopy {
-  const file = path.join(root, 'terminal.json');
-  return validate(terminalSchema, readJson(file), file);
-}
-
 // Cache per process in production. In dev, re-read so content edits show up.
 const memo = new Map<string, unknown>();
 function cached<T>(key: string, load: (root: string) => T): T {
@@ -205,20 +174,8 @@ export function getPages(): Pages {
   return cached('pages', loadPages);
 }
 
-export function getNow(): Now {
-  return cached('now', loadNow);
-}
-
-export function getAbout(): About {
-  return cached('about', loadAbout);
-}
-
 export function getMusic(): MusicEntry[] {
   return cached('music', loadMusic);
-}
-
-export function getTerminalCopy(): TerminalCopy {
-  return cached('terminal', loadTerminalCopy);
 }
 
 /** Out and about entries (rides, trips, outings), newest first. */
