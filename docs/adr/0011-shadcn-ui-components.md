@@ -1,6 +1,6 @@
 # 0011. shadcn/ui for interactive primitives, restyled to the site tokens
 
-- Status: accepted
+- Status: superseded by 0024
 - Date: 2026-12-07
 
 ## Context

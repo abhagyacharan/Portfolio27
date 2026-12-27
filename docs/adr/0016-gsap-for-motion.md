@@ -1,6 +1,6 @@
 # 0016. GSAP for the hover preview and the room zoom
 
-- Status: accepted (supersedes 0014)
+- Status: superseded by 0024
 - Date: 2026-12-09
 
 ## Context

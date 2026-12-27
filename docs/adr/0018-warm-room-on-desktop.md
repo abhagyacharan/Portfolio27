@@ -1,6 +1,6 @@
 # 0018. Desktop builds the room ahead of time
 
-- Status: accepted
+- Status: superseded by 0024
 - Date: 2026-12-09
 
 ## Context

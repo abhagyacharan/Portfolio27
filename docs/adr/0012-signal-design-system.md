@@ -1,6 +1,6 @@
 # 0012. Signal design system on a dashed box grid for the text site
 
-- Status: accepted
+- Status: superseded by 0024
 - Date: 2026-12-07
 
 ## Context

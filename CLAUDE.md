@@ -8,23 +8,23 @@ points to them.
 
 The personal portfolio of Aela Bhagya Charan (full-stack developer, Hyderabad). There are two parts:
 
-- **The site**: two tabs in the Signal design system: Work (`/`: intro, projects, path, tools,
+- **The site**: two tabs: Work (`/`: intro, projects, tools, path, what I believe,
   currently) and Life (`/life`: rides and trips, music, off the clock). The `/now` page was dropped; `/now` redirects to Currently on Work.
-- **The live room**: a small 3D room, full-screen at `/room`, opened from the home page. Clicking an
-  object opens a section, and the room
-  reflects real data (time in Hyderabad, latest GitHub commit, music, Strava runs and rides).
+- **Loose parts**: one detail from each app floats around the name and flies into a small working demo of
+  that app as you scroll; Life does the same with photographs. No 3D (the owner turned it down). Live
+  details are real (latest GitHub commit, music, Strava when it is on).
 
-The text is always enough on its own. The room is the extra.
+The text is always enough on its own. The motion only takes things away and brings them back.
 
 - Product (what and why): [docs/prd.md](docs/prd.md)
 - Architecture (how, and why the repo looks like this): [docs/architecture.md](docs/architecture.md)
 
 ## Status
 
-- **Current phase:** 8 done (two tabs: Work and Life, copy rewritten from an owner interview);
-  launch waits on the owner tasks in `docs/launch-checklist.md`
-- **Live at:** abhagyacharan.xyz once the owner deploys (`deploy/production.md`)
-- **Last updated:** 2026-12-13
+- **Current phase:** 9 done (Loose parts, ADR 0024). The owner merges `feat/clean-redesign` and deploys it;
+  what to check is in `docs/launch-checklist.md`
+- **Live at:** abhagyacharan.xyz (`deploy/production.md`)
+- **Last updated:** 2026-12-27
 
 ## Phases
 
@@ -43,10 +43,11 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 | 6 | Home, rides, room in Signal | Home as the about page, rides on Moves, full-screen light room with a motorcycle, terminal shell | done | 2026-12-08 | 2026-12-08 | ~3.5 h |
 | 7 | Smooth room, dark mode | Room as an overlay zoomed in and out in place, one persistent nav, dark mode, timeline, image footer | done | 2026-12-08 | 2026-12-09 | ~3 h |
 | 8 | Work and Life | Two tabs (Work at `/`, Life at `/life`), copy from an owner interview, room from the header button | done | 2026-12-09 | 2026-12-10 | ~4 h |
+| 9 | Loose parts | Clean redesign without 3D: parts that fly into working demos, Life in photographs; the room and terminal removed (ADR 0024) | done (owner merges and deploys) | 2026-12-26 | 2026-12-27 | two days |
 
 ## Stack
 
-Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · shadcn/ui (Radix) + lucide icons · React Three Fiber + drei · Zustand · GSAP ·
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Radix (dialog) + lucide icons ·
 MDX + JSON content validated with Zod · SQLite (`node:sqlite`) for live-data cache · Vitest · Playwright ·
 pnpm · Docker on an Oracle Cloud ARM VM, served through a Cloudflare Tunnel. Each choice and why: [docs/adr/](docs/adr/).
 
@@ -55,12 +56,11 @@ pnpm · Docker on an Oracle Cloud ARM VM, served through a Cloudflare Tunnel. Ea
 ```
 content/      what the site says (edit these to change text, projects, music, now)
 src/app/      routes only, kept thin
-src/room/     everything 3D: scene, objects, lighting, panels, terminal
-src/components/ shared UI (site chrome, glass cards)
+src/components/ UI by area: shell, parts (loose parts and app demos), work, life, project, live
 src/content/  loads and validates content/ files
 src/server/   anything with secrets or network calls (live data, SQLite); server-only
 src/lib/      pure helpers with unit tests
-public/       images, resume, room fallback image
+public/       images, resume
 tests/e2e/    Playwright tests
 deploy/       compose file, tunnel config notes, deploy steps
 docs/         PRD, architecture, ADRs, specs, build log, ideas
@@ -85,7 +85,7 @@ pnpm test:e2e         # playwright (desktop + phone); use --workers=2 (--workers
 ```
 
 **Checks** (every change must pass before it is called done): `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`.
-Run `pnpm test:e2e` too for anything that changes a page or the room.
+Run `pnpm test:e2e` too for anything that changes a page.
 
 **Parallel agents:** there is no database in tests (SQLite tests use a temp file), so parallel
 worktrees need no isolation beyond their own folder.
@@ -100,19 +100,19 @@ worktrees need no isolation beyond their own folder.
   outside API lives in `src/server/` and starts with `import 'server-only'`.
 - **Content is data.** Pages read content only through `src/content/` loaders, which validate with Zod.
   Never hard-code site text in components when it belongs in `content/`.
-- **3D stays in `src/room/`.** The room is an overlay of the `(site)` layout (`src/room/stage/`,
-  ADR 0017); on phones its canvas code loads on demand (preloaded on hover, focus or idle) and
-  mounts only while the room is open; on desktop it is built hidden and paused once the page has
-  loaded (ADR 0018). Room state shared between the canvas and the HTML overlay goes through the Zustand store in
-  `src/room/store.ts`.
+- **Loose parts** (DESIGN.md): a part is a `Loose` slot in its app and an `Anchor` with the same id in the
+  hero. `LooseParts.tsx` moves them; the maths is in `src/lib/loose.ts`. Everything must be in its right
+  place without it. Demo words and numbers live in `content/demos.json`.
+- **Large headings cover what is above them** (tight lines): a link right above one needs `relative z-1`.
+- **Motion is CSS or the one spring loop.** No animation library. Move things with transforms.
 - **Every live-data source has a fallback** (static value or hidden section). The site never shows an
   error because an outside API is down.
-- Pure logic (time of day, terminal parsing, route trimming, formatting) goes in `src/lib/` or next
+- Pure logic (the paths of the parts, route trimming, formatting) goes in `src/lib/` or next
   to its feature as plain functions, with Vitest tests beside it (`*.test.ts`).
 - Styling: Tailwind utilities plus the CSS variables in `src/styles/tokens.css` (exposed to Tailwind in `src/app/globals.css`). No one-off hex
   colours in components; add a token if one is missing.
-- Accessibility: every clickable 3D object has a real `<button>`; panels and the terminal work by
-  keyboard; motion respects `prefers-reduced-motion`.
+- Accessibility: nothing is reachable only through an animation or a demo; every link is HTML and works
+  by keyboard; motion respects `prefers-reduced-motion`.
 - Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`), one logical
   change each. Branches: `feat/<name>`, `fix/<name>`, `docs/<name>`.
 
@@ -120,10 +120,10 @@ worktrees need no isolation beyond their own folder.
 
 A change is done when:
 
-1. The checks pass (see Commands), and e2e passes if a page or the room changed.
+1. The checks pass (see Commands), and e2e passes if a page changed.
 2. It works at phone width (375 px) and desktop, by keyboard, and with reduced motion.
-3. Room changes still work without WebGL (fallback image + labels) and keep the room at 60 fps on a
-   mid-range laptop (no new per-frame allocations, shadows only where they matter).
+3. Motion changes still work without JavaScript and with reduced motion, and scrolling stays at 60 fps on
+   a mid-range laptop.
 4. Live-data changes have a working fallback and never expose a secret or private data (§ Security and privacy).
 5. Docs are updated per § Docs upkeep.
 
@@ -141,7 +141,7 @@ Ask before you:
 
 - add a dependency that is not in the stack above, or add a new outside service or API;
 - change hosting, the deploy setup, or anything on the servers;
-- change the PRD's scope (add or drop a page, room object or live source);
+- change the PRD's scope (add or drop a page or live source);
 - show any personal data that is not already in the PRD;
 - push, open a PR, or merge.
 
@@ -153,6 +153,7 @@ Ask before you:
 | A real decision is made (stack, structure, service, trade-off) | A new ADR in `docs/adr/` (copy `0000-template.md`), and the Stack line above if it changed |
 | Scope changes | `docs/prd.md` |
 | An idea comes up that is not for now | `docs/ideas.md` (one line + why) |
+| The look, spacing, a component or a motion changes | `DESIGN.md` |
 | The folder layout changes | Repo layout above and `docs/architecture.md` §3 |
 | A phase needs a detailed plan | `docs/specs/phase-<n>-<name>.md` (the build-feature workflow writes it) |
 
@@ -160,14 +161,15 @@ Ask before you:
 
 - PRD: `docs/prd.md`
 - Design brief (product truth for design tools): `PRODUCT.md`
-- Design system as shipped (tokens, type, grid, motion): `DESIGN.md`
-- Design system (Signal, reference copy from Claude Design): `docs/design/signal/`
+- **Design system** (colour, type, spacing, components, motion, how to add to it): `DESIGN.md`. Read it before
+  changing anything you can see; update it in the same change
+- The design system before it (Signal, reference copy): `docs/design/signal/`
 - Architecture: `docs/architecture.md`
 - Decisions (ADRs): `docs/adr/`
 - Phase specs and build plans: `docs/specs/`
 - Build log and lessons: `docs/build-log.md`
 - Parked ideas: `docs/ideas.md`
-- Launch checklist (owner tasks): `docs/launch-checklist.md`
+- Launch checklist (owner tasks: merge, deploy, what to check): `docs/launch-checklist.md`
 - Live music setup (YouTube Music → ListenBrainz): `docs/music-setup.md`
 - Where content lives (projects, rides, albums, now): `docs/content-guide.md`
 - Deploy guides: `deploy/deploy.md` (staging), `deploy/production.md` (Oracle VM)
@@ -180,6 +182,6 @@ Ask before you:
   owner's OK: after the plan and before pushing.
 - **Small work** (a fix, a content change, a tweak): directly in one session, no agents.
 - **UI and visual design:** the global `designer` skill (frontend-design + impeccable). It reads
-  `PRODUCT.md`; glass only for overlays, no eyebrow labels, shadcn/ui restyled to the tokens.
-- **Preview:** `.claude/launch.json` has `prototype` (static prototype); the Next.js dev server is
-  added in phase 1.
+  `PRODUCT.md`; no glass, no eyebrow labels, no 3D; colour comes from the work (DESIGN.md).
+- **Preview:** `.claude/launch.json` has `web` (the dev server, port 3000) and `prototype` (the first
+  prototype).

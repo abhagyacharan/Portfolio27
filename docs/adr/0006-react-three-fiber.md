@@ -1,6 +1,6 @@
 # 0006. React Three Fiber for the room; props from primitives first
 
-- Status: accepted
+- Status: superseded by 0024
 - Date: 2026-12-07
 
 ## Context

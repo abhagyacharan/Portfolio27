@@ -1,5 +1,8 @@
 # Signal
 
+> The design system of the site before phase 9, kept for reference. The site now follows [DESIGN.md](../../../DESIGN.md)
+> (ADR 0024).
+
 Paper, ink and one loud signal. Signal is a design system for developer portfolios and product sites that want to feel edited rather than templated. Big variable type does the talking, one orange accent marks what matters, and the interface answers back.
 
 It came out of the "Signal" concept for Aela Bhagya Charan's portfolio, and is written so any project can use it.

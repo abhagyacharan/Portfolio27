@@ -1,6 +1,6 @@
 # 0017. The room is an overlay of the site layout, zoomed in and out in place
 
-- Status: accepted (supersedes 0015)
+- Status: superseded by 0024
 - Date: 2026-12-09
 
 ## Context

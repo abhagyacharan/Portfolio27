@@ -1,6 +1,6 @@
 # Live music: YouTube Music → ListenBrainz → the site
 
-The record player in the room, the Music page and the home page can show what you are playing now
+The record on Life can show what you are playing now
 ("Now playing") or the last thing you played ("Last played · 3h ago"). YouTube Music has no public
 way to read that, so a free scrobbler logs each song to ListenBrainz, and the site reads your
 public ListenBrainz listens by username. No API key, nothing to pay (ADR 0019).
@@ -82,8 +82,8 @@ If nothing appears, see Troubleshooting before going on.
    ```
 
 3. Restart the site (stop `pnpm dev` or `pnpm start` and start it again).
-4. Play a song and open `/music` or the room: the record player
-   shows **Now playing**. Type `play` in the room's terminal to see it there too.
+4. Play a song and open `/life#music`: the record turns and
+   shows **Now playing**.
 
 ### On the Oracle server (production)
 
@@ -95,7 +95,7 @@ This is a server change, so do it yourself (or ask Claude, which will check with
 
 ## How fresh it is
 
-- An open page asks the site for the track every 15 seconds (`/api/track`, `LiveTrack`), and the
+- An open page asks the site for the track every 15 seconds (`/api/track`, `useLiveTrack`), and the
   site asks ListenBrainz at most every 10 seconds (`src/server/listenbrainz.ts`), so a new song
   shows within about 15 to 25 seconds, without a reload. (The rest of the page still refreshes at
   most once a minute.)
@@ -110,7 +110,7 @@ This is a server change, so do it yourself (or ask Claude, which will check with
 
 The site gets covers through ListenBrainz and the Cover Art Archive (ADR 0020); you do nothing.
 
-- **The albums on `/music`** (and in the room, and on home while nothing plays) are your most
+- **The albums on `/life`** are your most
   played of the month once ListenBrainz has computed your stats (it does so about daily), and
   until then your most played in the last 100 songs. They appear once at least three albums have
   a cover; until then the site shows your hand-written list in `content/music.json`.

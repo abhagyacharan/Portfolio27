@@ -470,3 +470,90 @@ How to fill it in:
     content and the content package did not own the layout.
   - A stale `next start` on port 3000 makes `pnpm test:e2e` test the old build; run the suite on
     its own port with `reuseExistingServer: false` when the structure changes.
+
+## Phase 9: Loose parts
+
+- Started: 2026-12-26 · Finished: 2026-12-27 (branch `feat/clean-redesign`; the owner merges and deploys)
+- Time taken: two days, eight rounds with the owner, including a first version that was turned down
+- Why: the owner asked for an all-out redesign with the same content and a free hand on everything
+  else. Decision: ADR 0024. Look: `DESIGN.md`.
+- First version, turned down: Work as one 3D motorcycle ride from dawn to dusk. The owner wanted a clean
+  site with good animations instead. It is in a git stash on the owner's machine.
+- Built on the branch:
+  - Work: loose parts that fly from the name into working demos of Ledge, Trackr, Mockr and CalorEase;
+    tools by project; a paragraph whose words get fixed as you read; the path drawn to scale.
+  - Life: a photograph from each trip that flies into its trip, a record that turns with what is
+    playing. (There was a toy for each hobby until the sixth round.)
+  - Second round, from the owner's notes: the initials stay out of the header while the name is on
+    show; Mockr redrawn after its real front end (questions asked from resume lines, graded, scored) and
+    CalorEase after its demo video (the dish picked out of the 20 it knows, then what it takes to burn
+    it); What I believe on one screen; a turntable for the music; the owner's thoughts first in Off
+    the clock; a getaway to drive and the Seiko SSK003 on Hyderabad time; blue and orange.
+  - Third round, from the owner's notes: every section, project and trip fits one laptop screen, with its
+    parts landed by then; the intro as one text beside underlined links and bare logos; the names of
+    Mockr and CalorEase above their demos; one orange Live site button with an arrow that flies; Currently
+    on ruled lines; only the latest set in Trackr is a record; CalorEase at one height for every dish;
+    project pages with screenshots only; the initials are the name's own letters, so they neither jump
+    nor come back out of place; the trips' photos wait below their own trip; smaller music and toys; a
+    sharp photo of jalebi (public domain).
+  - Fourth round: dark by default; the name and the labels of Currently in grey instead of blue; bigger
+    loose parts, closer together; This portfolio beside its words like Trackr, at the same size; the way
+    to a project under its description (GitHub where nothing is running); a bar of dots and arrows under
+    the screenshots; the real albums, with covers, as the list behind ListenBrainz.
+  - Fifth round, after a review of this site and the live one as ten kinds of visitor (this one came out
+    ahead, with things to take over from the other): who I am and what I want on the first screen of
+    phones and tablets; Currently right after the projects, with freelance on its own line; a shorter
+    Path that can be read from the start; year and stack under every project; parts that keep off the
+    words at every size; Mockr, CalorEase and Ledge redrawn so that a laptop hardly shrinks them (some
+    words were 9 to 11 px on a small one; a test now keeps them at 11 or more); a better search
+    description.
+  - Sixth round, from the owner's notes: the live site's slate instead of black; name and initials in
+    white; the hero logos stay still; tasks in Ledge's demo; exercises with their progress in Trackr's;
+    Currently last; the live site's blue Path back, with its line and the job descriptions; the page
+    holds while the line runs and while the words of What I believe are put right; a smaller first
+    photo on Life, and photos that go up with the title instead of rushing off; song titles that are
+    never cut. The hobby toys (watch, getaway, target and the rest) were too gimmicky and are plain
+    lines now; they are in a git stash on the owner's machine.
+  - Seventh round, from the owner's notes: the parts of Work leave one after the other, and those of
+    Ledge stay in sight until they lock in; Path without its blue block; the photos of Life fall
+    again; grey links under the name that light up; Work in blue and Life in orange in the header; a
+    picture behind the footer.
+  - Eighth round: the footer's gradient of the live site instead of a picture; What I believe, the
+    turntable and the footer as wide as everything else; bigger photos on Life that sink slowly, the
+    first one in sight all the way into its trip. A design review after it (spacing and type measured on every page): one gap before the
+    footer, the footer's corners clear of the header, a record that is never cut, trip photos that end on
+    one line, and headings that stop growing with the window once their block does.
+  - Last, the documents: DESIGN.md as a full design system, and the PRD, launch checklist, content guide and
+    architecture rewritten for this site (they still described the room).
+  - Project and trip pages, a 404 door that does not open, share images and icon.
+  - Removed: the room, the terminal, the Signal components, three.js, R3F, drei, zustand, gsap, shadcn
+    leftovers.
+- Checked at the end: 259 unit tests; 124 end-to-end tests in Chromium, at phone to desktop sizes. Not checked:
+  Safari, Firefox, a real phone (they are on the launch checklist).
+- Lessons:
+  - A size that follows the window needs a cap wherever the box around it has one. On a very wide screen the
+    headings went on growing after their blocks had stopped.
+  - Rewrite a document when the thing changes. A note on top saying "this part is history" left a PRD that was
+    mostly about a room that no longer existed.
+  - Show a big change in direction early: the whole 3D version was finished before the owner saw it.
+  - Tight line heights make a heading's box cover what is above it. The back link on every project and
+    trip page looked fine and could not be clicked on a desktop. There is now a test that checks every
+    link and button for this.
+  - Look for the cause of a slow frame by switching things off one at a time. The 220 ms one was an
+    animated gradient underline, not the tilted words next to it.
+  - Something that is hidden "until the script runs" needs a rule for every way of arriving: a load, a
+    link from another page, and reduced motion. The initials were wrong in two of the three.
+  - A demo has to say what the product is without its caption. The first CalorEase one was only a
+    photograph and a number.
+  - Words split into spans for animation lose their spaces for screen readers; keep a real space.
+  - Fitting everything on one screen by shrinking it hides the cost: the page looked right and some
+    words were 9 px. Measure the size words really have, not the size in the code.
+  - One loud thing per screen. Each toy was liked by itself (the watch most); six in a row were a gimmick.
+  - An animation tied to scrolling has to stay in sight from start to end. Parts that left and came back
+    looked like two unrelated things.
+  - Something that plays while you scroll needs the page to hold still, or it is over before it is seen.
+  - A 1080p laptop shows about 730 px of page, not 1080. Design and test at that height first.
+  - "Not set up here" can look like "placeholder". The music was live on the server and only empty on the
+    owner's machine; the hand-written list behind a live source should be real too.
+  - Do not measure something while it is still animating in. Coming back to Work, the letters were
+    measured 0.35 em too low and stayed there. Better still, move the thing itself, not a copy of it.

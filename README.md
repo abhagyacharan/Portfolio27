@@ -1,10 +1,14 @@
 # Portfolio27
 
-The personal portfolio of Aela Bhagya Charan: a fast, readable site with a small live 3D room on the
-home page. The text is always enough on its own; the room is the extra.
+The personal portfolio of Aela Bhagya Charan: a clean site with
+two tabs. On Work, one detail from each project floats around the name and flies into its app as you
+scroll, where it works. Life is rides, trips, music and hobbies. The text is always enough on its own.
 
 - Product: [docs/prd.md](docs/prd.md)
-- Architecture: [docs/architecture.md](docs/architecture.md)
+- Design system: [DESIGN.md](DESIGN.md)
+- Changing words, projects, trips or photos: [docs/content-guide.md](docs/content-guide.md)
+- Architecture: [docs/architecture.md](docs/architecture.md), and why: [docs/adr/](docs/adr/)
+- How it got here: [docs/build-log.md](docs/build-log.md)
 - Working agreement for contributors and agents: [CLAUDE.md](CLAUDE.md)
 
 ## Requirements
@@ -31,7 +35,8 @@ End-to-end tests (desktop and phone) for anything that changes a page: `pnpm tes
 
 ## Deploy
 
-Docker image, compose file and the Cloudflare Tunnel setup: [deploy/deploy.md](deploy/deploy.md).
+Production, on the VM: `./deploy/deploy.sh` ([deploy/production.md](deploy/production.md)). Staging and the Docker
+setup: [deploy/deploy.md](deploy/deploy.md).
 
 ## Repo layout
 
