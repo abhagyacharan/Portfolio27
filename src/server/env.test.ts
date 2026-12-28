@@ -29,8 +29,9 @@ describe('parseEnv', () => {
   });
 
   it('treats blank values as not set and trims the rest', () => {
-    const e = parseEnv({ GITHUB_USER: '  octocat ', GITHUB_TOKEN: '   ', DATA_DIR: '' });
-    expect(githubConfig(e)).toEqual({ user: 'octocat', token: null });
+    const e = parseEnv({ GITHUB_USER: '  octocat ', LISTENBRAINZ_USER: '   ', DATA_DIR: '' });
+    expect(githubConfig(e)).toEqual({ user: 'octocat' });
+    expect(listenbrainzConfig(e)).toBeNull();
     expect(dataDir(e)).toBe(DEFAULT_DATA_DIR);
   });
 
@@ -50,13 +51,9 @@ describe('parseEnv', () => {
 });
 
 describe('source configs', () => {
-  it('github needs only the user; the token is optional', () => {
-    expect(githubConfig(parseEnv({ GITHUB_USER: 'a-b' }))).toEqual({ user: 'a-b', token: null });
-    expect(githubConfig(parseEnv({ GITHUB_USER: 'a-b', GITHUB_TOKEN: 't' }))).toEqual({
-      user: 'a-b',
-      token: 't',
-    });
-    expect(githubConfig(parseEnv({ GITHUB_TOKEN: 't' }))).toBeNull();
+  it('github needs the user', () => {
+    expect(githubConfig(parseEnv({ GITHUB_USER: 'a-b' }))).toEqual({ user: 'a-b' });
+    expect(githubConfig(parseEnv({}))).toBeNull();
   });
 
   it('strava needs id, secret and the seed refresh token', () => {

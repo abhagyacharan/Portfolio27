@@ -48,7 +48,7 @@ separate API server, no Postgres.
 
 1. A visitor opens `/`. Next.js renders the whole page on the server, so the text
    is there immediately.
-2. Live values (latest commit, music, Moves totals) come from `src/server/`. Each source checks its
+2. Live values (commit calendar, music, Moves totals) come from `src/server/`. Each source checks its
    cached copy in SQLite. If it's fresh, it's used. If it's stale, the cached copy is still returned
    and a refresh starts in the background (stale-while-revalidate). If there's nothing at all, the
    fallback is used.
@@ -188,7 +188,7 @@ closed (closing them is safer). The domain's DNS must be on Cloudflare.
 |---|---|---|
 | Site text, projects, rides, music list | `content/` files, in git | Edit and push |
 | Images, resume | `public/`, in git | Edit and push |
-| Live-data cache (commit, track, Moves totals and routes) | SQLite `data/portfolio.db`, in a Docker volume | Refreshed by the app |
+| Live-data cache (commit calendar, track, Moves totals and routes) | SQLite `data/portfolio.db`, in a Docker volume | Refreshed by the app |
 | Strava refresh token | Same SQLite file | Rotated by the app when Strava issues a new one |
 | Secrets (GitHub token, Strava client id and secret; the ListenBrainz username is not secret) | `.env.local` / server env file | By hand |
 

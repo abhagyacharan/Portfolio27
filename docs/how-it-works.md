@@ -50,7 +50,7 @@ Three facts explain most of how it is built:
 - **The page is complete before any animation runs.** The server sends finished HTML with every part already in
   its right place. The animation only takes things away for a moment and brings them back.
 - **There is no 3D and no animation library.** The motion is CSS plus one small script of about 330 lines.
-- **What looks live is live.** The latest commit and the song on the turntable come from GitHub and ListenBrainz.
+- **What looks live is live.** The commit calendar and the song on the turntable come from GitHub and ListenBrainz.
   If one of them is down, the page shows something sensible instead of an error.
 
 It is built with Next.js, React, TypeScript and Tailwind, and runs in one Docker container on my own server.
@@ -68,7 +68,7 @@ It is built with Next.js, React, TypeScript and Tailwind, and runs in one Docker
 3. **Tools I build with.** Point at a project and only the tools it uses stay lit.
 4. **Path.** A line that draws itself from college to now, and on to "What's next?".
 5. **What I believe.** A paragraph with crooked words that straighten as you scroll.
-6. **Currently.** What I'm building and looking for, and my latest public commit.
+6. **Currently.** What I'm building and looking for.
 
 ### Life (`/life`)
 
@@ -91,7 +91,7 @@ that doesn't open. The header and footer are the same everywhere.
                                      │
                                      ├─ content/   words, projects, trips (files)
                                      ├─ public/    photos, resume
-                                     └─ SQLite     last known commit, song, albums
+                                     └─ SQLite     last known calendar, song, albums
                                            ▲
                                            │ refreshed now and then, on the server
                                      GitHub · ListenBrainz
@@ -126,7 +126,7 @@ footer's greeting and the 404 door.
 | `src/styles/tokens.css` | Every colour and size with a name |
 | `src/app/globals.css` | Type styles, layout helpers and all the CSS animation |
 
-**Following one page through the code.** `src/app/(site)/page.tsx` asks `liveData()` for the commits and
+**Following one page through the code.** `src/app/(site)/page.tsx` asks `liveData()` for the calendar and
 returns `WorkPage`. `WorkPage` loads the words and projects, then lists the sections in order: `Hero`, `Projects`,
 `Tools`, `Path`, `Belief`, `Commits`, `Currently`, and last `LooseParts`, which draws nothing and only moves things. The header
 and footer come from the layout around it, `SiteShell`.
@@ -435,7 +435,8 @@ Each press fixes one. After the fourth, one more press starts it over.
 
 A square for each day of the last year, bluer the more I did, as on my GitHub profile. The server reads it from that
 public profile, so it can't show anything a visitor couldn't see there. The line under it names my busiest day, or the
-day you point at. Below are my three latest public commits, without the ones GitHub writes for a merge. On a phone
+day you point at. There is no list of my latest commits:
+GitHub's public feed sometimes misses pushes for days, so it would show old ones as the latest. On a phone
 there is room for the last 22 weeks. If GitHub gives nothing, the section isn't there.
 
 ### Currently (`Currently`)
@@ -568,7 +569,6 @@ Code: `src/server/`.
 
 | Source | What it gives | Asked at most |
 |---|---|---|
-| GitHub | my latest public commits | every 10 minutes |
 | GitHub | the calendar on my public profile | every hour |
 | ListenBrainz | the song now or last | every 10 seconds, and only while someone is looking |
 | ListenBrainz | my most played albums | every hour |
@@ -629,7 +629,7 @@ The site is built so that each of these still gives a complete page:
 | JavaScript is off | All text, links and photos are there, and every part is in its app. The demos show but don't respond |
 | You asked your system for less motion | Nothing flies, nothing holds, nothing scrolls smoothly. The demos still work |
 | The browser has no scroll-driven animation | Path and What I believe stand still, finished |
-| GitHub is down | The last known commits and calendar stay, or the section is left out |
+| GitHub is down | The last known calendar stays, or the section is left out |
 | ListenBrainz is down | The last known song stays, or the hand-written albums show |
 | An album has no cover | A drawn record takes its place |
 | You use only a keyboard | Everything can be reached, with a visible ring around where you are |
@@ -645,7 +645,7 @@ The site is built so that each of these still gives a complete page:
   (the Content Security Policy) blocks anything else.
 - **Secrets can't leak into the page.** Every file that uses one starts with `import 'server-only'`. If one were
   ever used in browser code, the build would fail.
-- **Only public things are shown.** Public commits in public repos. If Strava is turned on, only activities visible to
+- **Only public things are shown.** The commit calendar is the one anyone sees on my GitHub profile. If Strava is turned on, only activities visible to
   everyone, with 500 metres cut from both ends of each route, and drawn as a shape without coordinates.
 - **The server has no open door.** The tunnel connects outwards to Cloudflare, so no port is open for the site.
 - **The covers can't be abused.** The server only downloads covers of albums the site is showing.
@@ -654,7 +654,7 @@ The site is built so that each of these still gives a complete page:
 
 ## 18. Tests
 
-- **Unit tests (278)** check the calculations: the routes of the parts, records, reading a typed task, the photo
+- **Unit tests (267)** check the calculations: the routes of the parts, records, reading a typed task, the photo
   wall, trimming routes, and what happens when a service fails.
 - **End-to-end tests** open the real site in a browser, at desktop and phone size, and use it as a person would. Some
   of what they check:

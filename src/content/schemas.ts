@@ -267,7 +267,6 @@ export const pagesSchema = z.object({
       busiest: text,
       less: text,
       more: text,
-      view: text,
       profile: text,
     }),
     strava: z.object({

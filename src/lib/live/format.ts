@@ -26,15 +26,6 @@ export function timeAgo(date: DateInput, now: DateInput = Date.now()): string {
   return `${Math.floor(diff / (365 * DAY))}y ago`;
 }
 
-/** The first non-empty line of a (commit) message, trimmed. */
-export function firstLine(message: string): string {
-  for (const line of message.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (trimmed) return trimmed;
-  }
-  return '';
-}
-
 /** Cuts text to at most `max` characters (by code point), ending with "…" when cut. */
 export function truncate(text: string, max = 28): string {
   const chars = Array.from(text);

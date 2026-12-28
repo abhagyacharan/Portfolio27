@@ -1,6 +1,6 @@
 import { LooseParts } from '@/components/parts/LooseParts';
 import { getDemos, getPages, getProjects, getResumeHref, getSite } from '@/content';
-import type { Commit, Contributions } from '@/lib/live/types';
+import type { Contributions } from '@/lib/live/types';
 import { toolUse } from '@/lib/tools';
 import { Belief } from './Belief';
 import { Commits } from './Commits';
@@ -14,13 +14,7 @@ import { Tools } from './Tools';
  * Work: who I am, what I've built (with a working piece of each) and what with, how I got here, what
  * I believe, what I've been committing, and what I'm on and looking for now.
  */
-export function WorkPage({
-  commits,
-  calendar,
-}: {
-  commits: Commit[];
-  calendar: Contributions | null;
-}) {
+export function WorkPage({ calendar }: { calendar: Contributions | null }) {
   const site = getSite();
   const pages = getPages();
   const { work, home, ui } = pages;
@@ -51,12 +45,7 @@ export function WorkPage({
         next={home.timeline.next}
       />
       <Belief copy={work} button={demos.belief} />
-      <Commits
-        commits={commits}
-        calendar={calendar}
-        labels={pages.live.github}
-        profile={site.links.github}
-      />
+      <Commits calendar={calendar} labels={pages.live.github} profile={site.links.github} />
       <Currently heading={work.sections.currently} rows={work.currently} />
       <LooseParts />
     </>

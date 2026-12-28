@@ -22,3 +22,6 @@ at most once an hour, and keeps the days, their levels and counts (`src/lib/live
 - The page is not a documented API and may change. The parser accepts nothing but a full year of days: with anything
   else the last good calendar stays, or the calendar is left out. If it disappears, look there first.
 - GitHub counts contributions, not only commits (issues and pull requests too), so the number is called that.
+- The list of latest commits that stood under it is gone (2026-12-28). It came from the public events, which GitHub
+  delays and sometimes drops: on that day they had no push to this repo since 18 December, so the site called old commits
+  the latest. `GITHUB_TOKEN` was only for that list and is no longer read.

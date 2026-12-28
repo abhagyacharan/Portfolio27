@@ -6,18 +6,6 @@
 /** A [latitude, longitude] pair in degrees. */
 export type LatLng = [number, number];
 
-/** One public commit (GitHub push events in public repos only). */
-export type Commit = {
-  /** `owner/name`. */
-  repo: string;
-  /** First line of the commit message. */
-  message: string;
-  /** Public web URL of the commit. */
-  url: string;
-  /** ISO time of the push. */
-  at: string;
-};
-
 /** One day of the contribution calendar on a public GitHub profile. */
 export type ContributionDay = {
   /** "2026-12-14". */

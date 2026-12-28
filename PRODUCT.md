@@ -23,7 +23,7 @@ visitor remembers it ("the one where the pieces fly into the apps").
 
 A portfolio that shows its work working: one detail from each app floats around the name, then flies
 into the app it came from, where you can use it. Life is the owner's real photographs and hobbies.
-Live details are real: the latest public commit, what is playing. The text is always enough on its own.
+Live details are real: a year of commits, what is playing. The text is always enough on its own.
 
 ## Operating Context
 
@@ -52,7 +52,7 @@ Live details are real: the latest public commit, what is playing. The text is al
 
 - Real: name, role, location, the work history, the resume, five projects with write-ups (Ledge, Trackr, this portfolio,
   Mockr, CalorEase), four trips and rides with the owner's own photos, the albums, the hobbies.
-- Live: a year of contributions and the latest public commits (GitHub), and the music (ListenBrainz). Strava is built and off.
+- Live: a year of contributions (GitHub), and the music (ListenBrainz). Strava is built and off.
 - Coming soon: the health insurance RAG, shown as such.
 - Drawn, not photographed: the app demos on Work, after the real apps. Real screenshots are on the project pages.
 - Do not invent metrics, testimonials, clients or numbers.

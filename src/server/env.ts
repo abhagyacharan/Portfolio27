@@ -17,7 +17,6 @@ const optional = (schema: z.ZodString = z.string()) =>
 
 const fields = {
   GITHUB_USER: optional(z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/)),
-  GITHUB_TOKEN: optional(),
   STRAVA_CLIENT_ID: optional(z.string().regex(/^\d+$/)),
   STRAVA_CLIENT_SECRET: optional(),
   STRAVA_REFRESH_TOKEN: optional(),
@@ -66,15 +65,15 @@ export function resetEnvForTests(): void {
   current = undefined;
 }
 
-export type GithubConfig = { user: string; token: string | null };
+export type GithubConfig = { user: string };
 export type StravaConfig = { clientId: string; clientSecret: string; refreshToken: string };
 /** `token` (optional) only lets the site look up which album a playing song is on. */
 export type ListenbrainzConfig = { user: string; token?: string };
 
-/** GitHub needs only the user; the token just raises the rate limit. */
+/** GitHub needs only the user: what is read is public. */
 export function githubConfig(e: LiveEnv = env()): GithubConfig | null {
   if (!e.GITHUB_USER) return null;
-  return { user: e.GITHUB_USER, token: e.GITHUB_TOKEN ?? null };
+  return { user: e.GITHUB_USER };
 }
 
 /**

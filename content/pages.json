@@ -84,7 +84,6 @@
       "busiest": "Busiest day, {day}: {count} contributions",
       "less": "Less",
       "more": "More",
-      "view": "See this commit on GitHub",
       "profile": "See my GitHub"
     },
     "strava": {

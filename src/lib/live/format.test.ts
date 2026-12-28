@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstLine, formatDistance, formatDuration, formatPace, timeAgo, truncate } from './format';
+import { formatDistance, formatDuration, formatPace, timeAgo, truncate } from './format';
 
 const NOW = new Date('2026-12-07T12:00:00Z');
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
@@ -39,14 +39,6 @@ describe('timeAgo', () => {
 
   it('returns "" for an invalid date', () => {
     expect(timeAgo('not a date', NOW)).toBe('');
-  });
-});
-
-describe('firstLine', () => {
-  it('takes the first non-empty line, trimmed', () => {
-    expect(firstLine('feat: add room\n\nLonger body')).toBe('feat: add room');
-    expect(firstLine('\r\n  fix: windows line\r\nmore')).toBe('fix: windows line');
-    expect(firstLine('   \n')).toBe('');
   });
 });
 

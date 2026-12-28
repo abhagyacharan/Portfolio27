@@ -22,7 +22,7 @@ Steps and rollback: [deploy/production.md](../deploy/production.md).
 - [ ] `/room`, `/about`, `/moves` and `/now` lead to the right place.
 - [ ] The turntable shows what you are playing, and the crate has your albums with covers (up to a minute after
       the first visit).
-- [ ] Commit history shows the calendar and your latest commits.
+- [ ] Commit history shows the calendar.
 - [ ] Share a link in a chat app: the picture and title are the new ones. Chat apps keep old pictures for a while.
 
 ## 4. Real devices

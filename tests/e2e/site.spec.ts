@@ -89,7 +89,7 @@ test.describe('Work without JavaScript', () => {
     await expect(
       tools.getByText(/^(Hover over|Tap) a project/).filter({ visible: true }),
     ).toHaveCount(1);
-    // The commits are only there when GitHub is connected, and lead nowhere else.
+    // The commit history is only there when GitHub is connected, and leads nowhere else.
     const commits = page.locator('#commits');
     await expect(commits.locator('a:not([href^="https://github.com/"])')).toHaveCount(0);
 

@@ -260,7 +260,7 @@ There are three kinds, and no others:
 | `Tools` | The tools, large, with a dot for each project that uses them; choosing a project dims the rest. A `Clue` points at the projects. Below `desk` the groups are lists, two to a row, and the `Clue` is small and grey, at the right end of the last line of projects |
 | `Path` | One line from school to job to a dashed "What's next?", and the job descriptions under it with a rule between them. On a phone the line runs down and the descriptions sit in their stops |
 | `Belief`, `FixMe` | The blue block. Four words start crooked and are put right one by one; the button has four things wrong, and each press fixes one |
-| `Commits`, `Calendar` | A year on GitHub: a square for each day in five steps from `sunk` to `blue`, months under it, and the three latest commits. Pointing at a day names it; until then the line names the busiest one. A phone shows the last 22 weeks. Left out when GitHub gives nothing |
+| `Commits`, `Calendar` | A year on GitHub: a square for each day in five steps from `sunk` to `blue`, months under it. Pointing at a day names it; until then the line names the busiest one. A phone shows the last 22 weeks. Left out when GitHub gives nothing |
 | `Currently` | Now, and what I'm looking for |
 
 ### Loose parts and demos (`src/components/parts/`)
