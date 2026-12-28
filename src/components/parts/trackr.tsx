@@ -47,7 +47,7 @@ export function StreakCard({ copy, done }: { copy: Copy; done: number }) {
     <div
       className={cn(
         CARD,
-        'w-[min(330px,calc(100vw-72px))] px-4 pt-4 pb-3.5 shadow-[inset_0_0_0_1px_var(--trackr-well)]',
+        'w-[min(330px,calc(100vw-64px))] px-4 pt-4 pb-3.5 shadow-[inset_0_0_0_1px_var(--trackr-well)]',
       )}
     >
       <div className="flex items-center gap-4 max-desk:gap-3">
@@ -145,7 +145,8 @@ export function SetChip({ set, pr, beaten }: { set: LoggedSet; pr?: string; beat
   );
 }
 
-function Dial({
+/** A number with a button on both sides. Without `onChange` it is only a picture. */
+export function Dial({
   name,
   value,
   step,
@@ -158,23 +159,32 @@ function Dial({
   step: number;
   max: number;
   copy: Copy;
-  onChange: (value: number) => void;
+  onChange?: (value: number) => void;
 }) {
-  const set = (next: number) => onChange(Math.min(max, Math.max(step, next)));
+  // A longer number is set smaller, so it keeps off the buttons.
+  const digits = String(value).length;
+  const set = (next: number) => onChange?.(Math.min(max, Math.max(step, next)));
   const button =
     'grid size-12 cursor-pointer touch-manipulation place-items-center rounded-full bg-trackr-bg transition-[scale] duration-400 ease-spring active:scale-85';
   return (
-    <div className="grid grid-cols-2 items-center justify-items-center gap-y-1 rounded-[14px] bg-trackr-well p-3 desk:grid-cols-[48px_1fr_48px]">
+    <div className="grid grid-cols-2 items-center justify-items-center gap-y-1 rounded-[14px] bg-trackr-well p-3 text-trackr-ink desk:grid-cols-[48px_1fr_48px]">
       <p className="col-span-full text-center text-[15px] text-trackr-soft max-desk:text-[14px]">
         {name}
       </p>
       <p
         aria-live="polite"
-        className="overflow-hidden max-desk:col-span-full desk:col-start-2 desk:row-start-2"
+        className="grid h-12 place-items-center overflow-hidden max-desk:col-span-full desk:col-start-2 desk:row-start-2 desk:h-16"
       >
         <span
           key={value}
-          className="tick block font-trackr text-[62px] leading-[1.04] font-extrabold tracking-[-0.02em]"
+          className={cn(
+            'tick block font-trackr text-[46px] leading-none font-extrabold tracking-[-0.02em]',
+            digits < 4
+              ? 'desk:text-[62px]'
+              : digits === 4
+                ? 'desk:text-[45px]'
+                : 'desk:text-[38px]',
+          )}
         >
           {value}
         </span>
@@ -240,13 +250,19 @@ function Trend({ days }: { days: number[] }) {
   );
 }
 
+/** Sets that can be logged of one exercise: after that it is enough for today. */
+const MOST_SETS = 8;
+
 type Extra = LoggedSet & { id: number; pr: boolean };
 const written = ({ weight, reps }: LoggedSet) => `${weight} × ${reps}`;
 
 /** The sets logged here; only the latest record is one, as it beat the others. */
 function Logged({ sets, record, pr }: { sets: Extra[]; record?: number; pr: string }) {
-  return sets.map((set) => (
-    <li key={set.id} className={set.pr ? 'stamp' : 'tick'}>
+  return sets.map((set, index) => (
+    <li
+      key={set.id}
+      className={cn(set.pr ? 'stamp' : 'tick', index < sets.length - 1 && 'max-desk:hidden')}
+    >
       <SetChip set={set} pr={set.id === record ? pr : undefined} />
     </li>
   ));
@@ -254,7 +270,8 @@ function Logged({ sets, record, pr }: { sets: Extra[]; record?: number; pr: stri
 
 /**
  * Trackr, small enough to use here: pick an exercise of today's workout, see how it has gone, set the
- * weight and the reps and log it. A set that beats the ones before turns red and lifts the line.
+ * weight and the reps and log it. A set that beats the ones before turns red and lifts the line. A phone
+ * has the first exercise only.
  */
 export function TrackrDemo({ copy }: { copy: Copy }) {
   const [open, setOpen] = useState(0);
@@ -266,19 +283,21 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
 
   /** Today's sets of an exercise. The first one already had some; its record is the loose part. */
   const today = (index: number): LoggedSet[] => [
-    ...(index === 0 ? [...copy.logged, copy.start] : []),
+    ...(index === 0 ? [...copy.logged, copy.start] : copy.exercises[index]!.today),
     ...extras[index]!,
   ];
   const latestRecord = (index: number) => extras[index]!.findLast((set) => set.pr)?.id;
   const exercise = copy.exercises[open]!;
   const dial = dials[open]!;
   const sets = today(open);
-  const days = sets.length ? [...exercise.trend, Math.max(...sets.map(oneRepMax))] : exercise.trend;
+  const days = [...exercise.trend, Math.max(...sets.map(oneRepMax))];
+  const enough = extras[open]!.length >= MOST_SETS;
   const best = Math.round(Math.max(...days) * 10) / 10;
 
   const turn = (change: Partial<LoggedSet>) =>
     setDials((list) => list.map((item, i) => (i === open ? { ...item, ...change } : item)));
   const log = () => {
+    if (enough) return;
     const pr = isRecord(dial, [exercise.last, ...sets]);
     // Trackr buzzes on a record; so does this, on phones that can.
     if (pr) navigator.vibrate?.([18, 40, 30]);
@@ -294,12 +313,12 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
     <div
       role="group"
       aria-label={copy.label}
-      className="trackr-floor stage bg-trackr-bg p-4 text-trackr-ink edge [--focus:var(--trackr-yellow)] desk:flex desk:min-h-(--tall) desk:flex-col desk:p-7"
+      className="trackr-floor stage bg-trackr-bg p-3 text-trackr-ink edge [--focus:var(--trackr-yellow)] desk:flex desk:min-h-(--tall) desk:flex-col desk:p-7"
     >
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 desk:grow desk:grid-cols-[330px_minmax(0,1fr)] desk:gap-6">
-        <div className="flex flex-col gap-3.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 desk:grow desk:grid-cols-[330px_minmax(0,1fr)] desk:gap-6">
+        <div className="flex flex-col gap-3 desk:gap-3.5">
           <div className="flex items-end gap-3 px-1 pt-1">
-            <p className="font-trackr text-[92px] leading-[0.8] font-black tracking-[-0.01em] uppercase">
+            <p className="font-trackr text-[56px] leading-[0.8] font-black tracking-[-0.01em] uppercase desk:text-[92px]">
               {copy.split}
             </p>
             <p className="text-[15px] whitespace-nowrap text-trackr-soft">{copy.day}</p>
@@ -307,7 +326,7 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
           <Loose id="trackr-streak" className="max-desk:mx-auto desk:mt-1">
             <StreakCard copy={copy} done={done} />
           </Loose>
-          <ul className="grid grid-cols-2 gap-2">
+          <ul className="grid grid-cols-2 gap-2 max-desk:hidden">
             {copy.habits.map((habit, index) => (
               <li
                 key={habit.name}
@@ -325,7 +344,7 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
                   onClick={() => setHabits((list) => list.map((on, i) => (i === index ? !on : on)))}
                   className={cn(
                     CARD,
-                    'flex min-h-12 w-full cursor-pointer items-center gap-2 px-3 text-left text-[15px] transition-[scale] duration-400 ease-spring active:scale-95 max-desk:px-2.5 max-desk:text-[14px]',
+                    'flex min-h-12 w-full cursor-pointer items-center gap-2 px-3 text-left text-[15px] transition-[scale] duration-400 ease-spring active:scale-95',
                   )}
                 >
                   <span
@@ -352,20 +371,20 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
           </ul>
           <ul
             aria-label={copy.workout}
-            className={cn(CARD, 'flex flex-col overflow-hidden p-1 desk:grow')}
+            className={cn(CARD, 'flex grow flex-col overflow-hidden p-1 max-desk:hidden')}
           >
             {copy.exercises.map(({ name, last }, index) => {
               const top = [last, ...today(index)].reduce((a, b) =>
                 oneRepMax(b) > oneRepMax(a) ? b : a,
               );
               return (
-                <li key={name} className="desk:flex desk:grow">
+                <li key={name} className="flex grow">
                   <button
                     type="button"
                     aria-pressed={index === open}
                     onClick={() => setOpen(index)}
                     className={cn(
-                      'flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-[11px] px-3 text-left text-[16px] font-medium transition-colors duration-200 desk:min-h-11',
+                      'flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[11px] px-3 text-left text-[16px] font-medium transition-colors duration-200',
                       index === open ? 'bg-trackr-well' : 'text-trackr-soft hover:text-trackr-ink',
                     )}
                   >
@@ -385,18 +404,18 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
           </ul>
         </div>
 
-        <div className={cn(CARD, 'flex flex-col rounded-[20px] p-4 desk:p-6')}>
+        <div className={cn(CARD, 'flex flex-col rounded-[20px] p-3.5 desk:p-6')}>
           <div className="flex items-start justify-between gap-4 px-1">
             <div>
               <p
                 aria-live="polite"
-                className="text-[20px] leading-tight font-semibold tracking-[-0.02em]"
+                className="text-[18px] leading-tight font-semibold tracking-[-0.02em] desk:text-[20px]"
               >
                 {exercise.name}
               </p>
               <p className="mt-1 flex flex-wrap gap-x-3 text-[15px] text-trackr-soft">
                 {copy.best}
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap max-desk:hidden">
                   <i className="size-2.5 rounded-full bg-trackr-red" />
                   {copy.record}
                 </span>
@@ -415,15 +434,17 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
           <div className="mt-3 px-1">
             <Trend key={open} days={days} />
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <Dial
-              name={fillTemplate(copy.weight, { unit: exercise.unit })}
-              value={dial.weight}
-              step={exercise.step}
-              max={exercise.max}
-              copy={copy}
-              onChange={(weight) => turn({ weight })}
-            />
+          <div className="mt-3 grid grid-cols-2 gap-2.5 desk:mt-4">
+            <Loose id="trackr-weight" wide>
+              <Dial
+                name={fillTemplate(copy.weight, { unit: exercise.unit })}
+                value={dial.weight}
+                step={exercise.step}
+                max={exercise.max}
+                copy={copy}
+                onChange={(weight) => turn({ weight })}
+              />
+            </Loose>
             <Dial
               name={copy.reps}
               value={dial.reps}
@@ -433,12 +454,20 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
               onChange={(reps) => turn({ reps })}
             />
           </div>
-          <p className="mt-4 px-1 text-[15px] text-trackr-soft">{copy.sets}</p>
-          <div className="mt-2 grid min-h-[104px] desk:mb-4 desk:min-h-12">
+          <p className="mt-4 px-1 text-[15px] text-trackr-soft max-desk:hidden">{copy.sets}</p>
+          <div className="mt-3 grid min-h-12 desk:mt-2 desk:mb-4">
             {/* Always there, so the record that hangs in the hero has a place to come home to. */}
             <ul className={cn(row, open !== 0 && 'invisible')}>
-              {copy.logged.slice(Math.min(extras[0]!.length, copy.logged.length)).map((set) => (
-                <li key={written(set)}>
+              {/* As many as fit one line: those logged here take the place of the first ones. */}
+              {copy.logged.slice(extras[0]!.length && extras[0]!.length + 1).map((set) => (
+                // A phone has one line for them: the one before the record, then the latest.
+                <li
+                  key={written(set)}
+                  className={cn(
+                    'max-desk:hidden',
+                    extras[0]!.length === 0 && 'max-desk:nth-3:block',
+                  )}
+                >
                   <SetChip set={set} />
                 </li>
               ))}
@@ -447,20 +476,26 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
                   <SetChip set={copy.start} pr={copy.pr} beaten={latestRecord(0) !== undefined} />
                 </Loose>
               </li>
-              <Logged sets={extras[0]!.slice(-3)} record={latestRecord(0)} pr={copy.pr} />
+              <Logged sets={extras[0]!.slice(-2)} record={latestRecord(0)} pr={copy.pr} />
             </ul>
             {open === 0 ? null : (
               <ul className={row}>
-                <Logged sets={extras[open]!.slice(-4)} record={latestRecord(open)} pr={copy.pr} />
+                {exercise.today.slice(extras[open]!.length).map((set) => (
+                  <li key={written(set)}>
+                    <SetChip set={set} />
+                  </li>
+                ))}
+                <Logged sets={extras[open]!.slice(-3)} record={latestRecord(open)} pr={copy.pr} />
               </ul>
             )}
           </div>
           <button
             type="button"
             onClick={log}
-            className="mt-4 h-15 shrink-0 cursor-pointer rounded-[14px] bg-trackr-yellow text-[20px] font-bold text-trackr-bg transition-[scale] duration-500 ease-spring active:scale-[0.97] desk:mt-auto"
+            aria-disabled={enough}
+            className="mt-3 h-[52px] shrink-0 cursor-pointer rounded-[14px] bg-trackr-yellow text-[20px] font-bold text-trackr-bg transition-[scale] duration-500 ease-spring active:scale-[0.97] aria-disabled:cursor-default aria-disabled:bg-trackr-well aria-disabled:text-trackr-soft desk:mt-auto desk:h-15"
           >
-            {copy.log}
+            {enough ? copy.enough : copy.log}
           </button>
         </div>
       </div>

@@ -34,7 +34,9 @@ for (const screen of SCREENS) {
       await page.evaluate(() => document.fonts.ready);
       const tooTall = await page.evaluate((selectors) => {
         const head = document.querySelector('header')!.offsetHeight;
-        return selectors.flatMap((selector) => {
+        // Only there with GitHub set up.
+        const live = document.querySelector('#commits') ? ['#commits'] : [];
+        return [...selectors, ...live].flatMap((selector) => {
           const all = [...document.querySelectorAll(selector)];
           if (all.length === 0) return [`${selector}: not there`];
           return all.flatMap((element) => {
@@ -49,6 +51,13 @@ for (const screen of SCREENS) {
         });
       }, whole);
       expect(tooTall, path).toEqual([]);
+      const history = page.locator('#commits-heading');
+      if (await history.count()) {
+        const lines = await history.evaluate(
+          (heading) => heading.clientHeight / parseFloat(getComputedStyle(heading).lineHeight),
+        );
+        expect(Math.round(lines), 'lines of Commit history').toBe(1);
+      }
     }
   });
 }
@@ -184,36 +193,91 @@ test('Path and What I believe play out in the middle of the screen', async ({ pa
   expect(await crooked()).toBe(0);
 });
 
+// The first photo of Life only touches the last letter of its title; the others keep off it, and over each other.
 for (const screen of [...SCREENS, { width: 1440, height: 900 }, { width: 2560, height: 1300 }]) {
-  test(`the first photo of Life leaves its title alone at ${screen.width} by ${screen.height}`, async ({
+  test(`the title of Life can be read between its photos at ${screen.width} by ${screen.height}`, async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize(screen);
     await page.goto('/life');
-    await expect(page.locator('html')).toHaveClass(/parts-loose/);
-    const look = () =>
-      page.evaluate(() => {
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector('.life-title')!);
-        const lines = [...range.getClientRects()];
-        const photos = [...document.querySelectorAll('[data-flier].afloat')].map((flier) =>
-          flier.getBoundingClientRect(),
-        );
-        return {
-          over: photos.slice(0, 1).filter((photo) =>
-            lines.some(
-              // The box of a line is taller than its letters.
-              ({ left, right, top, bottom, height }) =>
-                photo.left < right &&
-                photo.right > left &&
-                photo.top < bottom - height * 0.2 &&
-                photo.bottom > top + height * 0.2,
-            ),
-          ).length,
-          seen: photos.filter(({ top, bottom }) => bottom > 80 && top < window.innerHeight).length,
-        };
-      });
-    expect(await look()).toEqual({ over: 0, seen: 4 });
+    await page.evaluate(() => document.fonts.ready);
+    const found = await page.evaluate(() => {
+      const title = document.querySelector('.life-title')!;
+      const size = parseFloat(getComputedStyle(title).fontSize);
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const lines = [...range.getClientRects()];
+      const photos = [...document.querySelectorAll('.anchor-copy')].map((photo) =>
+        photo.getBoundingClientRect(),
+      );
+      /** How much of the end of a line a photo covers, in letters' height; its box is tilted, so at most. */
+      const covered = photos.map((photo) =>
+        Math.max(
+          0,
+          ...lines.map(({ left, right, top, bottom, height }) =>
+            photo.left < right &&
+            photo.right > left &&
+            photo.top < bottom - height * 0.2 &&
+            photo.bottom > top + height * 0.2
+              ? (right - photo.left) / size
+              : 0,
+          ),
+        ),
+      );
+      const [, second, third, fourth] = photos;
+      return {
+        covered,
+        overlap: fourth!.right > second!.left && second!.right > third!.left,
+        seen: photos.filter(({ top }) => top < innerHeight).length,
+      };
+    });
+    expect(found.covered[0]).toBeGreaterThan(0);
+    expect(found.covered[0]).toBeLessThan(0.3);
+    expect(found.covered.slice(1)).toEqual([0, 0, 0]);
+    expect(found).toMatchObject({ overlap: true, seen: 4 });
+  });
+}
+
+// The parts hang around the words, never over them, and as many on one side as on the other (or one more).
+for (const screen of [...SCREENS, { width: 1440, height: 900 }, { width: 2560, height: 1300 }]) {
+  test(`the parts keep off the words of the hero at ${screen.width} by ${screen.height}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize(screen);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const found = await page.evaluate(() => {
+      const parts = [...document.querySelectorAll('.anchor-copy')].map((part) => ({
+        id: part.parentElement!.dataset.anchor!,
+        box: part.getBoundingClientRect(),
+      }));
+      const words = [...document.querySelectorAll('.hero-name span > .block, .hero-foot > *')].map(
+        (element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getBoundingClientRect();
+        },
+      );
+      const wrong = parts.flatMap(({ id, box }) => [
+        ...(words.some(
+          (word) =>
+            box.left < word.right &&
+            box.right > word.left &&
+            box.top < word.bottom &&
+            box.bottom > word.top,
+        )
+          ? [`${id} is over the words`]
+          : []),
+        ...(box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight
+          ? [`${id} is cut off`]
+          : []),
+      ]);
+      const left = parts.filter(({ box }) => box.right < innerWidth / 2).length;
+      return { wrong, left, right: parts.length - left };
+    });
+    expect(found).toEqual({ wrong: [], left: 4, right: 5 });
   });
 }
 

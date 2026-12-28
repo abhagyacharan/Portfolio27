@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 // `server-only` throws outside React Server Components; stub it for unit tests.
 vi.mock('server-only', () => ({}));
 
+import { oneRepMax } from '@/lib/demos';
 import { getDemos } from './demos';
 
 describe('content/demos.json', () => {
@@ -32,6 +33,14 @@ describe('content/demos.json', () => {
     const photos = [...demos.calorease.dishes.map((dish) => dish.photo)];
     for (const photo of [...photos, demos.portfolio.day, demos.portfolio.night]) {
       expect(existsSync(path.join(process.cwd(), 'public', photo)), photo).toBe(true);
+    }
+  });
+
+  it('has sets of today for every exercise, none better than its best', () => {
+    const [, ...others] = demos.trackr.exercises;
+    for (const { name, today, trend } of others) {
+      expect(today, name).toHaveLength(3);
+      for (const set of today) expect(oneRepMax(set), name).toBeLessThan(Math.max(...trend));
     }
   });
 

@@ -1,8 +1,8 @@
 import 'server-only';
 import { cache } from 'react';
 import { getMusic, type MusicEntry } from '@/content';
-import type { Commit, MovesSummary, Track } from '@/lib/live/types';
-import { latestCommits } from './github';
+import type { Commit, Contributions, MovesSummary, Track } from '@/lib/live/types';
+import { contributions, latestCommits } from './github';
 import { recentTrack, topAlbums } from './listenbrainz';
 import { movesSummary } from './strava';
 
@@ -14,6 +14,8 @@ import { movesSummary } from './strava';
 export type LiveData = {
   /** Newest first, at most 5; empty without GitHub. */
   commits: Commit[];
+  /** The last year on GitHub, day by day; null without GitHub. */
+  calendar: Contributions | null;
   /** The ListenBrainz track, or null (not set up, nothing played, failed). */
   liveTrack: Track | null;
   /** Public Strava activities only: totals and the 10 newest; null without Strava. */
@@ -26,8 +28,9 @@ export type LiveData = {
 const MIN_LIVE_ALBUMS = 3;
 
 export const liveData = cache(async (): Promise<LiveData> => {
-  const [commits, liveTrack, moves, liveAlbums] = await Promise.all([
+  const [commits, calendar, liveTrack, moves, liveAlbums] = await Promise.all([
     latestCommits(),
+    contributions(),
     recentTrack(),
     movesSummary(),
     topAlbums(),
@@ -35,6 +38,7 @@ export const liveData = cache(async (): Promise<LiveData> => {
   const curated = getMusic();
   return {
     commits,
+    calendar,
     liveTrack,
     moves,
     // At least a row of three, or the grid looks thin: until then, the hand-written list.

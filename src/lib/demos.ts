@@ -25,6 +25,28 @@ export function recordDays(days: number[]): boolean[] {
 }
 
 export type Task = { title: string; when?: string; list?: string };
+export type Todo = Task & { id: number; done: boolean };
+
+const sameTitle = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/** The first of `examples` that is not on the list yet, if there is one. */
+export function nextExample(examples: string[], list: Todo[]): string | undefined {
+  return examples.find((typed) => {
+    const { title } = readTask(typed);
+    return !list.some((task) => sameTitle(task.title, title));
+  });
+}
+
+/**
+ * The list with a task on top. One that is on it already comes up instead of being there twice, and
+ * past `most` the last ones go, so no amount of pressing makes it endless.
+ */
+export function withTask(list: Todo[], task: Task, most: number): Todo[] {
+  // New ones count down from -1, so they never meet the first ones.
+  const id = Math.min(0, ...list.map((item) => item.id)) - 1;
+  const others = list.filter(({ title }) => !sameTitle(title, task.title));
+  return [{ ...task, id, done: false }, ...others].slice(0, most);
+}
 
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 

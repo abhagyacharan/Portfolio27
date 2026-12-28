@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { firstTrip, pages, site, titleText } from './content';
+import { demos, firstTrip, pages, site, titleText } from './content';
 
 const PAGES = ['/', '/projects/mockr', '/life', `/life/${firstTrip!.slug}`];
 const NAV = [
@@ -76,14 +76,22 @@ test.describe('Work without JavaScript', () => {
     await expect(path.getByText("What's next?")).toBeVisible();
 
     await expect(page.getByRole('region', { name: 'What I believe' })).toContainText('taste');
-    // The only link Currently may have is the latest commit, when GitHub is connected.
-    const currently = page.getByRole('region', { name: 'Currently' });
-    await expect(currently.locator('a:not([href^="https://github.com/"])')).toHaveCount(0);
-
-    const pages = page.getByRole('navigation', { name: 'Pages' });
-    await expect(pages.getByRole('link')).toHaveText(['Work', 'Life']);
-    await expect(pages.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/');
-    await expect(pages.getByRole('link', { name: 'Life' })).toHaveAttribute('href', '/life');
+    // What can be used says so.
+    for (const { clue } of [
+      demos.ledge,
+      demos.trackr,
+      demos.portfolio,
+      demos.mockr,
+      demos.calorease,
+    ])
+      await expect(page.getByText(clue).filter({ visible: true })).toHaveCount(1);
+    const tools = page.getByRole('region', { name: 'Tools I build with' });
+    await expect(
+      tools.getByText(/^(Hover over|Tap) a project/).filter({ visible: true }),
+    ).toHaveCount(1);
+    // The commits are only there when GitHub is connected, and lead nowhere else.
+    const commits = page.locator('#commits');
+    await expect(commits.locator('a:not([href^="https://github.com/"])')).toHaveCount(0);
 
     const footer = page.getByRole('navigation', { name: 'Elsewhere' });
     await expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);

@@ -30,14 +30,17 @@ type SiteHeaderProps = {
 };
 
 /**
- * The initials: always the way to the top of Work. There, they take over from the letters that leave
+ * The initials: the way to the top of the page you are on, Work or Life, and from a page inside one of
+ * them back to it. On Work they take over from the letters that leave
  * the name one by one (src/components/parts/LooseParts.tsx), so `data-on-name` keeps each out of the
  * header until it has arrived. Everywhere else they just sit here.
  */
 function Mark({ name, short, homeSuffix }: Pick<SiteHeaderProps, 'name' | 'short' | 'homeSuffix'>) {
-  const home = usePathname() === '/';
+  const pathname = usePathname();
+  const home = pathname === '/';
+  const page = isActive(pathname, { href: '/life' }) ? '/life' : '/';
   const toTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!home) return;
+    if (pathname !== page) return;
     // Modified clicks (new tab, new window) behave like a normal link.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
@@ -48,7 +51,7 @@ function Mark({ name, short, homeSuffix }: Pick<SiteHeaderProps, 'name' | 'short
   };
   return (
     <Link
-      href="/"
+      href={page}
       onClick={toTop}
       data-on-name={home ? '' : undefined}
       aria-label={`${short}, ${name.accent} ${name.rest}, ${homeSuffix}`}

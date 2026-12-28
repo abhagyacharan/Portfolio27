@@ -73,8 +73,19 @@
   },
   "live": {
     "github": {
-      "heading": "Latest commit",
-      "view": "See this commit on GitHub"
+      "heading": {
+        "before": "Commit ",
+        "accent": "history"
+      },
+      "total": "{count} contributions on GitHub in the last year",
+      "day": "{day}: {count} contributions",
+      "one": "{day}: 1 contribution",
+      "none": "{day}: nothing",
+      "busiest": "Busiest day, {day}: {count} contributions",
+      "less": "Less",
+      "more": "More",
+      "view": "See this commit on GitHub",
+      "profile": "See my GitHub"
     },
     "strava": {
       "thisYear": "This year",
@@ -154,12 +165,7 @@
         }
       ],
       "top": "Back to top",
-      "credit": "Designed and built by {name}",
-      "pages": {
-        "label": "Pages",
-        "work": "Work",
-        "life": "Life"
-      }
+      "credit": "Designed and built by"
     },
     "nav": {
       "main": "Main",
@@ -200,6 +206,10 @@
         "before": "Tools I ",
         "accent": "build",
         "after": " with"
+      },
+      "stackClue": {
+        "mouse": "Hover over a project to see its tools",
+        "touch": "Tap a project to see its tools"
       },
       "belief": {
         "before": "What I ",

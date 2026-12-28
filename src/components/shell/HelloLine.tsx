@@ -20,7 +20,7 @@ const STEP_MS = 340;
  * The last line of every page. The first time it comes into view, "hello" passes
  * through other languages and lands on the line itself. The line is always in the layout (only hidden
  * while the greetings play), so nothing moves. Reduced motion: just the line. Screen readers get the
- * line, never the greetings.
+ * line, never the greetings. On a phone each word has a line of its own, so they can be twice as large.
  */
 export function HelloLine({ line, greetings, href, className }: HelloLineProps) {
   const ref = useRef<HTMLElement | null>(null);
@@ -63,14 +63,18 @@ export function HelloLine({ line, greetings, href, className }: HelloLineProps) 
       <span
         className={cn('transition-opacity duration-300', greeting ? 'opacity-0' : 'opacity-100')}
       >
-        {line}
+        {line.split(' ').map((word) => (
+          <span key={word}>
+            <span className="max-sm:block">{word}</span>{' '}
+          </span>
+        ))}
       </span>
       {greeting ? (
         <span
           key={step}
           aria-hidden="true"
           lang={greeting.lang}
-          className="turn pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[0.82em] leading-[1.3] whitespace-nowrap"
+          className="turn pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[0.82em] leading-[1.3] whitespace-nowrap max-sm:text-[0.4em]"
         >
           {greeting.text}
         </span>

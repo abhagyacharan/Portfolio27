@@ -19,23 +19,25 @@ type LifePageProps = {
 };
 
 /**
- * Where the first photo of each trip hangs around the title. The one beside it is never
- * wider than the longest line of the title (5.3 em) leaves room for, so it does not lie over a word.
+ * Where the first photo of each trip hangs. On a wide screen the largest one is beside the title and just
+ * touches the end of its longest line, and the others stand in a row under it, in the middle, the corners
+ * of each over the next (`--p` is their unit: they are 137 of it wide together).
  */
 const HUNG = [
-  'top-[3%] right-[2%] desk:w-[min(38%,74svh,calc((100vw-2*var(--wrap)-5.3*min(9.4vw,17svh,148px))*0.9-30px))] [--r:6] max-desk:top-[41%] max-desk:right-auto max-desk:left-[2%] max-desk:w-[66vw] max-desk:[--r:-6]',
-  'bottom-[3%] left-[31%] desk:w-[min(26%,50svh)] [--r:-5] max-desk:bottom-auto max-desk:top-[58%] max-desk:left-auto max-desk:right-[-2%] max-desk:w-[60vw] max-desk:[--r:6]',
-  'bottom-[4%] right-[0%] desk:w-[min(28%,55svh)] [--r:4] max-desk:bottom-[1%] max-desk:right-auto max-desk:left-[8%] max-desk:w-[52vw] max-desk:[--r:-3]',
-  'bottom-[5%] left-[5%] desk:w-[min(15%,27svh)] [--r:-8] max-desk:hidden',
+  'desk:top-[2%] desk:left-[calc(var(--title)*5.2)] desk:w-[min((100%-var(--title)*5.05+var(--wrap)*0.4)*0.9,88svh)] [--r:4] max-desk:top-[33%] max-desk:left-[-2%] max-desk:w-[80vw] max-desk:[--r:-5] sm:max-desk:top-[41%] sm:max-desk:w-[64vw]',
+  'desk:bottom-[-2%] desk:left-[calc(50%-var(--p)*43.5)] desk:w-[calc(var(--p)*58)] [--r:-4] max-desk:top-[54%] max-desk:right-[-3%] max-desk:w-[72vw] max-desk:[--r:6] sm:max-desk:w-[56vw]',
+  'desk:bottom-[0%] desk:left-[calc(50%+var(--p)*9.5)] desk:w-[calc(var(--p)*59)] [--r:5] max-desk:bottom-[-1%] max-desk:left-[3%] max-desk:w-[64vw] max-desk:[--r:-4] sm:max-desk:w-[50vw]',
+  'desk:bottom-[0%] desk:left-[calc(50%-var(--p)*68.5)] desk:w-[calc(var(--p)*30)] [--r:-7] max-desk:hidden',
 ];
 
+/** The heading of a section and a line about it. */
 function Lead({ id, heading, line }: { id: string; heading: string; line: string }) {
   return (
     <div className="flex flex-col gap-x-12 gap-y-6 wrap desk:flex-row desk:items-end desk:justify-between">
-      <h2 id={id} className="type-huge">
+      <h2 id={id} className="rise type-huge">
         {heading}
       </h2>
-      <p className="max-w-[22em] type-lede text-ink-soft desk:pb-2 desk:text-right">{line}</p>
+      <p className="rise max-w-[22em] type-lede text-ink-soft desk:pb-2 desk:text-right">{line}</p>
     </div>
   );
 }
@@ -45,11 +47,11 @@ export function LifePage({ pages, outings, track, albums, moves }: LifePageProps
   const page = pages.life;
   return (
     <>
-      <header className="relative min-h-[max(100svh,580px)] wrap pt-[calc(var(--header)+28px)] desk:pt-[calc(var(--header)+4svh)]">
+      <header className="life-hero relative min-h-[max(100svh,580px)] wrap pt-[calc(var(--header)+28px)] desk:pt-[calc(var(--header)+2.5svh)]">
         <h1 className="life-title relative max-w-[6.2em] font-[650]">
           <Accented title={page.title} />
         </h1>
-        <div className="absolute inset-x-(--wrap) top-(--header) bottom-0">
+        <div className="absolute inset-x-(--wrap) top-(--header) bottom-0 [--p:min(1svh,0.71%)]">
           {outings.slice(0, HUNG.length).map((outing, index) => {
             const [photo] = pickPhotos(outing.photos, outing.cover.src, 1);
             return photo ? (
@@ -65,7 +67,7 @@ export function LifePage({ pages, outings, track, albums, moves }: LifePageProps
                   width={photo.width}
                   height={photo.height}
                   priority={index < 3}
-                  sizes="(min-width: 900px) 40vw, 60vw"
+                  sizes="(min-width: 900px) 50vw, 80vw"
                   className="block h-auto w-full rounded-[clamp(12px,1.2vw,18px)]"
                 />
               </Anchor>
@@ -74,9 +76,9 @@ export function LifePage({ pages, outings, track, albums, moves }: LifePageProps
         </div>
       </header>
 
-      <section id="rides" aria-labelledby="rides-heading" className="pt-28 desk:pt-36">
+      <section id="rides" aria-labelledby="rides-heading" className="pt-24 desk:pt-32">
         <Lead id="rides-heading" heading={page.sections.rides} line={page.ridesLead} />
-        <div className="mt-16 wrap desk:mt-24">
+        <div className="mt-(--after-heading) wrap">
           {outings.length > 0 ? (
             <Trips outings={outings} labels={pages.moves.rides} />
           ) : (
@@ -107,7 +109,7 @@ export function LifePage({ pages, outings, track, albums, moves }: LifePageProps
         aria-labelledby="clock-heading"
         className="wrap pt-32 pb-36 desk:pt-44 desk:pb-44"
       >
-        <h2 id="clock-heading" className="type-huge">
+        <h2 id="clock-heading" className="rise type-huge">
           {page.sections.clock}
         </h2>
         <Ruled>

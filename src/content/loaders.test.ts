@@ -68,7 +68,6 @@ describe('real content', () => {
     ]);
     expect(pages.life.title.accent).toBe('screen');
     expect(pages.life.hobbies.length).toBeGreaterThan(0);
-    expect(pages.ui.footer.pages.work).toBe('Work');
   });
 
   it('loads pages.json with accent titles and defaults', () => {

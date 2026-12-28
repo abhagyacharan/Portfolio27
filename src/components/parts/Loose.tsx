@@ -5,14 +5,21 @@ import { cn } from '@/lib/cn';
 export function Loose({
   id,
   className,
+  wide,
   children,
 }: {
   id: string;
   className?: string;
+  /** For a part that fills its place: while it is loose it is as wide as its Anchor instead. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div data-slot={id} className={cn('w-fit', className)}>
+    <div
+      data-slot={id}
+      data-wide={wide ? '' : undefined}
+      className={cn(wide ? 'w-full' : 'w-fit', className)}
+    >
       <div data-flier="">{children}</div>
     </div>
   );

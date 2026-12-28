@@ -235,6 +235,8 @@ export const pagesSchema = z.object({
       projects: accentTitleSchema,
       path: text,
       stack: accentTitleSchema,
+      /** What to do with the projects beside Tools, with a mouse and on a touch screen. */
+      stackClue: z.object({ mouse: text, touch: text }),
       belief: accentTitleSchema,
       currently: text,
     }),
@@ -254,7 +256,20 @@ export const pagesSchema = z.object({
   notFound: pageHeaderSchema.extend({ homeLabel: text, projectsLabel: text }),
   /** Words around live data (phase 4). `{…}` are filled in by the components. */
   live: z.object({
-    github: z.object({ heading: text, view: text }),
+    github: z.object({
+      heading: accentTitleSchema,
+      /** "{count}" is filled in. */
+      total: text,
+      /** The day under the cursor, and the busiest one until there is one: "{day}", "{count}". */
+      day: text,
+      one: text,
+      none: text,
+      busiest: text,
+      less: text,
+      more: text,
+      view: text,
+      profile: text,
+    }),
     strava: z.object({
       thisYear: text,
       allTime: text,
@@ -279,10 +294,8 @@ export const pagesSchema = z.object({
       /** "Hello" in other languages, shown one after another before the line (in this order). */
       greetings: z.array(z.object({ text, lang: z.string().min(2) })),
       top: text,
-      /** The footer's page links: the nav's accessible name, then each label. */
-      pages: z.object({ label: text, work: text, life: text }),
-      /** The bottom line: "Designed and built by {name}" (the © year follows it). */
-      credit: text.default('Designed and built by {name}'),
+      /** The line over my name and the year. */
+      credit: text.default('Designed and built by'),
     }),
     menu: z.object({ open: text, close: text, description: text, homeSuffix: text }),
     /** Accessible names of the header's page nav and the footer's links. */

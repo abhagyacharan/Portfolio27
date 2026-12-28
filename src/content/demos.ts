@@ -12,13 +12,14 @@ const task = z.object({ title: text, when: text.optional(), list: text.optional(
  * content/demos.json: the words and numbers inside the working pieces of each project. Ledge, Trackr
  * and CalorEase use what their own demo accounts, screenshots and demo video show; Mockr's questions
  * (its look and its score lines are the real ones) and the spoken lines were written for this page.
- * None of it is live or real use.
+ * None of it is live or real use. A `clue` says beside the piece what can be done with it.
  */
 export const demosSchema = z.object({
   ledge: z.object({
     label: text,
     hint: text,
     plus: text,
+    clue: text,
     safe: z.object({
       title: text,
       status: text,
@@ -37,8 +38,8 @@ export const demosSchema = z.object({
       title: text,
       left: text,
       add: text,
-      /** What the box shows until something is typed, and what is added if nothing is. */
-      example: text,
+      /** What the box shows until something is typed, and what is added if nothing is: each once. */
+      examples: z.array(text).min(1),
       hint: text,
       items: z.array(task.extend({ done: z.boolean() })).min(1),
     }),
@@ -68,6 +69,7 @@ export const demosSchema = z.object({
   }),
   trackr: z.object({
     label: text,
+    clue: text,
     split: text,
     day: text,
     streak: text,
@@ -90,6 +92,8 @@ export const demosSchema = z.object({
           last: set,
           /** The best estimated 1RM of each day before today. */
           trend: z.array(amount).min(2),
+          /** Its sets of today; the first one has `logged` and `start`. */
+          today: z.array(set).default([]),
         }),
       )
       .min(1),
@@ -100,6 +104,8 @@ export const demosSchema = z.object({
     reps: text,
     sets: text,
     log: text,
+    /** On the button when no more sets are taken. */
+    enough: text,
     less: text,
     more: text,
     pr: text,
@@ -108,6 +114,7 @@ export const demosSchema = z.object({
   }),
   mockr: z.object({
     label: text,
+    clue: text,
     /** The sheet behind the window: the lines the questions come from. */
     resume: z.object({
       title: text,
@@ -143,6 +150,7 @@ export const demosSchema = z.object({
   }),
   calorease: z.object({
     label: text,
+    clue: text,
     tag: text,
     knows: text,
     calories: text,
@@ -169,7 +177,7 @@ export const demosSchema = z.object({
   }),
   /** The button under What I believe that gets better with every press. */
   belief: z.object({ button: text, left: text, last: text, done: text }),
-  portfolio: z.object({ label: text, day: text, night: text }),
+  portfolio: z.object({ label: text, clue: text, day: text, night: text }),
 });
 
 export type Demos = z.infer<typeof demosSchema>;

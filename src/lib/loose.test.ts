@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRAILS, landAt, poseAt, pushAway, springStep, trailAt } from './loose';
+import { TRAILS, edgeAway, landAt, poseAt, pushAway, springStep, trailAt } from './loose';
 
 const view = { w: 1440, h: 900 };
 const near = {
@@ -56,6 +56,28 @@ describe('poseAt', () => {
       last = y;
     }
   });
+  it('takes the first photo of Life home in one motion: larger on the way, and never at a stop', () => {
+    const lead = { ...near, anchor: { x: 1000, y: 280 }, slot: { x: 400, y: 1400 }, lead: true };
+    const at = (scroll: number) => {
+      const pose = poseAt(lead, scroll, view);
+      return { x: lead.slot.x + pose.x, y: lead.slot.y + pose.y - scroll, s: pose.s };
+    };
+    expect(at(0)).toEqual({ x: 1000, y: 280, s: 1.4 });
+    const steps = Array.from({ length: lead.land / 20 }, (_, i) => at((i + 1) * 20));
+    const speeds = steps.map((step, i) => {
+      const last = i ? steps[i - 1]! : at(0);
+      return Math.hypot(step.x - last.x, step.y - last.y) / 20;
+    });
+    expect(Math.min(...speeds)).toBeGreaterThan(0.35);
+    // No jolts either: it only speeds up and slows down gently.
+    speeds.slice(1).forEach((speed, i) => expect(Math.abs(speed - speeds[i]!)).toBeLessThan(0.12));
+    for (const { y } of steps) {
+      expect(y).toBeGreaterThan(view.h * 0.25);
+      expect(y).toBeLessThan(view.h);
+    }
+    expect(Math.max(...steps.map(({ s }) => s))).toBeGreaterThan(1.4);
+    expect(poseAt(lead, lead.land, view)).toEqual({ x: 0, y: 0, r: 0, s: 1 });
+  });
   it('leaves a narrow screen by the nearest side and comes back in level with its slot', () => {
     const phone = { w: 390, h: 750 };
     for (const [x, left] of [
@@ -77,6 +99,16 @@ describe('pushAway', () => {
   it('pushes away from the cursor, and not at all from afar', () => {
     expect(pushAway({ x: 100, y: 0 }, { x: 0, y: 0 }).x).toBeGreaterThan(0);
     expect(pushAway({ x: 500, y: 0 }, { x: 0, y: 0 })).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe('edgeAway', () => {
+  const from = (x: number) => edgeAway({ x: 0, y: 0 }, { x, y: 0 }, 400).x;
+  it('pushes hardest around the edges, and hardly in the middle or from afar', () => {
+    expect(from(-200)).toBeGreaterThan(40);
+    expect(from(200)).toBeLessThan(-40);
+    expect(Math.abs(from(2))).toBeLessThan(1);
+    expect(from(400)).toBe(0);
   });
 });
 
@@ -105,25 +137,57 @@ describe('trailAt', () => {
       expect(at(id, part, part.land)).toMatchObject({ x: 0, y: 0, r: 0, s: 1 });
     }
   });
-  it('keeps the parts of the first app on screen all the way down to it', () => {
-    for (const id of ['ledge-safe', 'ledge-mood', 'ledge-plus']) {
-      for (const scroll of steps.filter((step) => step <= near.land)) {
-        const { top } = at(id, near, scroll);
-        expect(top, `${id} at ${scroll}`).toBeGreaterThan(100);
-        expect(top, `${id} at ${scroll}`).toBeLessThan(view.h - 40);
-      }
+  it('keeps the one that shows the way on screen down to the first app', () => {
+    for (const scroll of steps.filter((step) => step <= near.land)) {
+      const { top } = at('ledge-plus', near, scroll);
+      expect(top, `at ${scroll}`).toBeGreaterThan(100);
+      expect(top, `at ${scroll}`).toBeLessThan(view.h - 40);
     }
   });
-  it('lets the others fall one after the other, from the last project to the first', () => {
-    const gone = ['calorease-dish', 'mockr-answer', 'trackr-streak', 'trackr-pr'].map((id) =>
-      steps.find((scroll) => at(id, far, scroll).top > view.h + far.reach),
+  it('lets the others go one after the other, in the order they are written', () => {
+    const others = Object.entries(TRAILS).filter(([, trail]) => !('lane' in trail));
+    const leaving = others.map(([id]) =>
+      steps.find((scroll) => {
+        const { x, r } = at(id, far, scroll);
+        return x !== far.anchor.x - far.slot.x || r !== far.r;
+      }),
     );
-    expect(gone).toEqual([...gone].sort((a, b) => a! - b!));
-    expect(new Set(gone).size).toBe(4);
+    expect(leaving).toEqual([...leaving].sort((a, b) => a! - b!));
   });
-  it('has them lying at their own app before it is all on screen', () => {
-    const { top, x, y } = at('trackr-streak', far, far.land - view.h * 0.55);
-    expect(top).toBeLessThan(view.h);
-    expect(Math.hypot(x, y)).toBeGreaterThan(100);
+  it('takes some out by the side they hang on, and brings them back in from there', () => {
+    for (const [id, side] of [
+      ['ledge-task', -1],
+      ['trackr-weight', 1],
+    ] as const) {
+      const middle = (scroll: number) => far.slot.x + at(id, far, scroll).x;
+      const outside = (x: number) => (side < 0 ? x <= -far.reach : x >= view.w + far.reach);
+      expect(outside(middle(view.h * 0.7)), id).toBe(true);
+      expect(outside(middle(far.land - view.h * 0.6)), id).toBe(true);
+      const coming = at(id, far, far.land - view.h * 0.25);
+      expect(Math.sign(coming.x), id).toBe(side);
+      expect(Math.abs(coming.y), id).toBe(0);
+    }
+  });
+  it('keeps the others out of sight until half a screen before their app is whole', () => {
+    for (const id of Object.keys(TRAILS).filter((name) => !/^ledge/.test(name))) {
+      const { top, x } = at(id, far, far.land - view.h * 0.53);
+      const middle = far.slot.x + x;
+      const { reach } = far;
+      const out = top >= view.h + reach || middle <= -reach || middle >= view.w + reach;
+      expect(out, id).toBe(true);
+    }
+  });
+  it('then moves them all the way home without a stop or a jump', () => {
+    for (const id of ['trackr-streak', 'trackr-pr', 'calorease-dish']) {
+      const tops = Array.from(
+        { length: 20 },
+        (_, i) => at(id, far, far.land - view.h * 0.4 * (1 - i / 19)).top,
+      );
+      for (const [i, top] of tops.entries()) {
+        if (i === 0) continue;
+        expect(top, id).toBeLessThan(tops[i - 1]!);
+        expect(tops[i - 1]! - top, id).toBeLessThan(view.h * 0.12);
+      }
+    }
   });
 });

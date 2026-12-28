@@ -21,8 +21,8 @@ function readStored(): string | null {
 
 /**
  * Light or dark: one button, so keyboard focus stays on it. Both icons and both labels are rendered
- * and the `dark` class on <html> shows one of each, so the server markup matches the client. The new
- * theme opens out from the button. Until the visitor picks light, the site is dark.
+ * and the `dark` class on <html> shows one of each, so the server markup matches the client. One theme
+ * fades into the other. Until the visitor picks light, the site is dark.
  */
 export function ThemeToggle({ labels }: { labels: { toDark: string; toLight: string } }) {
   useEffect(() => {
@@ -30,7 +30,7 @@ export function ThemeToggle({ labels }: { labels: { toDark: string; toLight: str
     apply(resolveTheme(readStored()));
   }, []);
 
-  const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const toggle = () => {
     const root = document.documentElement;
     const next = otherTheme(root.classList.contains('dark') ? 'dark' : 'light');
     const run = () => {
@@ -42,11 +42,10 @@ export function ThemeToggle({ labels }: { labels: { toDark: string; toLight: str
       }
     };
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const box = event.currentTarget.getBoundingClientRect();
-    root.style.setProperty('--theme-x', `${box.left + box.width / 2}px`);
-    root.style.setProperty('--theme-y', `${box.top + box.height / 2}px`);
     if (!calm && typeof document.startViewTransition === 'function') {
-      document.startViewTransition(run);
+      root.classList.add('theme-swap');
+      const done = () => root.classList.remove('theme-swap');
+      document.startViewTransition(run).finished.then(done, done);
     } else {
       run();
     }

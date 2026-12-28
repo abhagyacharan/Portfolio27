@@ -316,12 +316,39 @@ html:not(.js) .shot-bar {
 [data-flier].afloat {
   /* Even if the place it is going to is put away just then. */
   visibility: visible;
+  /* A picture of its own, that the graphics card moves: it is not drawn again on every frame. */
+  will-change: transform;
   z-index: 25;
   cursor: pointer;
   user-select: none;
 }
 [data-flier].afloat * {
   pointer-events: none;
+}
+/* While a part is away its place keeps its size (set by LooseParts), so the part can be drawn as it is in
+ * the hero, in the hero's proportions and larger than it is at home, without moving anything there. */
+[data-slot].away {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+[data-slot].away > [data-flier] {
+  width: max-content;
+}
+/* One that is as wide as its app lets it be is as wide as its picture while it is loose (`wide` of Loose),
+ * and opens out to its place as it lands. */
+[data-wide] {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+}
+[data-wide] > [data-flier] {
+  width: 100%;
+  transition: width 500ms var(--ease);
+}
+[data-wide].away > [data-flier] {
+  width: var(--wide);
+  transition: none;
 }
 /* The initials in the name go up into the header one by one, over it, and the small ones there take
  * their place. Until then, on Work, they are only in the name; on every other page only in the header. */
@@ -374,14 +401,32 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   }
 }
 
-/* An app puts itself together as it comes into view. */
+/* What is written comes up into its place as the page scrolls, and a photo glides in, each as it comes
+ * into view. Both are tied to the page, and slow down as they arrive. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .assemble {
-      animation: assemble linear both;
+    .assemble,
+    .rise {
+      animation: assemble cubic-bezier(0.25, 0.6, 0.35, 1) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 105%;
+      animation-range: entry 0% cover 42%;
     }
+    .rise {
+      animation-name: rise;
+      animation-range: entry 0% cover 30%;
+    }
+    @media (min-width: 56.25rem) {
+      /* Home by the time all of its trip is on screen. */
+      .assemble {
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(72px);
   }
 }
 @keyframes assemble {
@@ -391,21 +436,41 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   }
 }
 
-/* ---------------------------------------------------------------- light and dark */
-/* The other theme opens out from the button. */
-::view-transition-old(root) {
-  animation: none;
+/* The arrow of a clue is drawn as it comes up: the line, then its head. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .clue-arrow path {
+      stroke-dasharray: 1.02;
+      animation: clue linear both;
+      animation-timeline: view();
+      animation-range: cover 1% cover 9%;
+    }
+    .clue-arrow path + path {
+      animation-range: cover 9% cover 12%;
+    }
+  }
 }
-::view-transition-new(root) {
-  animation: open-out 700ms var(--ease);
-}
-@keyframes open-out {
+@keyframes clue {
   from {
-    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0));
+    stroke-dashoffset: 1.02;
+    opacity: 0;
   }
-  to {
-    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 0));
+  4% {
+    opacity: 1;
   }
+}
+
+/* ---------------------------------------------------------------- light and dark */
+/* One theme fades into the other. Only the opacity of two pictures of the page changes, which the graphics
+ * card does by itself: a shape that opens had to be drawn again on every frame. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+}
+/* Every colour is the new one at once: nothing fades on its own under it. */
+.theme-swap * {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -559,19 +624,23 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
 }
 
 /* ---------------------------------------------------------------- Work */
-/* On a phone or tablet: the name, who I am and what I want on the first screen, then the parts. */
+/* Everything about me stands in the middle, the parts around it. On a phone or tablet: the name, who I
+ * am, what I want and how to reach me on the first screen, then the parts. */
 .hero {
   --name: max(60px, min(24vw, 13svh));
+  --about: 17px;
   display: flex;
   flex-direction: column;
-}
-.hero-foot {
-  order: 1;
+  align-items: center;
+  text-align: center;
+  @media (min-width: 40rem) {
+    --about: 20px;
+  }
 }
 .hero-parts {
   --k: 1;
-  order: 2;
-  height: calc(var(--k) * 238px);
+  height: calc(var(--k) * 346px);
+  text-align: left;
   @media (min-width: 40rem) {
     --k: 1.5;
   }
@@ -581,35 +650,50 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   white-space: nowrap;
   line-height: 0.88;
   letter-spacing: -0.055em;
-  margin-left: -0.05em;
 }
 .hero-about {
-  font-size: 17px;
-  font-weight: 450;
+  max-width: 35em;
+  font-size: var(--about);
+  font-weight: 500;
   line-height: 1.42;
   letter-spacing: -0.014em;
-  @media (min-width: 40rem) {
-    font-size: 20px;
-  }
-  @media (min-width: 56.25rem) {
-    font-size: clamp(17px, min(1.45vw, 2.85svh), 24px);
-  }
+  text-wrap: pretty;
+}
+/* One voice: a marked word only has its colour. */
+.hero-about strong {
+  font-weight: inherit;
 }
 @media (min-width: 56.25rem) {
-  /* The name, the parts, who I am and where to find me: one screen, whatever its height. */
+  /* All of it is one screen, whatever its height. */
   .hero {
-    --name: min(12.6vw, 22svh, 200px);
-    --side: calc(var(--name) * 3.14);
+    --name: min(12vw, 17svh, 190px);
+    --about: clamp(16.5px, min(1.4vw, 2.45svh), 24px);
+    --words: min(var(--about) * 35, 50vw);
     min-height: 100svh;
-    padding-bottom: 4.5svh;
+    justify-content: center;
+    padding-bottom: 2svh;
   }
-  /* Beside the longest line of the name; the parts grow and shrink with it and with the room they
-   * have (--k has no unit). */
+  .hero-about {
+    max-width: var(--words);
+  }
   .hero-parts {
-    --k: tan(atan2(min(var(--name), (100vw - 2 * var(--wrap) - var(--side)) * 0.212), 216px));
-    position: absolute;
     height: auto;
-    inset: 0 0 0 var(--side);
+  }
+  /* What the words leave free on both sides, up to a point. The parts are placed in it by their
+   * centres, and grow and shrink with it (--k has no unit). */
+  .hero-side {
+    --room: min((100vw - var(--words)) / 2, 560px);
+    --k: tan(atan2(min(var(--room), 49svh), 400px));
+    position: absolute;
+    top: var(--header);
+    bottom: 0;
+    width: var(--room);
+  }
+  .hero-left {
+    right: calc(50% + var(--words) / 2);
+  }
+  .hero-right {
+    left: calc(50% + var(--words) / 2);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -935,6 +1019,86 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   }
 }
 
+/* A year of commits: a column for each week. On a phone the last few months of it. */
+.calendar {
+  --cell-gap: 3px;
+  display: grid;
+  grid-template-columns: repeat(var(--few), minmax(0, 1fr));
+  gap: var(--cell-gap);
+  view-timeline-name: --calendar;
+  @media (min-width: 56.25rem) {
+    --cell-gap: clamp(3px, 0.28vw, 5px);
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  }
+}
+.calendar-week {
+  display: grid;
+  gap: var(--cell-gap);
+  @media (max-width: 56.24rem) {
+    &[data-old] {
+      display: none;
+    }
+  }
+}
+.calendar-week > [data-level],
+.calendar-week > :not(.calendar-month) {
+  aspect-ratio: 1;
+  border-radius: 24%;
+}
+.calendar-month {
+  width: 0;
+  height: 1.5em;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: nowrap;
+  @media (min-width: 56.25rem) {
+    font-size: 15px;
+  }
+}
+.calendar-key {
+  width: 13px;
+  height: 13px;
+  border-radius: 24%;
+}
+[data-level] {
+  background: color-mix(in oklab, var(--blue) var(--much, 0%), var(--sunk));
+}
+[data-level='1'] {
+  --much: 36%;
+}
+[data-level='2'] {
+  --much: 58%;
+}
+[data-level='3'] {
+  --much: 79%;
+}
+[data-level='4'] {
+  --much: 100%;
+}
+.calendar [data-on] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ink);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .calendar-week {
+      --from: calc(6% + var(--i) * 0.4%);
+      animation: calendar-week var(--ease) both;
+      animation-timeline: --calendar;
+      animation-range: cover var(--from) cover calc(var(--from) + 14%);
+    }
+  }
+}
+@keyframes calendar-week {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
 /* ---------------------------------------------------------------- the footer */
 .footer-art {
   /* After a reference gradient, laid out for a wide box: bright blue rising from the lower left, a
@@ -982,7 +1146,10 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
 }
 @media (min-width: 56.25rem) {
   .life-title {
-    font-size: min(9.4vw, 17svh, 148px);
+    font-size: var(--title);
+  }
+  .life-hero {
+    --title: min(9.4vw, 15.5svh, 148px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1020,12 +1187,15 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
 /* The turntable: a record as big as its panel, and an arm that finds the groove. */
 .deck {
   position: relative;
+  padding-top: 32px;
   overflow: clip;
 }
 .deck-record {
   position: relative;
-  width: 96%;
-  margin: 28px 0 0 -14%;
+  /* All of it, and the arm beside it, in the middle. */
+  left: -3.5%;
+  width: min(72%, 420px);
+  margin: 0 auto;
   aspect-ratio: 1;
 }
 @media (min-width: 56.25rem) {
@@ -1033,6 +1203,7 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   .deck {
     --deck: clamp(430px, calc(100svh - var(--header) - min(8.8vw, 15.9svh, 145px) - 60px), 640px);
     min-height: var(--deck);
+    padding-top: 0;
   }
   .deck-record {
     /* All of it in the panel, whatever the shape of that. */

@@ -91,9 +91,14 @@
   --block: clamp(20px, 2.2vw, 32px);
   --block-pad: 20px;
 
+  /* From a heading to what it is the heading of: far less than what is above it. */
+  --after-heading: 36px;
+
   --gutter: 20px;
   --header: 64px;
   --wrap: max(var(--gutter), calc((100vw - 1400px) / 2));
+  /* How far a note in the margin (Clue) reaches past the column. */
+  --out: min(60px, var(--wrap) * 0.6);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* A spring with one small overshoot. */
@@ -130,6 +135,7 @@
 @media (min-width: 56.25rem) {
   :root {
     --gutter: 48px;
+    --after-heading: clamp(36px, min(3.4vw, 6.4svh), 60px);
     --block-pad: clamp(36px, 3.6vw, 56px);
     --header: clamp(60px, 9svh, 76px);
   }

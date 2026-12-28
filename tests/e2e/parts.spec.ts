@@ -25,7 +25,14 @@ test('parts hang in the hero and land in their app', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/parts-loose/);
   await expect(page.locator('[data-slot="ledge-plus"] .afloat')).toBeInViewport();
-  for (const id of ['ledge-safe', 'ledge-plus', 'trackr-streak', 'mockr-answer']) {
+  for (const id of [
+    'ledge-safe',
+    'ledge-task',
+    'ledge-plus',
+    'trackr-streak',
+    'trackr-weight',
+    'mockr-answer',
+  ]) {
     // All of its app on screen, or, where that is too tall, the part of it this one lives in.
     await page.locator(`[data-slot="${id}"]`).evaluate((slot) => {
       const app = slot.closest('[data-frame]')!.getBoundingClientRect();
@@ -38,7 +45,7 @@ test('parts hang in the hero and land in their app', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('the parts go one after the other, and those of Ledge stay in sight until they land', async ({
+test('the parts all leave, one shows the way, and those of Ledge are home when it is', async ({
   page,
   isMobile,
 }) => {
@@ -46,14 +53,15 @@ test('the parts go one after the other, and those of Ledge stay in sight until t
   await page.setViewportSize({ width: 1536, height: 730 });
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/parts-loose/);
-  const ids = ['calorease-dish', 'mockr-answer', 'trackr-streak', 'trackr-pr'];
-  const ledge = ['ledge-safe', 'ledge-mood', 'ledge-plus'];
+  const ledge = ['ledge-safe', 'ledge-task', 'ledge-mood', 'ledge-plus'];
   const look = () =>
     page.evaluate(() =>
       Object.fromEntries(
         [...document.querySelectorAll('[data-slot]')].map((slot) => {
-          const { top, bottom } = slot.querySelector('[data-flier]')!.getBoundingClientRect();
-          return [slot.getAttribute('data-slot')!, bottom > 64 && top < innerHeight];
+          const box = slot.querySelector('[data-flier]')!.getBoundingClientRect();
+          const seen =
+            box.bottom > 64 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+          return [slot.getAttribute('data-slot')!, seen];
         }),
       ),
     );
@@ -61,17 +69,128 @@ test('the parts go one after the other, and those of Ledge stay in sight until t
     .locator('[data-frame]')
     .first()
     .evaluate((app) => app.getBoundingClientRect().bottom + scrollY - innerHeight);
-  const left: string[] = [];
+  const hung = Object.values(await look()).filter(Boolean);
+  expect(hung).toHaveLength(9);
+  const left = new Set<string>();
   for (let top = 0; top <= land; top += 40) {
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
     await page.waitForTimeout(90);
     const seen = await look();
-    for (const id of ledge) expect(seen[id], `${id} at ${top}`).toBe(true);
-    for (const id of ids) if (!seen[id] && !left.includes(id)) left.push(id);
+    expect(seen['ledge-plus'], `at ${top}`).toBe(true);
+    for (const id of Object.keys(seen)) if (!seen[id]) left.add(id);
   }
-  expect(left).toEqual(ids);
+  expect(left.size).toBe(8);
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), land);
   for (const id of ledge) await expect.poll(() => landed(page, id), { message: id }).toBe(true);
+});
+
+test('nothing of Trackr shows until Ledge is on its way out', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'On a phone they come in level with their place.');
+  await page.setViewportSize({ width: 1536, height: 730 });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/parts-loose/);
+  const [whole, half] = await page
+    .locator('[data-frame]')
+    .first()
+    .evaluate((app) => {
+      const { top, bottom } = app.getBoundingClientRect();
+      return [bottom + scrollY - innerHeight, (top + bottom) / 2 + scrollY - 66];
+    });
+  // Down the page as a person goes, so that what falls out of the hero has left it.
+  for (let top = 0; top < whole!; top += 60) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(400);
+  for (let top = whole!; top <= half!; top += 40) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await page.waitForTimeout(90);
+    const seen = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-slot^="trackr"] .afloat')].flatMap((flier) => {
+        const { left, right, top, bottom } = flier.getBoundingClientRect();
+        const shows = right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
+        return shows ? [flier.parentElement!.dataset.slot] : [];
+      }),
+    );
+    expect(seen, `at ${top}`).toEqual([]);
+  }
+});
+
+test('on a phone all nine hang in the hero, some over its sides, and none over what is to be read', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'fit.spec.ts has this for wide screens.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const found = await page.evaluate(() => {
+      const parts = [...document.querySelectorAll('.anchor-copy')].map((part) => ({
+        id: part.parentElement!.dataset.anchor!,
+        box: part.getBoundingClientRect(),
+      }));
+      const words = [...document.querySelectorAll('.hero-foot > *')].map((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect();
+      });
+      return {
+        shown: parts.filter(({ box }) => box.width > 0).length,
+        cut: parts.filter(({ box }) => box.left < 0 || box.right > innerWidth).length,
+        over: parts.flatMap(({ id, box }) =>
+          words.some(
+            (word) =>
+              box.left < word.right - 2 &&
+              box.right > word.left + 2 &&
+              box.top < word.bottom - 2 &&
+              box.bottom > word.top + 2,
+          )
+            ? [id]
+            : [],
+        ),
+        wide: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(found, `${width} by ${height}`).toMatchObject({ shown: 9, over: [], wide: 0 });
+    expect(found.cut).toBeGreaterThan(2);
+  }
+});
+
+test('the real parts take over from their pictures without a change of shape', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/parts-loose/);
+  await page.waitForTimeout(600);
+  const changed = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-anchor]')].flatMap((anchor) => {
+      const id = anchor.dataset.anchor;
+      const real = document.querySelector(`[data-slot="${id}"] > .afloat`)!;
+      const [a, b] = [anchor.firstElementChild!, real].map((part) => part.getBoundingClientRect());
+      const off = Math.max(Math.abs(a!.width - b!.width), Math.abs(a!.height - b!.height));
+      return off > 2.5 ? [`${id}: ${off.toFixed(1)}px`] : [];
+    }),
+  );
+  expect(changed).toEqual([]);
+});
+
+test('the photos of Life back away from the cursor', async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'There is no cursor.');
+  await page.goto('/life');
+  await expect(page.locator('html')).toHaveClass(/parts-loose/);
+  const photo = page.locator('[data-flier].afloat').first();
+  const box = (await photo.boundingBox())!;
+  const pushed = () =>
+    photo.evaluate((element) => parseFloat(getComputedStyle(element).translate) || 0);
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+  await expect.poll(pushed).toBeLessThan(-15);
+  await page.mouse.move(box.x + box.width * 0.1, box.y + box.height / 2);
+  await expect.poll(pushed).toBeGreaterThan(15);
 });
 
 test('a part in the hero takes you to its app', async ({ page, isMobile }) => {
@@ -123,7 +242,11 @@ test.describe('the working pieces', () => {
     await expect(ledge.getByRole('button', { name: /^Book a hotel/ })).toBeVisible();
   });
 
-  test('Trackr opens another exercise, and a better set moves its best', async ({ page }) => {
+  test('Trackr opens another exercise, and a better set moves its best', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(Boolean(isMobile), 'A phone has the first exercise only.');
     await page.goto('/');
     const trackr = page.getByRole('group', { name: /^Trackr/ });
     await trackr.getByRole('button', { name: /^Bench press/ }).click();
@@ -151,6 +274,93 @@ test.describe('the working pieces', () => {
     // The old one is a set like any other now.
     await expect(records.filter({ visible: true })).toHaveCount(1);
     await expect(trackr.getByRole('listitem').filter({ hasText: /^22\.5 × 6PR$/ })).toBeVisible();
+  });
+
+  test('on a phone every app fits the screen, whatever is done in it', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'fit.spec.ts has this for wide screens.');
+    for (const [width, height] of [
+      [360, 800],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const heights = () =>
+        page
+          .locator('#projects .fit')
+          .evaluateAll((all) => all.map((app) => Math.round(app.getBoundingClientRect().height)));
+      const before = await heights();
+      expect(before).toHaveLength(5);
+      expect(Math.max(...before)).toBeLessThan(height - 64);
+      const ledge = page.getByRole('group', { name: /^Ledge/ });
+      await ledge.getByRole('button', { name: 'Add a task', exact: true }).click();
+      const trackr = page.getByRole('group', { name: /^Trackr/ });
+      for (let i = 0; i < 3; i += 1) {
+        await trackr.getByRole('button', { name: 'More: Weight' }).click();
+        await trackr.getByRole('button', { name: 'Log set' }).click();
+      }
+      const mockr = page.getByRole('group', { name: /^Mockr/ });
+      for (const { options, answer } of demos.mockr.questions) {
+        await mockr.getByRole('button', { name: options[answer] }).click();
+        expect(await heights(), `${width} wide`).toEqual(before);
+        await mockr.getByRole('button', { name: /^(Next|View)/ }).click();
+      }
+      expect(await heights(), `${width} wide`).toEqual(before);
+    }
+  });
+
+  test('no amount of pressing makes a demo longer', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const ledge = page.getByRole('group', { name: /^Ledge/ });
+    const trackr = page.getByRole('group', { name: /^Trackr/ });
+    const heights = async () => [
+      (await ledge.boundingBox())!.height,
+      (await trackr.boundingBox())!.height,
+    ];
+    const before = await heights();
+    const add = ledge.getByRole('button', { name: 'Add a task', exact: true });
+    for (let i = 0; i < 12; i += 1) await add.click();
+    // Each of its examples once.
+    await expect(ledge.getByText(`of ${5 + demos.ledge.tasks.examples.length} left`)).toBeVisible();
+    const box = ledge.getByRole('textbox', { name: /^Add a task/ });
+    for (let i = 0; i < 6; i += 1) {
+      await box.fill(`Something else ${i}`);
+      await box.press('Enter');
+    }
+    await expect(ledge.getByText('of 10 left')).toBeVisible();
+
+    if (!isMobile) await trackr.getByRole('button', { name: /^Bench press/ }).click();
+    const more = trackr.getByRole('button', { name: 'More: Weight' });
+    for (let i = 0; i < 16; i += 1) await more.click();
+    for (let i = 0; i < 8; i += 1) {
+      await more.click();
+      await trackr.getByRole('button', { name: demos.trackr.log }).click();
+    }
+    await expect(trackr.getByRole('button', { name: demos.trackr.enough })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(await heights()).toEqual(before);
+  });
+
+  test('a long number on a dial of Trackr keeps off its buttons', async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), 'There the buttons are under it.');
+    for (const width of [1024, 1280, 1536]) {
+      await page.setViewportSize({ width, height: 730 });
+      await page.goto('/');
+      const trackr = page.getByRole('group', { name: /^Trackr/ });
+      await trackr.getByRole('button', { name: /^Bench press/ }).click();
+      const more = trackr.getByRole('button', { name: 'More: Weight' });
+      const gap = async (value: string) => {
+        const number = (await trackr.getByText(value, { exact: true }).last().boundingBox())!;
+        return (await more.boundingBox())!.x - number.x - number.width;
+      };
+      expect(await gap('62.5')).toBeGreaterThan(4);
+      for (let i = 0; i < 16; i += 1) await more.click();
+      expect(await gap('102.5')).toBeGreaterThan(4);
+    }
   });
 
   test('Mockr asks three questions, grades each one and gives a score', async ({ page }) => {
@@ -344,6 +554,17 @@ test('the initials in the header lead to the top of Work', async ({ page }) => {
   await expect(page.locator('header .here')).toHaveCount(3);
   await home.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('on Life they lead to the top of Life', async ({ page }) => {
+  const home = page.locator('header').getByRole('link', { name: /^ABC/ });
+  await page.goto(`/life/${firstTrip!.slug}`);
+  await home.click();
+  await expect(page).toHaveURL('/life');
+  await bringTo(page, '#music');
+  await home.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page).toHaveURL('/life');
 });
 
 test('a photo flies from the title of Life into its trip', async ({ page }) => {

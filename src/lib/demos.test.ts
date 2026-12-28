@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatRupees, isRecord, oneRepMax, readTask, recordDays } from './demos';
+import {
+  formatRupees,
+  isRecord,
+  nextExample,
+  oneRepMax,
+  readTask,
+  recordDays,
+  withTask,
+  type Todo,
+} from './demos';
 
 describe('oneRepMax', () => {
   it('matches the numbers in Trackr', () => {
@@ -55,5 +64,39 @@ describe('readTask', () => {
     expect(readTask('Read 20 pages')).toEqual({ title: 'Read 20 pages' });
     expect(readTask('fix issue 5')).toEqual({ title: 'Fix issue 5' });
     expect(readTask('tomorrow')).toEqual({ title: 'Tomorrow', when: 'Tomorrow' });
+  });
+});
+
+describe('withTask', () => {
+  const list: Todo[] = [
+    { id: 0, title: 'Call mom', done: true },
+    { id: 1, title: 'Buy groceries', done: false },
+  ];
+  it('puts a new one on top', () => {
+    const next = withTask(list, { title: 'Pay rent' }, 10);
+    expect(next.map(({ title }) => title)).toEqual(['Pay rent', 'Call mom', 'Buy groceries']);
+    expect(new Set(next.map(({ id }) => id)).size).toBe(3);
+  });
+  it('brings up one that is already there, to be done again', () => {
+    const next = withTask(list, { title: 'buy Groceries' }, 10);
+    expect(next.map(({ title }) => title)).toEqual(['buy Groceries', 'Call mom']);
+  });
+  it('never grows past the most', () => {
+    let next = list;
+    for (let i = 0; i < 50; i += 1) next = withTask(next, { title: `Task ${i}` }, 10);
+    expect(next).toHaveLength(10);
+    expect(next[0]!.title).toBe('Task 49');
+  });
+});
+
+describe('nextExample', () => {
+  const examples = ['Pay rent tomorrow #home', 'Call the bank'];
+  it('gives each once, then none', () => {
+    let list: Todo[] = [];
+    for (const typed of examples) {
+      expect(nextExample(examples, list)).toBe(typed);
+      list = withTask(list, readTask(typed), 10);
+    }
+    expect(nextExample(examples, list)).toBeUndefined();
   });
 });

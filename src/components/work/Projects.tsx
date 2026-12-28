@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Accented } from '@/components/Accented';
+import { Clue } from '@/components/Clue';
 import { FlyArrow, LiveLink } from '@/components/LiveLink';
 import { CaloreaseDemo } from '@/components/parts/calorease';
 import { LedgeDemo } from '@/components/parts/ledge';
@@ -12,19 +13,19 @@ import type { AccentTitle, Demos, Project } from '@/content';
 import { cn } from '@/lib/cn';
 import { isLiveHref } from '@/lib/links';
 
-/** The working piece of each project, by slug. */
-function projectDemo(slug: string, demos: Demos): ReactNode {
+/** The working piece of each project, by slug, and what can be done with it, if it does not say so itself. */
+function projectDemo(slug: string, demos: Demos): { demo: ReactNode; clue?: string } | null {
   switch (slug) {
     case 'ledge':
-      return <LedgeDemo copy={demos.ledge} />;
+      return { demo: <LedgeDemo copy={demos.ledge} />, clue: demos.ledge.clue };
     case 'trackr':
-      return <TrackrDemo copy={demos.trackr} />;
+      return { demo: <TrackrDemo copy={demos.trackr} />, clue: demos.trackr.clue };
     case 'this-portfolio':
-      return <PortfolioDemo copy={demos.portfolio} />;
+      return { demo: <PortfolioDemo copy={demos.portfolio} /> };
     case 'mockr':
-      return <MockrDemo copy={demos.mockr} />;
+      return { demo: <MockrDemo copy={demos.mockr} />, clue: demos.mockr.clue };
     case 'calorease':
-      return <CaloreaseDemo copy={demos.calorease} />;
+      return { demo: <CaloreaseDemo copy={demos.calorease} />, clue: demos.calorease.clue };
     default:
       return null;
   }
@@ -58,7 +59,17 @@ const TALL: Record<string, string> = {
 type Labels = { live: string; github: string };
 
 /** What a project is called, what it is, and the way to it: where it runs, else its code. */
-function Words({ project, layout, labels }: { project: Project; layout: Layout; labels: Labels }) {
+function Words({
+  project,
+  layout,
+  labels,
+  clue,
+}: {
+  project: Project;
+  layout: Layout;
+  labels: Labels;
+  clue?: string;
+}) {
   const live = isLiveHref(project.links.live) ? project.links.live : null;
   const github = isLiveHref(project.links.github) ? project.links.github : null;
   // The arrow stays on the line of the last word.
@@ -73,7 +84,7 @@ function Words({ project, layout, labels }: { project: Project; layout: Layout; 
         layout === 'left' && 'min-[75rem]:flex min-[75rem]:pt-2',
       )}
     >
-      <div>
+      <div className="rise">
         <h3 className={cn('type-big', layout === 'half' && 'desk:text-[min(4.2vw,8svh,72px)]')}>
           <Link
             href={`/projects/${project.slug}`}
@@ -102,24 +113,65 @@ function Words({ project, layout, labels }: { project: Project; layout: Layout; 
           {project.stack.join(', ')}
         </p>
       </div>
-      <div>
+      <div className="rise">
         <p className="max-w-[36em] type-lede text-ink-soft desk:text-[clamp(17px,1.35vw,21px)]">
           {project.oneLiner}
         </p>
         {live || github ? (
-          <p className={cn('mt-5', layout === 'left' ? 'desk:mt-4 min-[75rem]:mt-6' : 'desk:mt-4')}>
+          <div
+            className={cn(
+              'mt-5 flex items-center gap-4',
+              layout === 'left' ? 'desk:mt-4 min-[75rem]:mt-6' : 'desk:mt-4',
+            )}
+          >
             {live ? (
               <LiveLink href={live} label={labels.live} />
             ) : (
-              <a href={github!} className="button button-quiet">
+              <a href={github!} className="button shrink-0 button-quiet">
                 {labels.github}
                 <FlyArrow />
               </a>
             )}
-          </p>
+            {/* On a wide screen it is a note in the margin (Note). */}
+            {clue ? (
+              <p className="max-w-[24em] text-[15px] leading-[1.3] text-balance text-muted desk:hidden">
+                {clue}
+              </p>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * What can be done with a demo, written in the margin: over its top right corner and past the edge of
+ * the page, or, where the words stand beside it, at the foot of those.
+ */
+function Note({ layout, last, children }: { layout: Layout; last: boolean; children: string }) {
+  return (
+    <>
+      <Clue
+        point="down"
+        className={cn(
+          'absolute right-[calc(var(--out)*-1)] bottom-[calc(100%+8px)] z-1 rotate-3 max-desk:hidden',
+          layout === 'left' && 'min-[75rem]:hidden',
+          // The next one begins right beside it.
+          layout === 'half' && !last && 'min-[75rem]:right-0',
+        )}
+      >
+        <span className="block max-w-[13.3em]">{children}</span>
+      </Clue>
+      {layout === 'left' ? (
+        <Clue
+          point="right"
+          className="absolute right-[calc(100%-18px)] bottom-[7%] z-1 max-w-[12em] -rotate-3 text-right max-[74.99rem]:hidden"
+        >
+          {children}
+        </Clue>
+      ) : null}
+    </>
   );
 }
 
@@ -138,11 +190,11 @@ export function Projects({
   demos: Demos;
 }) {
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="wrap pt-28 desk:pt-32">
-      <h2 id="projects-heading" data-lane="" className="type-huge">
+    <section id="projects" aria-labelledby="projects-heading" className="wrap pt-24 desk:pt-28">
+      <h2 id="projects-heading" data-lane="" className="rise type-huge">
         <Accented title={title} />
       </h2>
-      <div className="mt-16 grid gap-x-8 gap-y-24 desk:mt-[max(110px,19svh)] desk:grid-cols-2 desk:gap-y-36">
+      <div className="mt-(--after-heading) grid gap-x-8 gap-y-24 desk:grid-cols-2 desk:gap-y-36">
         {projects.map((project) => {
           if (project.placeholder) {
             return (
@@ -162,6 +214,7 @@ export function Projects({
             );
           }
           const layout = LAYOUT[project.slug] ?? 'wide';
+          const piece = projectDemo(project.slug, demos);
           return (
             <article
               key={project.slug}
@@ -173,17 +226,24 @@ export function Projects({
                   'min-[75rem]:grid min-[75rem]:grid-cols-[minmax(min-content,1fr)_minmax(0,2.6fr)] min-[75rem]:gap-12',
               )}
             >
-              <Words project={project} layout={layout} labels={labels} />
-              <div
-                className={cn(
-                  'fit',
-                  layout === 'wide' && 'fit-wide',
-                  layout === 'left' && 'fit-beside',
-                  layout === 'half' && 'fit-half desk:mt-auto',
-                )}
-                style={{ '--over': WORDS[layout], '--tall': TALL[project.slug] } as CSSProperties}
-              >
-                {projectDemo(project.slug, demos)}
+              <Words project={project} layout={layout} labels={labels} clue={piece?.clue} />
+              <div className={cn('relative min-w-0', layout === 'half' && 'desk:mt-auto')}>
+                {piece?.clue ? (
+                  <Note layout={layout} last={project.slug === 'calorease'}>
+                    {piece.clue}
+                  </Note>
+                ) : null}
+                <div
+                  className={cn(
+                    'fit',
+                    layout === 'wide' && 'fit-wide',
+                    layout === 'left' && 'fit-beside',
+                    layout === 'half' && 'fit-half',
+                  )}
+                  style={{ '--over': WORDS[layout], '--tall': TALL[project.slug] } as CSSProperties}
+                >
+                  {piece?.demo}
+                </div>
               </div>
             </article>
           );

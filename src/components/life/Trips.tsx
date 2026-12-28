@@ -29,9 +29,9 @@ function Shot({ photo }: { photo: Photo }) {
 
 /** The ways the other photos of a trip slide in. */
 const FROM = [
-  { '--dy': '160px', '--dr': '7deg' },
-  { '--dy': '240px', '--dr': '-6deg' },
-  { '--dy': '200px', '--dr': '9deg' },
+  { '--dy': '140px', '--dr': '4deg' },
+  { '--dy': '200px', '--dr': '-4deg' },
+  { '--dy': '170px', '--dr': '5deg' },
 ] as unknown as CSSProperties[];
 
 /**
@@ -61,7 +61,7 @@ export function Trips({ outings, labels }: { outings: Outing[]; labels: Pages['m
                   />
                 </Link>
               </h3>
-              <div className="type-lede text-ink-soft desk:text-right">
+              <div className="rise type-lede text-ink-soft desk:text-right">
                 <p>
                   <OutingRoute outing={outing} labels={labels} />
                 </p>
