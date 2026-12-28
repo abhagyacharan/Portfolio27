@@ -7,7 +7,7 @@ vi.mock('server-only', () => ({}));
 
 import { closeDb } from './db';
 import { resetEnvForTests } from './env';
-import { latestCommits } from './github';
+import { contributions, latestCommits } from './github';
 import { resetSwrForTests } from './swr';
 
 const dirs: string[] = [];
@@ -204,7 +204,7 @@ describe('latestCommits', () => {
     );
     const commits = await latestCommits();
     expect(commits).toHaveLength(5);
-    expect(commits[0]!.message).toBe('a3');
+    expect(commits[0]!.message).toBe('b3');
   });
 
   it('looks up at most 5 pushes without commits', async () => {
@@ -218,5 +218,52 @@ describe('latestCommits', () => {
     // Same message, different shas: all kept, capped at 5 (and 5 lookups + the events call).
     expect(commits).toHaveLength(5);
     expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
+});
+
+describe('latestCommits, in order', () => {
+  it('sorts pushes by date and leaves out the ones GitHub writes for a merge', async () => {
+    setup();
+    fetchMock.mockResolvedValue(
+      json([
+        push(2, {}, { commits: [{ sha: SHA(2), message: 'older' }] }),
+        push(5, {}, { commits: [{ sha: SHA(5), message: 'Merge pull request #4 from me/x' }] }),
+        push(4, {}, { commits: [{ sha: SHA(4), message: 'newer' }] }),
+      ]),
+    );
+    expect((await latestCommits()).map(({ message }) => message)).toEqual(['newer', 'older']);
+  });
+});
+
+describe('contributions', () => {
+  const page = (days: number) =>
+    Array.from({ length: days }, (_, i) => {
+      const date = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+      return `<td id="d${i}" data-date="${date}" data-level="1"></td><tool-tip for="d${i}">2 contributions on some day.</tool-tip>`;
+    }).join('');
+  const html = (body: string, status = 200) => new Response(body, { status });
+
+  it('is null and asks nothing when not configured', async () => {
+    setup({});
+    expect(await contributions()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it('reads the public calendar, and never sends the token', async () => {
+    setup({ GITHUB_USER: 'me', GITHUB_TOKEN: 'secret' });
+    fetchMock.mockResolvedValue(html(page(365)));
+    expect(await contributions()).toMatchObject({ total: 730 });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('https://github.com/users/me/contributions');
+    expect(JSON.stringify(init)).not.toContain('secret');
+  });
+  it('is null when the request fails or the page is another one', async () => {
+    setup();
+    fetchMock.mockResolvedValue(html('', 500));
+    expect(await contributions()).toBeNull();
+    closeDb();
+    resetSwrForTests();
+    setup();
+    fetchMock.mockResolvedValue(html('<html>Sign in</html>'));
+    expect(await contributions()).toBeNull();
   });
 });

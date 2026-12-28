@@ -18,6 +18,18 @@ export type Commit = {
   at: string;
 };
 
+/** One day of the contribution calendar on a public GitHub profile. */
+export type ContributionDay = {
+  /** "2026-12-14". */
+  date: string;
+  /** How much for me: 0 is nothing, 4 the most. GitHub's own steps. */
+  level: 0 | 1 | 2 | 3 | 4;
+  count: number;
+};
+
+/** The last year of it, oldest day first. */
+export type Contributions = { total: number; days: ContributionDay[] };
+
 export type ActivityType = 'run' | 'ride' | 'walk';
 
 /** One public Strava activity, reduced to what the site shows. */
