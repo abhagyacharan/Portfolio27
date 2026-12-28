@@ -557,3 +557,34 @@ How to fill it in:
     owner's machine; the hand-written list behind a live source should be real too.
   - Do not measure something while it is still animating in. Coming back to Work, the letters were
     measured 0.35 em too low and stayed there. Better still, move the thing itself, not a copy of it.
+- After the merge (2026-12-28): the hero moved to the middle. The owner found the text disconnected from the name, as it
+  stood in another column and got stronger as it went. Two parts were added (Ledge's task box, Trackr's weight dial),
+  and most now leave by the side they hang on. Also a new share image, and share addresses that no longer say
+  `localhost` on project and trip pages.
+  Then, from the owner's notes: quiet links again; Commit history (ADR 0025); one token for the gap under a heading, since
+  "Things I've built" stood as far from Ledge as from the hero; parts that stay out of sight until the app before
+  theirs is leaving; larger photos on Life that overlap; the initials lead to the top of the page you are on; headings
+  and rows that come up with the page.
+  - Lesson: what has to keep up with scrolling belongs to the browser, not to a script. A script that chases the scroll
+    looks fine with a mouse wheel and rough under a thumb. The circle that opened a new theme had the same fault: it was
+    drawn again on every frame, a fade is not.
+  And a second round: all nine parts in the hero of a phone, some running off its
+  sides; the first photo of Life above the words, growing on its way to Goa; photos that back away from the cursor; the
+  other three spread out in the middle; "Say hello." on two lines on a phone; no Work and Life in the footer, and my name
+  never split over two lines there.
+  - Lesson: compare speeds only after scrolling through once. The first pass is slow whatever is on the page (pictures are
+    unpacked then), and it nearly got the blur the blame.
+  And a third: the blur was tried and taken out again (it also covered the demos); the first photo of Life goes home in one
+  motion; a smaller record on a phone.
+  - Lesson: two eased moves one after the other look like a stop, however well they are joined, because each one ends at
+    rest. Draw one curve and give it the speed it should have at both ends. Printing its speed at every step showed it at once.
+  And a fourth: a clue with a drawn arrow at every demo and at the tools, because the owner did not notice that their own
+  tools could be pointed at; demos that fit one phone screen (Ledge 1062 to 657 px, Trackr 1215 to about 670, Mockr 884
+  to 595, CalorEase 684 to 401); the tools three groups to a row on a phone; "Commit history" on one line at every width.
+  - Lesson: something that only shows itself on hover does not exist until something on the page says so.
+  And a fifth: parts that keep their shape and stay sharp when the real ones take over from the pictures (they bulged and
+  turned soft two seconds after loading); the clues out in the margin, away from the buttons; limits on everything that
+  can be pressed again and again; sets for every exercise (made up, like the first ones); numbers such as 62.5 off the
+  buttons of the dial; the tools two groups to a row on a phone.
+  - Lesson: something with `will-change` is drawn once, upright and at its own size. Stretch or tilt it and it is as soft
+    as a photo of it. Draw it as large as it will be shown.

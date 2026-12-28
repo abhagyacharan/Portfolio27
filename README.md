@@ -4,6 +4,7 @@ The personal portfolio of Aela Bhagya Charan: a clean site with
 two tabs. On Work, one detail from each project floats around the name and flies into its app as you
 scroll, where it works. Life is rides, trips, music and hobbies. The text is always enough on its own.
 
+- **How it all works, in plain words: [docs/how-it-works.md](docs/how-it-works.md)**
 - Product: [docs/prd.md](docs/prd.md)
 - Design system: [DESIGN.md](DESIGN.md)
 - Changing words, projects, trips or photos: [docs/content-guide.md](docs/content-guide.md)

@@ -108,13 +108,13 @@ read CSS variables. Change them there too.
 
 | Utility | Size | Weight | Line | Tracking | Use |
 |---|---|---|---|---|---|
-| `hero-name` | `min(12.6vw, 22svh, 200px)`; narrow: `max(60px, min(24vw, 13svh))` | 650 | 0.88 | -0.055em | the name |
-| `life-title` | `min(9.4vw, 17svh, 148px)`; narrow: `16vw` | 650 | 0.9 | -0.055em | the title of Life |
+| `hero-name` | `min(12vw, 17svh, 190px)`; narrow: `max(60px, min(24vw, 13svh))` | 650 | 0.88 | -0.055em | the name |
+| `life-title` | `min(9.4vw, 15.5svh, 148px)`; narrow: `16vw` | 650 | 0.9 | -0.055em | the title of Life |
 | `type-huge` | `clamp(54px, min(10vw, 18svh), 164px)` | 650 | 0.88 | -0.055em | section headings |
 | `type-big` | `clamp(46px, min(6.4vw, 11.5svh), 104px)` | 650 | 0.9 | -0.05em | names of projects and trips |
 | `type-title` | `clamp(22px, 2vw, 30px)` | 600 | 1.12 | -0.025em | small titles |
 | `type-lede` | `clamp(19px, 1.6vw, 24px)` | 450 | 1.36 | -0.014em | lead lines, the text of a ruled list |
-| `hero-about` | `clamp(17px, min(1.45vw, 2.85svh), 24px)`; narrow: 17, then 20 px | 450 | 1.42 | -0.014em | who I am |
+| `hero-about` | `clamp(16.5px, min(1.4vw, 2.45svh), 24px)`; narrow: 17, then 20 px | 500 | 1.42 | -0.014em | who I am |
 | `type-body` | 17 px; narrow: 16 px | 400 | 1.5 | -0.004em | running text |
 | `type-small` | 15 px; narrow: 14 px | 400 | 1.4 | 0 | the footer's credit |
 
@@ -154,6 +154,7 @@ Tailwind's `sm` (640 px) is used for small steps on tablets.
 | `--gutter` | 20 px; `desk`: 48 px | the least space at the sides |
 | `--wrap` | `max(var(--gutter), (100vw - 1400px) / 2)` | the sides of everything |
 | `--header` | 64 px; `desk`: `clamp(60px, 9svh, 76px)` | the fixed header, and what a section has to clear |
+| `--after-heading` | 36 px; `desk`: `clamp(36px, min(3.4vw, 6.4svh), 60px)` | from a heading to what it is the heading of |
 | `--block` | `clamp(20px, 2.2vw, 32px)` | corners of a block of colour |
 | `--block-pad` | 20 px; `desk`: `clamp(36px, 3.6vw, 56px)` | room at the sides inside a block |
 
@@ -161,19 +162,20 @@ The rhythm down the page (Tailwind steps; 4 px each):
 
 | Between | Narrow | Wide |
 |---|---|---|
-| One section and the next | `pt-32` (128) | `pt-44` (176); Currently `pt-40` |
-| Things I've built, after the hero | `pt-28` | `pt-32` |
-| Rides and trips, after the hero | `pt-28` | `pt-36` |
+| One section and the next | `pt-32` (128) | `pt-44` (176) |
+| Things I've built, after the hero | `pt-24` | `pt-28`: with what the hero leaves under its links, as much as between sections |
+| Rides and trips, after the hero | `pt-24` | `pt-32` |
+| **A heading and what belongs to it** (the first project, the first trip, a list, the tools, the calendar) | `--after-heading` (36) | `--after-heading` (about 47 on a laptop) |
 | A section that holds still, and what is above it | `mt-32` | `--hold-gap`: 6rem for Path, 4rem for What I believe (it is alone on the screen anyway); 176 when it does not hold |
 | One project and the next | `gap-y-24` (96) | `gap-y-36` (144) |
 | One trip and the next | `gap-28` (112) | `gap-36` (144) |
-| "Things I've built" and Ledge | `mt-16` | `max(110px, 19svh)`: the parts travel through it |
 | A project's words and its demo | `gap-7` | `gap-6` |
 | The last section and the footer | `pb-32` or `pb-36` | `pb-44` (176), on every page |
 | The footer, top and bottom inside | `pt-20`, `pb-6` | `min(8rem, 11svh)`, `pb-12` |
 
-Rules: the same relation gets the same gap; items in a list are closer together than sections are; there is
-more space above a heading than below it.
+Rules: the same relation gets the same gap; items in a list are closer together than sections are; there is about
+four times as much space above a heading as below it, so it reads as the heading of what follows. The turntable is
+closer still to its heading, because the two have to fit one screen.
 
 Order on the page: `z-1` a link over a tight heading, 25 a part in the air, 30 the header, 31 an initial on its
 way into it, 50 a dialog and the skip link.
@@ -196,8 +198,11 @@ at that height first.
 
 - `tests/e2e/fit.spec.ts` measures every section at 1024 by 768, 1280 by 640, 1366 by 650, 1536 by 730 and
   1920 by 940. Phones scroll through a section.
-- `.hero` is one screen high: the name and the parts, then who I am beside how to reach me. On a phone or
-  tablet the words come first: name, role, links and all of `about` on the first screen.
+- `.hero` is one screen high. Name, role, `about` and links stand in the middle, `--words` wide. What is left on
+  each side is a `.hero-side`, where the parts are placed by their centres in percent; `--k` sizes them to it. No
+  part may touch the words or leave the screen (tested). On a phone or tablet all the words come first: four parts
+  hang around the name and may cover a corner of it, five under the links, some run off the sides, and none covers the
+  text or a link (tested).
 - `.fit` wraps each demo. It is drawn at a fixed height (`--tall`) and shrunk or grown with `zoom` (0.66 to
   1.15) until it and its words (`--over`) fill the screen together. Both numbers are in `Projects.tsx`; change
   them when a demo or the words over it grow. `LooseParts.tsx` divides by that zoom when it moves a part.
@@ -214,9 +219,9 @@ at that height first.
 
 | Piece | What it is |
 |---|---|
-| `SiteHeader` | Fixed, in the colour of the page. The initials lead to the top of Work; Work and Life; light or dark. The page you are on has its own colour, the other is `muted` until pointed at (`NavLink.tone`) |
-| `ThemeToggle` | The new theme opens out in a circle from the button |
-| `SiteFooter` | "Say hello." as large as it goes (it is the email link), every way out, back to top. On `.footer-art` |
+| `SiteHeader` | Fixed, in the colour of the page. The initials lead to the top of the page you are on (from a project to Work, from a trip to Life); Work and Life; light or dark. The page you are on has its own colour, the other is `muted` until pointed at (`NavLink.tone`) |
+| `ThemeToggle` | One theme fades into the other in 480 ms |
+| `SiteFooter` | "Say hello." as large as it goes (it is the email link; two lines on a phone), the ways to reach me, the credit with my name on one line, back to top. On `.footer-art` |
 | `HelloLine` | "hello" in ten languages once, the first time it is seen, then the line itself |
 
 ### Actions
@@ -243,23 +248,30 @@ There are three kinds, and no others:
 |---|---|
 | `Accented` | a heading with one orange word (`before`, `accent`, `after` in `content/`) |
 | `Marked` | a paragraph with marked words: `*blue*` and `_orange_` |
+| `Clue` | a note in the margin that says what can be done with something ("Answer a question"), with an orange arrow drawn to it. A little askew and `--out` past the column on purpose, so that it is seen |
 | `Ruled`, `RuledRow` | label on the left, sentence on the right, a rule under each: Currently, Off the clock |
 
 ### Work (`src/components/work/`), in the order of the page
 
 | Piece | What it is |
 |---|---|
-| `Hero` | The name, one loose part or more from each app around it, role and links, and `about` as one text that goes from quiet (what I did) to strong (what I want next). Role and text start on the same line |
-| `Projects` | For each: name, year and stack, one line, the way to it, and its demo |
-| `Tools` | The tools, large, with a dot for each project that uses them; choosing a project dims the rest |
+| `Hero` | In the middle: the name in three rows, the role, `about` in one weight and one colour, and the links, as quiet as the rest of the text. Around it nine loose parts: four on the left with the two largest, five on the right, so both sides weigh the same |
+| `Projects` | For each: name, year and stack, one line, the way to it, a `Clue`, and its demo |
+| `Tools` | The tools, large, with a dot for each project that uses them; choosing a project dims the rest. A `Clue` points at the projects. Below `desk` the groups are lists, two to a row, and the `Clue` is small and grey, at the right end of the last line of projects |
 | `Path` | One line from school to job to a dashed "What's next?", and the job descriptions under it with a rule between them. On a phone the line runs down and the descriptions sit in their stops |
 | `Belief`, `FixMe` | The blue block. Four words start crooked and are put right one by one; the button has four things wrong, and each press fixes one |
-| `Currently` | Now, and the latest public commit |
+| `Commits`, `Calendar` | A year on GitHub: a square for each day in five steps from `sunk` to `blue`, months under it, and the three latest commits. Pointing at a day names it; until then the line names the busiest one. A phone shows the last 22 weeks. Left out when GitHub gives nothing |
+| `Currently` | Now, and what I'm looking for |
 
 ### Loose parts and demos (`src/components/parts/`)
 
 - `Loose` is the slot of a part in its app. `Anchor` is where it hangs in the hero, with the same `id`. `--r` is
   its tilt and `--s` its size. The one in the hero is a picture; the real one is always in its slot in the HTML.
+- A part that fills the width of its place (the task box, the weight dial, the answer) gets `wide`: while it is loose
+  it is as wide as its `Anchor`. It opens out to its place as it lands.
+- **The real part has to look exactly like its picture** (tested), or it changes shape when it takes over. So sizes
+  inside a part follow the part (`--size` of the dish), and `LooseParts` draws it at the size it has in the hero, and
+  finer than the screen, because a drawing that is stretched and tilted turns soft. Its place keeps its size meanwhile.
 - `LooseParts` moves them (§9). There is one on each of the two pages.
 - `data-frame` marks the whole app or trip a part belongs to: it has to be home when all of that is on screen.
 - **Ledge:** the money, the tasks and the journal of one day. Tasks tick off, and a typed one is read for its
@@ -269,13 +281,25 @@ There are three kinds, and no others:
 - **CalorEase:** names the dish in a photo, then what it takes to burn it.
 - **This portfolio:** the page in light and dark with a divider to drag.
 
+**On a phone a demo is no taller than the screen** (tested) and does not grow while it is used. It keeps the slots of
+its loose parts and what can be used, and drops the rest: Ledge the breakdown, the journal entry and all but three tasks;
+Trackr the habits and the other exercises; Mockr the resume; CalorEase the twenty names and the macros.
+
+**Every demo has a `Clue`** on a wide screen, away from the buttons: over the top right corner of the demo and out into
+the margin, at the foot of the words where those stand beside it (Trackr), and under the line to drag, which it follows
+until it is moved (this portfolio). It takes no height. On a phone its words stand beside the button, without an arrow.
+They are the `clue` of the demo.
+
+**Nothing in a demo is endless.** The task list takes ten and has nothing twice, an exercise takes eight sets, and
+money that is gone cannot be spent (tested). A long number on a dial is set smaller.
+
 The demos call nothing and save nothing. Their words and numbers are in `content/demos.json`.
 
 ### Life (`src/components/life/`)
 
 | Piece | What it is |
 |---|---|
-| `LifePage` | The title with a photo from each trip around it (`HUNG` has the places), then the sections |
+| `LifePage` | The title with a photo from each trip (`HUNG` has the places): the largest covers only the tip of the last letter of its longest line, the other three stand in a row in the middle under it, the corners of each over the next. Then the sections |
 | `Trips` | A big name, its facts, and a row of photos at one height |
 | `Turntable` | The orange block. What is playing now is on it, or was played last; pull another sleeve out of the crate and it goes on. Titles are never cut: a long one is set smaller, and what is in brackets goes on a line of its own (`src/lib/song.ts`) |
 | `PhotoWall` | A trip's photos in two or three columns, each in the shortest one so far, cropped a little so that all columns end on one line (`src/lib/rides/wall.ts`). They open in a viewer |
@@ -303,20 +327,35 @@ Usual lengths: 200 ms for a colour, 350 to 500 ms for a small move, 700 to 1000 
 
 - They pop in one after another, sway a little, and back away from the cursor. Clicking one in the air scrolls to
   its app.
-- **On Work** each follows its own `Trail` (`TRAILS` in `src/lib/loose.ts`), so they can be followed by eye:
+- **On Work** each follows its own `Trail` (`TRAILS` in `src/lib/loose.ts`). They leave one after the other:
 
-  | Order | Part | Leaves after scrolling | Then |
-  |---|---|---|---|
-  | 1 | CalorEase's dish | 0.02 of the screen's height | falls, and is found lying loose at its app |
-  | 2 | Mockr's answer | 0.10 | the same |
-  | 3, 4 | Trackr's streak and record | 0.24, 0.32 | the same |
-  | 5, 6, 7 | Ledge's money, mood and button | 0.42, 0.48, 0.54 | never leave the screen: they travel in the strip the heading leaves free and lock into Ledge as it arrives |
+  | Order | Part | Leaves after scrolling | How it goes | How it comes back |
+  |---|---|---|---|---|
+  | 1 | CalorEase's dish | 0.02 of the screen's height | out by the left | up from under the screen |
+  | 2 | Ledge's money | 0.05 | out by the left | in from the left |
+  | 3 | Trackr's streak | 0.09 | falls | up from under the screen |
+  | 4 | Mockr's answer | 0.12 | out by the left | in from the left |
+  | 5 | Trackr's record | 0.17 | falls | up from under the screen |
+  | 6 | Ledge's task box | 0.22 | out by the left | in from the left |
+  | 7 | Trackr's weight | 0.27 | out by the right | in from the right |
+  | 8 | Ledge's mood | 0.32 | out by the right | in from the right |
+  | 9 | Ledge's button | 0.40 | stays in sight, beside the heading | locks into Ledge |
 
-  A fall takes 0.72 of a screen of scrolling (`FALL`), docking 0.44 (`DOCK`).
+  Everything on the left leaves by the side, because the first heading comes up right under it. A fall takes 0.6
+  of a screen of scrolling (`FALL`), going out by the side 0.36 (`SLIDE`), docking 0.46 (`DOCK`).
+- **Nothing waits in view.** The parts of an app are out of sight until the app before it is more than half gone. Then
+  they come in and go home in one movement, tied to the page.
 - **On Life** the photos sink slowly down the screen together, over about one screen of scrolling (`SINK`). The
-  first can be followed all the way into its trip; the others wait under theirs.
+  first can be followed all the way into its trip; the others wait under theirs. The first (`lead`) goes home in one
+  curve that never slows to a stop (tested), and is largest a little before half way (`GROW`). They pass over the words.
+  While they hang there they back away from the cursor like the parts of Work: a spring on `translate`, on top of the
+  path.
 - **On narrow screens** they leave by the nearest side and come back in level with their slot, so they never cross
   the words.
+- **The photos of Life, and everything on a phone,** are not moved by the spring: their whole path is handed to the
+  browser as one animation on the page's scroll (`glide`), which it runs in step with the page. The spring stays as
+  the fallback, and for the parts of Work on a wide screen, which sway and back away from the cursor.
+- A phone's address bar coming and going does not change the paths.
 - Each part is home just before all of its app is on screen (`landAt`).
 
 ### The rest
@@ -325,7 +364,12 @@ Usual lengths: 200 ms for a colour, 350 to 500 ms for a small move, 700 to 1000 
   then shrinks into it. On every other page they are simply there from the first frame.
 - **Path:** while the page holds, an orange dot draws the line and each stop fills in as it passes.
 - **What I believe:** while the page holds, the crooked words are put right, one per turn of the wheel.
-- **Theme:** the new theme opens out from the switch.
+- **Theme:** one fades into the other (opacity only). The parts hold still and no colour fades on its own meanwhile.
+- **`rise`:** headings, project names and lines, tools, the rows of a list: each comes up 72 px and out of nothing as it
+  scrolls into the lowest third of the screen. Tied to the page, so it goes at your pace.
+- **`assemble`:** the other photos of a trip glide up beside the first.
+- **The arrow of a `Clue`** is drawn as it comes up: the line, then its head.
+- **The calendar** fills in week by week, from the left.
 
 ### Rules
 
@@ -367,11 +411,12 @@ stays at 60 frames a second. Do not animate `background-size` on a gradient: it 
 1. Write `content/projects/<slug>.mdx` ([content guide](docs/content-guide.md)).
 2. Put its colours in `tokens.css` as `<app>-*`, and expose them under `@theme` in `globals.css`.
 3. Draw its demo in `src/components/parts/<app>.tsx`, on a `stage`, about 440 to 610 px tall. Its words go in
-   `content/demos.json`, checked by `src/content/demos.ts`.
+   `content/demos.json`, checked by `src/content/demos.ts`, with a `clue` that says what to do with it. On a phone it
+   has to fit one screen.
 4. Wrap the detail people will know it by in `<Loose id="<app>-<part>">`, and hang an `<Anchor>` with the same id
    in `Hero.tsx`.
 5. In `Projects.tsx`, give it a layout, a `TALL`, and its place in the switch.
-6. Give the part a `Trail` in `src/lib/loose.ts`. The last app on the page leaves the hero first.
+6. Give the part a `Trail` in `src/lib/loose.ts`. Hung on the left, it leaves by the left.
 7. Add its dot in `Tools.tsx`, then run the e2e tests.
 
 **A project without a demo** needs only the first step and `placeholder: true`, and shows as "coming soon".

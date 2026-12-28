@@ -72,7 +72,7 @@ come back).
 In this order:
 
 1. **Intro.** Name, role, Email me, Resume, GitHub, LinkedIn, X, and one text that goes from what I did, to
-   what I do, to what I want next. The loose parts hang around the name.
+   what I do, to what I want next. All of it stands in the middle, and the loose parts hang on both sides.
 2. **Things I've built.** Each project has its name, year and stack, one line, a way to it (the live site, or its
    code) and a demo that works:
    - **Ledge**: add an expense or a task by typing or by holding the button; tick tasks off; see what is safe to spend.
@@ -84,7 +84,8 @@ In this order:
 3. **Tools I build with.** Choose a project to see what it is made of.
 4. **Path.** School, internship, job, and "What's next?", with the job descriptions.
 5. **What I believe.** One paragraph whose words get put right as you read, and a button to fix.
-6. **Currently.** What I'm building, learning and looking for, and my latest public commit.
+6. **Commit history.** The last year on GitHub, a square for each day, and my three latest public commits.
+7. **Currently.** What I'm building, learning and looking for.
 
 The demos call nothing and save nothing. Their numbers are made up for the demo or come from the apps' own demo
 accounts.
@@ -107,7 +108,8 @@ shows the last good value or leaves that part out. It never shows an error.
 
 | Source | Shows | Refreshed | Without it |
 |---|---|---|---|
-| **GitHub** (public events) | the latest public commit: repo, message, how long ago | every 10 minutes | the row is left out |
+| **GitHub** (public events) | the latest public commits: repo, message, how long ago | every 10 minutes | the list is left out |
+| **GitHub** (public profile, ADR 0025) | contributions per day for a year | hourly | the calendar is left out |
 | **ListenBrainz** (ADR 0019, 0020) | now playing or last played, the most played albums with covers | the song: up to every 10 seconds while a page is open | the albums in `content/music.json` |
 | **Strava** | totals by type, latest activities, route lines | hourly | the section is off |
 

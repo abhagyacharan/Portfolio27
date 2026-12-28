@@ -187,7 +187,7 @@ Dates on the Path are `YYYY-MM`; leave `end` out for the current job.
 | On the page | File | Field |
 |---|---|---|
 | Nav tab names (Work, Life) | `content/pages.json` | `work.name`, `life.name` |
-| Footer words and page links | `content/pages.json` | `ui.footer` |
+| Footer words | `content/pages.json` | `ui.footer` |
 | Words and numbers inside the app demos, and the "Ship it" button | `content/demos.json` | one block per app, and `belief` |
 | Photos of the dishes in CalorEase | `public/projects/calorease/` | from the project's own demo, except `jalebi-spirals.jpg`: Anup Neupane, WordPress Photo Directory, CC0 (no credit needed) |
 | The orange word in a heading | `content/pages.json` | the title's `accent` (`before` and `after` are the rest) |

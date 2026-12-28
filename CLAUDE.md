@@ -9,10 +9,10 @@ points to them.
 The personal portfolio of Aela Bhagya Charan (full-stack developer, Hyderabad). There are two parts:
 
 - **The site**: two tabs: Work (`/`: intro, projects, tools, path, what I believe,
-  currently) and Life (`/life`: rides and trips, music, off the clock). The `/now` page was dropped; `/now` redirects to Currently on Work.
+  commit history, currently) and Life (`/life`: rides and trips, music, off the clock). The `/now` page was dropped; `/now` redirects to Currently on Work.
 - **Loose parts**: one detail from each app floats around the name and flies into a small working demo of
   that app as you scroll; Life does the same with photographs. No 3D (the owner turned it down). Live
-  details are real (latest GitHub commit, music, Strava when it is on).
+  details are real (GitHub commit history, music, Strava when it is on).
 
 The text is always enough on its own. The motion only takes things away and brings them back.
 
@@ -24,7 +24,7 @@ The text is always enough on its own. The motion only takes things away and brin
 - **Current phase:** 9 done (Loose parts, ADR 0024). The owner merges `feat/clean-redesign` and deploys it;
   what to check is in `docs/launch-checklist.md`
 - **Live at:** abhagyacharan.xyz (`deploy/production.md`)
-- **Last updated:** 2026-12-27
+- **Last updated:** 2026-12-28
 
 ## Phases
 
@@ -153,12 +153,13 @@ Ask before you:
 | A real decision is made (stack, structure, service, trade-off) | A new ADR in `docs/adr/` (copy `0000-template.md`), and the Stack line above if it changed |
 | Scope changes | `docs/prd.md` |
 | An idea comes up that is not for now | `docs/ideas.md` (one line + why) |
-| The look, spacing, a component or a motion changes | `DESIGN.md` |
+| The look, spacing, a component or a motion changes | `DESIGN.md`, and `docs/how-it-works.md` if it is described there |
 | The folder layout changes | Repo layout above and `docs/architecture.md` §3 |
 | A phase needs a detailed plan | `docs/specs/phase-<n>-<name>.md` (the build-feature workflow writes it) |
 
 ## Docs map
 
+- How everything works, in plain words (a tour of every component and animation): `docs/how-it-works.md`
 - PRD: `docs/prd.md`
 - Design brief (product truth for design tools): `PRODUCT.md`
 - **Design system** (colour, type, spacing, components, motion, how to add to it): `DESIGN.md`. Read it before
