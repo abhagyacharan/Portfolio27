@@ -9,7 +9,12 @@ export const alt = `${site.name.accent} ${site.name.rest}, ${site.role}`;
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 
-/** The site's share image: the name in three lines with the loose parts around it. */
+/**
+ * The site's share image: the name in the middle with loose parts on both sides (OgHome).
+ *
+ * Its address ends in a hash of this file, not of OgHome, and chat apps keep a picture by its address. So
+ * change the date here when the picture changes. Drawn: 2026-12-28.
+ */
 export default async function OpengraphImage() {
   const demos = getDemos();
   return new ImageResponse(

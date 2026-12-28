@@ -15,6 +15,9 @@ const SOFT = '#d6d6d0'; // --ink-soft
 export const PART_INK = '#16161d'; // --mockr-ink
 export const ORANGE = '#f26b21'; // --ledge-orange
 export const RED = '#d8322c'; // --trackr-red
+export const DIAL = '#292724'; // --trackr-well
+export const DIAL_WELL = '#141312'; // --trackr-bg
+export const DIAL_SOFT = '#aba59b'; // --trackr-soft
 export const GOOD = '#137a3a'; // --mockr-good
 export const GOOD_BG = '#e9faef'; // --mockr-good-bg
 
