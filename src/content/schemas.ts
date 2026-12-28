@@ -7,6 +7,8 @@ export const siteSchema = z.object({
   name: z.object({ accent: z.string().min(1), rest: z.string().min(1) }),
   /** The brand in the header: initials, followed by a signal full stop. */
   short: z.string().min(1),
+  /** The site's own address, for share images when SITE_URL is not set. */
+  url: z.url(),
   role: z.string().min(1),
   location: z.string().min(1),
   about: z.string().min(1),

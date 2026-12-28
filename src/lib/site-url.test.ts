@@ -6,6 +6,12 @@ describe('parseSiteUrl', () => {
     expect(parseSiteUrl(undefined)).toBe('http://localhost:3000');
     expect(parseSiteUrl('  ')).toBe('http://localhost:3000');
   });
+  it('falls back to the given address when there is one', () => {
+    expect(parseSiteUrl(undefined, 'https://example.com')).toBe('https://example.com');
+    expect(parseSiteUrl('https://staging.example.com', 'https://example.com')).toBe(
+      'https://staging.example.com',
+    );
+  });
   it('returns the origin without a trailing slash or path', () => {
     expect(parseSiteUrl('https://example.com/')).toBe('https://example.com');
     expect(parseSiteUrl('https://example.com/some/path')).toBe('https://example.com');

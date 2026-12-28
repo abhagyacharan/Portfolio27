@@ -17,8 +17,8 @@ const shoulders = Big_Shoulders({
 });
 
 // Name, role and location come from content/site.json. metadataBase is read when a page is
-// rendered, mostly at build time: SITE_URL must reach the build for absolute share-image URLs
-// (docs/launch-checklist.md). The share image itself is src/app/opengraph-image.tsx.
+// rendered, mostly at build time, where siteUrl() falls back to the address in content/site.json.
+// The share image itself is src/app/opengraph-image.tsx.
 export function generateMetadata(): Metadata {
   const site = getSite();
   const name = `${site.name.accent} ${site.name.rest}`;

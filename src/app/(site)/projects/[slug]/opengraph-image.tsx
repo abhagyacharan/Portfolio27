@@ -24,7 +24,7 @@ export default async function ProjectOpengraphImage({ params }: Props) {
   const project = getProject((await params).slug);
   return new ImageResponse(
     <OgFrame
-      lines={[project?.title ?? site.name.accent]}
+      title={project?.title ?? site.name.accent}
       subtitle={project?.oneLiner ?? site.role}
       footer={`${site.name.accent} ${site.name.rest}`}
     />,
