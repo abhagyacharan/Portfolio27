@@ -588,3 +588,8 @@ How to fill it in:
   buttons of the dial; the tools two groups to a row on a phone.
   - Lesson: something with `will-change` is drawn once, upright and at its own size. Stretch or tilt it and it is as soft
     as a photo of it. Draw it as large as it will be shown.
+  And a sixth: the button with four crooked things under What I believe gave way to three details to try (four passes,
+  menu path, trust your eye), picked by the owner from nine working sketches; the list of latest commits went,
+  because GitHub's feed had missed ten days of pushes.
+  - Lesson: a crooked corner is a bug, not a detail. A detail is what people feel and cannot name, so show the thinking
+    behind it.

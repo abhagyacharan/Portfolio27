@@ -259,7 +259,7 @@ There are three kinds, and no others:
 | `Projects` | For each: name, year and stack, one line, the way to it, a `Clue`, and its demo |
 | `Tools` | The tools, large, with a dot for each project that uses them; choosing a project dims the rest. A `Clue` points at the projects. Below `desk` the groups are lists, two to a row, and the `Clue` is small and grey, at the right end of the last line of projects |
 | `Path` | One line from school to job to a dashed "What's next?", and the job descriptions under it with a rule between them. On a phone the line runs down and the descriptions sit in their stops |
-| `Belief`, `FixMe` | The blue block. Four words start crooked and are put right one by one; the button has four things wrong, and each press fixes one |
+| `Belief`, `Details` | The blue block. Four words start crooked and are put right one by one. Under the heading are three small details to try, one at a time in the same place: `Passes` (deleting a task in four passes, chosen with round numbers), `MenuPath` (a menu that sees where the pointer is going) and `YourEye` (a triangle to centre by eye). Orange is only used to draw what is normally unseen. All of it is in em (`.details`), so it fits the block and never changes its height. It is an aside: 13 to 16px and at most 26em wide, well under the heading and the words. A phone has only the words |
 | `Commits`, `Calendar` | A year on GitHub: a square for each day in five steps from `sunk` to `blue`, months under it. Pointing at a day names it; until then the line names the busiest one. A phone shows the last 22 weeks. Left out when GitHub gives nothing |
 | `Currently` | Now, and what I'm looking for |
 

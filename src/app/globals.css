@@ -751,6 +751,114 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   }
 }
 
+/* The details to try beside it: an aside, so small. All in em, so they fit the block on every screen. */
+.details {
+  width: min(26em, 100%);
+  font-size: clamp(13px, min(1.75svh, 1.05vw), 16px);
+  /* A finger needs a little more. */
+  @media (hover: none) {
+    font-size: 15px;
+  }
+}
+/* Four passes. Every row stands where the ones still there above it leave it (`--at`). */
+.passes > li {
+  position: absolute;
+  inset: 0.65em 0.5em auto 1.1em;
+  display: flex;
+  height: 3.3em;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  translate: 0 calc(var(--at) * 3.3em);
+}
+.passes > [data-gone] {
+  visibility: hidden;
+}
+.passes:not([data-pass='1']) > li {
+  transition: translate 420ms var(--ease);
+}
+.passes:is([data-pass='3'], [data-pass='4']) > li {
+  transition:
+    translate 420ms 70ms var(--ease),
+    opacity 200ms,
+    visibility 0s;
+}
+.passes:is([data-pass='3'], [data-pass='4']) > [data-gone] {
+  opacity: 0;
+  translate: 5em calc(var(--at) * 3.3em);
+  transition:
+    translate 220ms ease-in,
+    opacity 220ms ease-in,
+    visibility 0s 220ms;
+}
+.undo {
+  animation: undo-in 520ms 160ms var(--spring) backwards;
+}
+@keyframes undo-in {
+  from {
+    opacity: 0;
+    translate: 0 1.6em;
+    scale: 0.94;
+  }
+}
+.pass-number {
+  position: relative;
+  width: 2.2em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--on-field);
+  color: var(--field);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    box-shadow 300ms var(--ease),
+    scale 400ms var(--spring);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  &:active {
+    scale: 0.9;
+  }
+  &[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px var(--field),
+      0 0 0 4px var(--on-field);
+  }
+  &.is-next {
+    animation: ask 700ms 500ms var(--spring);
+  }
+}
+@keyframes ask {
+  30% {
+    scale: 1.22;
+  }
+}
+/* Way to the menu. */
+.menu-card {
+  width: calc(50% - 0.35em);
+  padding: 0.4em;
+  border-radius: 1.1em;
+  background: var(--on-field);
+  color: var(--mockr-ink);
+  > span {
+    display: flex;
+    height: 2.6em;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.7em;
+    border-radius: 0.75em;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: default;
+  }
+  > [data-on] {
+    background: var(--mockr-tint);
+  }
+}
+
 /* What I believe: a few of its words are not quite right, and are put right one after the other. */
 /* Its own layer, so the tilt is done by the compositor and the letters are drawn only once. */
 .fix-word {

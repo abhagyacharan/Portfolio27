@@ -403,14 +403,113 @@ test.describe('the working pieces', () => {
     expect([...heights]).toHaveLength(1);
   });
 
-  test('the button under What I believe takes four fixes', async ({ page }) => {
+  /** Lying on its side: wide enough for the details, and without a mouse. */
+  const TABLET = { width: 1180, height: 820 };
+
+  test('the three details under What I believe work in the same space', async ({
+    page,
+    isMobile,
+  }) => {
+    const { passes, menu, eye } = demos.belief;
     await page.goto('/');
-    const belief = page.getByRole('region', { name: 'What I believe' });
-    for (let i = 0; i < 4; i += 1) {
-      await expect(belief.getByText(demos.belief.done)).toHaveCount(0);
-      await belief.getByRole('button').click();
+    const details = page.getByRole('group', { name: demos.belief.label });
+    if (isMobile) {
+      // A phone has the words only.
+      await expect(page.getByRole('heading', { name: 'What I believe' })).toBeVisible();
+      await expect(details).toHaveCount(0);
+      return;
     }
-    await expect(belief.getByText(demos.belief.done)).toBeVisible();
+    const press = (name: string) => details.getByRole('button', { name, exact: true }).click();
+    const height = async () => Math.round((await details.boundingBox())!.height);
+    const before = await height();
+
+    // Four passes: only the last one can bring a task back, to where it was.
+    const [, task] = passes.rows;
+    const remove = details.getByRole('button', { name: passes.delete.replace('{title}', task!) });
+    await remove.click();
+    await expect(remove).toHaveCount(0);
+    await expect(details.getByRole('button', { name: passes.undo })).toHaveCount(0);
+    await press(passes.pass.replace('{n}', '4'));
+    await remove.click();
+    await press(passes.undo);
+    await expect(remove).toBeVisible();
+    await expect(details.getByRole('listitem')).toHaveText(passes.rows);
+    expect(await height()).toBe(before);
+
+    // The menu: straight for the last item of the second one.
+    await press(menu.name);
+    expect(await height()).toBe(before);
+    const cards = details.getByRole('img').locator('.menu-card');
+    for (const [name, says] of [
+      [menu.most, menu.wrong],
+      [menu.mine, menu.stayed],
+    ] as const) {
+      await press(name);
+      const [a, b] = [(await cards.first().boundingBox())!, (await cards.last().boundingBox())!];
+      const from = [a.x + a.width * 0.4, a.y + a.height * 0.4] as const;
+      const to = [b.x + 60, b.y + b.height - 20] as const;
+      await page.mouse.move(...from);
+      await page.mouse.move(...to, { steps: 30 });
+      await expect(details.getByText(says)).toBeVisible();
+    }
+
+    // The eye: the arrow keys take it from [-26, 22] to [12, 0], near where it looks right.
+    await press(eye.name);
+    expect(await height()).toBe(before);
+    const triangle = details.getByRole('button', { name: eye.triangle });
+    await triangle.focus();
+    for (let i = 0; i < 11; i += 1) await triangle.press('ArrowUp');
+    for (let i = 0; i < 19; i += 1) await triangle.press('ArrowRight');
+    await press(eye.done);
+    await expect(details.getByText(eye.right)).toBeVisible();
+    expect(await height()).toBe(before);
+    await press(eye.again);
+    await press(eye.done);
+    await expect(details.getByText(/^\d+ px off$/)).toBeVisible();
+  });
+
+  test('a finger can drag the triangle all the way', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Needs a touch screen.');
+    const { eye } = demos.belief;
+    await page.setViewportSize(TABLET);
+    await page.goto('/');
+    const details = page.getByRole('group', { name: demos.belief.label });
+    await details.getByRole('button', { name: eye.name }).click();
+    const triangle = details.getByRole('button', { name: eye.triangle });
+    await triangle.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    const a = (await triangle.boundingBox())!;
+    const c = (await details.locator('svg').first().boundingBox())!;
+    const from = { x: a.x + a.width / 2, y: a.y + a.height / 2 };
+    const to = { x: c.x + c.width * 0.56, y: c.y + c.height / 2 };
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', part?: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints:
+          part === undefined
+            ? []
+            : [{ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part }],
+      });
+    await touch('touchStart', 0);
+    for (let i = 1; i <= 12; i += 1) await touch('touchMove', i / 12);
+    await touch('touchEnd');
+    await details.getByRole('button', { name: eye.done }).click();
+    await expect(details.getByText(eye.right)).toBeVisible();
+  });
+
+  test('the way to the menu shows itself without a mouse', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'With a mouse it waits for one.');
+    const { menu } = demos.belief;
+    await page.setViewportSize(TABLET);
+    await page.goto('/');
+    const details = page.getByRole('group', { name: demos.belief.label });
+    await details.getByRole('button', { name: menu.name }).click();
+    // It only moves while it is on the screen.
+    await details.getByRole('img').scrollIntoViewIfNeeded();
+    await expect(details.getByText(menu.wrong)).toBeVisible();
+    await details.getByRole('button', { name: menu.mine }).click();
+    await expect(details.getByText(menu.stayed)).toBeVisible();
   });
 
   test('a long song title is never cut off', async ({ page }) => {

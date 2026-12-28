@@ -426,10 +426,20 @@ a touch screen. On a phone the six groups are lists, two to a row.
 The stops come from `education` and `work` in `content/site.json`. They are spread evenly over the first 80% of the
 line, and the last 20% is the dashed part. A new job in the file places itself.
 
-### What I believe (`Belief` and `FixMe`)
+### What I believe (`Belief` and `Details`)
 
-The blue block. Beside the text is a button with four things wrong: its corners, its icon, its label and its colour.
-Each press fixes one. After the fourth, one more press starts it over.
+The blue block. Under the heading are three small details to try. They share one place, and the three names above it
+switch between them. A phone shows only the words.
+
+- **Four passes** (`Passes`). The same small thing, deleting a task, four times better. In 1 it is just gone. In 2 the
+  others close the gap. In 3 it leaves to the side. In 4 a small bar pops up with Undo, which brings the task back to
+  where it was. The bar goes away after five seconds, but not while you are pointing at it.
+- **Menu path** (`MenuPath`). Going straight from "Move to" to "Archive" crosses other items, and most menus then
+  switch to those. The careful one draws a triangle from where you left the item to the two near corners of the second
+  menu. As long as you are inside it, you are on your way there. On a touch screen a pointer shows it by itself.
+- **Trust your eye** (`YourEye`). You drag a triangle to the middle of a circle. A triangle is heavier on its flat side,
+  so it looks centred a little to the right of where a ruler would put it, where its three corners are equally far from
+  the edge. That place is `LOOKS_RIGHT` in `src/lib/details.ts`.
 
 ### Commit history (`Commits` and `Calendar`)
 

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Demos, Pages } from '@/content';
 import { splitMarks } from '@/lib/marks';
-import { FixMe } from './FixMe';
+import { Details } from './Details';
 
 /** The ways a marked word can be off before it is put right: turned, dropped, shoved, too big. */
 const OFF = [
@@ -12,11 +12,11 @@ const OFF = [
 ] as unknown as CSSProperties[];
 
 /**
- * What I believe, on one screen: the first line large, the reasons under it, and a button to put
- * right. The marked words start out crooked. The page holds still here (`hold` in globals.css) while
+ * What I believe, on one screen: the first line large, the reasons under it, and three small
+ * details to try. The marked words start out crooked. The page holds still here (`hold` in globals.css) while
  * they are put right one after the other. The words are always all there and in order.
  */
-export function Belief({ copy, button }: { copy: Pages['work']; button: Demos['belief'] }) {
+export function Belief({ copy, details }: { copy: Pages['work']; details: Demos['belief'] }) {
   const title = copy.sections.belief;
   const [lead, ...rest] = copy.belief.split('\n\n');
   let fixed = 0;
@@ -40,8 +40,11 @@ export function Belief({ copy, button }: { copy: Pages['work']; button: Demos['b
       className="hold max-desk:pt-32 desk:mt-44 desk:[--hold-gap:4rem]"
     >
       <div className="hold-still wrap">
-        <div className="belief flex flex-col gap-x-12 gap-y-9 rounded-(--block) bg-field px-(--block-pad) py-12 text-on-field [--focus:var(--on-field)] desk:grid desk:w-full desk:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] desk:grid-rows-[1fr_auto] desk:py-[min(4.6vw,8svh)]">
-          <h2 id="belief-heading" className="type-huge desk:text-[min(9.4vw,17svh,180px)]">
+        <div className="belief flex flex-col gap-x-12 gap-y-9 rounded-(--block) bg-field px-(--block-pad) py-12 text-on-field [--focus:var(--on-field)] desk:grid desk:w-full desk:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] desk:grid-rows-[1fr_auto] desk:gap-y-6 desk:py-[min(4.6vw,8svh)]">
+          <h2
+            id="belief-heading"
+            className="type-huge desk:max-w-[4.4em] desk:text-[min(9.4vw,17svh,180px)]"
+          >
             {`${title.before}${title.accent}${title.after}`}
           </h2>
           <div className="desk:row-span-2 desk:mt-px">
@@ -56,7 +59,7 @@ export function Belief({ copy, button }: { copy: Pages['work']; button: Demos['b
               ))}
             </div>
           </div>
-          <FixMe copy={button} />
+          <Details copy={details} />
         </div>
       </div>
     </section>
