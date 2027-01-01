@@ -203,9 +203,11 @@ at that height first.
   part may touch the words or leave the screen (tested). On a phone or tablet all the words come first: four parts
   hang around the name and may cover a corner of it, five under the links, some run off the sides, and none covers the
   text or a link (tested).
-- `.fit` wraps each demo. It is drawn at a fixed height (`--tall`) and shrunk or grown with `zoom` (0.66 to
-  1.15) until it and its words (`--over`) fill the screen together. Both numbers are in `Projects.tsx`; change
+- `.fit` wraps each demo. It is drawn at a fixed height (`--tall`) and shrunk or grown with `zoom` (0.76, or 0.85
+  on a short or narrow window where nothing fits whole, to 1.15) until it and its words (`--over`) fill the screen together. Both numbers are in `Projects.tsx`; change
   them when a demo or the words over it grow. `LooseParts.tsx` divides by that zoom when it moves a part.
+- A length divided by a length (`--k`, the zoom of `.fit`) goes through `--slope`, a registered angle. Never write
+  `tan(atan2(…))` in one go: older Safari gets it wrong and turns the parts upside down (tested).
 - **Words come before fitting.** The smallest words inside a shrunk demo stay above 11 px on a small laptop
   and 12.5 px on the usual one (tested). If a demo would have to shrink below about 0.8, redraw it shorter.
 - `.hold` and `.hold-still` keep a section in the middle of the screen for `--stay` (80svh) of scrolling while

@@ -204,6 +204,16 @@ test('a part in the hero takes you to its app', async ({ page, isMobile }) => {
   await expect(page.getByRole('button', { name: 'Hold to speak' })).toBeInViewport();
 });
 
+test('Enter adds what was typed while the task box still hangs in the hero', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/parts-loose/, { timeout: 15_000 });
+  const ledge = page.getByRole('group', { name: /^Ledge/ });
+  await ledge.getByRole('textbox', { name: /^Add a task/ }).focus();
+  await page.keyboard.type('dentist on friday');
+  await page.keyboard.press('Enter');
+  await expect(ledge.getByRole('button', { name: /^Dentist/ })).toBeInViewport();
+});
+
 test.describe('the working pieces', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 

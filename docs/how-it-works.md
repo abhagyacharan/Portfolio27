@@ -352,7 +352,7 @@ pixels of page, so this takes work.
   width or 18% of the height, whichever is smaller. Each has a limit in pixels too, so it doesn't grow forever on a
   big monitor.
 - **Demos are drawn once, then fitted.** Each demo is drawn at a fixed height, for example 610 pixels for Trackr. CSS
-  divides the free space by that height and zooms the demo by the result, between 0.66 and 1.15 times. This is
+  divides the free space by that height and zooms the demo by the result, between 0.76 and 1.15 times (at least 0.85 on a phone or foldable held sideways). This is
   the `.fit` class.
 - **Words come before fitting.** Shrinking has a cost: at one point some words were 9 pixels. The demos were redrawn
   shorter, and a test now measures the real size of the smallest words.

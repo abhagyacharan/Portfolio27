@@ -593,3 +593,17 @@ How to fill it in:
   because GitHub's feed had missed ten days of pushes.
   - Lesson: a crooked corner is a bug, not a detail. A detail is what people feel and cannot name, so show the thinking
     behind it.
+
+---
+
+## After phase 9: every device
+
+- Started and finished: 2027-01-01
+- Shipped: the parts of the hero the right way up in older Safari; a tap on one works on an iPhone; Enter adds a task typed while its box still floats; the orange plus out from
+  under the header, and demo words of at least 11 px, on phones and foldables held sideways; greetings in other
+  scripts with their letters apart; tests for foldables (`tests/e2e/devices.spec.ts`).
+- Lessons:
+  - `tan(atan2(…))` of lengths is wrong in Safari from before WebKit bug 313300 was fixed. Register the angle first (`--slope`).
+  - Safari makes a tap into a click only on something with a click listener of its own; one on the document is not enough.
+  - Smart App Control on Windows blocks Playwright's WebKit and Firefox. Its Docker image
+    (`mcr.microsoft.com/playwright`) runs them, with the site reached at the computer's own address.

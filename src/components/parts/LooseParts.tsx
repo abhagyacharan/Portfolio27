@@ -64,6 +64,9 @@ const START_MS = 1700;
  */
 const sharpness = (size: number) => Math.max(1, size * clamp(2 / window.devicePixelRatio, 1.3, 2));
 
+/** Safari makes a tap into a click only on something that listens for one itself, not on the page for it. */
+const tappable = () => {};
+
 /** Lifts a part out of its place, or puts it back. */
 function lift({ flier, slot, zoom, held, sharp }: Part, away: boolean) {
   if (flier.classList.contains('afloat') === away) return;
@@ -181,6 +184,7 @@ export function LooseParts() {
         const anchor = document.querySelector<HTMLElement>(`[data-anchor="${slot.dataset.slot}"]`);
         const flier = slot.querySelector<HTMLElement>('[data-flier]');
         if (!anchor || !flier) continue;
+        flier.addEventListener('click', tappable);
         const from = centre(anchor);
         const old = known.get(slot);
         // Not hung in the hero at this screen size: it just stays home.
@@ -415,8 +419,14 @@ export function LooseParts() {
     const onClick = (event: MouseEvent) => {
       const flier = (event.target as Element).closest<HTMLElement>('[data-flier].afloat');
       if (!flier) return;
-      event.preventDefault();
-      event.stopPropagation();
+      // Enter in a text box clicks the button of its form. What was typed counts, wherever the box is.
+      const typing = document.activeElement;
+      const entered =
+        event.detail === 0 && typing instanceof HTMLInputElement && flier.contains(typing);
+      if (!entered) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       const part = parts.find((item) => item.flier === flier);
       if (!part) return;
       // All of its app on screen, or, where that is too tall, the part of it this one lives in.
@@ -446,6 +456,7 @@ export function LooseParts() {
       for (const part of parts) {
         part.glide?.cancel();
         part.flier.style.transform = '';
+        part.flier.removeEventListener('click', tappable);
         lift(part, false);
       }
       for (const { mark } of letters) mark.classList.remove('here');

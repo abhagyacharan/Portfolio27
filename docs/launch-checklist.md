@@ -27,10 +27,12 @@ Steps and rollback: [deploy/production.md](../deploy/production.md).
 
 ## 4. Real devices
 
-Tested so far in Chromium only, at phone, tablet, laptop and desktop sizes.
+Tested in Chromium, and in the engines of Safari (WebKit) and Firefox, at 34 sizes from the cover of a flip phone to
+4K, foldables open, closed and turned. What a test browser cannot show is how smooth it is on the device itself.
 
 - [ ] **A real phone** (Android Chrome, and iOS Safari if you can): scroll Work and Life once. Parts land smoothly,
       nothing jumps when the address bar hides, and the demos answer to touch.
+- [ ] **The MacBook that showed the parts upside down**: they hang the right way up.
 - [ ] **Safari and Firefox on a computer.** Where a browser has no scroll-driven animation, Path and What I
       believe should stand still and be complete.
 - [ ] A laptop without a gaming GPU: scrolling stays smooth.

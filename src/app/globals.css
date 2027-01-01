@@ -364,6 +364,16 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   visibility: hidden;
 }
 
+/* One length divided by another, as a plain number: the `tan` of this. It has to be registered, so that it is
+ * worked out to an angle before `tan` sees it. Written as `tan(atan2(…))` in one go, Safari from before
+ * WebKit bug 313300 was fixed (May 2026) takes the degrees for radians: the sizes come out wrong, and
+ * below zero on many screens, which hangs every part of the hero upside down. */
+@property --slope {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 45deg;
+}
+
 /* A demo is drawn `--tall` high and as wide as it is given, then shrunk (or grown a little) until it
  * and its words, `--words` high, fill the screen under the header together. Beside its words or in
  * half a row it has less width (`--room`), and it is never drawn narrower than `--wide` for that.
@@ -374,9 +384,17 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   grid-template-columns: minmax(0, 1fr);
   @media (min-width: 56.25rem) {
     --page: calc(100vw - 2 * var(--wrap));
-    --by-height: tan(atan2(calc(100svh - var(--header) - var(--words)), var(--tall)));
-    --by-width: tan(atan2(var(--room, 100vw), var(--wide, 1px)));
-    zoom: clamp(0.66, min(var(--by-height), var(--by-width)), 1.15);
+    --by-height: atan2(calc(100svh - var(--header) - var(--words)), var(--tall));
+    --by-width: atan2(var(--room, 100vw), var(--wide, 1px));
+    --slope: min(var(--by-height), var(--by-width));
+    zoom: clamp(var(--least, 0.76), tan(var(--slope)), 1.15);
+  }
+}
+/* A phone or a foldable held sideways: no demo fits that whole, so at least its words can be read. */
+@media (min-width: 56.25rem) and (max-height: 39.99rem),
+  (min-width: 56.25rem) and (max-width: 63.99rem) {
+  .fit {
+    --least: 0.85;
   }
 }
 /* Ledge puts its tasks under its money until there is room for a third column. */
@@ -641,7 +659,8 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
   --k: 1;
   height: calc(var(--k) * 346px);
   text-align: left;
-  @media (min-width: 40rem) {
+  /* Not on a phone held sideways: there the name is small, and they would run under the header. */
+  @media (min-width: 40rem) and (min-height: 40rem) {
     --k: 1.5;
   }
 }
@@ -683,7 +702,8 @@ html.js:not(.name-away) [data-on-name]:not(:focus-visible) [data-mark]:not(.here
    * centres, and grow and shrink with it (--k has no unit). */
   .hero-side {
     --room: min((100vw - var(--words)) / 2, 560px);
-    --k: tan(atan2(min(var(--room), 49svh), 400px));
+    --slope: atan2(min(var(--room), 49svh), 400px);
+    --k: tan(var(--slope));
     position: absolute;
     top: var(--header);
     bottom: 0;

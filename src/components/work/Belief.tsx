@@ -48,10 +48,10 @@ export function Belief({ copy, details }: { copy: Pages['work']; details: Demos[
             {`${title.before}${title.accent}${title.after}`}
           </h2>
           <div className="desk:row-span-2 desk:mt-px">
-            <p className="text-[27px] leading-[1.14] font-semibold tracking-[-0.035em] desk:text-[min(3.4vw,6.4svh,56px)]">
+            <p className="text-[27px] leading-[1.14] font-semibold tracking-[-0.035em] desk:text-[max(25px,min(3.4vw,6.4svh,56px))]">
               {words(lead!)}
             </p>
-            <div className="mt-6 flex flex-col gap-4 text-[17px] leading-[1.48] text-on-field-soft desk:mt-[min(2.4vw,4svh)] desk:gap-[0.8em] desk:text-[min(1.65vw,3svh,26px)]">
+            <div className="mt-6 flex flex-col gap-4 text-[17px] leading-[1.48] text-on-field-soft desk:mt-[min(2.4vw,4svh)] desk:gap-[0.8em] desk:text-[max(15px,min(1.65vw,3svh,26px))]">
               {rest.map((paragraph) => (
                 <p key={paragraph} className="max-w-[34em]">
                   {words(paragraph)}

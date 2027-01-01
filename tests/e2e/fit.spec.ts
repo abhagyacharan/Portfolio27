@@ -62,6 +62,26 @@ for (const screen of SCREENS) {
   });
 }
 
+// Older Safari gets `tan(atan2(…))` wrong, and turned the parts of the hero upside down (`--slope` in
+// globals.css). It is right once the angle is a plain number of degrees, so that is what is checked here.
+test('the sizes of the parts and the demos come from angles that are already worked out', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 790 });
+  await page.goto('/');
+  const { sizes, slopes } = await page.evaluate(() => {
+    const read = (selector: string, name: string) =>
+      [...document.querySelectorAll(selector)].map((element) =>
+        getComputedStyle(element).getPropertyValue(name).trim(),
+      );
+    return { sizes: read('.hero-side', '--k'), slopes: read('.fit', '--slope') };
+  });
+  expect(sizes).toHaveLength(2);
+  for (const size of sizes) expect(size).toMatch(/^tan\([\d.]+deg\)$/);
+  expect(slopes.length).toBeGreaterThan(0);
+  for (const slope of slopes) expect(slope).toMatch(/^[\d.]+deg$/);
+});
+
 /** Scrolls there the way a person does, so the parts fly. */
 async function travel(page: Page, to: number) {
   const from = await page.evaluate(() => window.scrollY);

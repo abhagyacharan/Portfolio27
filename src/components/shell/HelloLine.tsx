@@ -15,6 +15,8 @@ type HelloLineProps = {
 
 /** How long each greeting stays (ms). */
 const STEP_MS = 340;
+/** The tight spacing of the line is for these letters only: in other scripts it runs them into each other. */
+const LATIN = /\p{Script=Latin}/u;
 
 /**
  * The last line of every page. The first time it comes into view, "hello" passes
@@ -74,7 +76,10 @@ export function HelloLine({ line, greetings, href, className }: HelloLineProps) 
           key={step}
           aria-hidden="true"
           lang={greeting.lang}
-          className="turn pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[0.82em] leading-[1.3] whitespace-nowrap max-sm:text-[0.4em]"
+          className={cn(
+            'turn pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[0.82em] leading-[1.3] whitespace-nowrap max-sm:text-[0.4em]',
+            !LATIN.test(greeting.text) && 'tracking-normal',
+          )}
         >
           {greeting.text}
         </span>
