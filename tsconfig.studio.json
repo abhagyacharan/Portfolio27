@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "plugins": [{ "name": "next" }]
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-studio/types/**/*.ts",
+    ".next-studio/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "prototype"]
+}

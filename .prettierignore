@@ -3,6 +3,7 @@ docs/
 .claude/
 pnpm-lock.yaml
 .next/
+.next-studio/
 public/
 node_modules/
 coverage/

@@ -26,8 +26,24 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+/*
+ * `pnpm studio` (ADR 0026): the only time `*.studio.tsx` files are routes, so the Studio is never part of
+ * the site. It builds into a folder of its own, so it can run beside `pnpm dev`.
+ */
+const isStudio = process.env.STUDIO === '1' && process.env.NODE_ENV === 'development';
+const studioConfig: NextConfig = {
+  distDir: '.next-studio',
+  // Its own too, or the types of its routes would get in the way of the site's.
+  typescript: { tsconfigPath: 'tsconfig.studio.json' },
+  pageExtensions: ['studio.tsx', 'studio.ts', 'tsx', 'ts'],
+  devIndicators: false,
+  // Photos straight from a camera; src/proxy.ts makes Next keep a copy of every upload.
+  experimental: { proxyClientMaxBodySize: '60mb' },
+};
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  ...(isStudio ? studioConfig : {}),
   async redirects() {
     return [
       { source: '/about', destination: '/', permanent: true },

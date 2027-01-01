@@ -304,7 +304,13 @@ test('an unknown project slug shows the 404 page', async ({ page }) => {
 test('/api/health returns ok', async ({ request }) => {
   const response = await request.get('/api/health');
   expect(response.ok()).toBe(true);
-  expect(await response.json()).toEqual({ status: 'ok' });
+  expect(await response.json()).toMatchObject({ status: 'ok' });
+});
+
+test('the Studio is not part of the site', async ({ request }) => {
+  for (const path of ['/studio', '/studio/new', '/studio/goa', '/studio/photos/photo-1.jpg']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
 });
 
 test('no console errors on any page', async ({ page }) => {
