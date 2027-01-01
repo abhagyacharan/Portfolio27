@@ -57,6 +57,9 @@ screenshots:                          # optional: a row on the project's page th
 
 ## Trips and rides (Life)
 
+**The easy way is the [Studio](studio.md)**: a form on your own computer that writes these files, prepares the photos and
+publishes. What follows is what it writes, for when you want to do it by hand.
+
 One file per entry in `content/rides/`: a motorcycle ride, a trip, or any other outing (a game of
 badminton, a gig). The file name is the address: `chikmagalur.mdx` is `/life/chikmagalur`. The
 first line of the front matter, `kind`, says which: `ride` (the default when it is missing),
@@ -114,7 +117,7 @@ The story of the ride, in Markdown.
 - Photos go in `public/rides/<slug>/`. Every photo needs `alt`: one line saying what is in it
   (screen readers read it out).
 - Make photos about 2000 px wide; the site resizes them for each screen.
-- Check photos for location data you don't want public: the site does not strip EXIF from files in
+- By hand, check photos for location data (the Studio removes it) you don't want public: the site itself does not strip EXIF from files in
   `public/`. Exporting from your phone's "share" or "save for web" usually drops it.
 - `order: 1` puts an entry first on Life. Without it, the newest comes first.
 - Activities from Strava (off for now, see `life.showStrava` in `content/pages.json`) have a section of their own on

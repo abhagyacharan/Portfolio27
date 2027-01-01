@@ -1,5 +1,13 @@
 # Launch checklist (owner tasks)
 
+## Next: automatic deploys and the Studio (2026-12-31)
+
+- [ ] Merge `feat/studio-and-auto-deploy` into `main`.
+- [ ] Move the VM over, once: [deploy/production.md §8](../deploy/production.md#8-moving-from-building-on-the-vm-once).
+- [ ] Publish something small from the [Studio](studio.md), and see it say "It is live."
+
+The rest of this page is the launch of phase 9. Where it says to run `deploy.sh`, merging is enough now.
+
 What only the owner can do to put the new site (phase 9) live, in order. The site before it is already running at
 abhagyacharan.xyz, so the domain, the tunnel and the server's settings are in place.
 

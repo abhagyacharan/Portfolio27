@@ -30,7 +30,8 @@ The text is always enough on its own. Nothing is reachable only through an anima
    interaction.
 2. A visitor can try the work, not only read about it.
 3. A curious visitor remembers it: "the one where the pieces fly into the apps".
-4. Updating content is editing one file and pushing. No CMS, no database for content.
+4. Updating content is editing one file and pushing; for rides and trips there is a form on the owner's computer
+   (the [Studio](studio.md)). No CMS, no database for content.
 
 ### Non-goals
 

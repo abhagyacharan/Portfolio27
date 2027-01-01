@@ -116,19 +116,22 @@ Portfolio27/
 │  ├─ app/                   ROUTES ONLY
 │  │  ├─ layout.tsx  page.tsx  globals.css (imports styles/)
 │  │  ├─ (site)/: page.tsx (Work)  projects/[slug]/  life/  life/[slug]/
+│  │  ├─ studio/             *.studio.tsx: pages only in `pnpm studio`, never on the site (ADR 0026)
 │  │  └─ api/            health, track (the live now-playing line), cover/[release] (album covers)
 │  ├─ proxy.ts               per-request headers (X-Robots-Tag when NOINDEX=1)
 │  ├─ components/            UI BY AREA
 │  │  ├─ shell/              header, footer, theme
 │  │  ├─ parts/              the loose parts, and each app's demo
-│  │  └─ work/  life/  project/  live/  og/
+│  │  └─ work/  life/  project/  live/  og/  studio/
 │  ├─ content/               LOADERS: read content/, validate with Zod, return typed data
-│  ├─ server/                SERVER-ONLY: env.ts, db.ts (SQLite), swr.ts, github.ts, strava.ts, listenbrainz.ts
+│  ├─ server/                SERVER-ONLY: env.ts, db.ts (SQLite), swr.ts, github.ts, strava.ts, listenbrainz.ts, studio/ (files, photos, git)
 │  ├─ lib/                   PURE HELPERS: loose, demos, tools, timeline, song, dates, theme, rides/ (the photo wall), live/ (format, route, totals) (+ tests)
 │  └─ styles/                tokens.css (paper, ink, the apps' colours, motion)
 │
 ├─ tests/e2e/                Playwright: Work, Life, the loose parts and demos, phone
-├─ deploy/                   compose.yaml, tunnel hostname notes, deploy.md (step-by-step)
+├─ scripts/                  starts the Studio, makes its desktop shortcut
+├─ .github/workflows/        ci.yml (checks), image.yml (builds the image after them)
+├─ deploy/                   compose files, systemd/ (the timer on the VM), deploy guides
 ├─ docs/                     prd, architecture, adr/, specs/, build-log, ideas, templates/
 ├─ prototype/                the original one-file prototype (frozen)
 └─ .claude/                  agents/, skills/, launch.json
@@ -172,9 +175,9 @@ Portfolio27/
 little script. The container idles near 120 MB and is capped at 512 MB, so it cannot crowd out the other
 apps on the VM.
 
-**Deploy:** `./deploy/deploy.sh` on the VM pulls `main`, builds the image there and waits until it is healthy;
-`--rollback` goes back to the image before. Step by step: `deploy/production.md` (and `deploy/deploy.md` for
-staging). Automated deploys can come later (see [ideas.md](ideas.md)).
+**Deploy:** push to `main` → the checks run on GitHub → GitHub builds the arm64 image, tries it and pushes it to GHCR →
+a systemd timer on the VM pulls it every 2 minutes and restarts the container. Nothing reaches into the VM, and GitHub
+holds no key to it (ADR 0027). Step by step: `deploy/production.md` (and `deploy/deploy.md` for staging).
 
 **The domain:** abhagyacharan.xyz is a public hostname on the VM's existing tunnel, pointing at the
 container's port (3001). No firewall changes: the tunnel connects outward, so ports 80 and 443 can stay
