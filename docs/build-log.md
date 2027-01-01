@@ -596,6 +596,17 @@ How to fill it in:
 
 ---
 
+## After phase 9: the Studio and automatic deploys
+
+- Started and finished: 2026-12-31
+- Shipped: the Studio for rides and trips ([studio.md](studio.md), ADR 0026); the image built by GitHub and pulled by the VM, as
+  Trackr does (ADR 0027), with the version in `/api/health`.
+- Lessons:
+  - Two Next builds with different routes cannot share a tsconfig: the types of one fail in the other. The Studio has its
+    own `distDir` and `tsconfigPath`.
+  - With `dynamicParams = false` the dev server learns of a new page only on the request after the first, which is a 404.
+  - Loading a page with a `#hash` in an iframe scrolls the page around it as well.
+
 ## After phase 9: every device
 
 - Started and finished: 2027-01-01

@@ -31,3 +31,5 @@ would puzzle someone later. Never rewrite an old one; supersede it with a new on
 | 0023 | [One tunnel connector for the whole VM](0023-one-tunnel-connector-on-the-vm.md) | accepted |
 | 0024 | [Loose parts, and no 3D](0024-loose-parts-no-3d.md) | accepted |
 | 0025 | [The commit calendar comes from the public GitHub profile](0025-contributions-from-the-public-profile.md) | accepted |
+| 0026 | [A Studio on the owner's computer for rides and trips](0026-studio-on-the-laptop.md) | accepted |
+| 0027 | [GitHub builds the image, the server pulls it](0027-github-builds-the-server-pulls.md) | accepted |

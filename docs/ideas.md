@@ -15,8 +15,16 @@ picked up, move it into the PRD (and an ADR if it needs a decision) and delete i
 ## Content
 - **Writing / notes** section once there are a few posts.
 
+## Studio
+- **Projects in the Studio**: their words, links and screenshots. With it, a project that has no demo yet should show a
+  screenshot instead of "coming soon", so it can go up the day it is finished.
+- **`/add-project`**: a Claude skill that asks which detail people know the app by and follows DESIGN.md §13, after the
+  settings of a project's demo (about eight files now) are brought together in one place.
+- **Keep an unfinished form** in the browser, so closing the tab loses nothing.
+
 ## Engineering
-- **Automatic deploys**: GitHub Actions builds the arm64 image, pushes to GHCR, and the server pulls it.
+- **The page tests on GitHub too** (Playwright), once they are known to be steady on its machines. They measure motion, so a
+  flaky one would hold up a ride.
 - **Uptime check** pinging `/api/health` from the home server.
 - **Privacy-friendly analytics** (self-hosted Umami or similar) if I ever want to know who visits.
 - **Canonical URLs** (`alternates.canonical` per page): skipped in phase 5; the domain is in now, so they

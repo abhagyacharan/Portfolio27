@@ -1,5 +1,8 @@
 # Deploying Portfolio27 (production on the Oracle ARM VM)
 
+GitHub builds the image of every push to `main`, and a timer on the VM pulls it: **after the one-time setup, merging is
+deploying** ([ADR 0027](../docs/adr/0027-github-builds-the-server-pulls.md)). It is the setup Trackr has.
+
 Production runs the same single container as staging ([deploy.md](deploy.md)), on the Oracle Cloud
 Always Free ARM VM, behind the VM's existing Cloudflare Tunnel. Why: [ADR 0002](../docs/adr/0002-self-host-docker-oracle.md),
 [ADR 0010](../docs/adr/0010-cloudflare-tunnel.md). Do the steps in
@@ -10,12 +13,11 @@ All commands run on the VM, in `~/portfolio27`, unless said otherwise.
 ## 1. Prerequisites
 
 - The VM (arm64, Ubuntu or Oracle Linux) with Docker Engine and the Compose plugin:
-  `docker compose version` should work. On Ubuntu: `sudo apt install docker.io docker-compose-v2 docker-buildx` (the
-  Dockerfile's cache mounts need BuildKit); on Oracle Linux, Docker's own repository for RHEL. Then
+  `docker compose version` should work. On Ubuntu: `sudo apt install docker.io docker-compose-v2`; on Oracle Linux, Docker's own repository for RHEL. Then
   `sudo usermod -aG docker $USER` and log in again.
-- git, and outbound internet (the image build downloads fonts and packages).
+- git, and outbound internet.
 - `cloudflared` already running on the VM for its tunnel (it serves your other sites).
-- Disk: about 2 GB free for the build; the running image is about 250 MB.
+- Disk: about 1 GB free. Nothing is built here; the image is about 250 MB.
 
 ## 2. Get the code
 
@@ -54,9 +56,8 @@ never committed and never copied into the image (`.dockerignore` excludes it).
 ./deploy/deploy.sh
 ```
 
-It pulls the latest `main`, builds the image on the VM (a few minutes on the free ARM shape),
-starts the container and waits until it reports healthy. It uses two Compose files:
-`deploy/compose.yaml` (the app) and `deploy/compose.prod.yaml` (production on this VM):
+It gets the files in `deploy/` from the latest `main`, pulls the image GitHub built, starts it and waits until it reports
+healthy. It uses two Compose files: `deploy/compose.yaml` (the app) and `deploy/compose.prod.yaml` (production on this VM):
 
 - **The tunnel.** The VM has one Cloudflare Tunnel connector for every app, in `~/oracle-tunnel`
   on host networking (not part of this repo or of Ledge). It reaches each app on the VM's own
@@ -68,7 +69,19 @@ starts the container and waits until it reports healthy. It uses two Compose fil
   as Trackr's app), so it cannot crowd out the other apps. It idles near 120 MiB; check with
   `docker stats --no-stream`.
 
-Check it: `curl -s localhost:3001/api/health` prints `{"status":"ok"}`.
+Check it: `curl -s localhost:3001/api/health` prints `{"status":"ok","version":"<commit>"}`.
+
+### The timer (once)
+
+It checks for a new image every two minutes. The service assumes the user `ubuntu` and the folder
+`/home/ubuntu/portfolio27`; change `User=` and `WorkingDirectory=` first if yours differ.
+
+```
+sudo cp deploy/systemd/portfolio-deploy.service deploy/systemd/portfolio-deploy.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now portfolio-deploy.timer
+systemctl list-timers portfolio-deploy.timer --no-pager
+```
 
 ## 5. The public hostname (once)
 
@@ -79,19 +92,36 @@ Check it: `curl -s localhost:3001/api/health` prints `{"status":"ok"}`.
 
 ## 6. Updates
 
-After pushing to `main`, on the VM:
+Push or merge to `main`. The checks run, the image is built, and the timer picks it up: a few minutes in all. Follow it under
+Actions on GitHub. A push that changes only docs, tests or `deploy/` builds nothing.
 
-```
-cd ~/portfolio27 && ./deploy/deploy.sh
-```
+- After a change to `.env` or a file in `deploy/`, run `./deploy/deploy.sh` on the VM: those are not in the image.
+- To see what the timer did: `journalctl -u portfolio-deploy.service -n 20 --no-pager`.
+- To build again without a push: GitHub → Actions → Image → Run workflow.
 
-`./deploy/deploy.sh v1.0.1` deploys a tag instead. The `portfolio-data` volume (live-data cache,
-Strava token, album covers) is kept across updates. A change to `.env` needs a deploy too.
+The `portfolio-data` volume (live-data cache, Strava token, album covers) is kept across updates.
 
 ## 7. Roll back
 
+In `.env` on the VM, set the full commit SHA of a version that worked (GitHub → Commits), then deploy:
+
 ```
-./deploy/deploy.sh --rollback
+PORTFOLIO_TAG=<40-character SHA>
 ```
 
-It goes back to the image that ran before the last deploy, with no rebuild.
+```
+./deploy/deploy.sh
+```
+
+The timer stays on that version. Empty the line and deploy again to follow `main`. Versions from before 2026-12-31 were built on
+the VM and are not in the registry.
+
+## 8. Moving from building on the VM (once)
+
+For the VM that ran the old `deploy.sh`. The site stays up; the restart takes a few seconds.
+
+1. Merge the change to `main` and wait until **Image** is green under Actions on GitHub.
+2. The image has to be public, so the VM can pull it without a password. Check on GitHub: your profile → Packages →
+   `portfolio27`. If it says Private: Package settings → Change visibility → Public.
+3. On the VM: `cd ~/portfolio27 && git fetch origin && git checkout --detach origin/main && ./deploy/deploy.sh`
+4. Set up the timer (section 4).

@@ -680,20 +680,16 @@ Many of these exist because that exact thing once went wrong.
 
 ## 19. How it runs and gets deployed
 
-The site is one Docker container on an Oracle Cloud server, limited to 512 MB of memory. To deploy, I push to `main`
-and run one command on the server:
+The site is one Docker container on an Oracle Cloud server, limited to 512 MB of memory. To deploy, I push to `main`.
+The rest happens by itself:
 
-```
-cd ~/portfolio27 && ./deploy/deploy.sh
-```
+1. GitHub runs the checks: types, lint, formatting and the unit tests.
+2. If they pass, GitHub builds the image, starts it once and sees that its pages answer.
+3. It stores the image in GitHub's registry.
+4. The server looks there every two minutes. When there is a new image, it pulls it and restarts the site with it.
 
-1. It gets the latest `main`.
-2. It keeps the running version as `previous`.
-3. It builds the new one on the server and starts it.
-4. It waits until the site says it is healthy (`/api/health`).
-
-If something is wrong, `./deploy/deploy.sh --rollback` starts the previous version again without building. The SQLite
-file and the covers live outside the container, so they survive a deploy.
+If a check fails, nothing changes on the server. `/api/health` says which commit is running. To go back, the server can be
+told to stay on an earlier commit. The SQLite file and the covers live outside the container, so they survive a deploy.
 
 During a build the site doesn't call any service. The first visitor right after a deploy may therefore see the
 fallback for a moment, and the next one sees live data.
@@ -708,7 +704,7 @@ Details: [deploy/production.md](../deploy/production.md).
 |---|---|
 | Any words | `content/`, using the [content guide](content-guide.md) to find the field |
 | A project or its order | `content/projects/<name>.mdx` |
-| A trip and its photos | `content/rides/<name>.mdx` and `public/rides/<name>/` |
+| A trip and its photos | the [Studio](studio.md), or `content/rides/<name>.mdx` and `public/rides/<name>/` by hand |
 | The words and numbers in a demo | `content/demos.json` |
 | A colour | `src/styles/tokens.css` |
 | The size of headings | `type-huge` and the others in `src/app/globals.css` |

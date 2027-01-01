@@ -24,7 +24,8 @@ The text is always enough on its own. The motion only takes things away and brin
 - **Current phase:** 9 done (Loose parts, ADR 0024). The owner merges `feat/clean-redesign` and deploys it;
   what to check is in `docs/launch-checklist.md`
 - **Live at:** abhagyacharan.xyz (`deploy/production.md`)
-- **Last updated:** 2026-12-28
+- **Deploys:** pushing to `main` deploys by itself (ADR 0027), once the VM is moved over (`docs/launch-checklist.md`)
+- **Last updated:** 2026-12-31
 
 ## Phases
 
@@ -49,7 +50,7 @@ Build history at a glance. Details, notes and lessons are in [docs/build-log.md]
 
 Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Radix (dialog) + lucide icons ·
 MDX + JSON content validated with Zod · SQLite (`node:sqlite`) for live-data cache · Vitest · Playwright ·
-pnpm · Docker on an Oracle Cloud ARM VM, served through a Cloudflare Tunnel. Each choice and why: [docs/adr/](docs/adr/).
+pnpm · Docker on an Oracle Cloud ARM VM, image built by GitHub Actions and pulled from GHCR, served through a Cloudflare Tunnel. Each choice and why: [docs/adr/](docs/adr/).
 
 ## Repo layout
 
@@ -60,9 +61,11 @@ src/components/ UI by area: shell, parts (loose parts and app demos), work, life
 src/content/  loads and validates content/ files
 src/server/   anything with secrets or network calls (live data, SQLite); server-only
 src/lib/      pure helpers with unit tests
+scripts/      starts the Studio and makes its desktop shortcut
+.github/      the checks and the image build on GitHub
 public/       images, resume
 tests/e2e/    Playwright tests
-deploy/       compose file, tunnel config notes, deploy steps
+deploy/       compose files, the VM's timer, deploy steps
 docs/         PRD, architecture, ADRs, specs, build log, ideas
 prototype/    the original one-file prototype; frozen reference, not shipped
 .claude/      agents, skills, preview config
@@ -76,6 +79,7 @@ Available from phase 1. Use pnpm.
 
 ```
 pnpm dev              # local dev server
+pnpm studio           # the Studio: add and edit rides and trips (docs/studio.md)
 pnpm build            # production build
 pnpm typecheck        # tsc --noEmit
 pnpm lint             # eslint
@@ -100,6 +104,8 @@ worktrees need no isolation beyond their own folder.
   outside API lives in `src/server/` and starts with `import 'server-only'`.
 - **Content is data.** Pages read content only through `src/content/` loaders, which validate with Zod.
   Never hard-code site text in components when it belongs in `content/`.
+- **The Studio** is never on the site: its routes end in `.studio.tsx` (pages only with `STUDIO=1`), and everything that
+  writes or publishes calls `onlyStudio()` first. Its own words may be in its components.
 - **Loose parts** (DESIGN.md): a part is a `Loose` slot in its app and an `Anchor` with the same id in the
   hero. `LooseParts.tsx` moves them; the maths is in `src/lib/loose.ts`. Everything must be in its right
   place without it. Demo words and numbers live in `content/demos.json`.
@@ -172,6 +178,7 @@ Ask before you:
 - Parked ideas: `docs/ideas.md`
 - Launch checklist (owner tasks: merge, deploy, what to check): `docs/launch-checklist.md`
 - Live music setup (YouTube Music → ListenBrainz): `docs/music-setup.md`
+- The Studio (rides and trips by form, publish): `docs/studio.md`
 - Where content lives (projects, rides, albums, now): `docs/content-guide.md`
 - Deploy guides: `deploy/deploy.md` (staging), `deploy/production.md` (Oracle VM)
 - Reusable agent kit (for other projects): `docs/templates/claude-kit/`

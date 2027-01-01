@@ -39,6 +39,10 @@ COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public
 COPY --from=build --chown=app:app /app/content ./content
 
+# The commit this was built from (/api/health says it). Last, so it does not undo the cached steps.
+ARG GIT_SHA=
+ENV GIT_SHA=${GIT_SHA}
+
 VOLUME /app/data
 USER app
 EXPOSE 3000

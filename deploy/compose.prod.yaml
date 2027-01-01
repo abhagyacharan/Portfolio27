@@ -1,4 +1,8 @@
-# Production on the Oracle VM, layered on compose.yaml (deploy/deploy.sh passes both files).
+# Production on the Oracle VM, layered on compose.yaml (deploy/deploy.sh and the timer pass both files).
+#
+# Nothing is built on the VM: GitHub builds the image of every push to main (.github/workflows/image.yml)
+# and portfolio-deploy.timer pulls it (ADR 0027). PORTFOLIO_TAG in .env picks the version: `main` follows
+# the latest build, a full commit SHA stays on that one (to roll back).
 #
 # The VM has one Cloudflare Tunnel connector for all its apps, in ~/oracle-tunnel on host
 # networking (ADR 0023). It reaches each app on the VM's own 127.0.0.1 port, so the portfolio
@@ -6,5 +10,7 @@
 # Changing this port means changing the route in Cloudflare at the same time.
 services:
   web:
+    build: !reset null
+    image: ghcr.io/abhagyacharan/portfolio27:${PORTFOLIO_TAG:-main}
     ports: !override
       - '127.0.0.1:3001:3000'

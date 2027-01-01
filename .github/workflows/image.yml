@@ -1,0 +1,114 @@
+name: Image
+
+# After CI passes on main: build the arm64 image the VM runs, try it, and push it to GHCR. A timer on the
+# VM pulls it (deploy/systemd). The same setup as Trackr's.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  actions: read # to find the last successful build
+
+env:
+  IMAGE: ghcr.io/abhagyacharan/portfolio27
+
+jobs:
+  build:
+    # Only pushes to this repository's main: a fork's pull request from a branch named main also matches
+    # `branches: [main]`, and the VM would run whatever it built.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      # The commit CI tested, not whatever main is by now.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - id: vars
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Pushes that only touch docs build nothing, so nothing restarts. Compared with the commit of the last
+      # successful run, so a push of several commits is judged as a whole. A manual run always builds.
+      - id: changes
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow image.yml --branch main \
+            --status success --limit 20 --json headSha,databaseId \
+            --jq '[.[] | select(.databaseId != ${{ github.run_id }})][0].headSha // empty')
+          if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null; then
+            echo "No earlier build to compare with: building."
+            echo "build=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          code=$(git diff --name-only "$last" HEAD | grep -vE '^(docs|\.claude|tests|deploy|prototype)/|^[^/]+\.md$' || true)
+          if [ -z "$code" ]; then
+            echo "::notice::Nothing the site is built from changed since ${last:0:7}: no image, no deploy."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Changed since ${last:0:7}:"; head -20 <<< "$code"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.changes.outputs.build != 'false'
+
+      - name: Build the image
+        if: steps.changes.outputs.build != 'false'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: portfolio27:try
+          build-args: |
+            GIT_SHA=${{ steps.vars.outputs.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # There is no staging in between, so an image that does not start or answer never reaches the VM.
+      - name: Try it
+        if: steps.changes.outputs.build != 'false'
+        run: |
+          docker run -d --name try -p 127.0.0.1:3000:3000 portfolio27:try
+          for _ in $(seq 1 30); do
+            curl -fs localhost:3000/api/health && break || sleep 1
+          done
+          echo
+          for page in /api/health / /life; do
+            curl -fsS -o /dev/null -w "%{http_code} $page\n" "localhost:3000$page" || { docker logs try; exit 1; }
+          done
+
+      - uses: docker/login-action@v4
+        if: steps.changes.outputs.build != 'false'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The image that was just tried, not a second build.
+      - name: Push it
+        if: steps.changes.outputs.build != 'false'
+        env:
+          SHA: ${{ steps.vars.outputs.sha }}
+        run: |
+          for tag in "$SHA" main; do
+            docker tag portfolio27:try "$IMAGE:$tag"
+            docker push --quiet "$IMAGE:$tag"
+          done
