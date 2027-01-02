@@ -44,7 +44,7 @@ export function WorkPage({ calendar }: { calendar: Contributions | null }) {
         present={home.timeline.present}
         next={home.timeline.next}
       />
-      <Belief copy={work} details={demos.belief} />
+      <Belief copy={work} />
       <Commits calendar={calendar} labels={pages.live.github} profile={site.links.github} />
       <Currently heading={work.sections.currently} rows={work.currently} />
       <LooseParts />

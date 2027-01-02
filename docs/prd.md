@@ -84,7 +84,7 @@ In this order:
    - A project with nothing to show yet stands as "coming soon", without a demo.
 3. **Tools I build with.** Choose a project to see what it is made of.
 4. **Path.** School, internship, job, and "What's next?", with the job descriptions.
-5. **What I believe.** One paragraph whose words get put right as you read, and a button to fix.
+5. **What I believe.** One paragraph whose words get put right as you read.
 6. **Commit history.** The last year on GitHub, a square for each day.
 7. **Currently.** What I'm building, learning and looking for.
 

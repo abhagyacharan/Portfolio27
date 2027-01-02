@@ -177,49 +177,6 @@ export const demosSchema = z.object({
       )
       .min(1),
   }),
-  /** The three small details to try under What I believe. */
-  belief: z.object({
-    label: text,
-    passes: z.object({
-      name: text,
-      rows: z.array(text).length(3),
-      /** "{n}" and "{title}" are filled in. */
-      pass: text,
-      delete: text,
-      gone: text,
-      undo: text,
-      /** What each pass adds. */
-      steps: z.array(text).length(4),
-    }),
-    menu: z.object({
-      name: text,
-      label: text,
-      /** The second is the one to start from. */
-      items: z.array(z.object({ name: text, items: z.array(text).length(4) })).length(4),
-      most: text,
-      mine: text,
-      start: text,
-      again: text,
-      watch: text,
-      wrong: text,
-      around: text,
-      stayed: text,
-    }),
-    eye: z.object({
-      name: text,
-      triangle: text,
-      ask: text,
-      hint: text,
-      done: text,
-      again: text,
-      right: text,
-      /** "{px}" is filled in. */
-      off: text,
-      eyeWhy: text,
-      rulerWhy: text,
-      offWhy: text,
-    }),
-  }),
   portfolio: z.object({ label: text, clue: text, day: text, night: text }),
 });
 

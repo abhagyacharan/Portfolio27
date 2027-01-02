@@ -618,3 +618,9 @@ How to fill it in:
   - Safari makes a tap into a click only on something with a click listener of its own; one on the document is not enough.
   - Smart App Control on Windows blocks Playwright's WebKit and Firefox. Its Docker image
     (`mcr.microsoft.com/playwright`) runs them, with the site reached at the computer's own address.
+
+## After phase 9: Trackr again, and only words under What I believe
+
+- Started and finished: 2027-01-02
+- Shipped: Trackr's page, screens and demo as the app is now; the three details to try under What I believe removed, as the
+  owner wants only the words there.
