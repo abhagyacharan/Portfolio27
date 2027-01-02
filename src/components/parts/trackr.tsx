@@ -321,7 +321,18 @@ export function TrackrDemo({ copy }: { copy: Copy }) {
             <p className="font-trackr text-[56px] leading-[0.8] font-black tracking-[-0.01em] uppercase desk:text-[92px]">
               {copy.split}
             </p>
-            <p className="text-[15px] whitespace-nowrap text-trackr-soft">{copy.day}</p>
+            <div className="text-[15px] leading-tight whitespace-nowrap text-trackr-soft">
+              <p>{copy.day}</p>
+              <p className="mt-1 flex items-center gap-1.5 font-medium text-trackr-ink">
+                <svg viewBox="0 0 14 14" aria-hidden="true" className="size-3.5 fill-trackr-blue">
+                  <rect y={8} width={3.5} height={6} rx={1} />
+                  <rect x={5.25} y={4} width={3.5} height={10} rx={1} />
+                  <rect x={10.5} width={3.5} height={14} rx={1} />
+                </svg>
+                <span className="sr-only">{copy.ready.title}: </span>
+                {copy.ready.word}
+              </p>
+            </div>
           </div>
           <Loose id="trackr-streak" className="max-desk:mx-auto desk:mt-1">
             <StreakCard copy={copy} done={done} />

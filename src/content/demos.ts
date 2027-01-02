@@ -72,6 +72,8 @@ export const demosSchema = z.object({
     clue: text,
     split: text,
     day: text,
+    /** How last night compares with the usual: one word, as on Trackr's Today. */
+    ready: z.object({ title: text, word: text }),
     streak: text,
     week: text,
     target: z.number().positive(),

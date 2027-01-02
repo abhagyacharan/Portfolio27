@@ -119,6 +119,10 @@
     "clue": "Raise the weight and log a set",
     "split": "Push",
     "day": "Day 1 of 6",
+    "ready": {
+      "title": "Ready to train",
+      "word": "Well rested"
+    },
     "streak": "3-week streak",
     "week": "{done} of {target} this week",
     "target": 4,

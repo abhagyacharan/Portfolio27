@@ -278,7 +278,8 @@ There are three kinds, and no others:
 - `data-frame` marks the whole app or trip a part belongs to: it has to be home when all of that is on screen.
 - **Ledge:** the money, the tasks and the journal of one day. Tasks tick off, and a typed one is read for its
   day, time and `#list`. Holding the button "hears" an expense or a task and saves it only when told to.
-- **Trackr:** four exercises, each with its line (record days in red), dials and sets. A logged set moves them.
+- **Trackr:** four exercises, each with its line (record days in red), dials and sets. A logged set moves them. Beside the day
+  stands Ready to train in its one word, with its three bars.
 - **Mockr:** three questions asked from lines of a resume, graded and scored.
 - **CalorEase:** names the dish in a photo, then what it takes to burn it.
 - **This portfolio:** the page in light and dark with a divider to drag.

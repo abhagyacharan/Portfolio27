@@ -488,6 +488,7 @@ A gym log. Choose an exercise, set the weight and reps with the plus and minus b
 - **Records are really worked out.** Each set is turned into an estimated one-rep max with the Epley formula,
   weight × (1 + reps ÷ 30). A set is a record if that beats everything before it, or if it is the most weight at that
   number of reps. The newest record is red; the one it beat goes back to normal.
+- **Well rested**, beside the day, is Trackr's Ready to train: last night against your usual. Here it is only a picture.
 - **The streak** gains a day with your first set, and the plate for this week fills up.
 - On phones that can, a record makes a short buzz.
 
